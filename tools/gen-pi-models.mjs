@@ -15,7 +15,14 @@
 // rule 7), and points the `llama` provider at the router service
 // (`tools/llama-router.sh`, port 8888, the official build or the PrismML
 // build, one at a time). A model the running build does not hold gets the
-// server's own "model not found" answer. A new entry copies its shape
+// server's own "model not found" answer. A router row also needs its
+// weights on disk: the tool reads the row's preset (`hf-repo`/`hf-file`,
+// or `model`) in `hardware/<id>/models.ini` and `models-prism-llama.ini`,
+// and skips the row when that file is not in the Hugging Face cache
+// (`HF_HUB_CACHE`, else `$HF_HOME/hub`, else `~/.cache/huggingface/hub`),
+// so pi never offers a model the router would download again. The presets
+// keep every row; download the weights and rerun to bring one back. A row
+// whose preset names no file stays. A new entry copies its shape
 // (thinking map, compat, cost) from an existing entry of the same model
 // family, and is reported when none exists.
 //
@@ -84,6 +91,38 @@ function loadWanted(dataFile) {
   return wanted
 }
 
+// Presets of one machine, by section name (the pi id): every source of
+// weights each preset file names for it.
+const HUB = process.env.HF_HUB_CACHE || `${process.env.HF_HOME || `${homedir()}/.cache/huggingface`}/hub`
+function presetSources(hardwareId) {
+  const sources = new Map()
+  for (const name of ['models.ini', 'models-prism-llama.ini']) {
+    const file = `hardware/${hardwareId}/${name}`
+    if (!existsSync(file)) continue
+    let entry = null
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const section = line.match(/^\[(.+)\]\s*$/)
+      if (section) {
+        entry = {}
+        sources.set(section[1], [...(sources.get(section[1]) || []), entry])
+        continue
+      }
+      const kv = line.match(/^\s*([\w-]+)\s*=\s*(.*?)\s*$/)
+      if (!entry || !kv) continue
+      if (kv[1] === 'hf-repo') entry.repo = kv[2]
+      else if (kv[1] === 'hf-file') entry.file = kv[2]
+      else if (kv[1] === 'model') entry.path = kv[2]
+    }
+  }
+  return sources
+}
+// true or false when the source names a file, null when it does not.
+function weightsOnDisk(src) {
+  if (src.path) return existsSync(src.path.replace(/^~(?=\/)/, homedir()))
+  if (src.repo && src.file) return globSync(`${HUB}/models--${src.repo.replaceAll('/', '--')}/snapshots/*/${src.file}`).some((p) => existsSync(p))
+  return null
+}
+
 const runDir = opt('--run-dir', null)
 if (runDir) {
   const id = opt('--id', null)
@@ -148,6 +187,18 @@ if (!dataFile) {
   process.exit(2)
 }
 const wanted = loadWanted(dataFile)
+
+const hardwareId = JSON.parse(readFileSync(dataFile, 'utf8')).hardwareId || setup
+const sources = presetSources(hardwareId)
+const absent = new Set()
+for (const [key, row] of wanted) {
+  if (!ROUTERS[providerOf(row)]) continue
+  const states = (sources.get(row.pi.id) || []).map(weightsOnDisk)
+  if (states.length && states.every((s) => s === false)) {
+    wanted.delete(key)
+    absent.add(key)
+  }
+}
 
 if (!existsSync(target)) {
   console.error(`no pi config at ${target}. Pass --target <file>.`)
@@ -222,7 +273,8 @@ for (const [provider, p] of Object.entries(config.providers)) {
     const managed = ROUTERS[provider] || m.generatedBy || siteIds.has(m.id)
     if (wantedHere || !managed) keep.push(m)
     else {
-      changes.push(`remove ${provider}/${m.id} (not a preset of ${setup})`)
+      const key = `${provider}/${m.id}`
+      changes.push(`remove ${key} (${absent.has(key) ? `no weights in ${HUB}` : `not a preset of ${setup}`})`)
       removedKeys.push(`${provider}/${m.id}`)
     }
   }
@@ -264,7 +316,7 @@ for (const key of managedKeys) {
   }
   if (desired == null) {
     if (existing && 'keepRecentTokens' in existing) {
-      settingsChanges.push(`modelOverrides[${key}] removed (window past the curve, pi default)`)
+      settingsChanges.push(`modelOverrides[${key}] removed (${row ? 'window past the curve, pi default' : 'entry removed'})`)
       delete overrides[key]
     } else if (existing && !Object.keys(existing).length) {
       delete overrides[key]
@@ -280,7 +332,7 @@ if (Object.keys(overrides).length) settings.compaction.modelOverrides = override
 else delete settings.compaction.modelOverrides
 
 if (!changes.length && !settingsChanges.length) {
-  console.log(`pi entries and compaction settings match the site data (${wanted.size} models of ${setup}, ${target})`)
+  console.log(`pi entries and compaction settings match the site data (${wanted.size} models of ${setup} with weights on disk, ${absent.size} without, ${target})`)
   process.exit(0)
 }
 for (const line of changes) console.log(line)
