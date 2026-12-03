@@ -88,3 +88,5 @@ Taken only when the Order list is done or blocked, one at a time, each as a syst
 - `retry-sweep`: after the spare blocks.
 
 ## Deviations
+
+- 2026-12-03, `uq3-quality-high`: I passed an absolute `RESULTS_BASE`. `run-humaneval.sh` prepends the repo root, so the raw outputs and `finish.jsonl` went to `./home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/`. The run continues (no change to the row). After it ends, the files are moved into `results/uq3-quality-high/` and the nested `home/` directory is removed. Next EvalPlus runs use a relative `RESULTS_BASE`. The watcher `run34-watch-uq3q` watches the empty file in the right place, so its silence alarm is noise.
