@@ -98,6 +98,14 @@ values from `results/sweeps/README.md` before the run.
   - Files: `results/ista-quality-high/`, logs `ista-quality-high.log` and `ista-quality-high-2.log`.
   - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget, q8_0 -c 65536.
 
+- `ista-quality-high-otherkv` (spare block a; EvalPlus fast mode, 164 of 164, ISTA IQ3_S with q8_0 KV at `-c 32768`, served by alias `inkling-2-mini-ista-iq3s-q8-32k`). Active 2026-12-03 12:37Z to 14:06Z (1 h 29 min). `rc=0`.
+  - humaneval base 0.982, humaneval+ 0.945.
+  - Forced 14. Empty 1 (HumanEval/91, `finish_reason: length` at 16384, the output cap).
+  - Files: `results/ista-quality-high-otherkv/`, log `ista-quality-high-otherkv.log`, serve `logs/serve-otherkv.log`.
+  - Compare: the f16 KV row (`ista-quality-high`) scored base 0.970 and plus 0.933 with the context split; this row is q8_0 at 32K throughout. Different KV type and context, so the difference is not a KV-type result by itself.
+
+- `uq3-f16-smoke` (spare block b): BLOCKED, does not fit. uq3 with f16 KV loads only at `-c 24576` on this card, and then uses 15815 MiB (about 0.5 GB free). The fit rule needs 1024 MiB free at peak. Steps: `-c 49152` OOM (1536 MiB alloc), `-c 40960` OOM (240 MiB), `-c 32768` OOM (252 MiB compute buffer), `-c 24576` loads but fails the free-VRAM rule. Speed reads and the EvalPlus smoke are skipped. Logs: `logs/serve-uq3f16*.log`. Preset section `[inkling-2-mini-ud-q3kxl-f16-48k]` (its name is kept from the first try; its ctx is 24576 at the last attempt).
+
 ## Context change for EvalPlus (coordinator order, owner desktop VRAM, 2026-12-03)
 
 - `ista-quality-high` ran its first problems at `-c 98304` (f16 KV, the pin). 91 samples were on disk at the stop (HumanEval/0 to /90, no duplicates). Stopped at about 2026-12-03 12:00Z.

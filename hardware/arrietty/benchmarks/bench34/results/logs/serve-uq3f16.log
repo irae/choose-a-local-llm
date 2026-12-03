@@ -1,0 +1,74 @@
+0.00.000.729 I srv  llama_server: initializing ...
+0.00.158.538 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.158.541 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.411.600 I srv    operator(): Available models (5):
+0.00.411.604 I srv    operator():   [     cache] ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF:MTP
+0.00.411.605 I srv    operator():   [    preset] inkling-2-mini-ista-iq3s
+0.00.411.605 I srv    operator():   [    preset] inkling-2-mini-ista-iq3s-q8-32k
+0.00.411.605 I srv    operator():   [    preset] inkling-2-mini-ud-q3kxl
+0.00.411.605 I srv    operator():   [    preset] inkling-2-mini-ud-q3kxl-f16-48k
+0.00.411.709 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.411.724 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.413.089 I srv  server_on_li: listening on http://127.0.0.1:8888
+0.09.971.558 I srv          join: request for name=inkling-2-mini-ud-q3kxl-f16-48k queued at position 1
+0.09.971.562 I srv  ensure_model: waiting until model name=inkling-2-mini-ud-q3kxl-f16-48k is fully loaded...
+0.09.971.566 I srv  ensure_model: slot available, loading queued model name=inkling-2-mini-ud-q3kxl-f16-48k
+0.09.971.611 I srv          load: spawning server instance with name=inkling-2-mini-ud-q3kxl-f16-48k on port 33883
+0.09.971.645 I srv          load: spawning server instance with args:
+0.09.971.646 I srv          load:   /home/irae/.local/share/mise/installs/llama-cpp/12909/llama-server
+0.09.971.646 I srv          load:   --host
+0.09.971.647 I srv          load:   127.0.0.1
+0.09.971.647 I srv          load:   --jinja
+0.09.971.647 I srv          load:   --log-colors
+0.09.971.647 I srv          load:   off
+0.09.971.647 I srv          load:   --min-p
+0.09.971.647 I srv          load:   0.0
+0.09.971.647 I srv          load:   --no-mmproj-auto
+0.09.971.648 I srv          load:   --port
+0.09.971.648 I srv          load:   33883
+0.09.971.648 I srv          load:   --reasoning-budget
+0.09.971.648 I srv          load:   8192
+0.09.971.648 I srv          load:   --reasoning-budget-message
+0.09.971.649 I srv          load:   Thinking budget reached. Give the final answer now.
+0.09.971.649 I srv          load:   --temperature
+0.09.971.649 I srv          load:   1.0
+0.09.971.649 I srv          load:   --top-k
+0.09.971.649 I srv          load:   0
+0.09.971.649 I srv          load:   --top-p
+0.09.971.649 I srv          load:   1.0
+0.09.971.649 I srv          load:   --alias
+0.09.971.650 I srv          load:   inkling-2-mini-ud-q3kxl-f16-48k
+0.09.971.650 I srv          load:   --ctx-size
+0.09.971.650 I srv          load:   49152
+0.09.971.650 I srv          load:   --cache-ram
+0.09.971.650 I srv          load:   0
+0.09.971.650 I srv          load:   --cache-type-k
+0.09.971.650 I srv          load:   f16
+0.09.971.650 I srv          load:   --cache-type-v
+0.09.971.650 I srv          load:   f16
+0.09.971.651 I srv          load:   --flash-attn
+0.09.971.651 I srv          load:   on
+0.09.971.651 I srv          load:   --fit
+0.09.971.651 I srv          load:   off
+0.09.971.651 I srv          load:   --model
+0.09.971.651 I srv          load:   /home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file
+0.09.971.651 I srv          load:   --n-gpu-layers
+0.09.971.652 I srv          load:   999
+0.09.971.652 I srv          load:   --parallel
+0.09.971.652 I srv          load:   1
+[33883] 0.00.052.274 I srv  llama_server: initializing ...
+[33883] 0.00.052.288 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[33883] 0.00.053.280 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[33883] 0.00.054.774 I srv    load_model: loading model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+[33883] 0.00.311.162 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+[33883] 0.11.641.784 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 1536.00 MiB on device 0: cudaMalloc failed: out of memory
+[33883] 0.11.641.792 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 1610612736
+[33883] 0.11.643.924 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+[33883] 0.11.643.929 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+[33883] 0.11.643.933 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+[33883] 0.11.643.964 E srv    load_model: failed to create_context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+[33883] 0.11.643.996 I srv    operator(): operator(): cleaning up before exit...
+[33883] 0.11.644.508 E srv  server_run_i: exiting due to model loading error
+0.22.514.812 I srv           run: instance name=inkling-2-mini-ud-q3kxl-f16-48k exited with status 1
+0.22.518.039 W srv    operator(): got exception: {"error":{"code":500,"message":"model name=inkling-2-mini-ud-q3kxl-f16-48k failed to load","type":"server_error"}}
+0.27.212.078 I srv    operator(): operator(): cleaning up before exit...
