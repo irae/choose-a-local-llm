@@ -628,7 +628,7 @@
       "hidden": false,
       "added": "2026-12-03",
       "command": "llama-server -m \"$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)\" \\\n  --alias inkling-2-mini-ista-iq3s-q8 --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
-      "note": "128k all on GPU: 67.8→45.0 tok/s, about 1 GB VRAM free. EvalPlus ran at -c 32768. Agent rows running.",
+      "note": "128k all on GPU: 67.8→45.0 tok/s, about 1 GB VRAM free. EvalPlus ran at -c 32768. Blind row running.",
       "pi": {
         "provider": "llama",
         "id": "inkling-2-mini-ista-iq3s-q8",
@@ -1178,7 +1178,8 @@
     "inkling-2-mini-ista-iq3s-high-guided-v3-issue-13": 48.4,
     "inkling-2-mini-ista-iq3s-high-issue-13": 44.5,
     "inkling-2-mini-ud-q3kxl-high-guided-v3-issue-13": 212.9,
-    "inkling-2-mini-ud-q3kxl-high-issue-13": 56.2
+    "inkling-2-mini-ud-q3kxl-high-issue-13": 56.2,
+    "inkling-2-mini-ista-iq3s-q8-high-guided-v3-issue-13": 51.5
   },
   "curves": [
     {

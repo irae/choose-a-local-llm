@@ -4,7 +4,7 @@ pageClass: page-home
 
 # Choosing a Local Coding LLM
 
-Measured decode speed at depth, real-memory context limits, HumanEval+ coding quality, and end-to-end agent scores on real consumer hardware. **335h+** of non-overlapping local compute (**117** scored runs, **9** models, **2** machines, **10,812** tool calls, **495** commits; **350.4h** with documented diagnostic runs — see [Benchmarks](/benchmarks/)).
+Measured decode speed at depth, real-memory context limits, HumanEval+ coding quality, and end-to-end agent scores on real consumer hardware. **336h+** of non-overlapping local compute (**118** scored runs, **9** models, **2** machines, **11,026** tool calls, **513** commits; **351.3h** with documented diagnostic runs — see [Benchmarks](/benchmarks/)).
 
 ## Winners by Machine
 
