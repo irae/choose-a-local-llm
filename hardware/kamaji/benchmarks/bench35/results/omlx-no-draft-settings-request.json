@@ -1,0 +1,1 @@
+{"max_context_window":65536,"temperature":1.0,"top_p":1.0,"top_k":0,"min_p":0.0,"force_sampling":true,"enable_thinking":true,"activation_fp16_enabled":false,"mtp_enabled":false}

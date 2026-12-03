@@ -1,0 +1,9 @@
+llama-benchy (0.4.0)
+Date: 2026-12-03 08:24:53
+Benchmarking model: Inkling-2-Mini-oQ4e-mtp at http://127.0.0.1:8080/v1
+Concurrency levels: [1]
+Loading text from cache: /Users/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup failed: HTTP 400: {"error":{"message":"oMLX prefill memory guard rejected this prompt: Prefill would require ~16.44 GB peak (current 15.98 GB + KV+SDPA 474.08 MB) but the prefill limit is 16.35 GB (dynamic ceiling 17.77 GB - safety margin 1.42 GB). Close other apps to free RAM (macOS and other apps leave oMLX 17.77 GB of the 29.00 GB static cap, and oMLX itself uses 15.98 GB of that), raise memory_guard_tier (safe → balanced → aggressive), or reduce context length. To continue, set Memory Guard to aggressive, raise the custom memory guard ceiling, free system memory, or compact/reduce context.","type":"invalid_request_error","param":null,"code":"prefill_memory_exceeded","omlx_code":"prefill_memory_exceeded","estimated_bytes":17651150687,"limit_bytes":17551924512},"type":"error"}

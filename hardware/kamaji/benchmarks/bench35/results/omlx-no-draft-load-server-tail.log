@@ -1,0 +1,60 @@
+2026-12-03 08:19:10,030 - omlx.model_discovery - INFO - Discovered GGUF model: Ternary-Bonsai-27B-Q2_g64 (qwen3_5, /Users/irae/.cache/huggingface/hub/models--prism-ml--Ternary-Bonsai-27B-gguf/snapshots/abbae723028d71be674e71e1a71201a6f43fab22/Ternary-Bonsai-27B-Q2_g64.gguf)
+2026-12-03 08:19:10,083 - omlx.model_discovery - INFO - Discovered model: prism-ml--Ternary-Bonsai-27B-mlx-2bit (type: vlm, engine: vlm, size: 8.30GB, text-only: 7.40GB)
+2026-12-03 08:19:10,085 - omlx.model_discovery - INFO - Discovered GGUF model: Qwen3.6-35B-A3B-UD-Q4_K_XL (qwen3_5_moe, /Users/irae/.cache/huggingface/hub/models--unsloth--Qwen3.6-35B-A3B-MTP-GGUF/snapshots/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf)
+2026-12-03 08:19:10,086 - omlx.model_discovery - INFO - Discovered GGUF model: Qwen3.8-27B-UD-IQ3_S (qwen3_5, /Users/irae/.cache/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502/Qwen3.8-27B-UD-IQ3_S.gguf)
+2026-12-03 08:19:10,087 - omlx.model_discovery - INFO - Discovered GGUF model: Qwen3.8-27B-UD-Q3_K_XL (qwen3_5, /Users/irae/.cache/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502/Qwen3.8-27B-UD-Q3_K_XL.gguf)
+2026-12-03 08:19:10,089 - omlx.model_discovery - INFO - Discovered GGUF model: gemma-4-12b-it-UD-Q4_K_XL (gemma4, /Users/irae/.cache/huggingface/hub/models--unsloth--gemma-4-12b-it-GGUF/snapshots/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-UD-Q4_K_XL.gguf)
+2026-12-03 08:19:10,089 - omlx.model_discovery - INFO - Discovered GGUF model: mtp-gemma-4-12b-it (gemma4-assistant, /Users/irae/.cache/huggingface/hub/models--unsloth--gemma-4-12b-it-GGUF/snapshots/fc034cfff751157913579611efad8462ac1be606/mtp-gemma-4-12b-it.gguf)
+2026-12-03 08:19:10,090 - omlx.model_discovery - INFO - Discovered GGUF model: gemma-4-26B-A4B-it-UD-Q4_K_XL (gemma4, /Users/irae/.cache/huggingface/hub/models--unsloth--gemma-4-26b-a4b-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf)
+2026-12-03 08:19:10,091 - omlx.model_discovery - INFO - Discovered GGUF model: mtp-gemma-4-26B-A4B-it (gemma4-assistant, /Users/irae/.cache/huggingface/hub/models--unsloth--gemma-4-26b-a4b-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/mtp-gemma-4-26B-A4B-it.gguf)
+2026-12-03 08:19:10,091 - omlx.engine_pool - INFO - Discovered 16 models
+2026-12-03 08:19:10,094 - omlx.engine_pool - INFO - Applied initial settings for Inkling-2-Mini-oQ4e-mtp: {'temperature': 1.0, 'mtp_enabled': True}
+2026-12-03 08:19:10,094 - omlx.server - INFO - Model pool refreshed after download completion
+2026-12-03 08:23:19,463 - omlx.model_settings - INFO - Updated settings for model 'Inkling-2-Mini-oQ4e-mtp'
+2026-12-03 08:23:42,082 - omlx.engine_pool - INFO - Admitting 'Inkling-2-Mini-oQ4e-mtp' above the admission soft target with no idle model left to evict (16.94GB > 16.68GB, ceiling 18.54GB)
+2026-12-03 08:23:42,082 - omlx.engine_pool - INFO - Loading model: Inkling-2-Mini-oQ4e-mtp
+2026-12-03 08:23:42,085 - omlx.utils.model_loading - INFO - M5 sorted gather_qmm reroute installed (issue #2267)
+2026-12-03 08:23:42,086 - omlx.utils.model_loading - INFO - Inkling 2 pre-load patch applied for /Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp
+2026-12-03 08:23:42,094 - omlx.patches.mlx_lm_mtp.qwen35_model - INFO - Qwen3.5/3.6 MTP model patch applied (PR 990)
+2026-12-03 08:23:42,096 - omlx.patches.mlx_lm_mtp.nemotron_h_chain - INFO - nemotron_h MTP chain patch applied (depth-k drafting, sequential fused verify, replay-free rollback)
+2026-12-03 08:23:42,096 - omlx.patches.m1_verify_qmv - INFO - M1 verify qmv enabled (4-bit rows 2..4, 5-bit rows 2..3)
+2026-12-03 08:23:42,096 - omlx.patches.qwen35_verify_qmm - INFO - MTP verify qmm patch applied (rows 2..6 split-K, 7..8 sg8, 9..24 mma; M1: qmv 2..4, mma 5..16)
+2026-12-03 08:23:42,098 - omlx.patches.mlx_vlm_mtp.qwen35_vlm_model - INFO - Patched mlx_vlm.models.qwen3_5.Model.sanitize for MTP
+2026-12-03 08:23:42,100 - omlx.patches.mlx_vlm_mtp.qwen35_moe_vlm_model - INFO - Patched mlx_vlm.models.qwen3_5_moe.Model.sanitize for MTP
+2026-12-03 08:23:42,105 - omlx.patches.mlx_vlm_inkling_compat - INFO - Inkling mlx-vlm compatibility patch applied
+2026-12-03 08:23:45,474 - omlx.engine.vlm - INFO - Vision feature cache enabled (SSD: /Users/irae/.omlx/cache/vision_features)
+2026-12-03 08:23:46,191 - omlx.scheduler - INFO - Enlarging paged cache block_size=256 to 2048 for ArraysCache hybrid model (reduces boundary snapshot overhead)
+2026-12-03 08:23:46,193 - omlx.scheduler - INFO - Decode KV cache materialization interval set to 256 tokens
+2026-12-03 08:23:46,193 - omlx.memory_monitor - INFO - MemoryMonitor initialized (estimator-only, eviction disabled)
+2026-12-03 08:23:46,201 - omlx.memory_monitor - INFO - Model info set: 24 layers (8 KVCache), 8 KV heads, 24 Q heads, 128 head_dim. Estimated memory per 64-token block: 2.00 MB
+2026-12-03 08:23:46,201 - omlx.scheduler - INFO - paged SSD-only mode: max_blocks=100000, block_size=2048 tokens
+2026-12-03 08:23:46,201 - omlx.cache.paged_cache - INFO - PagedCacheManager initialized: block_size=2048, initial_blocks=256, max_blocks=100000, max_tokens=204800000
+2026-12-03 08:23:46,202 - omlx.cache.paged_ssd_cache - INFO - Scanning SSD cache directory: /Users/irae/.omlx/cache
+2026-12-03 08:23:46,202 - omlx.cache.paged_ssd_cache - INFO - SSD cache scan complete: scanned=0, indexed=0, errors=0, total_size=0 B, gdn_sidecars=0
+2026-12-03 08:23:46,202 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager initialized: dir=/Users/irae/.omlx/cache, max_size=18.65 GB, auto_size=True, existing_files=0, disk_free=37.29 GB, cache_used=0 B, incompatible_files=0
+2026-12-03 08:23:46,202 - omlx.cache.paged_cache - INFO - paged SSD cache manager connected to PagedCacheManager
+2026-12-03 08:23:46,203 - omlx.scheduler - INFO - paged SSD cache enabled: cache_dir=/Users/irae/.omlx/cache, max_size=18.65 GB, block_size=2048 tokens
+2026-12-03 08:23:46,203 - omlx.scheduler - INFO - paged SSD cache enabled: /Users/irae/.omlx/cache, block_size=2048, max_blocks=100000
+2026-12-03 08:23:46,203 - omlx.scheduler - INFO - Output parser detected: inkling for Inkling-2-Mini-oQ4e-mtp, stop_tokens=[200006]
+2026-12-03 08:23:46,205 - omlx.engine_core - INFO - Engine started
+2026-12-03 08:23:46,206 - omlx.patches.sdpa256_attention - INFO - sdpa256 attention patch applied (head_dim=256 prefill, kv_len>=8192, always force bounded for qualifying calls (#2025))
+2026-12-03 08:23:46,603 - omlx.patches.qwen35_fa256_attention - INFO - Qwen FA-256 dispatch budget auto-calibrated: 5.06e+09 work/s -> 50566782 (target 10ms/dispatch)
+2026-12-03 08:23:46,603 - omlx.patches.qwen35_fa256_attention - INFO - M1 chunked SDPA work scale 0.99
+2026-12-03 08:23:46,604 - omlx.patches.qwen35_fa256_attention - INFO - Qwen3.5/3.6 FA-256 steel attention patch applied (min_kv_len=2048, q_block=32, k_block=16, dispatch_budget=50566782, M1 chunked MLX SDPA up to ~128k keys)
+2026-12-03 08:23:46,605 - omlx.patches.qwen35_gdn_prework - INFO - mlx-vlm Qwen3.5 GDN q/k normalization follows mlx-lm normalize_qk
+2026-12-03 08:23:46,605 - omlx.patches.qwen35_gdn_verify_fused - INFO - GDN verify replay commit patch applied
+2026-12-03 08:23:46,605 - omlx.patches.qwen35_gdn_prework - INFO - Qwen fused GDN prework patch applied
+2026-12-03 08:23:47,051 - omlx.patches.qwen35_verify_sdpa_split - INFO - Qwen3.5/3.6 verify-width causal vector attention patch applied
+2026-12-03 08:23:47,052 - omlx.patches.qwen35_gdn_chunked - INFO - Qwen3.5/3.6 GDN prefill kernel patch applied (Metal, impl=pipelined, min_t=64)
+2026-12-03 08:23:47,052 - omlx.patches.qwen35_q4_mlp - INFO - Qwen quantized MLP prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2026-12-03 08:23:47,054 - omlx.patches.qwen35_moe_router - INFO - Qwen MoE fused router top-k patch applied
+2026-12-03 08:23:47,055 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused routed-expert decode patch applied
+2026-12-03 08:23:47,057 - omlx.patches.qwen35_moe_weighted_sum - INFO - Qwen3.5/3.6 MoE weighted-sum patch applied (min_tokens=1024)
+2026-12-03 08:23:47,057 - omlx.patches.qwen35_ragged_decode - INFO - qwen3_5 ragged decode threadgroup fallback patch applied
+2026-12-03 08:23:47,058 - omlx.patches.qwen35_padded_row_attention - INFO - qwen3_5 padded-row attention patch applied
+2026-12-03 08:23:47,058 - omlx.patches.qwen35_deferred_realign - INFO - qwen3_5 deferred ragged-rollback realignment patch applied
+2026-12-03 08:23:47,061 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager updated layer cache signature (56 layers, 2 unique types, turboquant_kv_bits=None, cachelist_subtypes=no, numerics=None)
+2026-12-03 08:23:47,111 - omlx.engine.vlm - INFO - VLM tool calling enabled: parser=inkling
+2026-12-03 08:23:47,114 - omlx.engine.vlm - INFO - VLMBatchedEngine loaded: /Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp
+2026-12-03 08:23:47,117 - omlx.engine_pool - INFO - Loaded model: Inkling-2-Mini-oQ4e-mtp (actual: 15.40GB, local estimate: 16.47GB, full model: 16.47GB, total: 16.47GB)
+2026-12-03 08:23:47,117 - omlx.admin.routes - INFO - Manually loaded model: Inkling-2-Mini-oQ4e-mtp

@@ -1,0 +1,6 @@
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+"disk8" ejected.
+app_version=0.8.4
+app_sha256=445c3d42b1ac5dbdd1d8f1eadca0ad4e35dded846026b3ca3d8537dd7ce08a0b  /Users/irae/Downloads/run35-oMLX-0.8.4-macos26-27.dmg
+codesign=valid
+0.8.4

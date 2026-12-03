@@ -1,0 +1,32 @@
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   865Gi    37Gi    96%    5.6M  391M    1%   /System/Volumes/Data
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   184485.
+Pages active:                                 510206.
+Pages inactive:                               965585.
+Pages speculative:                              6359.
+Pages throttled:                                   0.
+Pages wired down:                             162792.
+Pages purgeable:                                7457.
+"Translation faults":                    17488593549.
+Pages copy-on-write:                      1401166617.
+Pages zero filled:                        6188650374.
+Pages reactivated:                          45712568.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000
+ 16G	/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/.gitattributes 1570
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/README.md 2258
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/chat_template.jinja 6868
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/config.json 24033
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/generation_config.json 98
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/model-00001-of-00004.safetensors 5077690550
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/model-00002-of-00004.safetensors 5063799732
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/model-00003-of-00004.safetensors 5256611079
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/model-00004-of-00004.safetensors 813590578
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/model.safetensors.index.json 90429
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/mtp.safetensors 635801416
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/processor_config.json 461
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/special_tokens_map.json 529
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/tokenizer.json 26178678
+/Users/irae/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp/tokenizer_config.json 13235

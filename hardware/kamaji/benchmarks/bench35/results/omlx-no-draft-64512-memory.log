@@ -1,0 +1,26 @@
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3973.
+Pages active:                                 212602.
+Pages inactive:                               212046.
+Pages speculative:                               590.
+Pages throttled:                                   0.
+Pages wired down:                            1513104.
+Pages purgeable:                                1201.
+"Translation faults":                    17530403534.
+Pages copy-on-write:                      1402711189.
+Pages zero filled:                        6253488912.
+Pages reactivated:                          48313950.
+vm.swapusage: total = 2048.00M  used = 1205.75M  free = 842.25M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   106467.
+Pages active:                                 273771.
+Pages inactive:                               192430.
+Pages speculative:                              2091.
+Pages throttled:                                   0.
+Pages wired down:                            1382847.
+Pages purgeable:                                 191.
+"Translation faults":                    17531379334.
+Pages copy-on-write:                      1402724217.
+Pages zero filled:                        6264780028.
+Pages reactivated:                          48342463.
+vm.swapusage: total = 2048.00M  used = 1205.75M  free = 842.25M  (encrypted)

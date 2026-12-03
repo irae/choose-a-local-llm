@@ -1,0 +1,45 @@
+2026-12-03T11:26:40Z
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   136793.
+Pages active:                                 222691.
+Pages inactive:                               227218.
+Pages speculative:                             30157.
+Pages throttled:                                   0.
+Pages wired down:                            1196792.
+Pages purgeable:                                6772.
+"Translation faults":                    17491080624.
+Pages copy-on-write:                      1401234387.
+Pages zero filled:                        6190597437.
+Pages reactivated:                          45930179.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000
+The system has 34359738368 (2097152 pages with a page size of 16384).
+
+Stats: 
+Pages free: 136573 
+Pages purgeable: 6770 
+Pages purged: 24099797 
+
+Swap I/O:
+Swapins: 72 
+Swapouts: 6004 
+
+Page Q counts:
+Pages active: 222894 
+Pages inactive: 227229 
+Pages speculative: 30180 
+Pages throttled: 0 
+Pages wired down: 1196776 
+
+Compressor Stats:
+Pages used by compressor: 227077 
+Pages decompressed: 20230313 
+Pages compressed: 31355517 
+
+File I/O:
+Pageins: 1548335059 
+Pageouts: 53316 
+
+System-wide memory free percentage: 30%
+  PID ELAPSED  %CPU %MEM    RSS STAT COMMAND
+  429   11:29   1.5 45.9 15399456 R    omlx-server            

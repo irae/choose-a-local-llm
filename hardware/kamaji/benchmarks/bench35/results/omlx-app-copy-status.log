@@ -1,0 +1,4 @@
+335 gh api search/code -f q=repo:jundot/omlx bundled_inkling2_dspark_path --jq .items[].path
+336 gh api search/code -f q=repo:jundot/omlx activation_fp16_enabled --jq .items[].path
+12716459 bytes 08:09:15
+1.7G	/Users/irae/Applications/oMLX.app

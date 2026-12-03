@@ -1,0 +1,16 @@
+tier= aggressive
+memory_preview= {"aggressive": {"binding": "dynamic", "ceiling_bytes": 23412562604, "dynamic_bytes": 23412562604, "free_bytes": 2702688256, "inactive_bytes": 3733471232, "metal_cap_bytes": 27091367256, "other_apps_bytes": 1432905044, "reserve_bytes": 1610612736, "static_bytes": 32749125632}, "balanced": {"binding": "dynamic", "ceiling_bytes": 21085497346, "dynamic_bytes": 21085497346, "free_bytes": 2702688256, "inactive_bytes": 3733471232, "metal_cap_bytes": 27091367256, "other_apps_bytes": 716452522, "reserve_bytes": 3221225472, "static_bytes": 31138512896}, "custom": {"binding": "metal_cap", "ceiling_bytes": 27091367256, "dynamic_bytes": 0, "free_bytes": 0, "inactive_bytes": 0, "metal_cap_bytes": 27091367256, "other_apps_bytes": 0, "reserve_bytes": 2147483648, "static_bytes": 32212254720}, "safe": {"binding": "dynamic", "ceiling_bytes": 16718322623, "dynamic_bytes": 16718322623, "free_bytes": 2702688256, "inactive_bytes": 3733471232, "metal_cap_bytes": 27091367256, "other_apps_bytes": 0, "reserve_bytes": 6871947673, "static_bytes": 27487790695}}
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   134729.
+Pages active:                                 233269.
+Pages inactive:                               227876.
+Pages speculative:                             30258.
+Pages throttled:                                   0.
+Pages wired down:                            1190203.
+Pages purgeable:                                8567.
+"Translation faults":                    17491129734.
+Pages copy-on-write:                      1401238633.
+Pages zero filled:                        6190615408.
+Pages reactivated:                          45930217.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000

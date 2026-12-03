@@ -1,0 +1,21 @@
+  PID ELAPSED STAT COMMAND
+http=200 seconds=5.038800
+{
+  "status": "ok",
+  "model_id": "Inkling-2-Mini-oQ4e-mtp",
+  "message": "Loaded Inkling-2-Mini-oQ4e-mtp"
+}
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8829.
+Pages active:                                 324750.
+Pages inactive:                               302270.
+Pages speculative:                               296.
+Pages throttled:                                   0.
+Pages wired down:                            1163760.
+Pages purgeable:                                  53.
+"Translation faults":                    17489801537.
+Pages copy-on-write:                      1401177761.
+Pages zero filled:                        6189785880.
+Pages reactivated:                          45763419.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000

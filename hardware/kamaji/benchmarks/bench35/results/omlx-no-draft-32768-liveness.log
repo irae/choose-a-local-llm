@@ -1,0 +1,5 @@
+  PID ELAPSED STAT
+ 2752   04:57 S   
+log=0 bytes 08:35:08
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000

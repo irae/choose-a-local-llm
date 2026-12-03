@@ -1,0 +1,42 @@
+The system has 34359738368 (2097152 pages with a page size of 16384).
+
+Stats: 
+Pages free: 124833 
+Pages purgeable: 4319 
+Pages purged: 26392408 
+
+Swap I/O:
+Swapins: 35465 
+Swapouts: 230460 
+
+Page Q counts:
+Pages active: 388120 
+Pages inactive: 383961 
+Pages speculative: 3971 
+Pages throttled: 0 
+Pages wired down: 158793 
+
+Compressor Stats:
+Pages used by compressor: 981051 
+Pages decompressed: 21926816 
+Pages compressed: 34662615 
+
+File I/O:
+Pageins: 1564764898 
+Pageouts: 58445 
+
+System-wide memory free percentage: 44%
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   124813.
+Pages active:                                 388133.
+Pages inactive:                               383962.
+Pages speculative:                              3971.
+Pages throttled:                                   0.
+Pages wired down:                             158799.
+Pages purgeable:                                4295.
+"Translation faults":                    17528615713.
+Pages copy-on-write:                      1402690197.
+Pages zero filled:                        6240170786.
+Pages reactivated:                          48160594.
+vm.swapusage: total = 4096.00M  used = 3048.56M  free = 1047.44M  (encrypted)
+iogpu.wired_limit_mb: 25000

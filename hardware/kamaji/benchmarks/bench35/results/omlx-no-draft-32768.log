@@ -1,0 +1,25 @@
+llama-benchy (0.4.0)
+Date: 2026-12-03 08:35:08
+Benchmarking model: Inkling-2-Mini-oQ4e-mtp at http://127.0.0.1:8080/v1
+Concurrency levels: [1]
+Loading text from cache: /Users/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 5.79 ms
+Running test: pp=512, tg=128, depth=32768, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Saving results to /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-no-draft-32768.md in MD format...
+
+
+
+llama-benchy (0.4.0)
+date: 2026-12-03 08:35:08 | latency mode: api

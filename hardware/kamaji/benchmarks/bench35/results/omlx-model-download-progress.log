@@ -1,0 +1,4 @@
+tasks_http=200
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   865Gi    37Gi    96%    5.6M  391M    1%   /System/Volumes/Data
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)

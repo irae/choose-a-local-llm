@@ -1,0 +1,45 @@
+  PID ELAPSED STAT COMMAND
+ 2752   03:25 S    timeout 540 llama-benchy --base-url http://127.0.0.1:8080/v1 --api-key [REDACTED_LOCAL_OMLX_KEY] --model Inkling-2-Mini-oQ4e-mtp --tokenizer /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 128 --depth 32768 --runs 2 --no-cache --extra-body reasoning_effort=high,temperature=1.0,top_p=1.0,top_k=0,min_p=0.0 --post-run-cmd vm_stat | head -12 >> /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-no-draft-32768-memory.log; sysctl vm.swapusage >> /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-no-draft-32768-memory.log --format md --save-result /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-no-draft-32768.md --emit-progress /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-no-draft-32768-progress.jsonl
+log=0 bytes 08:35:08
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    72835.
+Pages active:                                 248139.
+Pages inactive:                               161681.
+Pages speculative:                              1254.
+Pages throttled:                                   0.
+Pages wired down:                            1316437.
+Pages purgeable:                                 262.
+"Translation faults":                    17493736767.
+Pages copy-on-write:                      1401314189.
+Pages zero filled:                        6211428500.
+Pages reactivated:                          46341792.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000
+The system has 34359738368 (2097152 pages with a page size of 16384).
+
+Stats: 
+Pages free: 72893 
+Pages purgeable: 262 
+Pages purged: 24148084 
+
+Swap I/O:
+Swapins: 85 
+Swapouts: 6004 
+
+Page Q counts:
+Pages active: 247843 
+Pages inactive: 161928 
+Pages speculative: 1256 
+Pages throttled: 0 
+Pages wired down: 1316426 
+
+Compressor Stats:
+Pages used by compressor: 240383 
+Pages decompressed: 20986104 
+Pages compressed: 32423065 
+
+File I/O:
+Pageins: 1548498553 
+Pageouts: 53429 
+
+System-wide memory free percentage: 23%

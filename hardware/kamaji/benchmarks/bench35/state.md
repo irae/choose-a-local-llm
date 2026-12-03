@@ -14,6 +14,7 @@ Planned 2026-12-02; work is on `/Users/irae/code/choose-a-local-llm-run35`, bran
 - `EVALPLUS_PYTHON = /Users/irae/.local/pipx/venvs/evalplus/bin/python` (`evalplus.codegen` shebang).
 - `UQ4_C = 98304` (largest tested f16 server context with no additional swap growth; coordinator decision).
 - `UQ4_WINDOW = 90112` (95% of 98304 rounded down to a 4096-token boundary; coordinator's >=46K-window selection).
+- `OMLX_WINDOW = 61440` (coordinator selection: 64512 no-draft cell reached 29.90 tok/s, above the 8 tok/s floor, with no additional swap growth).
 
 Setup verified the model at 17,629,760,736 bytes with SHA-256 `e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3`. The 8K load and benchy setup test passed. `machine-setup` was committed as `af9eb73f` and pushed to `origin/run35`.
 
@@ -36,23 +37,33 @@ Cell evidence and memory/process logs are under `results/uq4-depth-4096*`, `resu
 
 ## Updated order
 
-Coordinator decision, 2026-12-03: after closing `uq4-depth`, move the two speed blocks to the top, then continue with the existing agent rows:
+Coordinator decision, 2026-12-03: oMLX is the Mac engine based on the 4096 decode comparison (40.9 vs 7.3 tok/s llama.cpp). `omlx-speed` is complete: 4096, 32768, and 64512 no-draft cells passed; 64512 at the 65536 cap reached 29.90 tok/s with no additional swap growth. Selected `OMLX_WINDOW = 61440`. After the speed-block push, proceed directly to agent rows:
 
-1. `omlx-speed`
-2. `ollama-speed`
-3. `uq4-tool-smoke`
-4. `uq4-guided`
-5. `uq4-blind`
-6. `uq4-quality-high`
-7. `retry-sweep`
+1. `omlx-tool-smoke`
+2. `omlx-guided`
+3. `omlx-blind`
 
-### omlx-speed — queued next
+Skip the DSpark/MTP draft arm and `ollama-speed` for now; revisit after the blind row only if time allows. `uq4-quality-high` and `retry-sweep` remain lower priority.
 
-Use official oMLX v0.8.4 or newer (GitHub latest checked: v0.8.4). README macOS Homebrew method: `brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx` (without `--with-custom-kernel`; README says that option requires full Xcode and it is not needed for this model). Not yet installed. After stopping llama-server, serve on port 8080. Fetch `mlx-community/Inkling-2-Mini-oQ4e-mtp` via oMLX's Hugging Face Admin API/downloader if possible (README documents `POST /admin/api/hf/download`); otherwise ask the coordinator. Use BF16 activations because the M1 FP16 path returns `!!!!` (oMLX issue #5493). Run no-draft and DSpark/MTP-draft variants at depths 4096 and 32768, same benchy/tokenizer method. Record version, install command, BF16 setting, speed, memory and swap. Do not stop any running row to start this block.
+### omlx-speed — complete; commit/push pending
 
-### ollama-speed — queued after oMLX
+Installed official oMLX v0.8.4 (GitHub latest stable release checked: v0.8.4) from `oMLX-0.8.4-macos26-27.dmg`, appropriate for macOS 27.2.1. README macOS app method executed in the user Applications folder: `curl -fL https://github.com/jundot/omlx/releases/download/v0.8.4/oMLX-0.8.4-macos26-27.dmg -o ~/Downloads/run35-oMLX-0.8.4-macos26-27.dmg`; mounted read-only and copied `oMLX.app` to `~/Applications/oMLX.app` with `ditto`. DMG SHA-256 `445c3d42b1ac5dbdd1d8f1eadca0ad4e35dded846026b3ca3d8537dd7ce08a0b`; app signature verifies. Version and command logs: `results/omlx-official-release-install*.log`.
 
-GitHub latest checked: v0.40.19; no Ollama install has started. Install the newest official release, at least v0.40.19; test the default `inkling-2-mini` tag with high thinking, vendor sampling, and no draft. Read depths 4096 and 32768 with the same llama-benchy command against Ollama's OpenAI endpoint, plus one `is_prime` answer check. Record a crash or M1 kernel error as the result and move on. Stop Ollama afterward. Neither speed block gets EvalPlus or Mendel.
+The README's Homebrew tap unexpectedly offered pre-release formula `0.8.5rc1`, not the latest official release. I removed only that formula; Homebrew auto-removed the build dependencies it had just installed. The install also upgraded several existing Homebrew libraries, which I left in place; see `results/omlx-install.log`. Nothing else was removed.
+
+Serving headlessly on port 8080 via the app CLI, `--max-concurrent-requests 1`, server PID in `results/omlx-server.pid`; API key is local-only at `~/.omlx/run35-api-key` and is not committed. oMLX Admin API downloaded `mlx-community/Inkling-2-Mini-oQ4e-mtp`, revision `3eea042751cd296b7266628a8342c1749242e1fe`, 16,873,811,514 bytes; task `463493b2-5d14-4c4e-9a7c-d4b9ce650ab0` completed. Model ID `Inkling-2-Mini-oQ4e-mtp`, path `~/.omlx/models/mlx-community/Inkling-2-Mini-oQ4e-mtp`.
+
+The first no-draft 4096 warmup was rejected by the default balanced memory guard (~90 MB above its prefill limit). Set the live oMLX `memory_guard_tier` to `aggressive` through its Admin API; `iogpu.wired_limit_mb` remains 25000 and swap remains at 93.81 MB. The first successful 4096 attempt without `--no-cache` is excluded because prompt reuse made pp512 invalid. Valid no-draft 4096 row: `activation_fp16_enabled=false` (BF16), `mtp_enabled=false`, context cap 65536, high thinking, temp 1/top-p 1/top-k 0/min-p 0, two runs with `llama-benchy 0.4.0 --no-cache`; tg128 `40.87 ± 0.13 tok/s`, peak 41.00; e2e TTFT 12,492.97 ± 186.44 ms for 4608 input tokens (~369 effective tok/s). oMLX pp512 estimate is invalid because its streaming API sends response headers before first token. Warmup/coherence passed and swap did not grow. No-draft 32768 completed two no-cache runs: tg128 `33.26 ± 0.11 tok/s` (peak 34.00); e2e TTFT `97,682.51 ± 1,240.36 ms` for 33,280 input tokens (~341 effective tok/s). The pp512 estimate is invalid for oMLX streaming. Warmup/coherence passed; swap stayed 93.81 MB. See `results/omlx-no-draft-32768*`.
+
+Valid no-draft depth 64512 result: one `--no-cache` run at context cap 65536, high thinking and vendor sampling, `tg128=29.90 tok/s` (peak 30.00), e2e TTFT 192,769.98 ms for 65,024 input tokens (~337 effective tok/s). The pp512 estimate is invalid for oMLX streaming. The pre-cell swap baseline was 3048.56 MB; post-cell use fell to 1205.75 MB, so no swap growth. Warmup and coherence passed. Coordinator gate passed; selected `OMLX_WINDOW = 61440`. Evidence is in `results/omlx-no-draft-64512*` and `results.md`. Before the pause, oMLX server PID 429 is active on port 8080, corpus HTTP PID 71296 on port 8089, and heartbeat is enabled; stop them and record the resume line after the speed-block push.
+
+Heartbeat 2026-12-03 08:37 -03: `omlx-no-draft-32768` PID 2752 is alive. Real output growth: first 33280-token prompt completed 128 tokens in 102.13 s (32.5 tok/s); second request started at 08:36:53 and server log shows prefill reached 6048 tokens by 08:37:09. Progress JSONL and oMLX log timestamps advanced; result markdown is not written yet. Swap remains 93.81 MB; memory log reports 22.4 GB wired pages. Job left running; no limit changes.
+
+Heartbeat 2026-12-03 11:19 -03: `omlx-no-draft-64512` PID 25207 completed: progress JSONL records request_end (128 generated tokens, 65024 prompt tokens) and `bench_complete`; result is 29.90 tok/s, e2e TTFT 192769.98 ms (`results/omlx-no-draft-64512.md`). Compared with the recorded pre-run swap baseline of 3048.56 MB, swap did not grow (end status reports 1317.75 MB; memory log start/end 1205.75 MB). It meets the >=8 tok/s condition; set `OMLX_WINDOW = 61440` and proceed to close/push `omlx-speed` per runbook. No new job started.
+
+### Deferred — after `omlx-blind` only if time allows
+
+The coordinator deferred the DSpark/MTP draft arm and `ollama-speed`. No Ollama install has started. Do not resume either before the blind row and a new coordinator decision.
 
 ## machine-setup notes
 
@@ -60,6 +71,6 @@ Preflight records are in `results/machine-setup-preflight.log`, `results/machine
 
 ## Deviations / wake
 
-- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` is active; long jobs run under `nohup`.
+- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` was re-enabled after coordinator `resume`; long jobs run under `nohup`.
 - `iogpu.wired_limit_mb` read 0 at setup start, then 25000 after the model test; I did not set it.
 - The Little Snitch and reboot preflight items remain recorded as above; no firewall change or reboot was made.

@@ -1,0 +1,11 @@
+  PID ELAPSED STAT
+  PID ELAPSED STAT
+  429   27:22 S   
+  PID  ELAPSED STAT
+71296 09:45:13 S   
+COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+python3.1 429 irae    4u  IPv4 0x813a6fed3194bb25      0t0  TCP 127.0.0.1:8080 (LISTEN)
+COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+Python  71296 irae    3u  IPv4 0xcceac5fbc62955bb      0t0  TCP 127.0.0.1:8089 (LISTEN)
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000

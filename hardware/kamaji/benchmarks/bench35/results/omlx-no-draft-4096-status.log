@@ -1,0 +1,15 @@
+  PID ELAPSED STAT COMMAND
+log bytes=1168 modified=08:25:07
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    96356.
+Pages active:                                 260329.
+Pages inactive:                               230364.
+Pages speculative:                             29789.
+Pages throttled:                                   0.
+Pages wired down:                            1192473.
+Pages purgeable:                                3567.
+"Translation faults":                    17490914466.
+Pages copy-on-write:                      1401228698.
+Pages zero filled:                        6190492988.
+Pages reactivated:                          45930136.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)

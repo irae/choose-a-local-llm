@@ -1,0 +1,17 @@
+2026-12-03T07:48:29-0300
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   845Gi    57Gi    94%    5.5M  599M    1%   /System/Volumes/Data
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   203829.
+Pages active:                                 231325.
+Pages inactive:                              1187776.
+Pages speculative:                             10712.
+Pages throttled:                                   0.
+Pages wired down:                             172025.
+Pages purgeable:                                8649.
+"Translation faults":                    17470616570.
+Pages copy-on-write:                      1400370918.
+Pages zero filled:                        6180292399.
+Pages reactivated:                          45612355.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+iogpu.wired_limit_mb: 25000

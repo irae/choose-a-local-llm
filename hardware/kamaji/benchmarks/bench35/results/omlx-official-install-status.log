@@ -1,0 +1,5 @@
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   847Gi    55Gi    94%    5.6M  576M    1%   /System/Volumes/Data
+-rw-r--r--@ 1 irae  staff   374M Dec  3 07:56 /Users/irae/Downloads/run35-oMLX-0.8.4-macos26-27.dmg
+drwxr-xr-x  4 irae  staff  128 Nov 26 10:19 /Users/irae/Downloads/run35-oMLX-mount

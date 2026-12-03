@@ -1,0 +1,56 @@
+{"schema":"llama-benchy-progress.v1","type":"header","ts":1796297305.371409,"llama_benchy_version":"0.4.0"}
+{"schema":"llama-benchy-progress.v1","type":"latency_measured","ts":1796297307.789574,"latency_s":0.008562430661792556,"mode":"api"}
+{"schema":"llama-benchy-progress.v1","type":"request_start","ts":1796297324.641191,"request_id":0,"model":"Inkling-2-Mini-oQ4e-mtp","base_url":"http://127.0.0.1:8080/v1","prompt_size":512,"response_size":128,"context_size":4096,"concurrency":1,"run_index":1,"target_label":""}
+{"schema":"llama-benchy-progress.v1","type":"request_first_response","ts":1796297324.65511,"request_id":0,"ttfr_s":0.013587750028818846}
+{"schema":"llama-benchy-progress.v1","type":"request_first_token","ts":1796297337.1203148,"request_id":0,"ttft_s":12.478792333044112}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.120399,"request_id":0,"count":1,"snippet":"The","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.246619,"request_id":0,"count":1,"snippet":" user has pasted a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.393569,"request_id":0,"count":1,"snippet":" bunch of code from the men","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.5403671,"request_id":0,"count":1,"snippet":"del-pipeline project \u2014 cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.6871722,"request_id":0,"count":1,"snippet":"/entry.js, cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.8344698,"request_id":0,"count":1,"snippet":"/index.js \u2014 and","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297337.9815779,"request_id":0,"count":1,"snippet":" the last part is cut off","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.129318,"request_id":0,"count":1,"snippet":" mid-line in `_","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.2766569,"request_id":0,"count":1,"snippet":"handleDependency`. There","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.423177,"request_id":0,"count":1,"snippet":"'s no explicit question or","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.570166,"request_id":0,"count":1,"snippet":" instruction.\n\nLet me think","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.717461,"request_id":0,"count":1,"snippet":" about what's happening.","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297338.864985,"request_id":0,"count":1,"snippet":" The code is clearly from","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.012497,"request_id":0,"count":1,"snippet":" the `mendel` repository","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.163577,"request_id":0,"count":1,"snippet":" (a React Native-ish","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.3063822,"request_id":0,"count":1,"snippet":" bundler? Actually men","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.453546,"request_id":0,"count":1,"snippet":"del is a module resolution/","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.600661,"request_id":0,"count":1,"snippet":"dependency analysis tool for Nitro","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.747992,"request_id":0,"count":1,"snippet":" / visionmedia? Actually","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297339.894989,"request_id":0,"count":1,"snippet":" mendel is \"module resolution","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297340.043127,"request_id":0,"count":1,"snippet":"\" library used by React Native","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297340.192238,"request_id":0,"count":1,"snippet":" community CLI? Let me recall","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297340.231701,"request_id":0,"count":1,"snippet":":","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"request_end","ts":1796297340.233634,"request_id":0,"total_tokens":128,"prompt_tokens":4608,"decode_seconds":3.113334042020142,"error":""}
+{"schema":"llama-benchy-progress.v1","type":"request_start","ts":1796297340.256028,"request_id":1,"model":"Inkling-2-Mini-oQ4e-mtp","base_url":"http://127.0.0.1:8080/v1","prompt_size":512,"response_size":128,"context_size":4096,"concurrency":1,"run_index":2,"target_label":""}
+{"schema":"llama-benchy-progress.v1","type":"request_first_response","ts":1796297340.3088582,"request_id":1,"ttfr_s":0.0516809169203043}
+{"schema":"llama-benchy-progress.v1","type":"request_first_token","ts":1796297352.9461892,"request_id":1,"ttft_s":12.688997374847531}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297352.946305,"request_id":1,"count":1,"snippet":"The","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.072437,"request_id":1,"count":1,"snippet":" user has pasted a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.2192209,"request_id":1,"count":1,"snippet":" huge file dump and then said","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.365901,"request_id":1,"count":1,"snippet":": \"write a file for","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.512927,"request_id":1,"count":1,"snippet":" the node_modules package\"","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.659961,"request_id":1,"count":1,"snippet":".\n\nThis is cryptic","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.806954,"request_id":1,"count":1,"snippet":". Let me parse the context","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297353.9539452,"request_id":1,"count":1,"snippet":". The pasted content is","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.1008892,"request_id":1,"count":1,"snippet":" a concatenation of files","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.247345,"request_id":1,"count":1,"snippet":":\n\n- `legacy-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.3945699,"request_id":1,"count":1,"snippet":"packages/mendel-development","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.541447,"request_id":1,"count":1,"snippet":"/variation-matches.js","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.688944,"request_id":1,"count":1,"snippet":"` \u2014 a module with `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.835723,"request_id":1,"count":1,"snippet":"variationMatches` function.","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297354.982721,"request_id":1,"count":1,"snippet":"\n- The `index.","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.1297631,"request_id":1,"count":1,"snippet":"js` of `legacy-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.276586,"request_id":1,"count":1,"snippet":"packages/mendel-re","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.423935,"request_id":1,"count":1,"snippet":"quirify` (the re","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.571357,"request_id":1,"count":1,"snippet":"quirify function).\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.718478,"request_id":1,"count":1,"snippet":"- Various test files.","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297355.865495,"request_id":1,"count":1,"snippet":"\n- Then at the end","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796297356.029726,"request_id":1,"count":1,"snippet":", `packages/karma-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"request_end","ts":1796297356.0312939,"request_id":1,"total_tokens":128,"prompt_tokens":4608,"decode_seconds":3.0851142921019346,"error":""}
+{"schema":"llama-benchy-progress.v1","type":"bench_complete","ts":1796297356.0480509,"status":"ok"}
