@@ -5,7 +5,7 @@ generated: true
 
 # Model Files
 
-Every tested model weight file (28 files across 9 models), generated automatically from structured benchmark data.
+Every tested model weight file (29 files across 9 models), generated automatically from structured benchmark data.
 
 ## [Arete-27B](/models/arete-27b)
 
@@ -51,6 +51,7 @@ Every tested model weight file (28 files across 9 models), generated automatical
 | [Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf](/files/inkling2-mini-ista-iq3s) | `IQ3_S` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q3kxl) | `UD-Q3_K_XL` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q4kxl) | `UD-Q4_K_XL` | unsloth | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
+| [(MLX folder)](/files/inkling2-mini-omlx-oq4e) | `oQ4e` | mlx-community | `omlx` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 
 ## [Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b)
 

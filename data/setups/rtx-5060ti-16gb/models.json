@@ -575,6 +575,37 @@
     },
     {
       "id": "inkling2-mini-ista-iq3s-high",
+      "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter, effort high",
+      "spec": {
+        "base": "Inkling-2-Mini",
+        "quant": "IQ3_S",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+        "server": "llama-server",
+        "drafter": "",
+        "kv": "f16",
+        "effort": "high"
+      },
+      "maxCtx": "96k",
+      "gatedBy": "mem",
+      "tokShallow": "66.48",
+      "tokDeep": "44.41",
+      "memory": "14.5 GiB",
+      "evalplus": "0.970/0.933/99%",
+      "mendel": "pending",
+      "hidden": false,
+      "added": "2026-12-03",
+      "command": "llama-server -m \"$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)\" \\\n  --alias inkling-2-mini-ista-iq3s --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 98304 \\\n  --jinja --port 8888",
+      "note": "Looped MoE at 96k, all on GPU: 66.5→44.4 tok/s. EvalPlus problems 0–90 at -c 98304, the rest at 32768.",
+      "pi": {
+        "provider": "llama",
+        "id": "inkling-2-mini-ista-iq3s",
+        "contextWindow": 94208
+      },
+      "evalplusWall": 96.8
+    },
+    {
+      "id": "inkling2-mini-ista-iq3s-q8-high",
       "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter, effort high",
       "spec": {
         "base": "Inkling-2-Mini",
@@ -588,18 +619,19 @@
       },
       "maxCtx": "128k",
       "gatedBy": "mem",
-      "tokShallow": "66.23",
+      "tokShallow": "67.84",
       "tokDeep": "44.95",
-      "memory": "14.4 GiB",
-      "evalplus": "pending",
+      "memory": "14.1 GiB",
+      "evalplus": "0.982/0.945/99%",
+      "evalplusWall": 89.7,
       "mendel": "pending",
       "hidden": false,
-      "added": "2026-12-02",
-      "command": "llama-server -m \"$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)\" \\\n  --alias inkling-2-mini-ista-iq3s --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
-      "note": "Pending run 34. Planning sweeps: 66→45 tok/s at 4K→128K, all on GPU.",
+      "added": "2026-12-03",
+      "command": "llama-server -m \"$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)\" \\\n  --alias inkling-2-mini-ista-iq3s-q8 --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
+      "note": "128k all on GPU: 67.8→45.0 tok/s, about 1 GB VRAM free. EvalPlus ran at -c 32768. Agent rows running.",
       "pi": {
         "provider": "llama",
-        "id": "inkling-2-mini-ista-iq3s",
+        "id": "inkling-2-mini-ista-iq3s-q8",
         "contextWindow": 126976
       }
     },
@@ -620,18 +652,19 @@
       "gatedBy": "mem",
       "tokShallow": "58.40",
       "tokDeep": "47.40",
-      "memory": "15.0 GiB",
-      "evalplus": "pending",
+      "memory": "15.1 GiB",
+      "evalplus": "0.963/0.927/98%",
       "mendel": "pending",
       "hidden": false,
-      "added": "2026-12-02",
+      "added": "2026-12-03",
       "command": "llama-server -m \"$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file --revision 8078d149286eec7193795413b9e0643da6d11fa1)\" \\\n  --alias inkling-2-mini-ud-q3kxl --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 65536 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
-      "note": "Pending run 34. Planning sweeps: 58→47 tok/s at 4K→64K; 96K does not fit at q8_0.",
+      "note": "64k at q8_0 KV (96k does not fit): 58.4→47.4 tok/s. Four EvalPlus answers hit the output cap.",
       "pi": {
         "provider": "llama",
         "id": "inkling-2-mini-ud-q3kxl",
         "contextWindow": 61440
-      }
+      },
+      "evalplusWall": 105.9
     }
   ],
   "models": {
@@ -1089,6 +1122,48 @@
       "forced": "31/164",
       "wall": 222.1,
       "row": "s5-nano-bf16-think"
+    },
+    {
+      "slug": "inkling-2-mini",
+      "model": "Inkling-2-Mini (GGUF IQ3_S, ISTA-DASLab, f16 KV)",
+      "mode": "effort high",
+      "row": "inkling2-mini-ista-iq3s-high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.970",
+      "plus": "0.933",
+      "empty": "1/164",
+      "emptyCause": "1 budget",
+      "forced": "18/164",
+      "wall": 96.8
+    },
+    {
+      "slug": "inkling-2-mini",
+      "model": "Inkling-2-Mini (GGUF UD-Q3_K_XL, unsloth, q8_0 KV)",
+      "mode": "effort high",
+      "row": "inkling2-mini-ud-q3kxl-high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.963",
+      "plus": "0.927",
+      "empty": "4/164",
+      "emptyCause": "4 budget",
+      "forced": "12/164",
+      "wall": 105.9
+    },
+    {
+      "slug": "inkling-2-mini",
+      "model": "Inkling-2-Mini (GGUF IQ3_S, ISTA-DASLab, q8_0 KV, 32K)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.982",
+      "plus": "0.945",
+      "empty": "1/164",
+      "emptyCause": "1 budget",
+      "forced": "14/164",
+      "wall": 89.7,
+      "row": "inkling2-mini-ista-iq3s-q8-high"
     }
   ],
   "mendelWalls": {
@@ -1099,7 +1174,11 @@
     "qwen3.6-35b-a3b-q4kxl-high-guided-v3-issue-13": 27.2,
     "qwen3.8-27b-ista-xhigh-guided-v3-issue-13": 214.8,
     "gemma-4-12b-q4kxl-high-guided-v3-issue-13": 5.3,
-    "gemma-4-12b-nvfp4-high-guided-v3-issue-13": 5.5
+    "gemma-4-12b-nvfp4-high-guided-v3-issue-13": 5.5,
+    "inkling-2-mini-ista-iq3s-high-guided-v3-issue-13": 48.4,
+    "inkling-2-mini-ista-iq3s-high-issue-13": 44.5,
+    "inkling-2-mini-ud-q3kxl-high-guided-v3-issue-13": 212.9,
+    "inkling-2-mini-ud-q3kxl-high-issue-13": 56.2
   },
   "curves": [
     {
@@ -1451,6 +1530,65 @@
       "run": "bench33",
       "c": 204800,
       "cAt": 203776
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter",
+      "c": 98304,
+      "cAt": 97280,
+      "served": true,
+      "points": {
+        "4096": 66.48,
+        "32768": 57.72,
+        "65536": 50.11,
+        "97280": 44.41
+      },
+      "run": "bench34",
+      "method": "benchy"
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter",
+      "c": 131072,
+      "cAt": 130048,
+      "served": true,
+      "points": {
+        "4096": 67.84,
+        "32768": 62.27,
+        "65536": 55.48,
+        "130048": 44.95
+      },
+      "run": "bench34",
+      "method": "benchy"
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "UD-Q3_K_XL, q8_0 KV, no drafter",
+      "c": 65536,
+      "cAt": 64512,
+      "served": true,
+      "points": {
+        "4096": 58.4,
+        "32768": 52.86,
+        "64512": 47.4
+      },
+      "run": "bench34",
+      "method": "benchy"
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "UD-Q3_K_XL, q4_0 KV, no drafter",
+      "c": 131072,
+      "cAt": 130048,
+      "served": false,
+      "points": {
+        "4096": 51.59,
+        "32768": 38.32,
+        "65536": 29.36,
+        "130048": 20.52
+      },
+      "run": "bench34",
+      "method": "benchy"
     }
   ]
 }

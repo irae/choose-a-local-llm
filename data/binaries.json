@@ -471,5 +471,22 @@
     "setups": [
       "kamaji"
     ]
+  },
+  {
+    "id": "inkling2-mini-omlx-oq4e",
+    "model": "inkling-2-mini",
+    "title": "Inkling-2-Mini oQ4e (mlx-community, oMLX)",
+    "spec": {
+      "base": "Inkling-2-Mini",
+      "quant": "oQ4e",
+      "publisher": "mlx-community",
+      "server": "omlx"
+    },
+    "repo": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+    "file": "(MLX folder)",
+    "revision": "3eea042751cd296b7266628a8342c1749242e1fe",
+    "setups": [
+      "kamaji"
+    ]
   }
 ]

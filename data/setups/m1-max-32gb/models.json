@@ -915,22 +915,52 @@
         "kv": "f16",
         "effort": "high"
       },
-      "maxCtx": "pending",
-      "gatedBy": "mem",
-      "tokShallow": "pending",
-      "tokDeep": "pending",
+      "maxCtx": "96k",
+      "gatedBy": "speed",
+      "tokShallow": "7.31",
+      "tokDeep": "7.31",
       "memory": "pending",
-      "evalplus": "pending",
-      "mendel": "pending",
+      "evalplus": "not run",
+      "mendel": "not run",
       "hidden": false,
       "added": "2026-12-03",
-      "command": "llama-server -m \"$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --revision 8078d149286eec7193795413b9e0643da6d11fa1)\" \\\n  --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --jinja --port 8080",
-      "note": "Pending run 35.",
+      "command": "llama-server -m \"$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --revision 8078d149286eec7193795413b9e0643da6d11fa1)\" \\\n  --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 98304 \\\n  --jinja --port 8080",
+      "note": "Below the 8 tok/s floor: 7.1–7.5 tok/s at 4K for every -c (32k–96k) on llama.cpp b12909 Metal. 128k f16 swaps.",
       "pi": {
         "provider": "llama",
         "id": "inkling-2-mini-ud-q4kxl",
         "contextWindow": 126976
+      },
+      "abandoned": {
+        "marker": "💀",
+        "page": "/models/inkling-2-mini",
+        "reason": "llama.cpp Metal runs this looped model below the 8 tok/s floor on M1 Max; oMLX serves it instead."
       }
+    },
+    {
+      "id": "inkling2-mini-omlx-oq4e-high",
+      "config": "Inkling-2-Mini, MLX, oQ4e (oMLX), unquantized KV, no drafter, effort high",
+      "spec": {
+        "base": "Inkling-2-Mini",
+        "quant": "oQ4e",
+        "publisher": "mlx-community",
+        "repo": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+        "server": "omlx",
+        "drafter": "",
+        "kv": "f16",
+        "effort": "high"
+      },
+      "maxCtx": "64k",
+      "gatedBy": "mem",
+      "tokShallow": "40.87",
+      "tokDeep": "29.90",
+      "memory": "pending",
+      "evalplus": "not run",
+      "mendel": "pending",
+      "hidden": false,
+      "added": "2026-12-03",
+      "command": "# oMLX 0.8.4 app (official release), model mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea042\n# settings: activation_fp16_enabled=false (BF16; FP16 breaks on M1 Max), mtp_enabled=false,\n#   context 65536, memory_guard_tier=aggressive, max-concurrent-requests 1, port 8080\n# request: chat_template_kwargs reasoning_effort=high, temp 1.0, top-p 1.0, top-k 0, min-p 0",
+      "note": "5.5× llama.cpp on the same Mac: 40.9→29.9 tok/s at 4K→64K, no swap growth. Agent rows pending."
     }
   ],
   "models": {
@@ -1784,6 +1814,31 @@
       },
       "run": "bench26",
       "method": "creep"
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "UD-Q4_K_XL, f16 KV, no drafter (llama.cpp)",
+      "c": 98304,
+      "served": false,
+      "points": {
+        "4096": 7.31
+      },
+      "run": "bench35",
+      "method": "benchy"
+    },
+    {
+      "model": "inkling-2-mini",
+      "arm": "oQ4e (oMLX), unquantized KV, no drafter",
+      "c": 65536,
+      "cAt": 64512,
+      "served": true,
+      "points": {
+        "4096": 40.87,
+        "32768": 33.26,
+        "64512": 29.9
+      },
+      "run": "bench35",
+      "method": "benchy"
     }
   ]
 }

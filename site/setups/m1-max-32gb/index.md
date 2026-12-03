@@ -21,6 +21,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 - **Prefer `f16` KV over `q8_0`:** Metal dequantization of `q8_0` KV costs 2–4 µs/token vs 0.2–0.3 µs for `f16` (dropping Gemma-4-26B from `45.9` to `6.3 tok/s` at 32K). Use `q8_0` only when memory forces it (such as Qwen3.6 at `82k`).
 - **MTP helps MoEs, hurts dense 27B models:** On real code text, MTP loses at every depth on dense Qwen3.8 builds, so serve them without a drafter. MTP wins on Qwen3.6 (`mtp/3`) and Gemma-4-26B (`mtp/2`).
 - **Ternary packing flips on Metal:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (PrismML fork) `PTQ1_0` (`160k`, `17.9 → 9.1 tok/s`, **0.988 / 0.939** EvalPlus) beats `PQ2_0` (`41k` floor) at every depth — opposite of CUDA.
+- **Engine choice for looped models:** [Inkling 2 Mini](/models/inkling-2-mini) runs at `7.3 tok/s` on `llama.cpp` b12909 (below the floor) and `40.9 → 29.9 tok/s` on oMLX 0.8.4 (BF16 path).
 - **MLX trade-off:** `mlx_lm.server` lacks slots, ignores `--reasoning-budget`, and OOMs abruptly in the generation thread (always pass `--prompt-cache-size 2` and keep a 5% harness margin).
 
 ## Complete Configurations
@@ -63,7 +64,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 | <ModelSpec base="Gemma-4-12B" quant="Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-12b-it-GGUF" drafter="mtp/4" kv="q8_0" effort="off" page="/files/gemma12-unsloth-ud-q4kxl" model-page="/models/gemma-4-12b-it" top /> | 16k | <TokCell shallow="13.8" deep="6.5" cap="speed" stale /> | <ScoreCell value="0.976/0.939" sub="100% completion" /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h43 · Mendel —">0h43†</span> |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="q4_0+bias" effort="on" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" top /> | 2x48k | <TokCell shallow="14.9" deep="7.8" cap="speed" stale /> | <ScoreCell value="0.951/0.915" sub="100% completion" /> | <ScoreCell value="pending" /> | <span title="EvalPlus 9h11 · Mendel —">9h11†</span> |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="f16" effort="on" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" /> | **131k** | <TokCell shallow="15.0" deep="9.7" cap="mem" stale /> | <ScoreCell value="pending" /> | <ScoreCell value="12.5" note="13%" pill="mendel-guided" top /> | <span title="EvalPlus — · Mendel 3h15">3h15†</span> |
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" page="/files/inkling2-mini-unsloth-ud-q4kxl" model-page="/models/inkling-2-mini" /> | pending | <TokCell shallow="pending" deep="pending" cap="mem" /> | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+| <ModelSpec base="Inkling-2-Mini" quant="oQ4e" server="omlx" publisher="mlx-community" repo="mlx-community/Inkling-2-Mini-oQ4e-mtp" kv="f16" effort="high" page="/files/inkling2-mini-omlx-oq4e" model-page="/models/inkling-2-mini" /> | 64k | <TokCell shallow="40.87" deep="29.90" cap="mem" top-deep /> | <ScoreCell value="not run" /> | <ScoreCell value="pending" /> | — |
 
 † from an earlier serving config or method; re-run pending.
 <!-- gen:setup-partial:end -->
@@ -224,19 +225,6 @@ flash-attn = on
 ctx-size = 196608
 cache-type-k = f16
 cache-type-v = f16
-jinja = true
-reasoning-budget = 8192
-reasoning-budget-message = Thinking budget reached. Give the final answer now.
-
-[inkling-2-mini-ud-q4kxl]
-hf-repo = unsloth/Inkling-2-Mini-GGUF
-hf-file = Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file
-no-mmproj = true
-parallel = 1
-n-gpu-layers = 999
-fit = off
-flash-attn = on
-ctx-size = 131072
 jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.

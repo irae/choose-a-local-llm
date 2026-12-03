@@ -1,28 +1,28 @@
 {
   "generatedFrom": "data + benchmarks/mendel",
-  "localActiveHours": 325,
-  "displayHours": "325h+",
+  "localActiveHours": 335.9,
+  "displayHours": "335h+",
   "breakdown": {
-    "evalplusNetHours": 219.6,
-    "evalplusGrossHours": 235.8,
-    "evalplusRuns": 56,
-    "mendelLocalHours": 105.4,
-    "mendelLocalRuns": 54,
+    "evalplusNetHours": 224.4,
+    "evalplusGrossHours": 240.7,
+    "evalplusRuns": 59,
+    "mendelLocalHours": 111.5,
+    "mendelLocalRuns": 58,
     "mendelCloudHours": 17.5,
     "mendelCloudRuns": 25
   },
   "telemetry": {
-    "totalTokens": 438153354,
-    "outputTokens": 2928479,
-    "toolCalls": 9444,
-    "commits": 427
+    "totalTokens": 491327324,
+    "outputTokens": 3755451,
+    "toolCalls": 10812,
+    "commits": 495
   },
   "counts": {
     "machines": 2,
     "models": 9,
-    "binaries": 28,
-    "activeConfigs": 46,
-    "curves": 44,
+    "binaries": 29,
+    "activeConfigs": 47,
+    "curves": 50,
     "executedBenchRuns": 30
   },
   "byMachine": {
@@ -36,11 +36,11 @@
     },
     "rtx-5060ti-16gb": {
       "name": "RTX 5060 Ti 16 GB",
-      "evalplusNetHours": 80.4,
-      "evalplusRuns": 30,
-      "mendelHours": 18.3,
-      "mendelRuns": 13,
-      "totalHours": 98.7
+      "evalplusNetHours": 85.2,
+      "evalplusRuns": 33,
+      "mendelHours": 24.3,
+      "mendelRuns": 17,
+      "totalHours": 109.6
     }
   }
 }

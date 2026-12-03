@@ -1,26 +1,26 @@
 # Benchmarks & Compute Ledger
 
-Every headline number on this site is computed directly from structured JSON under `data/` and `benchmarks/mendel/`. The sidebar proof badge (`325h+ benchmarked`) is the exact non-overlapping lower bound computed from structured JSON at build time.
+Every headline number on this site is computed directly from structured JSON under `data/` and `benchmarks/mendel/`. The sidebar proof badge (`335h+ benchmarked`) is the exact non-overlapping lower bound computed from structured JSON at build time.
 
 ## Compute Ledger
 
 <!-- gen:compute-ledger:start -->
 | Category | M1 Max 32 GB | RTX 5060 Ti 16 GB | Total |
 |---|--:|--:|--:|
-| **EvalPlus — net active GPU time** (56 runs) | 139.2h (26) | 80.4h (30) | **219.6h** |
-| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *235.8h* |
-| **Mendel local — structured JSON** (54 runs) | 87.1h (41) | 18.3h (13) | **105.4h** |
-| **Verified JSON local subtotal (non-overlapping)** | **226.3h** | **98.7h** | **325.0h** |
+| **EvalPlus — net active GPU time** (59 runs) | 139.2h (26) | 85.2h (33) | **224.4h** |
+| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *240.7h* |
+| **Mendel local — structured JSON** (58 runs) | 87.1h (41) | 24.3h (17) | **111.5h** |
+| **Verified JSON local subtotal (non-overlapping)** | **226.3h** | **109.6h** | **335.9h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 54 JSON runs: **438.2M** total tokens (**2.93M** output), **9,444** tool calls, **427** commits. Dataset catalog: **9** models, **28** model files, **46** active configs, **44** decode curves, **30** executed benchmark runs.
+Local Mendel telemetry across 58 JSON runs: **491.3M** total tokens (**3.76M** output), **10,812** tool calls, **495** commits. Dataset catalog: **9** models, **29** model files, **47** active configs, **50** decode curves, **30** executed benchmark runs.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules
 
-- **Zero splice double-counting:** Nine fast-mode HumanEval+ runs carried over 119–154 unchanged problems from earlier budgeted runs (`16.2h` of carry-over wall). The ledger sums each run's incremental `ownWall` (`219.6h` net) instead of gross effective wall (`235.8h`).
-- **Additional documented compute (`+14.5h` → `339.5h` total):** Six local diagnostic Mendel runs (testing an `8192` thinking budget across 5 models on M1 Max) are documented in run logs outside `results*.json`, bringing documented active local compute to **339.5h**.
-- **Unaggregated compute excluded:** Depth curves, context-ceiling ladders, tool-calling smokes, calibrations, forced-answer re-runs (`3.2h`), and 5 exploratory research runs are not included in the `325h+` lower bound.
+- **Zero splice double-counting:** Nine fast-mode HumanEval+ runs carried over 119–154 unchanged problems from earlier budgeted runs (`16.2h` of carry-over wall). The ledger sums each run's incremental `ownWall` (`224.4h` net) instead of gross effective wall (`240.7h`).
+- **Additional documented compute (`+14.5h` → `350.4h` total):** Six local diagnostic Mendel runs (testing an `8192` thinking budget across 5 models on M1 Max) are documented in run logs outside `results*.json`, bringing documented active local compute to **350.4h**.
+- **Unaggregated compute excluded:** Depth curves, context-ceiling ladders, tool-calling smokes, calibrations, forced-answer re-runs (`3.2h`), and 5 exploratory research runs are not included in the `335h+` lower bound.
 
 ## Explore the Benchmarks
 
