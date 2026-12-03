@@ -90,6 +90,13 @@ values from `results/sweeps/README.md` before the run.
   - Files moved from the nested path into `results/uq3-quality-high/`.
   - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget.
 
+## Evidence note (coordinator, 2026-12-03)
+
+- Any `*-events.jsonl` over 50 MB is not committed. It stays on disk, and it is removed from the index with `git rm --cached`. It is copied with `tools/archive-evidence.sh` at close.
+- Pushed history is not rewritten. The coordinator handles that at merge.
+- Removed from the index so far: `uq3-guided/inkling-2-mini-ud-q3kxl-high-guided-events.jsonl` (84.6 MB). Its session log (`session.jsonl`) remains committed.
+- Rule applies to `uq3-blind` at its close.
+
 ## Spare blocks (owner order, 2026-12-03)
 
 Taken only when the Order list is done or blocked, one at a time, each as a systemd unit. The GPU never idles. Never stop a running agent row for them.
