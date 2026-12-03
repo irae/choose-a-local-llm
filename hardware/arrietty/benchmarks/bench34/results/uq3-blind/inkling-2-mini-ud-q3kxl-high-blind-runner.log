@@ -1,0 +1,5 @@
+[run-pi-rpc 2026-12-03T09:56:05.361Z] spawn pi --mode rpc --model inkling-2-mini-ud-q3kxl --no-extensions --no-skills --no-prompt-templates --thinking high
+[run-pi-rpc 2026-12-03T09:56:05.694Z] WARNING: server context unknown (no /props or /api/v0/models (mlx_lm.server?)); contextWindow 61440 is unverified
+[run-pi-rpc 2026-12-03T10:52:18.016Z] turn settled: done — model stopped, work complete
+[run-pi-rpc 2026-12-03T10:52:18.032Z] done: complete — tooling nudges 0, model nudges 0
+[run-pi-rpc 2026-12-03T10:52:18.038Z] pi exited code=0 signal=null

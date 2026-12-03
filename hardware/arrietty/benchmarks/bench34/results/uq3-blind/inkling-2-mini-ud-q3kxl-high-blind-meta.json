@@ -1,0 +1,146 @@
+{
+  "model": "inkling-2-mini-ud-q3kxl",
+  "thinking": "high",
+  "cwd": "~/code/mendel-bench-inkling-2-mini-ud-q3kxl-high",
+  "prompt_file": "~/code/mendel-benchmark/benchmark/prompt-blind.txt",
+  "policy": {
+    "max_tooling": 10,
+    "max_model": 3,
+    "stall_min": 10,
+    "wall_min": 300,
+    "wall_grace_min": 5,
+    "turn_min": 25,
+    "tooling_msg": "Continue from where you stopped.",
+    "model_msg": "You are not done. Check TASKS.md for unchecked items and `git status` for uncommitted work, then continue the workflow from where you stopped."
+  },
+  "start": "2026-12-03T09:56:05.360Z",
+  "end": "2026-12-03T10:52:18.016Z",
+  "end_reason": "complete",
+  "nudges": {
+    "tooling": [],
+    "model": []
+  },
+  "output_limit_hits": [],
+  "reissue_msgs": [],
+  "turn_timeout": null,
+  "wall_clock": null,
+  "output_limit_stop": null,
+  "repetition_loop": null,
+  "degenerate_output": null,
+  "respawns": 0,
+  "compactions": [
+    {
+      "at": "2026-12-03T10:02:21.878Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T10:08:20.309Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T10:19:48.900Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T10:28:07.438Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T10:37:01.333Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T10:46:37.827Z",
+      "reason": "threshold"
+    }
+  ],
+  "retries": [],
+  "warnings": [
+    "server context unknown (no /props or /api/v0/models (mlx_lm.server?)); contextWindow 61440 is unverified"
+  ],
+  "session_file": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ud-q3kxl-high-blind/sessions/--home-irae-code-mendel-bench-inkling-2-mini-ud-q3kxl-high--/2026-12-03T09-56-05-604Z_01a23b55-2564-7214-883e-14c362e062a0.jsonl",
+  "session_id": "01a23b55-2564-7214-883e-14c362e062a0",
+  "stats": {
+    "sessionFile": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ud-q3kxl-high-blind/sessions/--home-irae-code-mendel-bench-inkling-2-mini-ud-q3kxl-high--/2026-12-03T09-56-05-604Z_01a23b55-2564-7214-883e-14c362e062a0.jsonl",
+    "sessionId": "01a23b55-2564-7214-883e-14c362e062a0",
+    "userMessages": 1,
+    "assistantMessages": 260,
+    "toolCalls": 260,
+    "toolResults": 260,
+    "totalMessages": 522,
+    "tokens": {
+      "input": 343909,
+      "output": 138013,
+      "cacheRead": 7763220,
+      "cacheWrite": 0,
+      "total": 8245142
+    },
+    "cost": 0,
+    "contextUsage": {
+      "tokens": 28206,
+      "contextWindow": 61440,
+      "percent": 45.908203125
+    }
+  },
+  "baseline_dirty": [],
+  "model_info": {
+    "id": "inkling-2-mini-ud-q3kxl",
+    "name": "inkling-2-mini-ud-q3kxl (llama)",
+    "api": "openai-completions",
+    "provider": "llama",
+    "baseUrl": "http://127.0.0.1:8888/v1",
+    "reasoning": true,
+    "thinkingLevelMap": {
+      "off": "none",
+      "minimal": "minimal",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "xhigh",
+      "max": "max"
+    },
+    "input": [
+      "text"
+    ],
+    "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "contextWindow": 61440,
+    "maxTokens": 16384,
+    "compat": {
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "thinkingFormat": "chat-template",
+      "chatTemplateKwargs": {
+        "reasoning_effort": {
+          "$var": "thinking.effort"
+        }
+      }
+    }
+  },
+  "thinking_level": "high",
+  "pi_flags": [
+    "--no-extensions",
+    "--no-skills",
+    "--no-prompt-templates"
+  ],
+  "agent_dir": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ud-q3kxl-high-blind",
+  "context_files": [
+    "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ud-q3kxl-high-blind/AGENTS.md",
+    "~/code/mendel-bench-inkling-2-mini-ud-q3kxl-high/AGENTS.md",
+    "~/code/mendel-bench-inkling-2-mini-ud-q3kxl-high/CLAUDE.md"
+  ],
+  "server_context": {
+    "local": true,
+    "source": "no /props or /api/v0/models (mlx_lm.server?)"
+  },
+  "throughput": {
+    "output_tokens": 81356,
+    "wall_min": 56.2,
+    "output_tokens_per_min": 1447
+  },
+  "pi_version": "1.7.0"
+}
