@@ -90,6 +90,14 @@ values from `results/sweeps/README.md` before the run.
   - Files moved from the nested path into `results/uq3-quality-high/`.
   - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget.
 
+## Block log (continued)
+
+- `ista-quality-high` (EvalPlus fast mode, 164 of 164, pi `inkling-2-mini-ista-iq3s`, f16 KV). Context: problems 0 to 90 at `-c 98304`, the rest at `-c 32768` (see the context change below). Active 2026-12-03 10:56Z to 12:33Z (1 h 37 min, one stop and restart). `rc=0`.
+  - humaneval base 0.970, humaneval+ 0.933.
+  - Forced 18. Empty 1 (HumanEval/40, `finish_reason: length` at 16384, the output cap).
+  - Files: `results/ista-quality-high/`, logs `ista-quality-high.log` and `ista-quality-high-2.log`.
+  - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget, q8_0 -c 65536.
+
 ## Context change for EvalPlus (coordinator order, owner desktop VRAM, 2026-12-03)
 
 - `ista-quality-high` ran its first problems at `-c 98304` (f16 KV, the pin). 91 samples were on disk at the stop (HumanEval/0 to /90, no duplicates). Stopped at about 2026-12-03 12:00Z.
