@@ -1,0 +1,3 @@
+text_delta       lines=23     worst distinct-shape ratio=1.00 at line 0      ok
+thinking_delta   lines=754    worst distinct-shape ratio=0.60 at line 206    ok
+toolcall_delta   lines=989    worst distinct-shape ratio=0.55 at line 420    ok
