@@ -106,6 +106,10 @@ values from `results/sweeps/README.md` before the run.
 
 - `uq3-f16-smoke` (spare block b): BLOCKED, does not fit. uq3 with f16 KV loads only at `-c 24576` on this card, and then uses 15815 MiB (about 0.5 GB free). The fit rule needs 1024 MiB free at peak. Steps: `-c 49152` OOM (1536 MiB alloc), `-c 40960` OOM (240 MiB), `-c 32768` OOM (252 MiB compute buffer), `-c 24576` loads but fails the free-VRAM rule. Speed reads and the EvalPlus smoke are skipped. Logs: `logs/serve-uq3f16*.log`. Preset section `[inkling-2-mini-ud-q3kxl-f16-48k]` (its name is kept from the first try; its ctx is 24576 at the last attempt).
 
+- `ista-f16-dspark3` (spare block c): BLOCKED, does not load at the pinned context. ISTA f16 at `-c 98304` with the dspark drafter (`dspark-Inkling-2-Mini-Q8_0.gguf`, `-ngld 99`, `draft-dspark`, `--spec-draft-n-max 3`) fails with cudaMalloc out of memory (374 MiB buffer). The order gives no step-down for this block, so none was tried. Reads 4096, 32768 and 64512 need the pinned context. Log: `logs/serve-dspark3.log`. Preset section `[inkling-2-mini-ista-iq3s-dspark3]`. Needs a decision from the coordinator.
+- All run34 serve units are stopped. The GPU shows 1608 MiB used (desktop only).
+- `ista-f16-dspark3` at `-c 65536` (coordinator order): also OOM, 787.86 MiB allocation (log `logs/serve-dspark3-64k.log`). Per the coordinator's rule: recorded, skipped. No speed reads.
+
 ## Context change for EvalPlus (coordinator order, owner desktop VRAM, 2026-12-03)
 
 - `ista-quality-high` ran its first problems at `-c 98304` (f16 KV, the pin). 91 samples were on disk at the stop (HumanEval/0 to /90, no duplicates). Stopped at about 2026-12-03 12:00Z.
@@ -115,6 +119,42 @@ values from `results/sweeps/README.md` before the run.
 - EvalPlus resumed from the samples file (run-humaneval.sh, relative RESULTS_BASE). Its log is `ista-quality-high-2.log`.
 - Use `-c 32768` for every later EvalPlus or smoke block. Agent rows keep their pinned context.
 - Logging mistake: the restart wrote to `results/logs/serve.log` with `>`, and that overwrote the first serve log. That log held the resolved arguments of the 98K server. The 98K arguments were checked in the first serve (f16, flash-attn on, fit off, ngl 999), but that log is gone. Later serves write to a separate log per start.
+
+## Handover (close, 2026-12-03)
+
+Closed by the coordinator's order. Heartbeat disabled (`scheduled-task:7c394f9c-…`). All `run34-*` units stopped. Official router restored (`tools/llama-router.sh start`, preset `7f1b1fda762fca7a`, nothing loaded). Evidence archived with `tools/archive-evidence.sh results run34` to `~/.local/share/choose-a-local-llm/evidence/run34/` (14 files).
+
+### Rows (all unscored, the scoring agent does that)
+
+| block | result | commit |
+|---|---|---|
+| `ista-tool-smoke` | PASS, window 94208, f16 c98304 | 5d3b807d |
+| `ista-guided` | complete, 209 calls, peak 77307 | 17fb4246 |
+| `ista-blind` | complete, 260 calls, peak 79283 | adb87d6c |
+| `uq3-quality-high` | base 0.963, plus 0.927, forced 12, empty 4 (output cap), q8_0 c65536 | 967c475b |
+| `uq3-tool-smoke` | PASS, window 61440 | 3bb88904, c1d679c2 |
+| `uq3-guided` | complete, 639 calls, peak 57953 | f954b38b |
+| `uq3-blind` | complete, 260 calls, peak 45708 | cac251c1 |
+| `ista-quality-high` | base 0.970, plus 0.933, forced 18, empty 1 (output cap); context 98K for problems 0 to 90, 32K for the rest | 124613ae |
+| `ista-quality-high-otherkv` (spare a) | base 0.982, plus 0.945, forced 14, empty 1; q8_0 at 32K | 78f55927 |
+| `uq3-f16-smoke` (spare b) | BLOCKED: no f16 context fits with 1024 MiB free (24576 loads, 15.8 GB used) | 8508cd7f |
+| `ista-f16-dspark3` (spare c) | SKIPPED: OOM at 98304 and at 65536 with the drafter | 8508cd7f |
+| `retry-sweep` | nothing to retry; neither blocked block waited on a human | — |
+
+Daily driver reference (results.md): base/plus 0.976/0.933, guided 85, blind 91.
+
+### Deviations and mistakes, for the coordinator
+
+- `uq3-quality-high` wrote to a nested path because I passed an absolute `RESULTS_BASE`. Moved. Later runs used a relative one.
+- `serve.log` was overwritten at the 32K restart of the ISTA server. Its 98K resolved arguments were checked at the time, not kept.
+- The ISTA EvalPlus row mixes 98K and 32K (owner VRAM order).
+- The ISTA dspark run and the uq3 f16 run were blocked by VRAM, not by a model fault.
+- `uq3-guided` events log (84.6 MB) is off the index. Pushed history still has it.
+- The smoke fixtures under `*-tool-smoke/fixture/` contain git repos. The `ista` one was in history as a gitlink and is removed in `45ab0215`. The `uq3` one was removed in `c1d679c2`. Its `fixture/` directory is still untracked on disk.
+- `benchmarks/run-watch-mem.log` is a stray file in the worktree from the run watcher (relative `mem_log`). Not committed.
+- The `uq3-quality-high` watcher reported silence on the empty file at its nested path. Noise.
+- The ISTA dspark run needed the pinned context at 98304 and then 65536. Neither fit with the drafter. That is a real result, not a fault.
+- Stop-and-sync (owner decisions): the run branch `run34` has not merged to `master`, and the events file is not removed from history. Both are for the coordinator at merge.
 
 ## Evidence note (coordinator, 2026-12-03)
 
