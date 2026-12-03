@@ -1,0 +1,6 @@
+{
+  "model": "inkling-2-mini-ud-q3kxl",
+  "level": "high",
+  "task": "xtend",
+  "pi_version": "1.7.0"
+}

@@ -1,0 +1,7 @@
+Done and committed (`c1c3fe0`). Changes:
+
+- `lib/core/tree-hash-walker.js` — removed the `xtend` require; `done()` now returns `Object.assign({}, this._result, {error: this.error})`
+- `lib/config/index.js` — removed the `xtend` require; `loadConfig()` now returns `Object.assign({}, fileConfig, config)`
+- `package.json` — dropped the `dependencies` block entirely (xtend was the only entry)
+
+In both cases the fresh `{}` first argument preserves the non-mutating behavior (the sources are never modified). Verified no `xtend` references remain, and the working tree is clean.
