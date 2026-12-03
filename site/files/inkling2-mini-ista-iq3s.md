@@ -21,7 +21,7 @@ generated: true
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **96k** | <TokCell shallow="66.48" deep="44.41" cap="mem" top-shallow top-deep /> | **14.5 GiB** | <ScoreCell value="0.970/0.933" sub="99% completion" top /> | <ScoreCell value="92" pill="mendel-guided" top /> | <span title="EvalPlus 1h37 · Mendel 0h48"><b>2h25</b></span> |
-| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **128k** | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | **14.1 GiB** | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="79.5" pill="mendel-guided" top /> | <span title="EvalPlus 1h30 · Mendel 0h52"><b>2h21</b></span> |
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **128k** | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | **14.1 GiB** | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="89" pill="mendel-blind" top /> | <span title="EvalPlus 1h30 · Mendel 0h41"><b>2h11</b></span> |
 
 ## Serve presets
 
@@ -114,6 +114,7 @@ Blind test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 128k | **89** | 8/8/done | 41.1 | 13,054k | 111k | 1 | 238 | 18 |  |
 | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 96k | **86.5** | 8/8/done | 44.5 | 12,571k | 79k | 3 | 260 | 17 |  |
 
 Guided test:
