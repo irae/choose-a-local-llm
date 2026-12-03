@@ -132,6 +132,8 @@ const MENDEL_SLUGS = {
   'bonsai2-27b-ptq1-f16 (prism-ml PTQ1_0, xhigh, arrietty)': 'bonsai-2-27b',
   'bonsai2-27b-ptq1-f16-orca (prism-ml PTQ1_0, refusal-ablation LoRA 1.0, xhigh, arrietty)': 'bonsai-2-27b',
   'qwen3.8-27b-ista (ISTA-DASLab IQ3_S-mtp, xhigh, arrietty)': 'qwen3.8-27b',
+  'inkling-2-mini-ista-iq3s (ISTA-DASLab IQ3_S, f16 KV, high, arrietty)': 'inkling-2-mini',
+  'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': 'qwen3.8-27b',
 }
 
@@ -170,6 +172,8 @@ const MENDEL_SPECS = {
   'bonsai2-27b-pq2-f16 (prism-ml PQ2_0, xhigh, arrietty)': { base: 'Ternary-Bonsai-2-27B', quant: 'PQ2_0', publisher: 'prism-ml', repo: 'prism-ml/Ternary-Bonsai-2-27B-gguf', drafter: '', server: 'prism-llama', kv: 'f16' },
   'bonsai2-27b-pq2 (prism-ml PQ2_0, xhigh, arrietty)': { base: 'Ternary-Bonsai-2-27B', quant: 'PQ2_0', publisher: 'prism-ml', repo: 'prism-ml/Ternary-Bonsai-2-27B-gguf', drafter: '', server: 'prism-llama', kv: 'q8_0' },
   'qwen3.8-27b-ista (ISTA-DASLab IQ3_S-mtp, xhigh, arrietty)': { base: 'Qwen3.8-27B', quant: 'IQ3_S-mtp', publisher: 'ISTA-DASLab', repo: 'ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF', drafter: '' },
+  'inkling-2-mini-ista-iq3s (ISTA-DASLab IQ3_S, f16 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'IQ3_S', publisher: 'ISTA-DASLab', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', drafter: '', server: 'llama-server', kv: 'f16', effort: 'high' },
+  'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'UD-Q3_K_XL', publisher: 'unsloth', repo: 'unsloth/Inkling-2-Mini-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': { base: 'Qwen3.8-27B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen3.8-27B-GGUF', drafter: '' },
 }
 
@@ -901,7 +905,8 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     '|---|--:|--:|--:|--:|--:|--:|--:|',
   ]
   const same = (a, b) => ['base', 'quant', 'publisher', 'server'].every((k) => a?.[k] === b?.[k])
-  const rowOf = (r) => (r.row ? r.data.rows.find((x) => x.id === r.row) : r.data.rows.find((x) => same(x.spec, r.spec)))
+  const sameServe = (a, b) => same(a, b) && ['kv'].every((k) => !a?.[k] || !b?.[k] || a[k] === b[k])
+  const rowOf = (r) => (r.row ? r.data.rows.find((x) => x.id === r.row) : r.data.rows.find((x) => sameServe(x.spec, r.spec)))
   const hm = (min) => {
     if (min == null) return '—'
     const m = Math.round(min)
