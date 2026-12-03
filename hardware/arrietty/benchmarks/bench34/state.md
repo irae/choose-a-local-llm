@@ -78,6 +78,18 @@ values from `results/sweeps/README.md` before the run.
 - Disk: `/` 231G, 218G used, **12G available (95%)**. Owner decision needed before any model fetch or large cache write.
 - Facts: `results/machine-setup/facts.txt`, `sha256.txt`.
 
+## Block log
+
+- `ista-tool-smoke`: PASS, 2026-12-03 02:10Z, commit `5d3b807d`. Window 94208, f16 -c 98304 served.
+- `ista-guided`: complete, 2026-12-03 03:04Z, commit `17fb4246`. 209 tool calls, peak context 77307, 0 nudges, loop ok.
+- `ista-blind`: complete, 2026-12-03 04:00Z, commit `adb87d6c`. 260 tool calls, peak context 79283, 0 nudges, loop ok.
+- `uq3-quality-high` (EvalPlus fast mode, 164 of 164, q8_0 -c 65536, pi `inkling-2-mini-ud-q3kxl`), 2026-12-03 04:16Z to 05:57Z (1 h 46 min active):
+  - humaneval base 0.963, humaneval+ 0.927.
+  - Forced 12 (HumanEval 31, 32, 39, 47, 63, 76, 99, 116, 134, 137, 145, 160). Empty 4 (HumanEval 1, 77, 132, 154).
+  - The four empty samples each ended at the 16384 output cap (`finish_reason: length`), with the task ids above. Recorded as the run's output-limit cases, not rescued.
+  - Files moved from the nested path into `results/uq3-quality-high/`.
+  - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget.
+
 ## Spare blocks (owner order, 2026-12-03)
 
 Taken only when the Order list is done or blocked, one at a time, each as a systemd unit. The GPU never idles. Never stop a running agent row for them.
