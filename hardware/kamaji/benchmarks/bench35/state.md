@@ -17,7 +17,7 @@ Planned 2026-12-02; work is on `/Users/irae/code/choose-a-local-llm-run35`, bran
 
 Setup verified the model at 17,629,760,736 bytes with SHA-256 `e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3`. The 8K load and benchy setup test passed. `machine-setup` was committed as `af9eb73f` and pushed to `origin/run35`.
 
-## uq4-depth — complete, pending block commit/push
+## uq4-depth — complete, commit `afdec608` pushed to `origin/run35`
 
 Weights: `/Users/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file`; llama.cpp build 12909, f16 KV, one slot, thinking high, vendor sampling. All listed cells are pp512/tg128 at depth 4096 with two runs.
 
