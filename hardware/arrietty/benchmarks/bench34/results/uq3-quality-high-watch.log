@@ -1,0 +1,23 @@
+run-watch: log=/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/logs/serve.log output=/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl url=http://127.0.0.1:8888 silence=600s probe_timeout=300s poll=10s mem_log=benchmarks/run-watch-mem.log mem_interval=20s
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking
+silence 600s on /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/uq3-quality-high/finish.jsonl: probing one real completion
+  probe answered: server alive, the run is thinking

@@ -1,0 +1,8 @@
+mendel-smoke: model inkling-2-mini-ista-iq3s, thinking high, task xtend, cap 1500s
+mendel-smoke: everything lands in /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-q8-tool-smoke
+mendel-smoke: fixture ready (xtend, 2 files, 310 bytes under lib), one commit, clean tree
+/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-q8-tool-smoke/pi-agent: inkling-2-mini-ista-iq3s (site id inkling-2-mini-ista-iq3s) window=126976 keep=16384
+mendel-smoke: pi config pinned at /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-q8-tool-smoke/pi-agent
+mendel-smoke: pi exited 0 after 20s, session /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-q8-tool-smoke/session/2026-12-03T14-21-16-675Z_01a23c47-ee02-75bb-950e-ae37eca73f31.jsonl
+SMOKE-MENDEL model=inkling-2-mini-ista-iq3s level=high task=xtend window=126976 pi=1.7.0 calls=4 distinct=4 longest_run=1 loop=ok:1.00 compactions=0 splits=0 peak=5245 commits=1 clean=yes end=stop wall_s=20 verdict=pass
+rc=0

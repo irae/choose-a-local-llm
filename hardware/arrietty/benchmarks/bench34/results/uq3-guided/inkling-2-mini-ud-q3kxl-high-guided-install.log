@@ -1,0 +1,40 @@
+Scope: all 33 workspace projects
+✓ Lockfile passes supply-chain policies (verified 91d ago)
+Lockfile is up to date, resolution step is skipped
+Packages: +1500
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 1293, downloaded 0, added 1500, done
+node_modules/core-js postinstall$ node -e "try{require('./postinstall')}catch(e){}"
+node_modules/nx postinstall$ node -e "try{require('./dist/bin/post-install')}catch(e){}"
+node_modules/core-js postinstall: Thank you for using core-js ( https://github.com/zloirock/core-js ) for polyfilling JavaScript standard library!
+node_modules/core-js postinstall: The project needs your help! Please consider supporting core-js:
+node_modules/core-js postinstall: > https://opencollective.com/core-js 
+node_modules/core-js postinstall: > https://patreon.com/zloirock 
+node_modules/core-js postinstall: > https://boosty.to/zloirock 
+node_modules/core-js postinstall: > bitcoin: bc1qlea7544qtsmj2rayg0lthvza9fau63ux0fstcz 
+node_modules/core-js postinstall: I highly recommend reading this: https://github.com/zloirock/core-js/blob/master/docs/2023-02-14-so-whats-next.md 
+node_modules/core-js postinstall: Done
+node_modules/nx postinstall: Done
+
+devDependencies:
++ mendel-pipeline 4.3.0 <- packages/mendel-pipeline
+
+. postinstall$ bash scripts/link-example-bins.sh --warn && tap build
+. postinstall: [mendel] link-example-bins: linked package .bin -> monorepo root .bin
+. postinstall: [mendel] WARN: examples/full-example/node_modules/.bin -> ../../../node_modules/.bin
+. postinstall: [mendel]   Hoisted monorepo layout: CLI bins live at the repo root. This symlink
+. postinstall: [mendel]   makes `pnpm run` in full-example find nf/karma/mendel/nodemon.
+. postinstall: [mendel]   Risk: pnpm install may replace .bin with a real directory; prestart
+. postinstall: [mendel]   re-applies this link. Manual: pnpm run link:example-bins
+. postinstall: Done
+. prepare$ husky
+. prepare: Done
+examples/full-example postinstall$ bash ../../scripts/link-example-bins.sh --warn
+examples/full-example postinstall: [mendel] WARN: examples/full-example/node_modules/.bin -> ../../../node_modules/.bin
+examples/full-example postinstall: [mendel]   Hoisted monorepo layout: CLI bins live at the repo root. This symlink
+examples/full-example postinstall: [mendel]   makes `pnpm run` in full-example find nf/karma/mendel/nodemon.
+examples/full-example postinstall: [mendel]   Risk: pnpm install may replace .bin with a real directory; prestart
+examples/full-example postinstall: [mendel]   re-applies this link. Manual: pnpm run link:example-bins
+examples/full-example postinstall: Done
+Done in 4s using pnpm v11.11.0

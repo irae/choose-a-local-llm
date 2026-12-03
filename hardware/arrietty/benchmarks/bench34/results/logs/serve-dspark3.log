@@ -1,0 +1,86 @@
+0.00.000.789 I srv  llama_server: initializing ...
+0.00.061.884 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.061.888 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.348.639 I srv    operator(): Available models (6):
+0.00.348.642 I srv    operator():   [     cache] ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF:MTP
+0.00.348.643 I srv    operator():   [    preset] inkling-2-mini-ista-iq3s
+0.00.348.643 I srv    operator():   [    preset] inkling-2-mini-ista-iq3s-dspark3
+0.00.348.643 I srv    operator():   [    preset] inkling-2-mini-ista-iq3s-q8-32k
+0.00.348.643 I srv    operator():   [    preset] inkling-2-mini-ud-q3kxl
+0.00.348.644 I srv    operator():   [    preset] inkling-2-mini-ud-q3kxl-f16-48k
+0.00.348.759 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.348.772 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.350.138 I srv  server_on_li: listening on http://127.0.0.1:8888
+0.09.984.332 I srv          join: request for name=inkling-2-mini-ista-iq3s-dspark3 queued at position 1
+0.09.984.337 I srv  ensure_model: waiting until model name=inkling-2-mini-ista-iq3s-dspark3 is fully loaded...
+0.09.984.342 I srv  ensure_model: slot available, loading queued model name=inkling-2-mini-ista-iq3s-dspark3
+0.09.984.394 I srv          load: spawning server instance with name=inkling-2-mini-ista-iq3s-dspark3 on port 50085
+0.09.984.426 I srv          load: spawning server instance with args:
+0.09.984.427 I srv          load:   /home/irae/.local/share/mise/installs/llama-cpp/12909/llama-server
+0.09.984.427 I srv          load:   --host
+0.09.984.427 I srv          load:   127.0.0.1
+0.09.984.428 I srv          load:   --jinja
+0.09.984.428 I srv          load:   --log-colors
+0.09.984.428 I srv          load:   off
+0.09.984.428 I srv          load:   --min-p
+0.09.984.429 I srv          load:   0.0
+0.09.984.429 I srv          load:   --no-mmproj-auto
+0.09.984.429 I srv          load:   --port
+0.09.984.429 I srv          load:   50085
+0.09.984.430 I srv          load:   --reasoning-budget
+0.09.984.430 I srv          load:   8192
+0.09.984.430 I srv          load:   --reasoning-budget-message
+0.09.984.430 I srv          load:   Thinking budget reached. Give the final answer now.
+0.09.984.431 I srv          load:   --model-draft
+0.09.984.431 I srv          load:   /home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/dspark-Inkling-2-Mini-Q8_0.gguf
+0.09.984.431 I srv          load:   --spec-draft-n-max
+0.09.984.431 I srv          load:   3
+0.09.984.431 I srv          load:   --n-gpu-layers-draft
+0.09.984.432 I srv          load:   99
+0.09.984.432 I srv          load:   --spec-type
+0.09.984.432 I srv          load:   draft-dspark
+0.09.984.432 I srv          load:   --temperature
+0.09.984.432 I srv          load:   1.0
+0.09.984.432 I srv          load:   --top-k
+0.09.984.433 I srv          load:   0
+0.09.984.433 I srv          load:   --top-p
+0.09.984.433 I srv          load:   1.0
+0.09.984.433 I srv          load:   --alias
+0.09.984.433 I srv          load:   inkling-2-mini-ista-iq3s-dspark3
+0.09.984.433 I srv          load:   --ctx-size
+0.09.984.434 I srv          load:   98304
+0.09.984.434 I srv          load:   --cache-ram
+0.09.984.434 I srv          load:   0
+0.09.984.434 I srv          load:   --cache-type-k
+0.09.984.434 I srv          load:   f16
+0.09.984.435 I srv          load:   --cache-type-v
+0.09.984.435 I srv          load:   f16
+0.09.984.435 I srv          load:   --flash-attn
+0.09.984.435 I srv          load:   on
+0.09.984.435 I srv          load:   --fit
+0.09.984.435 I srv          load:   off
+0.09.984.435 I srv          load:   --model
+0.09.984.436 I srv          load:   /home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+0.09.984.436 I srv          load:   --n-gpu-layers
+0.09.984.436 I srv          load:   999
+0.09.984.436 I srv          load:   --parallel
+0.09.984.436 I srv          load:   1
+[50085] 0.00.087.239 I srv  llama_server: initializing ...
+[50085] 0.00.087.295 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[50085] 0.00.088.678 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[50085] 0.00.090.195 I srv    load_model: loading model '/home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf'
+[50085] 0.00.407.039 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+[50085] 0.09.692.185 I cmn          init: llama threadpool init, n_threads = 6
+[50085] 0.10.259.137 I common_speculative_init_result: loading draft model '/home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/dspark-Inkling-2-Mini-Q8_0.gguf'
+[50085] 0.10.544.693 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+[50085] 0.10.830.299 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 374.02 MiB on device 0: cudaMalloc failed: out of memory
+[50085] 0.10.830.318 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 392186752
+[50085] 0.10.923.345 E llama_model_load: error loading model: unable to allocate CUDA0 buffer
+[50085] 0.10.923.351 E llama_model_load_from_file_impl: failed to load model
+[50085] 0.10.923.354 E common_speculative_init_result: failed to load draft model, '/home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/dspark-Inkling-2-Mini-Q8_0.gguf'
+[50085] 0.10.924.212 E srv    load_model: failed to load draft model, '/home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/dspark-Inkling-2-Mini-Q8_0.gguf'
+[50085] 0.10.924.236 I srv    operator(): operator(): cleaning up before exit...
+[50085] 0.10.924.575 E srv  server_run_i: exiting due to model loading error
+0.21.112.315 I srv           run: instance name=inkling-2-mini-ista-iq3s-dspark3 exited with status 1
+0.21.118.423 W srv    operator(): got exception: {"error":{"code":500,"message":"model name=inkling-2-mini-ista-iq3s-dspark3 failed to load","type":"server_error"}}
+0.29.092.605 I srv    operator(): operator(): cleaning up before exit...

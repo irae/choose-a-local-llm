@@ -1,0 +1,7 @@
+Done. Changes committed as `f8384d1`:
+
+- `lib/core/tree-hash-walker.js` — dropped the `xtend` require; `done()` returns `Object.assign({}, this._result, {error: this.error})` (fresh object, no mutation).
+- `lib/config/index.js` — `loadConfig` returns `Object.assign({}, fileConfig, config)`.
+- `package.json` — removed the `xtend` dependency (dependencies block dropped since empty).
+
+No other source files use `xtend`; committed only those three files.

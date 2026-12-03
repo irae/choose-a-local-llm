@@ -1,0 +1,7 @@
+Done. Changes in commit `b91399c`:
+
+- `lib/core/tree-hash-walker.js` — dropped `xtend` require; `done()` now uses `Object.assign({}, this._result, {error: this.error})`
+- `lib/config/index.js` — dropped `xtend` require; `loadConfig()` now uses `Object.assign({}, fileConfig, config)`
+- `package.json` — removed the `xtend` dependency
+
+Both call sites pass a fresh empty object as the first argument, so the no-mutation behaviour is preserved (source objects are never copied into). Syntax checked with `node --check`, and no `xtend` references remain outside `.git`. Committed locally; nothing pushed.
