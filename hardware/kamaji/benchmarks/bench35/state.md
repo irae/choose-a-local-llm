@@ -8,7 +8,7 @@ Planned 2026-12-02; work is on `/Users/irae/code/choose-a-local-llm-run35`, bran
 - `LLAMA = /Users/irae/.local/share/choose-a-local-llm/llama.cpp-b12909` (verified build 12909).
 - `TOKENIZER = /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer` (pinned tokenizer files).
 - `HOOK = unavailable` (T3 did not return a webhook URL).
-- `HEARTBEAT = scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` (20-minute interval).
+- `HEARTBEAT = scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` (20-minute interval; disabled at the pause).
 - `KIT = hardware/kamaji/benchmarks/bench35` (`AGENT.md`).
 - `BUDGET_MSG = Thinking budget reached. Give the final answer now.` (`AGENT.md`).
 - `EVALPLUS_PYTHON = /Users/irae/.local/pipx/venvs/evalplus/bin/python` (`evalplus.codegen` shebang).
@@ -33,7 +33,7 @@ Swap was 0.25 MB before the first 131072 trial and increased to 93.81 MB during 
 
 The selection is `-c 98304` f16, `window=90112`: it is the largest tested f16 context below the swap-growing 128K setting, has no additional swap growth on its comparison cell, and leaves more than the required 46K window. Decode is still only about 7.3 tok/s; engine selection for agent rows awaits the oMLX and Ollama speed lines.
 
-Cell evidence and memory/process logs are under `results/uq4-depth-4096*`, `results/uq4-depth-c*`, and the corresponding `server-uq4-depth-*` files. Benchy used `hardware/kamaji/research/run4/results/corpus-mendel-js.txt` (613339 bytes; SHA-256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`), served by the local HTTP server on port 8089. The corpus HTTP server is still running as PID 71296 for the next speed blocks. The llama-server has been stopped.
+Cell evidence and memory/process logs are under `results/uq4-depth-4096*`, `results/uq4-depth-c*`, and the corresponding `server-uq4-depth-*` files. Benchy used `hardware/kamaji/research/run4/results/corpus-mendel-js.txt` (613339 bytes; SHA-256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`), served by the local HTTP server on port 8089. Both the corpus HTTP server and the llama-server have been stopped.
 
 ## Updated order
 
@@ -45,7 +45,7 @@ Coordinator decision, 2026-12-03: oMLX is the Mac engine based on the 4096 decod
 
 Skip the DSpark/MTP draft arm and `ollama-speed` for now; revisit after the blind row only if time allows. `uq4-quality-high` and `retry-sweep` remain lower priority.
 
-### omlx-speed — complete; commit/push pending
+### omlx-speed — complete; commit `19353839` pushed to `origin/run35`
 
 Installed official oMLX v0.8.4 (GitHub latest stable release checked: v0.8.4) from `oMLX-0.8.4-macos26-27.dmg`, appropriate for macOS 27.2.1. README macOS app method executed in the user Applications folder: `curl -fL https://github.com/jundot/omlx/releases/download/v0.8.4/oMLX-0.8.4-macos26-27.dmg -o ~/Downloads/run35-oMLX-0.8.4-macos26-27.dmg`; mounted read-only and copied `oMLX.app` to `~/Applications/oMLX.app` with `ditto`. DMG SHA-256 `445c3d42b1ac5dbdd1d8f1eadca0ad4e35dded846026b3ca3d8537dd7ce08a0b`; app signature verifies. Version and command logs: `results/omlx-official-release-install*.log`.
 
@@ -55,7 +55,9 @@ Serving headlessly on port 8080 via the app CLI, `--max-concurrent-requests 1`, 
 
 The first no-draft 4096 warmup was rejected by the default balanced memory guard (~90 MB above its prefill limit). Set the live oMLX `memory_guard_tier` to `aggressive` through its Admin API; `iogpu.wired_limit_mb` remains 25000 and swap remains at 93.81 MB. The first successful 4096 attempt without `--no-cache` is excluded because prompt reuse made pp512 invalid. Valid no-draft 4096 row: `activation_fp16_enabled=false` (BF16), `mtp_enabled=false`, context cap 65536, high thinking, temp 1/top-p 1/top-k 0/min-p 0, two runs with `llama-benchy 0.4.0 --no-cache`; tg128 `40.87 ± 0.13 tok/s`, peak 41.00; e2e TTFT 12,492.97 ± 186.44 ms for 4608 input tokens (~369 effective tok/s). oMLX pp512 estimate is invalid because its streaming API sends response headers before first token. Warmup/coherence passed and swap did not grow. No-draft 32768 completed two no-cache runs: tg128 `33.26 ± 0.11 tok/s` (peak 34.00); e2e TTFT `97,682.51 ± 1,240.36 ms` for 33,280 input tokens (~341 effective tok/s). The pp512 estimate is invalid for oMLX streaming. Warmup/coherence passed; swap stayed 93.81 MB. See `results/omlx-no-draft-32768*`.
 
-Valid no-draft depth 64512 result: one `--no-cache` run at context cap 65536, high thinking and vendor sampling, `tg128=29.90 tok/s` (peak 30.00), e2e TTFT 192,769.98 ms for 65,024 input tokens (~337 effective tok/s). The pp512 estimate is invalid for oMLX streaming. The pre-cell swap baseline was 3048.56 MB; post-cell use fell to 1205.75 MB, so no swap growth. Warmup and coherence passed. Coordinator gate passed; selected `OMLX_WINDOW = 61440`. Evidence is in `results/omlx-no-draft-64512*` and `results.md`. Before the pause, oMLX server PID 429 is active on port 8080, corpus HTTP PID 71296 on port 8089, and heartbeat is enabled; stop them and record the resume line after the speed-block push.
+Valid no-draft depth 64512 result: one `--no-cache` run at context cap 65536, high thinking and vendor sampling, `tg128=29.90 tok/s` (peak 30.00), e2e TTFT 192,769.98 ms for 65,024 input tokens (~337 effective tok/s). The pp512 estimate is invalid for oMLX streaming. The pre-cell swap baseline was 3048.56 MB; post-cell use fell to 1205.75 MB, so no swap growth. Warmup and coherence passed. Coordinator gate passed; selected `OMLX_WINDOW = 61440`. Evidence is in `results/omlx-no-draft-64512*` and `results.md`.
+
+**PAUSED after the speed block.** Commit `19353839` (oMLX speed results) is pushed to `origin/run35`. oMLX PID 429 and corpus HTTP PID 71296 have stopped; ports 8080 and 8089 have no listeners. The 20-minute heartbeat is disabled. No benchmark is running. Wait for coordinator “resume” before starting any work. `next: omlx-tool-smoke, then omlx-guided, omlx-blind, same config` (`inkling-2-mini-omlx-oq4e`, window 61440, high thinking, BF16 activations, MTP off, context cap 65536, aggressive memory guard).
 
 Heartbeat 2026-12-03 08:37 -03: `omlx-no-draft-32768` PID 2752 is alive. Real output growth: first 33280-token prompt completed 128 tokens in 102.13 s (32.5 tok/s); second request started at 08:36:53 and server log shows prefill reached 6048 tokens by 08:37:09. Progress JSONL and oMLX log timestamps advanced; result markdown is not written yet. Swap remains 93.81 MB; memory log reports 22.4 GB wired pages. Job left running; no limit changes.
 
@@ -71,6 +73,6 @@ Preflight records are in `results/machine-setup-preflight.log`, `results/machine
 
 ## Deviations / wake
 
-- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` was re-enabled after coordinator `resume`; long jobs run under `nohup`.
+- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` was re-enabled after coordinator `resume` and disabled at this pause; long jobs run under `nohup`.
 - `iogpu.wired_limit_mb` read 0 at setup start, then 25000 after the model test; I did not set it.
 - The Little Snitch and reboot preflight items remain recorded as above; no firewall change or reboot was made.

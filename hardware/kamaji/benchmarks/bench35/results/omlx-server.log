@@ -491,3 +491,24 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 2026-12-03 11:25:36,318 - omlx.scheduler - INFO - Using boundary cache snapshot for 3e1fd425-c373-4cce-a792-67cae8e03f9a: storing 65023/65152 tokens (tail terminal, 31 intermediate snapshots)
 2026-12-03 11:25:36,320 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=82.2ms/24, prefix_cache_lookup=16.5ms/24, prefix_cache_reconstruct=124.2ms/10, store_cache_main_boundary=135.7ms/24, store_cache_main_collect=0.5ms/14, store_cache_main_dispatch=3.1ms/14, store_cache_worker_sync=2.0ms/13
 2026-12-03 11:25:36,323 - omlx.server - INFO - Chat completion: model=Inkling-2-Mini-oQ4e-mtp, 128 tokens in 196.93s (29.7 tok/s), prompt: 65024, finish_reason=length, max_tokens=128, request_max_tokens=128, stream_model_ttft=192.61s, stream_visible_ttft=192.68s
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-12-03 11:52:55,571 - omlx.process_memory_enforcer - INFO - Process memory enforcer stopped
+2026-12-03 11:52:55,571 - omlx.server - INFO - Process memory enforcer stopped
+2026-12-03 11:52:55,584 - omlx.admin.hf_downloader - INFO - HF Downloader shut down
+2026-12-03 11:52:55,585 - omlx.server - INFO - HF Downloader stopped
+2026-12-03 11:52:55,585 - omlx.admin.ms_downloader - INFO - MS Downloader shut down
+2026-12-03 11:52:55,585 - omlx.server - INFO - MS Downloader stopped
+2026-12-03 11:52:55,586 - omlx.engine_pool - INFO - Unloading model: Inkling-2-Mini-oQ4e-mtp (immediate abort)
+2026-12-03 11:52:55,586 - omlx.engine_core - INFO - Engine stopped
+2026-12-03 11:52:55,598 - omlx.scheduler - INFO - Scheduler shutdown initiated...
+2026-12-03 11:52:55,601 - omlx.cache.paged_ssd_cache - INFO - Shutting down PagedSSDCacheManager...
+2026-12-03 11:52:55,601 - omlx.scheduler - INFO - Scheduler shutdown completed
+2026-12-03 11:52:55,602 - omlx.cache.paged_cache - INFO - PagedCacheManager cleared (reset to 256 initial blocks)
+2026-12-03 11:52:55,761 - omlx.scheduler - INFO - Deep reset completed - all caches cleared
+2026-12-03 11:52:55,879 - omlx.engine.vlm - INFO - VLMBatchedEngine stopped
+2026-12-03 11:52:56,087 - omlx.engine_pool - INFO - Unloaded model: Inkling-2-Mini-oQ4e-mtp, freed=15.15GB (expected>=14.47GB), active_memory: 198.67KB (settled)
+2026-12-03 11:52:56,175 - omlx.engine_pool - INFO - Engine pool shutdown complete
+2026-12-03 11:52:56,175 - omlx.server - INFO - Engine pool shutdown
+INFO:     Application shutdown complete.
+INFO:     Finished server process [429]
