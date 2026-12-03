@@ -1,0 +1,1 @@
+{"model":"inkling-2-mini-ud-q3kxl","harness":"pi","bench":"guided","thinking":"high","plan_provider":"none","branch":"inkling-2-mini-ud-q3kxl-high-guided-v3-issue-13","base_commit":"86935f48","start":"2026-12-03T06:17:50Z","end":"2026-12-03T09:50:43Z","pinned_env":"agents-global v1.0","loop_flag":"ok","loop_ratio":"0.43","loop_kind":"tool call"}
