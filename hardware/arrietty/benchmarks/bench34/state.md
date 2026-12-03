@@ -166,10 +166,10 @@ Reason: ISTA q8_0 KV scored higher on EvalPlus (base 0.982, plus 0.945, `ista-qu
 - New blocks, in order: `ista-q8-tool-smoke` (SMOKE_MENDEL_CONTEXT_WINDOW=126976, same site id), `ista-q8-guided` and `ista-q8-blind` (window 126976).
 - Events logs over 50 MB stay out of the index from the start.
 
-## Notes on the ISTA q8 rows (coordinator, 2026-12-03)
+## GPU processes outside the run (ISTA q8 rows, 2026-12-03)
 
-- `ista-q8-guided`: the owner used the Linux desktop during this row, with GPU video playback (Brave, 574 MiB on the card). About 1035 MiB free at the check. The row's wall time may be inflated by that use. The row is not stopped.
-- `ista-q8-blind`: if the desktop is in use at its start, the GPU processes outside the run are recorded here. Check at its start with `nvidia-smi` and record the non-run processes.
+- `ista-q8-guided`: at the check during the row, a non-run process was on the GPU: Brave, 574 MiB. About 1035 MiB free.
+- `ista-q8-blind`: the GPU processes at its start are in `results/ista-q8-blind-gpu-start.txt`.
 
 ## Evidence note (coordinator, 2026-12-03)
 
