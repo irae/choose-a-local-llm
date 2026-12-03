@@ -1,0 +1,4 @@
+# GPU processes at ista-q8-blind start, 2026-12-03T15:21:12Z
+87071, /opt/1Password/1password
+2938969, /opt/1Password/1password
+3825776, /home/irae/.local/share/mise/installs/llama-cpp/12909/llama-server, 13578 MiB
