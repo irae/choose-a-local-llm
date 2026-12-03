@@ -6,6 +6,18 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench34, 2026-12-02 to 2026-12-03 ([report](bench34/report.md), [state](bench34/state.md), [results](bench34/results.md))
+
+- Runbook: [bench34/AGENT.md](bench34/AGENT.md). Inkling 2 Mini, a
+  looped MoE, on two 3-bit files, official llama.cpp 12909.
+- **ISTA IQ3_S is the pick for this file size:** about twice the daily
+  driver's decode (66.5 → 44.4 at 96K f16; 67.8 → 45.0 at 128K q8_0),
+  guided 92 (f16) and blind 89 (q8_0), EvalPlus up to 0.982/0.945.
+- **f16 against q8_0 KV is not settled:** each won one agent row on a
+  single trap; q8_0 fits 128K and compacts least.
+- **Keep the loop-core experts (layers 6–17) on the GPU;** offloading
+  any of them fails the load. DSpark does not pay on this card.
+
 ## bench28, 2026-09-20 to 2026-09-21 ([report](bench28/report.md), [state](bench28/state.md), [results](bench28/results.md))
 
 - Runbook: [bench28/AGENT.md](bench28/AGENT.md). Every scored thinking

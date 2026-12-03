@@ -166,6 +166,18 @@ Reason: ISTA q8_0 KV scored higher on EvalPlus (base 0.982, plus 0.945, `ista-qu
 - New blocks, in order: `ista-q8-tool-smoke` (SMOKE_MENDEL_CONTEXT_WINDOW=126976, same site id), `ista-q8-guided` and `ista-q8-blind` (window 126976).
 - Events logs over 50 MB stay out of the index from the start.
 
+## Handover, second close (2026-12-03)
+
+Reopened by the coordinator's order for the ISTA q8 blocks. Closed again the same way: heartbeat disabled (`scheduled-task:7c394f9c-…`), `run34-*` units stopped, official router restored (`tools/llama-router.sh start`, preset `7f1b1fda762fca7a`, nothing loaded), evidence archived with `tools/archive-evidence.sh results run34` (17 files). GPU shows 873 MiB used (desktop only).
+
+| block | result | commit |
+|---|---|---|
+| `ista-q8-tool-smoke` | PASS, window 126976, q8_0 c131072 | 2a5f33cc |
+| `ista-q8-guided` | complete, 214 calls, peak 110829, 2 compactions, loop ok (worst 0.50) | e800fc97 |
+| `ista-q8-blind` | complete, 238 calls, peak 110519, 1 compaction, loop ok (worst 0.45) | 5bd81399 |
+
+Run id: `inkling-2-mini-ista-iq3s-q8` (pi id of the q8 alias). Site id: `inkling-2-mini-ista-iq3s`, so the row is the f16 site row. Window 126976.
+
 ## GPU processes outside the run (ISTA q8 rows, 2026-12-03)
 
 - `ista-q8-guided`: at the check during the row, a non-run process was on the GPU: Brave, 574 MiB. About 1035 MiB free.
