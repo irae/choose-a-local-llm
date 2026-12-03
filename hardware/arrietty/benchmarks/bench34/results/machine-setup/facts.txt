@@ -1,0 +1,33 @@
+# machine-setup, 2026-12-03T01:36:12Z
+## gpu
+name, driver_version, memory.used [MiB], memory.total [MiB]
+NVIDIA GeForce RTX 5060 Ti, 615.78.08, 975 MiB, 16311 MiB
+pid, process_name, used_gpu_memory [MiB]
+87071, /opt/1Password/1password --type=gpu-process --ozone-platform=wayland --render-node-override=/dev/dri/renderD128 --crashpad-handler-pid=87038 --enable-crash-reporter=dbc7b844-ebd9-4c58-a2e6-a397c8e6383e?no_channel --user-data-dir=/home/irae/.config/1Password --gpu-preferences=UAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAYAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA --shared-files --field-trial-handle=3?i?13528412784643121294?16924264397884772757?262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding?LocalNetworkAccessChecks?ScreenAIOCREnabled?SpareRendererForSitePerProcess?TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=7?i?3677475638953797518?16373146610844643930?4 --trace-process-track-uuid=3190708988185955192, 24 MiB
+2938969, /opt/1Password/1password --type=gpu-process --ozone-platform=wayland --render-node-override=/dev/dri/renderD128 --crashpad-handler-pid=2938939 --enable-crash-reporter=dbc7b844-ebd9-4c58-a2e6-a397c8e6383e?no_channel --user-data-dir=/home/irae/.config/1Password --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --shared-files --field-trial-handle=3?i?401626880079843750?17805950564385872620?262144 --enable-features=GlobalShortcutsPortalPreferredTrigger?PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding?LocalNetworkAccessChecks?ScreenAIOCREnabled?SpareRendererForSitePerProcess?TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=7?i?2981975567440690983?13792750908749542665?4 --trace-process-track-uuid=3190708988185955192, 13 MiB
+## memory/swap/disk
+MemTotal:       32660236 kB
+MemAvailable:   25423912 kB
+SwapTotal:      32659452 kB
+SwapFree:       25642300 kB
+Filesystem        Size  Used Avail Use% Mounted on
+/dev/mapper/root  231G  218G   12G  95% /
+/dev/mapper/root  231G  218G   12G  95% /home
+## gh
+github.com
+  ✓ Logged in to github.com account irae (keyring)
+  - Active account: true
+  - Git operations protocol: ssh
+  - Token: gho_************************************
+## versions
+1.7.0
+12909
+global
+latest
+version: 1.1.0-dev (build 12909, commit 04586184c)
+built with GNU 13.3.0 for Linux x86_64
+/home/irae/.local/bin/llama-benchy
+llama-benchy 0.4.0
+## sha256
+lrwxrwxrwx 1 irae irae 76 Dec  2 20:00 /home/irae/.cache/huggingface/hub/models--ISTA-DASLab--Inkling-2-Mini-GSQ-RCO-GGUF/snapshots/f0da1097633dd7c2f5733e4077cff861be122245/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf -> ../../blobs/8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+lrwxrwxrwx 1 irae irae 79 Dec  2 20:04 /home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file -> ../../../blobs/e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639
