@@ -1,0 +1,16 @@
+ok   gpu-free       no llama-server and no mlx_lm
+ok   gpu-free       LM Studio app is not running
+ok   gpu-free       Docker is not running
+ok   apps           every app row of the machine file has a check here
+ok   login-items    state=done recorded=21 drifted=0
+ask  little-snitch  the probe said "dyld[70668]: Library not loaded: @rpath/libnode.147.dylib
+  Referenced from: <181D6759-AAAE-30E9-B600-C9AE34389B71> /private/var/folders/2_/byl1fjpj0_5fxh04b9wz52600000gn/T/tmp.ivmr0Y4N4X/preflight-probe
+  Reason: tried: '/private/var/folders/2_/byl1fjpj0_5fxh04b9wz52600000gn/T/tmp.ivmr0Y4N4X/libnode.147.dylib' (no such file), '/private/var/folders/2_/byl1fjpj0_5fxh04b9wz52600000gn/T/tmp.ivmr0Y4N4X/../lib/libnode.147.dylib' (no such file), '/private/var/folders/2_/byl1fjpj0_5fxh04b9wz52600000gn/T/tmp.ivmr0Y4N4X/libnode.147.dylib' (no such file), '/private/var/folders/2_/byl1fjpj0_5fxh04b9wz52600000gn/T/tmp.ivmr0Y4N4X/../lib/libnode.147.dylib' (no such file)" (exit 134). Little Snitch may not be in silently allow.
+ok   wired-limit    25000, a value the machine file accepts
+ok   memory         starting numbers: wired 2793 MB, free 17752 MB, swap used 0 MB
+ok   memory         free is below the 25600 MB threshold: balloon needed
+fix  reboot         a disabled item still runs: gui/501/com.samschott.maestral.maestral gui/501/com.backblaze.bzbmenu system/com.backblaze.bzserv
+ok   gh-auth        gh auth status passes
+warn claude-auth    the Claude login cannot be read. Tell the owner; the run goes on.
+ok   pi-version     1.7.0
+preflight_exit=1
