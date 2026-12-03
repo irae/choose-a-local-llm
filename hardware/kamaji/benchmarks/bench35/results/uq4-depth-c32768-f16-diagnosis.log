@@ -1,0 +1,48 @@
+  PID ELAPSED      TIME STAT  %CPU    RSS COMMAND
+72749   02:52  11:01.52 R    435.1 19288128 /Users/irae/.local/share/choose-a-local-llm/llama.cpp-b12909/llama-server -m /Users/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 -ngl 999 -fa on -c 32768 --cache-ram 0 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 --reasoning-budget 8192 --reasoning-budget-message Thinking budget reached. Give the final answer now. --chat-template-kwargs {"reasoning_effort":"high"} --port 8080
+72781   01:22   0:00.01 S      0.0   1200 bash -c timeout 540 llama-benchy --base-url http://127.0.0.1:8080/v1 --model inkling-2-mini-ud-q4kxl --tokenizer /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 128 --depth 4096 --runs 2 --post-run-cmd "sleep 5; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log" --format md --save-result hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16.md --emit-progress hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-progress.jsonl; rc=$?; printf "exit=%s\\n" "$rc" >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16.log; exit "$rc"
+72782   01:22   0:00.00 S      0.0    864 timeout 540 llama-benchy --base-url http://127.0.0.1:8080/v1 --model inkling-2-mini-ud-q4kxl --tokenizer /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 128 --depth 4096 --runs 2 --post-run-cmd sleep 5; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log --format md --save-result hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16.md --emit-progress hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-progress.jsonl
+72783   01:22   0:00.82 S      0.0 381328 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -E /Users/irae/.local/bin/llama-benchy --base-url http://127.0.0.1:8080/v1 --model inkling-2-mini-ud-q4kxl --tokenizer /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 128 --depth 4096 --runs 2 --post-run-cmd sleep 5; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-memory.log --format md --save-result hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16.md --emit-progress hardware/kamaji/benchmarks/bench35/results/uq4-depth-4096-c32768-f16-progress.jsonl
+0 bytes 23:15:12
+520 bytes 23:16:08
+8670 bytes 23:16:34
+1.31.203.742 I slot print_timing: id  0 | task 502 |       total time =     522.27 ms /    25 tokens
+1.31.203.742 I slot print_timing: id  0 | task 502 |    graphs reused =        495
+1.31.203.742 I slot print_timing: id  0 | task 502 |   graph reallocs =          6    /     0        (same size) / (changed size)
+1.31.203.756 I slot      release: id  0 | task 502 | stop processing: n_tokens = 36, truncated = 0
+1.31.206.067 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 36, t_last = 1433719893880
+1.31.206.087 I slot launch_slot_: id  0 | task 505 | processing task, is_child = 0
+1.31.671.567 I slot print_timing: id  0 | task 505 | prompt eval time =     465.47 ms /    40 tokens (   11.64 ms per token,    85.93 tokens per second)
+1.31.671.569 I slot print_timing: id  0 | task 505 |        eval time =       0.00 ms /     1 tokens (    0.00 ms per token,     0.00 tokens per second)
+1.31.671.570 I slot print_timing: id  0 | task 505 |       total time =     465.47 ms /    41 tokens
+1.31.671.570 I slot print_timing: id  0 | task 505 |    graphs reused =        495
+1.31.671.571 I slot print_timing: id  0 | task 505 |   graph reallocs =          8    /     0        (same size) / (changed size)
+1.31.671.592 I slot      release: id  0 | task 505 | stop processing: n_tokens = 40, truncated = 0
+1.31.673.394 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 40, t_last = 1433720361715
+1.31.673.413 I slot launch_slot_: id  0 | task 508 | processing task, is_child = 0
+1.36.632.375 I slot print_timing: id  0 | task 508 | prompt eval time =     520.00 ms /    28 tokens (   18.57 ms per token,    53.85 tokens per second)
+1.36.632.377 I slot print_timing: id  0 | task 508 |        eval time =    4438.95 ms /    50 tokens (   90.59 ms per token,    11.04 tokens per second)
+1.36.632.378 I slot print_timing: id  0 | task 508 |       total time =    4958.95 ms /    78 tokens
+1.36.632.378 I slot print_timing: id  0 | task 508 |    graphs reused =        543
+1.36.632.379 I slot print_timing: id  0 | task 508 |   graph reallocs =         10    /     0        (same size) / (changed size)
+1.36.632.401 I slot      release: id  0 | task 508 | stop processing: n_tokens = 77, truncated = 0
+1.36.675.561 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 77, t_last = 1433725322524
+1.36.675.585 I slot launch_slot_: id  0 | task 561 | processing task, is_child = 0
+1.47.212.739 I slot print_timing: id  0 | task 561 | prompt processing, n_tokens =   2048, progress = 0.44, t =  10.54 s / 194.36 tokens per second
+1.59.297.222 I slot print_timing: id  0 | task 561 | prompt processing, n_tokens =   4092, progress = 0.89, t =  22.62 s / 180.89 tokens per second
+1.59.402.000 I slot print_timing: id  0 | task 561 | prompt processing, n_tokens =   4093, progress = 0.89, t =  22.73 s / 180.10 tokens per second
+2.02.762.604 I slot print_timing: id  0 | task 561 | prompt processing, n_tokens =   4604, progress = 1.00, t =  26.09 s / 176.49 tokens per second
+2.17.156.485 I slot print_timing: id  0 | task 561 | n_gen =    100, tg =   7.02 t/s, tg_3s =   7.09 t/s
+2.20.290.085 I slot print_timing: id  0 | task 561 | n_gen =    122, tg =   7.02 t/s, tg_3s =   7.02 t/s
+2.21.102.026 I slot print_timing: id  0 | task 561 | prompt eval time =   26377.50 ms /  4608 tokens (    5.72 ms per token,   174.69 tokens per second)
+2.21.102.047 I slot print_timing: id  0 | task 561 |        eval time =   18048.93 ms /   128 tokens (  142.12 ms per token,     7.04 tokens per second)
+2.21.102.048 I slot print_timing: id  0 | task 561 |       total time =   44426.43 ms /  4736 tokens
+2.21.102.048 I slot print_timing: id  0 | task 561 |    graphs reused =        669
+2.21.102.049 I slot print_timing: id  0 | task 561 |   graph reallocs =         18    /     0        (same size) / (changed size)
+2.21.102.497 I slot      release: id  0 | task 561 | stop processing: n_tokens = 4735, truncated = 0
+2.26.168.055 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 4735, t_last = 1433769792621
+2.26.168.089 I slot launch_slot_: id  0 | task 694 | processing task, is_child = 0
+2.36.292.788 I slot print_timing: id  0 | task 694 | prompt processing, n_tokens =   2048, progress = 0.44, t =  10.12 s / 202.28 tokens per second
+2.48.083.539 I slot print_timing: id  0 | task 694 | prompt processing, n_tokens =   4092, progress = 0.89, t =  21.92 s / 186.72 tokens per second
+2.48.180.756 I slot print_timing: id  0 | task 694 | prompt processing, n_tokens =   4093, progress = 0.89, t =  22.01 s / 185.94 tokens per second
+2.51.480.332 I slot print_timing: id  0 | task 694 | prompt processing, n_tokens =   4604, progress = 1.00, t =  25.31 s / 181.89 tokens per second

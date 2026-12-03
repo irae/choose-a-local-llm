@@ -1,0 +1,8 @@
+sent SIGTERM to run35 llama-server pid 72749
+2026-12-02T23:20:37-0300 wired_pages=1308638 wired_mb=20447
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:20:38-0300 wired_pages=170223 wired_mb=2660
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+recovered_to_start
+71295 /bin/bash -c cd /Users/irae/code/choose-a-local-llm-run35 && cd hardware/kamaji/research/run4/results && nohup python3 -m http.server 8089 --bind 127.0.0.1 > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.log 2>&1 < /dev/null & pid=$!; printf '%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.pid; printf 'corpus_pid=%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http-start.log
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1

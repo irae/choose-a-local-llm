@@ -1,0 +1,48 @@
+## path
+/Users/irae/code/choose-a-local-llm-run35
+branch=run35
+## services
+882 /Applications/Backblaze.app/Contents/MacOS/bzserv
+3668 /Library/Backblaze.bzpkg/bzbmenu.app/Contents/MacOS/bzbmenu
+44047 /Library/Backblaze.bzpkg/bzfilelist
+## disk
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   845Gi    57Gi    94%    5.5M  593M    1%   /System/Volumes/Data
+## memory
+25000
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69322.
+Pages active:                                 536957.
+Pages inactive:                              1054467.
+Pages speculative:                                83.
+Pages throttled:                                   0.
+Pages wired down:                             179355.
+Pages purgeable:                                3448.
+"Translation faults":                    17368900595.
+Pages copy-on-write:                      1398886512.
+Pages zero filled:                        6124509674.
+Pages reactivated:                          41635617.
+Pages purged:                               23486566.
+File-backed pages:                           1193749.
+Anonymous pages:                              397758.
+Pages stored in compressor:                   561739.
+Pages occupied by compressor:                 200545.
+Decompressions:                             18202444.
+Compressions:                               28390687.
+Pageins:                                  1508516554.
+Pageouts:                                      51501.
+Swapins:                                           0.
+Swapouts:                                         16.
+vm.swapusage: total = 1024.00M  used = 0.25M  free = 1023.75M  (encrypted)
+## runtime
+version: 1.1.0-dev (build 12909, commit 04586184c)
+built with AppleClang 21.0.0.21000101 for Darwin arm64
+Available devices:
+  MTL0: Apple M1 Max (25000 MiB, 24999 MiB free)
+  BLAS: Accelerate (0 MiB, 0 MiB free)
+## model path
+/Users/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/blobs/e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3
+17629760736
+## evalplus
+/Users/irae/.local/bin/evalplus.codegen
+/Users/irae/.local/pipx/venvs/evalplus/bin/python

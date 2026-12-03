@@ -1,0 +1,263 @@
+{"schema":"llama-benchy-progress.v1","type":"header","ts":1796264113.411919,"llama_benchy_version":"0.4.0"}
+{"schema":"llama-benchy-progress.v1","type":"latency_measured","ts":1796264119.374837,"latency_s":0.0012623472139239311,"mode":"api"}
+{"schema":"llama-benchy-progress.v1","type":"request_start","ts":1796264168.8867662,"request_id":0,"model":"inkling-2-mini-ud-q4kxl","base_url":"http://127.0.0.1:8080/v1","prompt_size":512,"response_size":128,"context_size":4096,"concurrency":1,"run_index":1,"target_label":""}
+{"schema":"llama-benchy-progress.v1","type":"request_first_response","ts":1796264194.545675,"request_id":0,"ttfr_s":25.658147874986753}
+{"schema":"llama-benchy-progress.v1","type":"request_first_token","ts":1796264194.839626,"request_id":0,"ttft_s":25.95211145794019}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264194.8397171,"request_id":0,"count":1,"snippet":"Let","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264194.9813519,"request_id":0,"count":1,"snippet":" me","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.123392,"request_id":0,"count":1,"snippet":" analyze","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.230159,"request_id":0,"count":1,"snippet":" this","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.371559,"request_id":0,"count":1,"snippet":" conversation","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.48246,"request_id":0,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.624075,"request_id":0,"count":1,"snippet":" The","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.7661471,"request_id":0,"count":1,"snippet":" user","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264195.899592,"request_id":0,"count":1,"snippet":" has","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.0316968,"request_id":0,"count":1,"snippet":" past","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.172759,"request_id":0,"count":1,"snippet":"ed","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.318336,"request_id":0,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.457536,"request_id":0,"count":1,"snippet":" large","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.564836,"request_id":0,"count":1,"snippet":" amount","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.7075,"request_id":0,"count":1,"snippet":" of","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.8486369,"request_id":0,"count":1,"snippet":" code","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264196.9903271,"request_id":0,"count":1,"snippet":" from","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.095615,"request_id":0,"count":1,"snippet":" the","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.236476,"request_id":0,"count":1,"snippet":" `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.3783932,"request_id":0,"count":1,"snippet":"men","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.4868228,"request_id":0,"count":1,"snippet":"del","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.629332,"request_id":0,"count":1,"snippet":"`","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.7732108,"request_id":0,"count":1,"snippet":" project","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264197.881286,"request_id":0,"count":1,"snippet":" (","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.023169,"request_id":0,"count":1,"snippet":"a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.164876,"request_id":0,"count":1,"snippet":" bund","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.306603,"request_id":0,"count":1,"snippet":"ler","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.4145432,"request_id":0,"count":1,"snippet":")","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.558033,"request_id":0,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.701752,"request_id":0,"count":1,"snippet":" and","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264198.8701582,"request_id":0,"count":1,"snippet":" then","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.007075,"request_id":0,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.149057,"request_id":0,"count":1,"snippet":" test","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.2841659,"request_id":0,"count":1,"snippet":" file","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.427319,"request_id":0,"count":1,"snippet":" `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.568637,"request_id":0,"count":1,"snippet":"test","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.707382,"request_id":0,"count":1,"snippet":"/","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.813139,"request_id":0,"count":1,"snippet":"cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264199.95401,"request_id":0,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.095488,"request_id":0,"count":1,"snippet":"deliver","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.217319,"request_id":0,"count":1,"snippet":"able","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.34978,"request_id":0,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.4844,"request_id":0,"count":1,"snippet":"size","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.6222038,"request_id":0,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.764443,"request_id":0,"count":1,"snippet":"js","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264200.907121,"request_id":0,"count":1,"snippet":"`","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.049417,"request_id":0,"count":1,"snippet":" that","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.1915,"request_id":0,"count":1,"snippet":" appears","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.333216,"request_id":0,"count":1,"snippet":" to","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.4696162,"request_id":0,"count":1,"snippet":" be","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.6117141,"request_id":0,"count":1,"snippet":" cut","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.719983,"request_id":0,"count":1,"snippet":" off","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.8598511,"request_id":0,"count":1,"snippet":" mid","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264201.992908,"request_id":0,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.1330812,"request_id":0,"count":1,"snippet":"way","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.24032,"request_id":0,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.382317,"request_id":0,"count":1,"snippet":" Line","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.51958,"request_id":0,"count":1,"snippet":" by","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.663102,"request_id":0,"count":1,"snippet":" line","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.8136902,"request_id":0,"count":1,"snippet":":","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264202.971085,"request_id":0,"count":1,"snippet":"\n\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.114548,"request_id":0,"count":1,"snippet":"```","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.257044,"request_id":0,"count":1,"snippet":"js","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.398953,"request_id":0,"count":1,"snippet":"\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.5405319,"request_id":0,"count":1,"snippet":"const","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.673679,"request_id":0,"count":1,"snippet":" tap","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.780543,"request_id":0,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264203.9223528,"request_id":0,"count":1,"snippet":" require","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.0285819,"request_id":0,"count":1,"snippet":"(","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.1696482,"request_id":0,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.311421,"request_id":0,"count":1,"snippet":"tap","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.452941,"request_id":0,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.5980449,"request_id":0,"count":1,"snippet":")","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.737893,"request_id":0,"count":1,"snippet":";","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264204.879456,"request_id":0,"count":1,"snippet":"\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.019731,"request_id":0,"count":1,"snippet":"const","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.1308239,"request_id":0,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.272649,"request_id":0,"count":1,"snippet":"Mendel","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.414421,"request_id":0,"count":1,"snippet":"Cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.5292192,"request_id":0,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.6403232,"request_id":0,"count":1,"snippet":" require","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.782017,"request_id":0,"count":1,"snippet":"(","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264205.9234781,"request_id":0,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.030357,"request_id":0,"count":1,"snippet":"..","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.171233,"request_id":0,"count":1,"snippet":"/","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.310482,"request_id":0,"count":1,"snippet":"src","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.451703,"request_id":0,"count":1,"snippet":"/","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.59187,"request_id":0,"count":1,"snippet":"cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.7337868,"request_id":0,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.8754828,"request_id":0,"count":1,"snippet":")","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264206.986371,"request_id":0,"count":1,"snippet":";","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.127739,"request_id":0,"count":1,"snippet":"\n\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.269423,"request_id":0,"count":1,"snippet":"function","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.380939,"request_id":0,"count":1,"snippet":" make","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.522767,"request_id":0,"count":1,"snippet":"Cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.664721,"request_id":0,"count":1,"snippet":"(","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.805654,"request_id":0,"count":1,"snippet":"{","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264207.947496,"request_id":0,"count":1,"snippet":" environment","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.088345,"request_id":0,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.1992881,"request_id":0,"count":1,"snippet":" '","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.341197,"request_id":0,"count":1,"snippet":"development","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.483126,"request_id":0,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.622179,"request_id":0,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.732811,"request_id":0,"count":1,"snippet":" igno","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264208.874505,"request_id":0,"count":1,"snippet":"res","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.016154,"request_id":0,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.1250172,"request_id":0,"count":1,"snippet":" []","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.267283,"request_id":0,"count":1,"snippet":" }","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.4089448,"request_id":0,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.550636,"request_id":0,"count":1,"snippet":" {}","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.6902988,"request_id":0,"count":1,"snippet":")","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.831512,"request_id":0,"count":1,"snippet":" {","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264209.975401,"request_id":0,"count":1,"snippet":"\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.117362,"request_id":0,"count":1,"snippet":"   ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.258721,"request_id":0,"count":1,"snippet":" return","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.3962939,"request_id":0,"count":1,"snippet":" new","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.53932,"request_id":0,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.681494,"request_id":0,"count":1,"snippet":"Mendel","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.822966,"request_id":0,"count":1,"snippet":"Cache","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264210.927437,"request_id":0,"count":1,"snippet":"(","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.06736,"request_id":0,"count":1,"snippet":"{","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.2088351,"request_id":0,"count":1,"snippet":"\n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.350236,"request_id":0,"count":1,"snippet":"    ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.488225,"request_id":0,"count":1,"snippet":"   ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.629218,"request_id":0,"count":1,"snippet":" project","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264211.769238,"request_id":0,"count":1,"snippet":"Root","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"request_end","ts":1796264211.7695518,"request_id":0,"total_tokens":128,"prompt_tokens":4608,"decode_seconds":16.9299348751083,"error":""}
+{"schema":"llama-benchy-progress.v1","type":"request_start","ts":1796264216.817183,"request_id":1,"model":"inkling-2-mini-ud-q4kxl","base_url":"http://127.0.0.1:8080/v1","prompt_size":512,"response_size":128,"context_size":4096,"concurrency":1,"run_index":2,"target_label":""}
+{"schema":"llama-benchy-progress.v1","type":"request_first_response","ts":1796264242.550781,"request_id":1,"ttfr_s":25.73289224994369}
+{"schema":"llama-benchy-progress.v1","type":"request_first_token","ts":1796264242.867061,"request_id":1,"ttft_s":26.04919333406724}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264242.867136,"request_id":1,"count":1,"snippet":"The","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.0316632,"request_id":1,"count":1,"snippet":" user","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.2149189,"request_id":1,"count":1,"snippet":" has","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.400776,"request_id":1,"count":1,"snippet":" past","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.54686,"request_id":1,"count":1,"snippet":"ed","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.6985862,"request_id":1,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.839443,"request_id":1,"count":1,"snippet":" large","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264243.992726,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.142474,"request_id":1,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.297375,"request_id":1,"count":1,"snippet":"mangle","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.4496582,"request_id":1,"count":1,"snippet":"d","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.577569,"request_id":1,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.736462,"request_id":1,"count":1,"snippet":"looking","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264244.8869278,"request_id":1,"count":1,"snippet":" mon","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.020392,"request_id":1,"count":1,"snippet":"olith","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.1693408,"request_id":1,"count":1,"snippet":"ic","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.316253,"request_id":1,"count":1,"snippet":" file","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.470479,"request_id":1,"count":1,"snippet":":","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.6237152,"request_id":1,"count":1,"snippet":" looks","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.776628,"request_id":1,"count":1,"snippet":" like","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264245.9227588,"request_id":1,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.0680902,"request_id":1,"count":1,"snippet":" test","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.220913,"request_id":1,"count":1,"snippet":" file","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.3566852,"request_id":1,"count":1,"snippet":" for","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.505288,"request_id":1,"count":1,"snippet":" the","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.667835,"request_id":1,"count":1,"snippet":" `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264246.862747,"request_id":1,"count":1,"snippet":"karma","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.129073,"request_id":1,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.3292632,"request_id":1,"count":1,"snippet":"men","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.4818969,"request_id":1,"count":1,"snippet":"del","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.5936918,"request_id":1,"count":1,"snippet":"`","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.749558,"request_id":1,"count":1,"snippet":" package","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264247.900484,"request_id":1,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.048398,"request_id":1,"count":1,"snippet":" It","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.203181,"request_id":1,"count":1,"snippet":" seems","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.3554602,"request_id":1,"count":1,"snippet":" to","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.460927,"request_id":1,"count":1,"snippet":" be","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.611537,"request_id":1,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.7612002,"request_id":1,"count":1,"snippet":" corrup","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264248.873339,"request_id":1,"count":1,"snippet":"ted","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.032473,"request_id":1,"count":1,"snippet":"/","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.180633,"request_id":1,"count":1,"snippet":"duplicated","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.30497,"request_id":1,"count":1,"snippet":" file","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.460549,"request_id":1,"count":1,"snippet":" \u2014","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.6067488,"request_id":1,"count":1,"snippet":" it","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.760777,"request_id":1,"count":1,"snippet":" contains","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264249.928403,"request_id":1,"count":1,"snippet":" multiple","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.079009,"request_id":1,"count":1,"snippet":" test","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.220512,"request_id":1,"count":1,"snippet":" files","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.366622,"request_id":1,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.524011,"request_id":1,"count":1,"snippet":"concaten","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.679649,"request_id":1,"count":1,"snippet":"ated","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.795247,"request_id":1,"count":1,"snippet":" together","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264250.952037,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.1020522,"request_id":1,"count":1,"snippet":" with","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.256692,"request_id":1,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.414708,"request_id":1,"count":1,"snippet":"duplicated","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.57286,"request_id":1,"count":1,"snippet":" code","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.728259,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264251.894805,"request_id":1,"count":1,"snippet":" obviously","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.054977,"request_id":1,"count":1,"snippet":" broken","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.206791,"request_id":1,"count":1,"snippet":" (","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.332132,"request_id":1,"count":1,"snippet":"e","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.4970062,"request_id":1,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.6332312,"request_id":1,"count":1,"snippet":"g","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.7993548,"request_id":1,"count":1,"snippet":".","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264252.958098,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.096443,"request_id":1,"count":1,"snippet":" \"","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.250558,"request_id":1,"count":1,"snippet":"\\\\","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.4031491,"request_id":1,"count":1,"snippet":"u","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.566294,"request_id":1,"count":1,"snippet":"008","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.728975,"request_id":1,"count":1,"snippet":"5","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264253.877837,"request_id":1,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.029752,"request_id":1,"count":1,"snippet":"\"","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.176264,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.325844,"request_id":1,"count":1,"snippet":" \"","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.480376,"request_id":1,"count":1,"snippet":"\\","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.608444,"request_id":1,"count":1,"snippet":"u","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.7555342,"request_id":1,"count":1,"snippet":"008","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264254.909615,"request_id":1,"count":1,"snippet":"5","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.063968,"request_id":1,"count":1,"snippet":"\"","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.21814,"request_id":1,"count":1,"snippet":",","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.4051719,"request_id":1,"count":1,"snippet":" ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.5641642,"request_id":1,"count":1,"snippet":"duplicated","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.743117,"request_id":1,"count":1,"snippet":" `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264255.9036522,"request_id":1,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.054101,"request_id":1,"count":1,"snippet":"pre","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.213464,"request_id":1,"count":1,"snippet":"processor","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.364882,"request_id":1,"count":1,"snippet":" catch","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.513897,"request_id":1,"count":1,"snippet":"es","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.671228,"request_id":1,"count":1,"snippet":" throws","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.817981,"request_id":1,"count":1,"snippet":" after","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264256.975592,"request_id":1,"count":1,"snippet":" the","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.125131,"request_id":1,"count":1,"snippet":" readiness","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.274681,"request_id":1,"count":1,"snippet":" gate","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.426906,"request_id":1,"count":1,"snippet":"'","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.5767639,"request_id":1,"count":1,"snippet":"`","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.732141,"request_id":1,"count":1,"snippet":" test","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264257.886056,"request_id":1,"count":1,"snippet":" with","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.039208,"request_id":1,"count":1,"snippet":" a","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.190995,"request_id":1,"count":1,"snippet":" broken","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.3365781,"request_id":1,"count":1,"snippet":" tail","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.484652,"request_id":1,"count":1,"snippet":" at","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.637009,"request_id":1,"count":1,"snippet":" the","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.7900102,"request_id":1,"count":1,"snippet":" end","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264258.934793,"request_id":1,"count":1,"snippet":" \u2014","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.084553,"request_id":1,"count":1,"snippet":" the","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.226102,"request_id":1,"count":1,"snippet":" file","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.365686,"request_id":1,"count":1,"snippet":" ends","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.507942,"request_id":1,"count":1,"snippet":" mid","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.641794,"request_id":1,"count":1,"snippet":"-","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.825241,"request_id":1,"count":1,"snippet":"expression","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264259.966795,"request_id":1,"count":1,"snippet":":","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.108083,"request_id":1,"count":1,"snippet":" `","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.22272,"request_id":1,"count":1,"snippet":"clients","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.361892,"request_id":1,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.52068,"request_id":1,"count":1,"snippet":" []","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.641401,"request_id":1,"count":1,"snippet":";","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.749238,"request_id":1,"count":1,"snippet":"\\","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264260.891258,"request_id":1,"count":1,"snippet":"n","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.0328581,"request_id":1,"count":1,"snippet":"   ","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.174795,"request_id":1,"count":1,"snippet":" const","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.307563,"request_id":1,"count":1,"snippet":" original","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.449683,"request_id":1,"count":1,"snippet":"Run","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.592582,"request_id":1,"count":1,"snippet":" =","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"tokens","ts":1796264261.734082,"request_id":1,"count":1,"snippet":" Build","estimated":true}
+{"schema":"llama-benchy-progress.v1","type":"request_end","ts":1796264261.734418,"request_id":1,"total_tokens":128,"prompt_tokens":4608,"decode_seconds":18.867367749800906,"error":""}
+{"schema":"llama-benchy-progress.v1","type":"bench_complete","ts":1796264266.778752,"status":"ok"}

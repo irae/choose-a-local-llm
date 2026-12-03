@@ -1,0 +1,284 @@
+usage: llama-benchy [-h] [--version] --base-url BASE_URL [--api-key API_KEY]
+                    [--model MODEL] [--served-model-name SERVED_MODEL_NAME]
+                    [--tokenizer TOKENIZER] [--pp PP [PP ...]]
+                    [--tg TG [TG ...]] [--exact-tg]
+                    [--depth DEPTH [DEPTH ...]] [--runs RUNS] [--no-cache]
+                    [--post-run-cmd POST_RUN_CMD] [--book-url BOOK_URL]
+                    [--latency-mode {api,generation,none}] [--no-warmup]
+                    [--skip-coherence] [--adapt-prompt] [--no-adapt-prompt]
+                    [--enable-prefix-caching]
+                    [--concurrency CONCURRENCY [CONCURRENCY ...]]
+                    [--save-result SAVE_RESULT] [--format {md,json,csv}]
+                    [--save-total-throughput-timeseries]
+                    [--save-all-throughput-timeseries] [--exit-on-first-fail]
+                    [--no-results-on-fail] [--extra-body EXTRA_BODY]
+                    [--emit-progress PATH]
+
+LLM Benchmark Script
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+  --base-url BASE_URL   OpenAI compatible endpoint URL
+  --api-key API_KEY     API Key for the endpoint
+  --model MODEL         Model name to use for benchmarking (auto-detected from
+                        endpoint if not specified)
+  --served-model-name SERVED_MODEL_NAME
+                        Model name used in API calls (defaults to --model if
+                        not specified)
+  --tokenizer TOKENIZER
+                        Tokenizer to use (HF model name or local path;
+                        defaults to model name)
+  --pp PP [PP ...]      List of prompt processing token counts - default: 2048
+  --tg TG [TG ...]      List of token generation counts - default: 32
+  --exact-tg            Force output length to match --tg by sending
+                        min_tokens=<tg> and ignore_eos=true in benchmark
+                        requests.
+  --depth DEPTH [DEPTH ...]
+                        List of context depths (previous conversation tokens)
+                        - default: 0
+  --runs RUNS           Number of runs per test - default: 3
+  --no-cache            Ensure unique requests to avoid prefix caching and
+                        send cache_prompt=false to the server
+  --post-run-cmd POST_RUN_CMD
+                        Command to execute after each test run
+  --book-url BOOK_URL   URL of a book to use for text generation, defaults to
+                        Sherlock Holmes
+  --latency-mode {api,generation,none}
+                        Method to measure latency: 'api' (list models) -
+                        default, 'generation' (single token generation), or
+                        'none' (skip latency measurement)
+  --no-warmup           Skip warmup phase
+  --skip-coherence      Skip coherence test after warmup
+  --adapt-prompt        Adapt prompt size based on warmup token usage delta
+                        (default: True)
+  --no-adapt-prompt     Disable prompt size adaptation
+  --enable-prefix-caching
+                        Enable prefix caching performance measurement
+  --concurrency CONCURRENCY [CONCURRENCY ...]
+                        List of concurrency levels (number of concurrent
+                        requests per test) - default: [1]
+  --save-result SAVE_RESULT
+                        File to save results to
+  --format {md,json,csv}
+                        Output format
+  --save-total-throughput-timeseries
+                        Save calculated TOTAL throughput for each 1 second
+                        window inside peak throughput calculation during the
+                        run.
+  --save-all-throughput-timeseries
+                        Save calculated throughput timeseries for EACH
+                        individual request.
+  --exit-on-first-fail  Stop execution on first failed test and exit with non-
+                        zero status
+  --no-results-on-fail  Prevent saving/printing results when error is
+                        experienced, turns on --exit-on-first-fail as well
+  --extra-body EXTRA_BODY
+                        Extra JSON fields to merge into benchmark chat
+                        completion requests. Accepts key=value or key:value,
+                        comma-separated or repeated.
+  --emit-progress PATH  Emit benchmark progress events as JSONL to PATH (or
+                        '-' for stdout). External visualizers (live TUIs, web
+                        dashboards, post-hoc charts) consume this stream.
+                        Schema: docs/progress-schema.md.
+
+## cache files
+/Users/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+/Users/irae/.cache/llama-benchy/cc6a0b5782734ee3b9069aa3b64cc62c.txt
+
+## remote run refs
+  origin/run33
+  origin/run34
+
+## runbook command references
+hardware/kamaji/benchmarks/bench16/results.md-54-
+hardware/kamaji/benchmarks/bench16/results.md-55-`mlx-community/Qwen3.6-35B-A3B-4bit`, `mlx_lm.server`,
+hardware/kamaji/benchmarks/bench16/results.md-56-`--prompt-cache-size 2`, no drafter, wired 25000. `llama-benchy`
+hardware/kamaji/benchmarks/bench16/results.md:57:0.4.0, tokenizer `Qwen/Qwen3.6-35B-A3B`, code corpus, pp 512, tg 256,
+hardware/kamaji/benchmarks/bench16/results.md-58-2 runs after warmup. Depths: 4096, 39936.
+hardware/kamaji/benchmarks/bench16/results.md-59-
+hardware/kamaji/benchmarks/bench16/results.md-60-| depth | benchy tok/s | sd | site tok/s | diff | swap MB |
+--
+hardware/kamaji/benchmarks/bench16/results.md-84-`mlx-community/gemma-4-26b-a4b-it-4bit`, rev `0d77464`,
+hardware/kamaji/benchmarks/bench16/results.md-85-`mlx_lm.server`, `--prompt-cache-size 2`, no drafter, wired 25000.
+hardware/kamaji/benchmarks/bench16/results.md-86-`llama-benchy` 0.4.0, tokenizer `google/gemma-4-26b-a4b-it`, code
+hardware/kamaji/benchmarks/bench16/results.md:87:corpus, pp 512, tg 256, 2 runs after warmup. Depths: 4096, 65536.
+hardware/kamaji/benchmarks/bench16/results.md-88-
+hardware/kamaji/benchmarks/bench16/results.md-89-| depth | benchy tok/s | sd | site tok/s | diff | swap MB |
+hardware/kamaji/benchmarks/bench16/results.md-90-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench14/state.md-15-| --- | --- | --- |
+hardware/kamaji/benchmarks/bench14/state.md-16-| `benchy_version` | `llama-benchy 0.4.0` (pipx, already installed) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench14/state.md-17-| `benchy_tokenizer` | `Qwen/Qwen3.8-27B` (already in the Hugging Face cache) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench14/state.md:18:| `benchy_corpus` | code, `hardware/kamaji/research/run4/results/corpus-mendel-js.txt`, 152099 Qwen tokens, sha256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`, served with `python3 -m http.server 8089 --bind 127.0.0.1` from that directory and passed as `--book-url http://127.0.0.1:8089/corpus-mendel-js.txt` (benchy fetches over HTTP; a local path or `file://` does not work) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench14/state.md:19:| `benchy_invocation` | `llama-benchy --base-url http://127.0.0.1:8081/v1 --model <alias> --tokenizer Qwen/Qwen3.8-27B --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 256 --depth <depths> --runs 2 --post-run-cmd 'sleep 60; vm_stat \| head -12 >> <vm log>; sysctl vm.swapusage >> <vm log>' --format md --save-result <result md>` (no `--warmup-runs` flag in 0.4.0; the default warmup is one request per test). Every benchy server carries `--cache-ram 0` for the measurement only. | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench14/state.md-20-| `benchy_pass` | `yes` | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench14/state.md-21-| `qwen36_f16_nodrafter_wired` | 23994–24019 MB (no measurable difference from the drafter row; both track the wired limit) | `benchy-qwen36-f16-nodrafter` |
+hardware/kamaji/benchmarks/bench14/state.md-22-| `qwen36_q8_82k_toks` | 13.01 tok/s @ 82K, 0.60–0.62 acceptance | `benchy-qwen36-q8-drafter` |
+--
+hardware/kamaji/benchmarks/bench14/state.md-38-
+hardware/kamaji/benchmarks/bench14/state.md-39-### benchy-qwen36-f16-nodrafter — running
+hardware/kamaji/benchmarks/bench14/state.md-40-
+hardware/kamaji/benchmarks/bench14/state.md:41:`unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL` rev `5bc3e23`, `--no-mmproj`, f16 KV, no drafter, one slot, `-c 40960`, wired 25000. Verified with a real 400-token completion before the sweep, not a one-token probe. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B`, code corpus, pp 512, tg 256, depths 4096 and 40960, 2 runs. Started 00:14.
+hardware/kamaji/benchmarks/bench14/state.md-42-
+hardware/kamaji/benchmarks/bench14/state.md-43-| depth | tok/s | wired MB | site tok/s | diff |
+hardware/kamaji/benchmarks/bench14/state.md-44-|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench14/state.md-67-
+hardware/kamaji/benchmarks/bench14/state.md-68-### benchy-qwen36-q8-drafter — running
+hardware/kamaji/benchmarks/bench14/state.md-69-
+hardware/kamaji/benchmarks/bench14/state.md:70:`unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL` rev `5bc3e23`, `--no-mmproj`, q8_0 KV, drafter `--spec-type draft-mtp --spec-draft-n-max 3`, one slot, `-c 98304`, wired 25000. Verified with a real 400-token completion before the sweep. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B`, code corpus, pp 512, tg 256, depths 4096, 49152, 81920 (`--depth` space-separated), 2 runs. Started 00:59.
+hardware/kamaji/benchmarks/bench14/state.md-71-
+hardware/kamaji/benchmarks/bench14/state.md-72-| depth | tok/s | wired MB | site tok/s | diff | acceptance |
+hardware/kamaji/benchmarks/bench14/state.md-73-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench14/state.md-105-
+hardware/kamaji/benchmarks/bench14/state.md-106-### benchy-qwen38-bartowski-drafter — running
+hardware/kamaji/benchmarks/bench14/state.md-107-
+hardware/kamaji/benchmarks/bench14/state.md:108:`bartowski/Qwen3.8-27B-GGUF:Q4_K_M` rev `f0eec4a`, `--no-mmproj`, f16 KV, drafter `--spec-type draft-mtp --spec-draft-n-max 3`, one slot, `-c 73728`, wired 25000. Verified with a real 400-token completion before the sweep. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B` (this build's base model), code corpus, pp 512, tg 256, depths 4096 and 65536, 2 runs. Started 02:06.
+hardware/kamaji/benchmarks/bench14/state.md-109-
+hardware/kamaji/benchmarks/bench14/state.md-110-| depth | tok/s | wired MB | site tok/s | diff | acceptance |
+hardware/kamaji/benchmarks/bench14/state.md-111-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench14/AGENT.md-99-```bash
+hardware/kamaji/benchmarks/bench14/AGENT.md-100-llama-benchy --base-url http://127.0.0.1:8081/v1 --model <alias> \
+hardware/kamaji/benchmarks/bench14/AGENT.md-101-  --tokenizer <benchy_tokenizer for this model's base> \
+hardware/kamaji/benchmarks/bench14/AGENT.md:102:  --book-url http://127.0.0.1:8089/corpus-mendel-js.txt \
+hardware/kamaji/benchmarks/bench14/AGENT.md-103-  --pp 512 --tg 256 --depth <block's depths> \
+hardware/kamaji/benchmarks/bench14/AGENT.md-104-  --runs 2 \
+hardware/kamaji/benchmarks/bench14/AGENT.md-105-  --post-run-cmd 'sleep 60; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench14/results/benchy-<mnemonic>-vm.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench14/results/benchy-<mnemonic>-vm.log' \
+--
+hardware/kamaji/benchmarks/bench14/AGENT.md-108-
+hardware/kamaji/benchmarks/bench14/AGENT.md-109-The corpus is the code text research run 4 built:
+hardware/kamaji/benchmarks/bench14/AGENT.md-110-`hardware/kamaji/research/run4/results/corpus-mendel-js.txt`
+hardware/kamaji/benchmarks/bench14/AGENT.md:111:(sha256 in `benchy_corpus`). Benchy fetches `--book-url` over HTTP,
+hardware/kamaji/benchmarks/bench14/AGENT.md-112-so serve that directory first with
+hardware/kamaji/benchmarks/bench14/AGENT.md-113-`python3 -m http.server 8089 --bind 127.0.0.1` and stop it after the
+hardware/kamaji/benchmarks/bench14/AGENT.md-114-block. Every benchy server command below carries `--cache-ram 0` for
+--
+hardware/kamaji/benchmarks/bench18/state.md-13-- `creep_tool_rev`: `e38c467` (`local-llm-eval-tools`, already up to date)
+hardware/kamaji/benchmarks/bench18/state.md-14-- `benchy_version`: `llama-benchy 0.4.0` (pipx, Python 3.14.7), read from run 16's state at `hardware/m1-max-32gb/research/run4/state.md`
+hardware/kamaji/benchmarks/bench18/state.md-15-- `benchy_corpus`: `results/corpus-mendel-js.txt`, 152099 Qwen tokens, sha256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`, served at `http://127.0.0.1:8089/corpus-mendel-js.txt`
+hardware/kamaji/benchmarks/bench18/state.md:16:- `benchy_invocation`: as in run 16's state, `--book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 256 --runs 2`, server flag `--cache-ram 0` for measurement runs
+hardware/kamaji/benchmarks/bench18/state.md-17-- pi entry `qwen3.8-27b-iq3s` added to `~/.pi/agent/models.json`, provider `llama`, copied from `qwen3.8-27b-ista` (contextWindow 147456 is a placeholder). Verified with `pi --list-models | grep qwen3.8`.
+hardware/kamaji/benchmarks/bench18/state.md-18-- Every Qwen3.8 entry's `thinkingLevelMap` set to `{off: null, minimal: null, low: "low", medium: "medium", high: "medium", xhigh: "xhigh", max: "xhigh"}`. Every other reasoning entry of provider `llama` remapped down by the same rule (binary off/high models: off/minimal/low/medium → off, high/xhigh/max → high). Entries with no `thinkingLevelMap` (`qwen3.6-27b`, `gemma-4-12b-2x`, `bonsai-prism`, `bonsai-prism-f16`) left untouched. Before/after snapshots: `/tmp/pi_map_before.json`, `/tmp/pi_map_after.json` (not committed, local only).
+hardware/kamaji/benchmarks/bench18/state.md-19-- `~/code/mendel-benchmark` fast-forwarded to `origin/benchmark` (fe692ec → 0ab06c6). `gh auth status` passes (account irae).
+--
+hardware/kamaji/benchmarks/bench16/AGENT.md-136-```bash
+hardware/kamaji/benchmarks/bench16/AGENT.md-137-llama-benchy --base-url http://127.0.0.1:8081/v1 --model <the id the server answers to> \
+hardware/kamaji/benchmarks/bench16/AGENT.md-138-  --tokenizer <tokenizer for this model's base> \
+hardware/kamaji/benchmarks/bench16/AGENT.md:139:  --book-url http://127.0.0.1:8089/corpus-mendel-js.txt \
+hardware/kamaji/benchmarks/bench16/AGENT.md-140-  --pp 512 --tg 256 --depth <block's depths, space separated> \
+hardware/kamaji/benchmarks/bench16/AGENT.md-141-  --runs 2 \
+hardware/kamaji/benchmarks/bench16/AGENT.md-142-  --post-run-cmd 'sleep 60; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench16/results/benchy-<mnemonic>-<arm>-vm.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench16/results/benchy-<mnemonic>-<arm>-vm.log' \
+--
+hardware/kamaji/benchmarks/bench16/AGENT.md-156-
+hardware/kamaji/benchmarks/bench16/AGENT.md-157-The corpus is the code text research run 4 built:
+hardware/kamaji/benchmarks/bench16/AGENT.md-158-`hardware/kamaji/research/run4/results/corpus-mendel-js.txt`
+hardware/kamaji/benchmarks/bench16/AGENT.md:159:(sha256 in `benchy_corpus`). Benchy fetches `--book-url` over HTTP,
+hardware/kamaji/benchmarks/bench16/AGENT.md-160-so serve that directory first with
+hardware/kamaji/benchmarks/bench16/AGENT.md-161-`python3 -m http.server 8089 --bind 127.0.0.1` and stop it after the
+hardware/kamaji/benchmarks/bench16/AGENT.md-162-last speed block. Every llama-server command in a speed block carries
+--
+hardware/kamaji/benchmarks/bench15/AGENT.md-322-```bash
+hardware/kamaji/benchmarks/bench15/AGENT.md-323-llama-benchy --base-url http://127.0.0.1:8081/v1 --model vision \
+hardware/kamaji/benchmarks/bench15/AGENT.md-324-  --tokenizer <tokenizer> \
+hardware/kamaji/benchmarks/bench15/AGENT.md:325:  --book-url http://127.0.0.1:8089/corpus-mendel-js.txt \
+hardware/kamaji/benchmarks/bench15/AGENT.md-326-  --pp 512 --tg 256 --depth <depths> \
+hardware/kamaji/benchmarks/bench15/AGENT.md-327-  --runs 2 \
+hardware/kamaji/benchmarks/bench15/AGENT.md-328-  --post-run-cmd 'sleep 60; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench15/results/benchy-<mnemonic>-vm.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench15/results/benchy-<mnemonic>-vm.log' \
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-3-                    [--tokenizer TOKENIZER] [--pp PP [PP ...]]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-4-                    [--tg TG [TG ...]] [--exact-tg]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-5-                    [--depth DEPTH [DEPTH ...]] [--runs RUNS] [--no-cache]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:6:                    [--post-run-cmd POST_RUN_CMD] [--book-url BOOK_URL]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-7-                    [--latency-mode {api,generation,none}] [--no-warmup]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-8-                    [--skip-coherence] [--adapt-prompt] [--no-adapt-prompt]
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-9-                    [--enable-prefix-caching]
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-42-                        send cache_prompt=false to the server
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-43-  --post-run-cmd POST_RUN_CMD
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-44-                        Command to execute after each test run
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:45:  --book-url BOOK_URL   URL of a book to use for text generation, defaults to
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-46-                        Sherlock Holmes
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-47-  --latency-mode {api,generation,none}
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-48-                        Method to measure latency: 'api' (list models) -
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-94-hardware/kamaji/benchmarks/bench16/results.md-54-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-95-hardware/kamaji/benchmarks/bench16/results.md-55-`mlx-community/Qwen3.6-35B-A3B-4bit`, `mlx_lm.server`,
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-96-hardware/kamaji/benchmarks/bench16/results.md-56-`--prompt-cache-size 2`, no drafter, wired 25000. `llama-benchy`
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:97:hardware/kamaji/benchmarks/bench16/results.md:57:0.4.0, tokenizer `Qwen/Qwen3.6-35B-A3B`, code corpus, pp 512, tg 256,
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-98-hardware/kamaji/benchmarks/bench16/results.md-58-2 runs after warmup. Depths: 4096, 39936.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-99-hardware/kamaji/benchmarks/bench16/results.md-59-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-100-hardware/kamaji/benchmarks/bench16/results.md-60-| depth | benchy tok/s | sd | site tok/s | diff | swap MB |
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-102-hardware/kamaji/benchmarks/bench16/results.md-84-`mlx-community/gemma-4-26b-a4b-it-4bit`, rev `0d77464`,
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-103-hardware/kamaji/benchmarks/bench16/results.md-85-`mlx_lm.server`, `--prompt-cache-size 2`, no drafter, wired 25000.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-104-hardware/kamaji/benchmarks/bench16/results.md-86-`llama-benchy` 0.4.0, tokenizer `google/gemma-4-26b-a4b-it`, code
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:105:hardware/kamaji/benchmarks/bench16/results.md:87:corpus, pp 512, tg 256, 2 runs after warmup. Depths: 4096, 65536.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-106-hardware/kamaji/benchmarks/bench16/results.md-88-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-107-hardware/kamaji/benchmarks/bench16/results.md-89-| depth | benchy tok/s | sd | site tok/s | diff | swap MB |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-108-hardware/kamaji/benchmarks/bench16/results.md-90-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-110-hardware/kamaji/benchmarks/bench14/state.md-15-| --- | --- | --- |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-111-hardware/kamaji/benchmarks/bench14/state.md-16-| `benchy_version` | `llama-benchy 0.4.0` (pipx, already installed) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-112-hardware/kamaji/benchmarks/bench14/state.md-17-| `benchy_tokenizer` | `Qwen/Qwen3.8-27B` (already in the Hugging Face cache) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:113:hardware/kamaji/benchmarks/bench14/state.md:18:| `benchy_corpus` | code, `hardware/kamaji/research/run4/results/corpus-mendel-js.txt`, 152099 Qwen tokens, sha256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`, served with `python3 -m http.server 8089 --bind 127.0.0.1` from that directory and passed as `--book-url http://127.0.0.1:8089/corpus-mendel-js.txt` (benchy fetches over HTTP; a local path or `file://` does not work) | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:114:hardware/kamaji/benchmarks/bench14/state.md:19:| `benchy_invocation` | `llama-benchy --base-url http://127.0.0.1:8081/v1 --model <alias> --tokenizer Qwen/Qwen3.8-27B --book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 256 --depth <depths> --runs 2 --post-run-cmd 'sleep 60; vm_stat \| head -12 >> <vm log>; sysctl vm.swapusage >> <vm log>' --format md --save-result <result md>` (no `--warmup-runs` flag in 0.4.0; the default warmup is one request per test). Every benchy server carries `--cache-ram 0` for the measurement only. | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-115-hardware/kamaji/benchmarks/bench14/state.md-20-| `benchy_pass` | `yes` | `benchy-gate`, from research run 4 |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-116-hardware/kamaji/benchmarks/bench14/state.md-21-| `qwen36_f16_nodrafter_wired` | 23994–24019 MB (no measurable difference from the drafter row; both track the wired limit) | `benchy-qwen36-f16-nodrafter` |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-117-hardware/kamaji/benchmarks/bench14/state.md-22-| `qwen36_q8_82k_toks` | 13.01 tok/s @ 82K, 0.60–0.62 acceptance | `benchy-qwen36-q8-drafter` |
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-119-hardware/kamaji/benchmarks/bench14/state.md-38-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-120-hardware/kamaji/benchmarks/bench14/state.md-39-### benchy-qwen36-f16-nodrafter — running
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-121-hardware/kamaji/benchmarks/bench14/state.md-40-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:122:hardware/kamaji/benchmarks/bench14/state.md:41:`unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL` rev `5bc3e23`, `--no-mmproj`, f16 KV, no drafter, one slot, `-c 40960`, wired 25000. Verified with a real 400-token completion before the sweep, not a one-token probe. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B`, code corpus, pp 512, tg 256, depths 4096 and 40960, 2 runs. Started 00:14.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-123-hardware/kamaji/benchmarks/bench14/state.md-42-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-124-hardware/kamaji/benchmarks/bench14/state.md-43-| depth | tok/s | wired MB | site tok/s | diff |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-125-hardware/kamaji/benchmarks/bench14/state.md-44-|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-127-hardware/kamaji/benchmarks/bench14/state.md-67-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-128-hardware/kamaji/benchmarks/bench14/state.md-68-### benchy-qwen36-q8-drafter — running
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-129-hardware/kamaji/benchmarks/bench14/state.md-69-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:130:hardware/kamaji/benchmarks/bench14/state.md:70:`unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL` rev `5bc3e23`, `--no-mmproj`, q8_0 KV, drafter `--spec-type draft-mtp --spec-draft-n-max 3`, one slot, `-c 98304`, wired 25000. Verified with a real 400-token completion before the sweep. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B`, code corpus, pp 512, tg 256, depths 4096, 49152, 81920 (`--depth` space-separated), 2 runs. Started 00:59.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-131-hardware/kamaji/benchmarks/bench14/state.md-71-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-132-hardware/kamaji/benchmarks/bench14/state.md-72-| depth | tok/s | wired MB | site tok/s | diff | acceptance |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-133-hardware/kamaji/benchmarks/bench14/state.md-73-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-135-hardware/kamaji/benchmarks/bench14/state.md-105-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-136-hardware/kamaji/benchmarks/bench14/state.md-106-### benchy-qwen38-bartowski-drafter — running
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-137-hardware/kamaji/benchmarks/bench14/state.md-107-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:138:hardware/kamaji/benchmarks/bench14/state.md:108:`bartowski/Qwen3.8-27B-GGUF:Q4_K_M` rev `f0eec4a`, `--no-mmproj`, f16 KV, drafter `--spec-type draft-mtp --spec-draft-n-max 3`, one slot, `-c 73728`, wired 25000. Verified with a real 400-token completion before the sweep. Corpus HTTP server on 8089. `llama-benchy` 0.4.0, tokenizer `Qwen/Qwen3.8-27B` (this build's base model), code corpus, pp 512, tg 256, depths 4096 and 65536, 2 runs. Started 02:06.
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-139-hardware/kamaji/benchmarks/bench14/state.md-109-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-140-hardware/kamaji/benchmarks/bench14/state.md-110-| depth | tok/s | wired MB | site tok/s | diff | acceptance |
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-141-hardware/kamaji/benchmarks/bench14/state.md-111-|--:|--:|--:|--:|--:|--:|
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-143-hardware/kamaji/benchmarks/bench14/AGENT.md-99-```bash
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-144-hardware/kamaji/benchmarks/bench14/AGENT.md-100-llama-benchy --base-url http://127.0.0.1:8081/v1 --model <alias> \
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-145-hardware/kamaji/benchmarks/bench14/AGENT.md-101-  --tokenizer <benchy_tokenizer for this model's base> \
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:146:hardware/kamaji/benchmarks/bench14/AGENT.md:102:  --book-url http://127.0.0.1:8089/corpus-mendel-js.txt \
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-147-hardware/kamaji/benchmarks/bench14/AGENT.md-103-  --pp 512 --tg 256 --depth <block's depths> \
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-148-hardware/kamaji/benchmarks/bench14/AGENT.md-104-  --runs 2 \
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-149-hardware/kamaji/benchmarks/bench14/AGENT.md-105-  --post-run-cmd 'sleep 60; vm_stat | head -12 >> hardware/kamaji/benchmarks/bench14/results/benchy-<mnemonic>-vm.log; sysctl vm.swapusage >> hardware/kamaji/benchmarks/bench14/results/benchy-<mnemonic>-vm.log' \
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-151-hardware/kamaji/benchmarks/bench14/AGENT.md-108-
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-152-hardware/kamaji/benchmarks/bench14/AGENT.md-109-The corpus is the code text research run 4 built:
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-153-hardware/kamaji/benchmarks/bench14/AGENT.md-110-`hardware/kamaji/research/run4/results/corpus-mendel-js.txt`
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:154:hardware/kamaji/benchmarks/bench14/AGENT.md:111:(sha256 in `benchy_corpus`). Benchy fetches `--book-url` over HTTP,
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-155-hardware/kamaji/benchmarks/bench14/AGENT.md-112-so serve that directory first with
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-156-hardware/kamaji/benchmarks/bench14/AGENT.md-113-`python3 -m http.server 8089 --bind 127.0.0.1` and stop it after the
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-157-hardware/kamaji/benchmarks/bench14/AGENT.md-114-block. Every benchy server command below carries `--cache-ram 0` for
+--
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-159-hardware/kamaji/benchmarks/bench18/state.md-13-- `creep_tool_rev`: `e38c467` (`local-llm-eval-tools`, already up to date)
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-160-hardware/kamaji/benchmarks/bench18/state.md-14-- `benchy_version`: `llama-benchy 0.4.0` (pipx, Python 3.14.7), read from run 16's state at `hardware/m1-max-32gb/research/run4/state.md`
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-161-hardware/kamaji/benchmarks/bench18/state.md-15-- `benchy_corpus`: `results/corpus-mendel-js.txt`, 152099 Qwen tokens, sha256 `f4cbe063ef231d753e736b60107b6601705a1acb448b05d9f8b8afbdfcec583c`, served at `http://127.0.0.1:8089/corpus-mendel-js.txt`
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log:162:hardware/kamaji/benchmarks/bench18/state.md:16:- `benchy_invocation`: as in run 16's state, `--book-url http://127.0.0.1:8089/corpus-mendel-js.txt --pp 512 --tg 256 --runs 2`, server flag `--cache-ram 0` for measurement runs
+hardware/kamaji/benchmarks/bench35/results/benchy-command-research.log-163-hardware/kamaji/benchmarks/bench18/state.md-17-- pi entry `qwen3.8-27b-iq3s` added to
+--
+hardware/kamaji/benchmarks/bench35/AGENT.md-107-
+hardware/kamaji/benchmarks/bench35/AGENT.md-108-Try `-c` 131072, then 98304, then 65536; take the first that fits as
+hardware/kamaji/benchmarks/bench35/AGENT.md-109-`uq4_c`. Read 4096, 32768, 65536 and `-c` minus 1024 with run 33's
+hardware/kamaji/benchmarks/bench35/AGENT.md:110:"Short speed readings" `llama-benchy` command (run 4 corpus, pp 512,
+hardware/kamaji/benchmarks/bench35/AGENT.md-111-tg 128, 2 runs under 64K, 1 at or above, the pinned tokenizer folder).
+hardware/kamaji/benchmarks/bench35/AGENT.md-112-Stop extending when tg falls under 8 or swap grows. Record `uq4_clean`
+hardware/kamaji/benchmarks/bench35/AGENT.md-113-and `uq4_window` (clean depth minus 5%, rounded down to 4096). Then run

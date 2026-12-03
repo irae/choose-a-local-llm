@@ -1,0 +1,4 @@
+curl: (28) Failed to connect to 127.0.0.1 port 8089 after 7798 ms: Couldn't connect to server
+http=000 bytes=0
+71295 /bin/bash -c cd /Users/irae/code/choose-a-local-llm-run35 && cd hardware/kamaji/research/run4/results && nohup python3 -m http.server 8089 --bind 127.0.0.1 > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.log 2>&1 < /dev/null & pid=$!; printf '%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.pid; printf 'corpus_pid=%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http-start.log
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1

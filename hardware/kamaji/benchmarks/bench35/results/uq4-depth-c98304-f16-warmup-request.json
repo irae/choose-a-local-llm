@@ -1,0 +1,1 @@
+{"model": "inkling-2-mini-ud-q4kxl", "messages": [{"role": "user", "content": "Write a Python function is_prime(n). Reply with code only."}], "max_tokens": 2000}

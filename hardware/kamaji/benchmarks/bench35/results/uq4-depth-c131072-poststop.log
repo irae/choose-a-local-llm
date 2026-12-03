@@ -1,0 +1,27 @@
+2026-12-02T23:11:48-0300
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   326065.
+Pages active:                                 208702.
+Pages inactive:                              1084004.
+Pages speculative:                              1293.
+Pages throttled:                                   0.
+Pages wired down:                             191979.
+Pages purgeable:                                4741.
+"Translation faults":                    17373049641.
+Pages copy-on-write:                      1398960146.
+Pages zero filled:                        6126011711.
+Pages reactivated:                          42114700.
+Pages purged:                               23558687.
+File-backed pages:                           1133578.
+Anonymous pages:                              160421.
+Pages stored in compressor:                   614565.
+Pages occupied by compressor:                 228686.
+Decompressions:                             18645502.
+Compressions:                               29032594.
+Pageins:                                  1509858939.
+Pageouts:                                      51821.
+Swapins:                                           0.
+Swapouts:                                       6004.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+71295 /bin/bash -c cd /Users/irae/code/choose-a-local-llm-run35 && cd hardware/kamaji/research/run4/results && nohup python3 -m http.server 8089 --bind 127.0.0.1 > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.log 2>&1 < /dev/null & pid=$!; printf '%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.pid; printf 'corpus_pid=%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http-start.log
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1

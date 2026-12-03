@@ -1,0 +1,39 @@
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    33593.
+Pages active:                                 247657.
+Pages inactive:                               224346.
+Pages speculative:                               852.
+Pages throttled:                                   0.
+Pages wired down:                            1312613.
+Pages purgeable:                               12906.
+"Translation faults":                    17375287716.
+Pages copy-on-write:                      1398986702.
+Pages zero filled:                        6126695739.
+Pages reactivated:                          42178511.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    38157.
+Pages active:                                 245754.
+Pages inactive:                               222762.
+Pages speculative:                              1365.
+Pages throttled:                                   0.
+Pages wired down:                            1312231.
+Pages purgeable:                               12412.
+"Translation faults":                    17375311837.
+Pages copy-on-write:                      1398988266.
+Pages zero filled:                        6126728739.
+Pages reactivated:                          42178535.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    30503.
+Pages active:                                 231052.
+Pages inactive:                               228042.
+Pages speculative:                              2208.
+Pages throttled:                                   0.
+Pages wired down:                            1319358.
+Pages purgeable:                                8866.
+"Translation faults":                    17375816880.
+Pages copy-on-write:                      1398993718.
+Pages zero filled:                        6126898944.
+Pages reactivated:                          42223908.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)

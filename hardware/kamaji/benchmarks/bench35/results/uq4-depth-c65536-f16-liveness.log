@@ -1,0 +1,4 @@
+  PID ELAPSED      TIME STAT  %CPU    RSS COMMAND
+91627   07:19  17:18.86 S      0.4 19991984 /Users/irae/.local/share/choose-a-local-llm/llama.cpp-b12909/llama-server -m /Users/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 -ngl 999 -fa on -c 65536 --cache-ram 0 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 --reasoning-budget 8192 --reasoning-budget-message Thinking budget reached. Give the final answer now. --chat-template-kwargs {"reasoning_effort":"high"} --port 8080
+966 bytes 07:39:45
+35999 bytes 07:39:45

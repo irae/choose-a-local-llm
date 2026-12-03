@@ -1,0 +1,43 @@
+sent SIGTERM to run35 llama-server pid 71369
+2026-12-02T23:10:16-0300 wired_pages=193227 wired_mb=3019
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:17-0300 wired_pages=199741 wired_mb=3121
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:18-0300 wired_pages=191694 wired_mb=2995
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:19-0300 wired_pages=191568 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:20-0300 wired_pages=191568 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:21-0300 wired_pages=191617 wired_mb=2994
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:22-0300 wired_pages=191566 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:23-0300 wired_pages=191568 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:24-0300 wired_pages=191563 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:25-0300 wired_pages=193184 wired_mb=3018
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:26-0300 wired_pages=193134 wired_mb=3018
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:27-0300 wired_pages=193247 wired_mb=3019
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:28-0300 wired_pages=191552 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:29-0300 wired_pages=191839 wired_mb=2997
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:31-0300 wired_pages=191852 wired_mb=2998
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:32-0300 wired_pages=191791 wired_mb=2997
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:33-0300 wired_pages=193247 wired_mb=3019
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:34-0300 wired_pages=191552 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:35-0300 wired_pages=191549 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+2026-12-02T23:10:36-0300 wired_pages=191552 wired_mb=2993
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
+71295 /bin/bash -c cd /Users/irae/code/choose-a-local-llm-run35 && cd hardware/kamaji/research/run4/results && nohup python3 -m http.server 8089 --bind 127.0.0.1 > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.log 2>&1 < /dev/null & pid=$!; printf '%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.pid; printf 'corpus_pid=%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http-start.log
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1

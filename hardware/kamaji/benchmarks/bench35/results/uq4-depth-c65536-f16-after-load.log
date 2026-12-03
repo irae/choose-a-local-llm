@@ -1,0 +1,16 @@
+71295 /bin/bash -c cd /Users/irae/code/choose-a-local-llm-run35 && cd hardware/kamaji/research/run4/results && nohup python3 -m http.server 8089 --bind 127.0.0.1 > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.log 2>&1 < /dev/null & pid=$!; printf '%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http.pid; printf 'corpus_pid=%s\n' "$pid" > /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/corpus-http-start.log
+71296 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 8089 --bind 127.0.0.1
+91627 /Users/irae/.local/share/choose-a-local-llm/llama.cpp-b12909/llama-server -m /Users/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 -ngl 999 -fa on -c 65536 --cache-ram 0 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 --reasoning-budget 8192 --reasoning-budget-message Thinking budget reached. Give the final answer now. --chat-template-kwargs {"reasoning_effort":"high"} --port 8080
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4357.
+Pages active:                                 193986.
+Pages inactive:                               191016.
+Pages speculative:                              1704.
+Pages throttled:                                   0.
+Pages wired down:                            1400284.
+Pages purgeable:                                 593.
+"Translation faults":                    17469015762.
+Pages copy-on-write:                      1400330726.
+Pages zero filled:                        6179225181.
+Pages reactivated:                          45533646.
+vm.swapusage: total = 1024.00M  used = 93.81M  free = 930.19M  (encrypted)
