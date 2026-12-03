@@ -39,10 +39,10 @@ Record the pick with the SMOKE lines here, then start `ista-tool-smoke`.
 Format `NAME = value (source)`. The coordinator fills the planning
 values from `results/sweeps/README.md` before the run.
 
-- `ista_kv = q8_0` until the KV pin; no `-ot`, default `-ub`
+- `ista_kv = f16` (KV pin, queue 3, 2026-12-03: f16 and q8_0 tied at 4/4, f16 wins the tie); no `-ot`, default `-ub`
 - `ista_spec = none` (sweeps: DSpark n2/n3 no gain at 4K-32K, slower at 64K, +1.4 GB VRAM; ngram-mod within 2% at 4K and 64K, its 32K cell is a corpus-repeat artifact)
-- `ista_c = 131072` (sweeps; queue 2 tests 163840 and 196608 on build 12909)
-- `ista_window = 126976` (clean 130048 at 45.0 tok/s)
+- `ista_c = 98304` (KV pin: the f16 arm `ista-f16-c98304`, loaded with every speed cell; q8_0 value was 131072)
+- `ista_window = 94208` (KV pin: f16 deepest clean cell 97280 at 44.41 tok/s, rounded down to 4096; the q8_0 value was 126976)
 - `uq3_kv = q8_0`, no `-ot`, default `-ub` (sweeps `uq3-q8-c65536-b12909`; 96K OOM)
 - `uq3_spec = none` (DSpark did not pay on ISTA)
 - `uq3_c = 65536` (sweeps)
@@ -55,7 +55,13 @@ values from `results/sweeps/README.md` before the run.
 - Heartbeat: `scheduled-task:7c394f9c-829c-49b5-9f43-39ec8005b884`, interval 1200000 ms, bound to this thread.
 - Start gate: NOT met as written. Units `inkling-sweeps2` and `inkling-sweeps3` do not exist, and nothing is running. `scratchpad/inkling2mini/dry/queue3.status` does not exist. `queue2.status` ends with `queue exit` at 2026-12-03T01:35:12Z. `queue3.sh` (mtime 22:33 local) has no run record. The coordinator must say whether queue 3 was cancelled, never started, or is held elsewhere.
 - Queue 3 never started (the sweep runner missed it). Coordinator launched it at 2026-12-03T01:37:25Z as unit `inkling-sweeps3` (`systemd-run --user --collect --same-dir scratchpad/inkling2mini/dry/queue3.sh`). Status: `scratchpad/inkling2mini/dry/queue3.status`. The router is inactive.
-- ISTA KV pin: pending. Applied at `queue exit`, from queue 3's SMOKE lines.
+- ISTA KV pin, applied 2026-12-03 at `queue exit` (02:00:29Z), rule 2 and rule 4:
+  - `ista-q8-c131k-smoke`: 4/4 passed, 6106 tokens, 116.3 s.
+  - `ista-f16-c98304`: loaded, all speed cells (4096, 32768, 65536, 97280); 4/4 passed, 8273 tokens, 148.8 s.
+  - `ista-f16-c65536`: 4/4 passed, 8273 tokens, 149.0 s.
+  - f16 arm = `ista-f16-c98304` (rule 1). Tie 4/4 against q8_0, so f16 (rule 4).
+  - Result: `ista_kv = f16`, `ista_c = 98304`, `ista_window = 94208`.
+  - Files: `results/sweeps/` (queue 3 outputs and `queue3.status`).
 - GPU at start: RTX 5060 Ti, 975 / 16311 MiB used (1Password GPU processes only).
 
 ## machine-setup (agent, 2026-12-03)
@@ -71,5 +77,14 @@ values from `results/sweeps/README.md` before the run.
 - Memory: 25.4 GiB available of 31.1 GiB. Swap 25.6 of 31.2 GiB free.
 - Disk: `/` 231G, 218G used, **12G available (95%)**. Owner decision needed before any model fetch or large cache write.
 - Facts: `results/machine-setup/facts.txt`, `sha256.txt`.
+
+## Spare blocks (owner order, 2026-12-03)
+
+Taken only when the Order list is done or blocked, one at a time, each as a systemd unit. The GPU never idles. Never stop a running agent row for them.
+
+- `ista-quality-high-otherkv`: full EvalPlus on the ISTA KV type the pin did NOT pick, which is `q8_0`, at its queue 3 context `-c 131072`, `ista_window` not applicable, same fast-mode settings as `ista-quality-high`.
+- `uq3-f16-smoke`: serve uq3 with f16 KV at `-c 49152` (step down by 8192 on OOM), read depths 4096 and 32768, run the EvalPlus smoke.
+- `ista-f16-dspark3`: ISTA f16 at `ista_c` (98304), `-md <ISTA dspark-Inkling-2-Mini-Q8_0.gguf in the HF cache> -ngld 99 --spec-type draft-dspark --spec-draft-n-max 3`, read depths 4096, 32768 and 64512.
+- `retry-sweep`: after the spare blocks.
 
 ## Deviations
