@@ -1,0 +1,1 @@
+{"model":"inkling-2-mini-ista-iq3s","harness":"pi","bench":"blind","thinking":"high","plan_provider":"none","branch":"inkling-2-mini-ista-iq3s-high-issue-13","base_commit":"2652ed6c","start":"2026-12-03T03:16:10Z","end":"2026-12-03T04:00:38Z","pinned_env":"agents-global v1.0","loop_flag":"ok","loop_ratio":"0.35","loop_kind":"tool call"}

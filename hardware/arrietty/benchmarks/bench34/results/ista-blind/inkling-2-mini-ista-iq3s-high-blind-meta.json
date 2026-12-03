@@ -1,0 +1,134 @@
+{
+  "model": "inkling-2-mini-ista-iq3s",
+  "thinking": "high",
+  "cwd": "~/code/mendel-bench-inkling-2-mini-ista-iq3s-high",
+  "prompt_file": "~/code/mendel-benchmark/benchmark/prompt-blind.txt",
+  "policy": {
+    "max_tooling": 10,
+    "max_model": 3,
+    "stall_min": 10,
+    "wall_min": 300,
+    "wall_grace_min": 5,
+    "turn_min": 25,
+    "tooling_msg": "Continue from where you stopped.",
+    "model_msg": "You are not done. Check TASKS.md for unchecked items and `git status` for uncommitted work, then continue the workflow from where you stopped."
+  },
+  "start": "2026-12-03T03:16:10.944Z",
+  "end": "2026-12-03T04:00:38.672Z",
+  "end_reason": "complete",
+  "nudges": {
+    "tooling": [],
+    "model": []
+  },
+  "output_limit_hits": [],
+  "reissue_msgs": [],
+  "turn_timeout": null,
+  "wall_clock": null,
+  "output_limit_stop": null,
+  "repetition_loop": null,
+  "degenerate_output": null,
+  "respawns": 0,
+  "compactions": [
+    {
+      "at": "2026-12-03T03:25:36.520Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T03:40:13.215Z",
+      "reason": "threshold"
+    },
+    {
+      "at": "2026-12-03T03:53:29.982Z",
+      "reason": "threshold"
+    }
+  ],
+  "retries": [],
+  "warnings": [
+    "server context unknown (no /props or /api/v0/models (mlx_lm.server?)); contextWindow 94208 is unverified"
+  ],
+  "session_file": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ista-iq3s-high-blind/sessions/--home-irae-code-mendel-bench-inkling-2-mini-ista-iq3s-high--/2026-12-03T03-16-11-183Z_01a239e7-052f-761c-9179-ff5006dc424c.jsonl",
+  "session_id": "01a239e7-052f-761c-9179-ff5006dc424c",
+  "stats": {
+    "sessionFile": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ista-iq3s-high-blind/sessions/--home-irae-code-mendel-bench-inkling-2-mini-ista-iq3s-high--/2026-12-03T03-16-11-183Z_01a239e7-052f-761c-9179-ff5006dc424c.jsonl",
+    "sessionId": "01a239e7-052f-761c-9179-ff5006dc424c",
+    "userMessages": 1,
+    "assistantMessages": 253,
+    "toolCalls": 260,
+    "toolResults": 260,
+    "totalMessages": 515,
+    "tokens": {
+      "input": 317672,
+      "output": 92217,
+      "cacheRead": 12161396,
+      "cacheWrite": 0,
+      "total": 12571285
+    },
+    "cost": 0,
+    "contextUsage": {
+      "tokens": 48640,
+      "contextWindow": 94208,
+      "percent": 51.63043478260869
+    }
+  },
+  "baseline_dirty": [],
+  "model_info": {
+    "id": "inkling-2-mini-ista-iq3s",
+    "name": "inkling-2-mini-ista-iq3s (llama)",
+    "api": "openai-completions",
+    "provider": "llama",
+    "baseUrl": "http://127.0.0.1:8888/v1",
+    "reasoning": true,
+    "thinkingLevelMap": {
+      "off": "none",
+      "minimal": "minimal",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "xhigh",
+      "max": "max"
+    },
+    "input": [
+      "text"
+    ],
+    "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "contextWindow": 94208,
+    "maxTokens": 16384,
+    "compat": {
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "thinkingFormat": "chat-template",
+      "chatTemplateKwargs": {
+        "reasoning_effort": {
+          "$var": "thinking.effort"
+        }
+      }
+    }
+  },
+  "thinking_level": "high",
+  "pi_flags": [
+    "--no-extensions",
+    "--no-skills",
+    "--no-prompt-templates"
+  ],
+  "agent_dir": "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ista-iq3s-high-blind",
+  "context_files": [
+    "~/.local/share/mendel-benchmark/pi-agent/inkling-2-mini-ista-iq3s-high-blind/AGENTS.md",
+    "~/code/mendel-bench-inkling-2-mini-ista-iq3s-high/AGENTS.md",
+    "~/code/mendel-bench-inkling-2-mini-ista-iq3s-high/CLAUDE.md"
+  ],
+  "server_context": {
+    "local": true,
+    "source": "no /props or /api/v0/models (mlx_lm.server?)"
+  },
+  "throughput": {
+    "output_tokens": 72712,
+    "wall_min": 44.5,
+    "output_tokens_per_min": 1635
+  },
+  "pi_version": "1.7.0"
+}
