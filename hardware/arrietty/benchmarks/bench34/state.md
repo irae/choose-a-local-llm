@@ -90,6 +90,16 @@ values from `results/sweeps/README.md` before the run.
   - Files moved from the nested path into `results/uq3-quality-high/`.
   - Daily driver reference (results.md): base/plus 0.976/0.933 at 8192 budget.
 
+## Context change for EvalPlus (coordinator order, owner desktop VRAM, 2026-12-03)
+
+- `ista-quality-high` ran its first problems at `-c 98304` (f16 KV, the pin). 91 samples were on disk at the stop (HumanEval/0 to /90, no duplicates). Stopped at about 2026-12-03 12:00Z.
+- The rest runs at `-c 32768`, same f16 KV, same preset except `ctx-size`. Reason: owner needs desktop VRAM. EvalPlus needs under 17K context (prompt plus the 16384 output cap).
+- The coordinator states that greedy output does not depend on `-c` at these lengths. I have not verified that.
+- Restarted serve: `n_ctx_slot = 32768`, f16/f16 KV, flash-attn on. VRAM after warm-up: 12606 MiB used on the card (98K load was 14870 MiB).
+- EvalPlus resumed from the samples file (run-humaneval.sh, relative RESULTS_BASE). Its log is `ista-quality-high-2.log`.
+- Use `-c 32768` for every later EvalPlus or smoke block. Agent rows keep their pinned context.
+- Logging mistake: the restart wrote to `results/logs/serve.log` with `>`, and that overwrote the first serve log. That log held the resolved arguments of the 98K server. The 98K arguments were checked in the first serve (f16, flash-attn on, fit off, ngl 999), but that log is gone. Later serves write to a separate log per start.
+
 ## Evidence note (coordinator, 2026-12-03)
 
 - Any `*-events.jsonl` over 50 MB is not committed. It stays on disk, and it is removed from the index with `git rm --cached`. It is copied with `tools/archive-evidence.sh` at close.
