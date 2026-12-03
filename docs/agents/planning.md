@@ -79,6 +79,17 @@ the agent into a script and wastes the run: run 11 measured an 82K
 clean depth in its first block and then, by the runbook's own words,
 ran the Mendel pair on a 49152 window.
 
+## Scout first, then commit (owner rule, 2026-12-03)
+
+A new model's run opens with a **scout**: the first one or two hours
+test every candidate combination (engine, weights, KV type, drafter)
+with one short cell each, a 4K speed cell and the EvalPlus smoke.
+Budget about 20 minutes per combination: one to two hours scouts three
+to five engines. The long blocks (full EvalPlus, simulator rows) follow only the best
+combinations. Never spend a night on one combination before its
+competitors have a reading. Run 35 lost a night on llama.cpp at
+7 tok/s while oMLX, untested, read 41.
+
 ## A runner measures, a coordinator decides
 
 **No block asks a runner for a pick, a verdict, or a recommendation.**
