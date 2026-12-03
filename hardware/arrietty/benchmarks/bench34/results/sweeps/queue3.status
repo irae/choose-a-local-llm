@@ -1,0 +1,10 @@
+2026-12-03T01:37:25Z start ista-q8-c131k-smoke
+2026-12-03T01:39:32Z smoke ista-q8-c131k-smoke: SMOKE	label=ista-q8-c131k-smoke	problems=4	passed=4	empty=0	completion_tokens=6106	max_tokens=16384	wall_s=116.3	out=/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-q8-c131k-smoke-smoke
+2026-12-03T01:39:36Z end ista-q8-c131k-smoke
+2026-12-03T01:39:36Z start ista-f16-c98304
+2026-12-03T01:51:38Z smoke ista-f16-c98304: SMOKE	label=ista-f16-c98304	problems=4	passed=4	empty=0	completion_tokens=8273	max_tokens=16384	wall_s=148.8	out=/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-f16-c98304-smoke
+2026-12-03T01:51:42Z end ista-f16-c98304
+2026-12-03T01:51:42Z start ista-f16-c65536
+2026-12-03T02:00:25Z smoke ista-f16-c65536: SMOKE	label=ista-f16-c65536	problems=4	passed=4	empty=0	completion_tokens=8273	max_tokens=16384	wall_s=149.0	out=/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-f16-c65536-smoke
+2026-12-03T02:00:29Z end ista-f16-c65536
+2026-12-03T02:00:29Z queue exit

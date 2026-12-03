@@ -48,4 +48,28 @@ values from `results/sweeps/README.md` before the run.
 - `uq3_c = 65536` (sweeps)
 - `uq3_window = 61440` (clean 64512 at 47.4 tok/s)
 
+## Run start (agent, 2026-12-03)
+
+- Worktree: `/home/irae/code/choose-a-local-llm-run34`, branch `run34` at `9c7d3e46` (master).
+- HOOK: none. The webhook task (`scheduled-task:2d44b19b-…`) was deleted on the coordinator's order (webhook URLs need T3 Connect). The 20-minute heartbeat is the only wake path.
+- Heartbeat: `scheduled-task:7c394f9c-829c-49b5-9f43-39ec8005b884`, interval 1200000 ms, bound to this thread.
+- Start gate: NOT met as written. Units `inkling-sweeps2` and `inkling-sweeps3` do not exist, and nothing is running. `scratchpad/inkling2mini/dry/queue3.status` does not exist. `queue2.status` ends with `queue exit` at 2026-12-03T01:35:12Z. `queue3.sh` (mtime 22:33 local) has no run record. The coordinator must say whether queue 3 was cancelled, never started, or is held elsewhere.
+- Queue 3 never started (the sweep runner missed it). Coordinator launched it at 2026-12-03T01:37:25Z as unit `inkling-sweeps3` (`systemd-run --user --collect --same-dir scratchpad/inkling2mini/dry/queue3.sh`). Status: `scratchpad/inkling2mini/dry/queue3.status`. The router is inactive.
+- ISTA KV pin: pending. Applied at `queue exit`, from queue 3's SMOKE lines.
+- GPU at start: RTX 5060 Ti, 975 / 16311 MiB used (1Password GPU processes only).
+
+## machine-setup (agent, 2026-12-03)
+
+- `tools/preflight.sh` exit 1, saved in `results/machine-setup/preflight.txt`:
+  - `ok`: gpu-free, little-snitch, reboot, gh-auth, pi-version (1.7.0).
+  - `fix login-items`: a macOS check (`tools/mac-services.sh`). Not applicable on this Linux machine; not run.
+  - `ask apps`, `ask wired-limit`, `ask memory`: no machine file at `~/.config/choose-a-local-llm/machine.md`, no `iogpu.wired_limit_mb` (macOS). Not applicable; not run.
+  - `warn claude-auth`: the Claude login cannot be read. Reported to the coordinator; the run goes on.
+- Binary: `~/.local/share/mise/installs/llama-cpp/12909/llama-server`, `version: 1.1.0-dev (build 12909, commit 04586184c)`.
+- SHA-256 verified: ISTA `8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb`, uq3 `e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639`. Both match the fixed identity.
+- Versions: pi 1.7.0; llama-benchy 0.4.0. gh: logged in as `irae`.
+- Memory: 25.4 GiB available of 31.1 GiB. Swap 25.6 of 31.2 GiB free.
+- Disk: `/` 231G, 218G used, **12G available (95%)**. Owner decision needed before any model fetch or large cache write.
+- Facts: `results/machine-setup/facts.txt`, `sha256.txt`.
+
 ## Deviations

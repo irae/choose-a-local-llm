@@ -1,0 +1,14 @@
+event	budget	source=fast-mode	max_tokens=16384
+event	start	label=ista-q8-c131k-smoke	model=inkling	base=http://127.0.0.1:8890	out=/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-q8-c131k-smoke-smoke
+event	generated	HumanEval/53	empty=false	completion_tokens=450	finish_reason=stop	wall_s=7.5
+event	generated	HumanEval/45	empty=false	completion_tokens=523	finish_reason=stop	wall_s=7.9
+event	generated	HumanEval/34	empty=false	completion_tokens=352	finish_reason=stop	wall_s=5.4
+event	generated	HumanEval/129	empty=false	completion_tokens=4781	finish_reason=stop	wall_s=73.5
+event	evaluating	/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-q8-c131k-smoke-smoke/ista-q8-c131k-smoke.smoke.jsonl
+task_id	base	plus	empty	completion_tokens	reasoning_tokens	finish_reason	wall_s
+HumanEval/53	pass	pass	false	450	-1	stop	7.5
+HumanEval/45	pass	pass	false	523	-1	stop	7.9
+HumanEval/34	pass	pass	false	352	-1	stop	5.4
+HumanEval/129	pass	pass	false	4781	-1	stop	73.5
+SMOKE	label=ista-q8-c131k-smoke	problems=4	passed=4	empty=0	completion_tokens=6106	max_tokens=16384	wall_s=116.3	out=/home/irae/code/choose-a-local-llm/hardware/arrietty/benchmarks/bench34/results/sweeps/ista-q8-c131k-smoke-smoke
+event	read	compare this SMOKE line with the other side's line at the same max_tokens: level (same passed, same empty), better (passed higher, empty not higher), worse (passed lower, or passed equal and empty higher), otherwise no verdict
