@@ -13,6 +13,7 @@ Shallow 4K benchmarks hide how fast a local model actually runs once an agent lo
 <!-- gen:decode-summary:start -->
 | best curve | tok/s (shallow → deep) | at |
 |---|--:|--:|
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | <TokCell shallow="66.23" deep="44.95" cap="mem" top-shallow top-deep /> | 128k |
 | <ModelSpec base="Qwen3.6-35B-A3B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.6-35B-A3B-MTP-GGUF" drafter="mtp/2" offload="n-cpu-moe 21" kv="q8_0" effort="on" hardware="rtx-5060ti-16gb" page="/files/qwen36-unsloth-ud-q4kxl" model-page="/models/qwen3.6-35b-a3b" /> | <TokCell shallow="61.16" deep="45.42" cap="mem" top-shallow top-deep /> | 97k |
 | <ModelSpec base="Gemma-4-26B-A4B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-26b-a4b-it-GGUF" drafter="mtp/2" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/gemma26-unsloth-ud-q4kxl" model-page="/models/gemma-4-26b-a4b" /> | <TokCell shallow="60.1" deep="19.1" cap="mem" top-shallow /> | 197k |
 | <ModelSpec base="Gemma-4-26B-A4B" quant="NVFP4Q8" server="llama-server" publisher="catlilface" repo="catlilface/Gemma-4-26B-A4B-NVFP4-GGUF" offload="n-cpu-moe 7" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/gemma26-catlilface-nvfp4q8" model-page="/models/gemma-4-26b-a4b" /> | <TokCell shallow="58.77" deep="45.59" cap="mem" top-shallow top-deep /> | 97k |
@@ -30,6 +31,7 @@ Shallow 4K benchmarks hide how fast a local model actually runs once an agent lo
 | <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" model-page="/models/qwen3.8-27b" /> | <TokCell shallow="17.3" deep="14.8" cap="mem" /> | 25k |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="q4_0+bias" effort="on" hardware="m1-max-32gb" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" /> | <TokCell shallow="14.7" deep="7.8" cap="speed" /> | 33k |
 | <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" model-page="/models/qwen3.8-27b" /> | <TokCell shallow="12.4" deep="9.7" cap="mem" /> | 72k |
+| <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-unsloth-ud-q4kxl" model-page="/models/inkling-2-mini" /> | <TokCell shallow="pending" deep="pending" cap="mem" /> | pending |
 
 † from an earlier serving config or method; re-run pending.
 <!-- gen:decode-summary:end -->

@@ -5,7 +5,7 @@ generated: true
 
 # Model Files
 
-Every tested model weight file (25 files across 8 models), generated automatically from structured benchmark data.
+Every tested model weight file (28 files across 9 models), generated automatically from structured benchmark data.
 
 ## [Arete-27B](/models/arete-27b)
 
@@ -43,6 +43,14 @@ Every tested model weight file (25 files across 8 models), generated automatical
 | [gemma-4-26b-a4b-it-UD-Q4_K_XL.gguf](/files/gemma26-unsloth-ud-q4kxl) | `UD-Q4_K_XL` | unsloth | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [MLX 4-bit](/files/gemma26-mlx-4bit) | `4-bit` | mlx-community | `mlx_lm.server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [Gemma4-26b-NVFP4Q8.gguf](/files/gemma26-catlilface-nvfp4q8) | `NVFP4Q8` | catlilface | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+
+## [Inkling-2-Mini](/models/inkling-2-mini)
+
+| File | Quant | Publisher | Server | Tested On |
+|---|---|---|---|---|
+| [Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf](/files/inkling2-mini-ista-iq3s) | `IQ3_S` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q3kxl) | `UD-Q3_K_XL` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q4kxl) | `UD-Q4_K_XL` | unsloth | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 
 ## [Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b)
 

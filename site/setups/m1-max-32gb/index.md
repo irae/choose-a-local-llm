@@ -63,6 +63,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 | <ModelSpec base="Gemma-4-12B" quant="Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-12b-it-GGUF" drafter="mtp/4" kv="q8_0" effort="off" page="/files/gemma12-unsloth-ud-q4kxl" model-page="/models/gemma-4-12b-it" top /> | 16k | <TokCell shallow="13.8" deep="6.5" cap="speed" stale /> | <ScoreCell value="0.976/0.939" sub="100% completion" /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h43 · Mendel —">0h43†</span> |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="q4_0+bias" effort="on" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" top /> | 2x48k | <TokCell shallow="14.9" deep="7.8" cap="speed" stale /> | <ScoreCell value="0.951/0.915" sub="100% completion" /> | <ScoreCell value="pending" /> | <span title="EvalPlus 9h11 · Mendel —">9h11†</span> |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="f16" effort="on" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" /> | **131k** | <TokCell shallow="15.0" deep="9.7" cap="mem" stale /> | <ScoreCell value="pending" /> | <ScoreCell value="12.5" note="13%" pill="mendel-guided" top /> | <span title="EvalPlus — · Mendel 3h15">3h15†</span> |
+| <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" page="/files/inkling2-mini-unsloth-ud-q4kxl" model-page="/models/inkling-2-mini" /> | pending | <TokCell shallow="pending" deep="pending" cap="mem" /> | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
 
 † from an earlier serving config or method; re-run pending.
 <!-- gen:setup-partial:end -->
@@ -223,6 +224,19 @@ flash-attn = on
 ctx-size = 196608
 cache-type-k = f16
 cache-type-v = f16
+jinja = true
+reasoning-budget = 8192
+reasoning-budget-message = Thinking budget reached. Give the final answer now.
+
+[inkling-2-mini-ud-q4kxl]
+hf-repo = unsloth/Inkling-2-Mini-GGUF
+hf-file = Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file
+no-mmproj = true
+parallel = 1
+n-gpu-layers = 999
+fit = off
+flash-attn = on
+ctx-size = 131072
 jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.

@@ -572,6 +572,66 @@
       "command": "llama-server -m \"$(hf download maritaca-ai/S5-nano-GGUF S5-nano-BF16.gguf --revision 5fd041274829d60aeeba1e2edc4aabb621a432e4)\" \\\n  --alias s5-nano-bf16-f16 --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 204800 \\\n  --cache-type-k f16 --cache-type-v f16 \\\n  --jinja --port 8888",
       "note": "204k clean window at f16 KV (45.7→26.4 tok/s); fast-mode EvalPlus 0.841/0.774 (at -c 65536, 31/164 forced). Failed agent tool smoke; Mendel skipped.",
       "evalplusWall": 222.1
+    },
+    {
+      "id": "inkling2-mini-ista-iq3s-high",
+      "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter, effort high",
+      "spec": {
+        "base": "Inkling-2-Mini",
+        "quant": "IQ3_S",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+        "server": "llama-server",
+        "drafter": "",
+        "kv": "q8_0",
+        "effort": "high"
+      },
+      "maxCtx": "128k",
+      "gatedBy": "mem",
+      "tokShallow": "66.23",
+      "tokDeep": "44.95",
+      "memory": "14.4 GiB",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "hidden": false,
+      "added": "2026-12-02",
+      "command": "llama-server -m \"$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)\" \\\n  --alias inkling-2-mini-ista-iq3s --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
+      "note": "Pending run 34. Planning sweeps: 66→45 tok/s at 4K→128K, all on GPU.",
+      "pi": {
+        "provider": "llama",
+        "id": "inkling-2-mini-ista-iq3s",
+        "contextWindow": 126976
+      }
+    },
+    {
+      "id": "inkling2-mini-ud-q3kxl-high",
+      "config": "Inkling-2-Mini, GGUF, UD-Q3_K_XL, q8_0 KV, no drafter, effort high",
+      "spec": {
+        "base": "Inkling-2-Mini",
+        "quant": "UD-Q3_K_XL",
+        "publisher": "unsloth",
+        "repo": "unsloth/Inkling-2-Mini-GGUF",
+        "server": "llama-server",
+        "drafter": "",
+        "kv": "q8_0",
+        "effort": "high"
+      },
+      "maxCtx": "64k",
+      "gatedBy": "mem",
+      "tokShallow": "58.40",
+      "tokDeep": "47.40",
+      "memory": "15.0 GiB",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "hidden": false,
+      "added": "2026-12-02",
+      "command": "llama-server -m \"$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file --revision 8078d149286eec7193795413b9e0643da6d11fa1)\" \\\n  --alias inkling-2-mini-ud-q3kxl --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 65536 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
+      "note": "Pending run 34. Planning sweeps: 58→47 tok/s at 4K→64K; 96K does not fit at q8_0.",
+      "pi": {
+        "provider": "llama",
+        "id": "inkling-2-mini-ud-q3kxl",
+        "contextWindow": 61440
+      }
     }
   ],
   "models": {
@@ -596,6 +656,9 @@
     },
     "arete-27b": {
       "rowMatch": "Arete-27B,"
+    },
+    "inkling-2-mini": {
+      "rowMatch": "Inkling-2-Mini,"
     }
   },
   "evalplusRuns": [

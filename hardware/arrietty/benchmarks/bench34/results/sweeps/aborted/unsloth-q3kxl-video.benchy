@@ -1,0 +1,60 @@
+llama-benchy (0.4.0)
+Date: 2026-12-02 20:39:43
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.85 ms
+Running test: pp=512, tg=128, depth=4096, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |          test |           t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|--------------:|--------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d4096 | 543.35 ± 4.94 |              | 8482.25 ± 77.08 | 8481.39 ± 77.08 | 8529.76 ± 77.09 |
+| inkling | tg128 @ d4096 |  52.02 ± 0.02 | 52.50 ± 0.50 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 20:39:43 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 20:40:28
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.75 ms
+Running test: pp=512, tg=128, depth=32768, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |           test |           t/s |     peak t/s |         ttfr (ms) |      est_ppt (ms) |     e2e_ttft (ms) |
+|:--------|---------------:|--------------:|-------------:|------------------:|------------------:|------------------:|
+| inkling | pp512 @ d32768 | 474.65 ± 2.65 |              | 70117.84 ± 391.05 | 70117.10 ± 391.05 | 70179.67 ± 390.65 |
+| inkling | tg128 @ d32768 |  38.54 ± 0.12 | 39.00 ± 0.00 |                   |                   |                   |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 20:40:28 | latency mode: api

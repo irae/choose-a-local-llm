@@ -11,6 +11,19 @@ Store machine-specific configuration outside the repository under `~/.config/cho
 
 Store persistent run evidence (session logs, generated KV bias files) under `~/.local/share/choose-a-local-llm/`, never `/tmp`.
 
+## Runtime and Model Files
+
+One runtime and nothing else, so the method works on a first local
+setup:
+
+- **One llama.cpp build per machine:** the newest official
+  `ggml-org/llama.cpp` release asset for your platform, through `mise`
+  where available, else unpacked from the release page. An update
+  removes the previous build, its CUDA runtime included.
+- **llama.cpp fetches the models:** `llama-server -hf <repo> --hf-file <file>`.
+  Before the first measurement, match the cached file's size and
+  SHA-256 to the repository page.
+
 ## macOS (Apple Silicon)
 
 Do these steps in order, with the owner present:
@@ -28,4 +41,4 @@ Do these steps in order, with the owner present:
 
 - **VRAM isolation:** Close heavy GPU consumers or measure with your real desktop baseline if the card drives your display (for example, leaving ~1–1.2 GB VRAM headroom on a shared 16 GB card prevents driver watchdog timeouts during long agent runs).
 - **Explicit offload flags:** Always pass `-ngl 999 --fit off -fa on` to `llama-server` so automatic layer fitting does not silently alter placement between runs. Use explicit `--n-cpu-moe <N>` when measuring partial MoE expert offload.
-- **Router service:** Use `tools/llama-router.sh` (`start`, `start prism`, `status`, `stop`, `install`) to serve presets from `hardware/<id>/models.ini` on port `8888`, one loaded model at a time.
+- **Router service:** Use `tools/llama-router.sh` (`start`, `status`, `stop`, `install`) to serve presets from `hardware/<id>/models.ini` on port `8888`, one loaded model at a time.

@@ -10,7 +10,7 @@
 #
 # The lists of what to disable are NOT in this repo. They describe one
 # person's Mac. They live in the config directory below. Read
-# tools/README-mac-quiet.md to learn how to build them for your machine.
+# tools/README-mac-services.md to learn how to build them for your machine.
 #
 # Every label this script disables is written to the state file. "on" reads
 # that file, so it can never re-enable something you disabled by hand.
@@ -52,7 +52,7 @@ require_config() {
 
     echo "No config found in $CONFIG_DIR"
     echo "Expected services-user-agents.conf or services-system-daemons.conf."
-    echo "See tools/README-mac-quiet.md for how to build them."
+    echo "See tools/README-mac-services.md for how to build them."
     exit 1
 }
 

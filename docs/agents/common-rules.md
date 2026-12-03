@@ -63,7 +63,9 @@ timings, prompt-cache reuse, the KV type decision) live in
 8. **Run the exact files the runbook names**, at the revision and quant
    it names. A different file is stop-and-ask, never a substitute. A
    missing file does not block the run: the runner fetches it and the
-   report names it. On the Mac a download needs the owner's approval,
+   report names it, fetched and checked as
+   [Runtime and Model Files](../repo/hardware-setup.md#runtime-and-model-files)
+   says. On the Mac a download needs the owner's approval,
    written into the runbook (2026-09-14). Exactness stops at identity: the files,
    the backend, the thinking level, the prompt version, the KV type
    once picked. The values measured around them are rule 10.

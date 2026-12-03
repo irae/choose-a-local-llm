@@ -1,0 +1,118 @@
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:13:19
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.64 ms
+Running test: pp=512, tg=128, depth=4096, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |          test |            t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|--------------:|---------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d4096 | 1442.19 ± 5.31 |              | 3195.82 ± 11.77 | 3195.18 ± 11.77 | 3243.61 ± 11.76 |
+| inkling | tg128 @ d4096 |   51.59 ± 0.23 | 52.00 ± 0.00 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:13:19 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:13:48
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.58 ms
+Running test: pp=512, tg=128, depth=32768, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |           test |            t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|---------------:|---------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d32768 | 1132.87 ± 0.03 |              | 29377.18 ± 0.88 | 29376.60 ± 0.88 | 29438.85 ± 0.69 |
+| inkling | tg128 @ d32768 |   38.32 ± 0.03 | 39.00 ± 0.00 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:13:48 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:15:38
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.48 ms
+Running test: pp=512, tg=128, depth=65536, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/1 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |           test |           t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|---------------:|--------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d65536 | 867.67 ± 0.00 |              | 76121.41 ± 0.00 | 76120.94 ± 0.00 | 76201.17 ± 0.00 |
+| inkling | tg128 @ d65536 |  29.36 ± 0.00 | 30.00 ± 0.00 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:15:38 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:18:26
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.46 ms
+Running test: pp=512, tg=128, depth=130048, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/1 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |            test |           t/s |     peak t/s |        ttfr (ms) |     est_ppt (ms) |    e2e_ttft (ms) |
+|:--------|----------------:|--------------:|-------------:|-----------------:|-----------------:|-----------------:|
+| inkling | pp512 @ d130048 | 635.51 ± 0.00 |              | 205443.14 ± 0.00 | 205442.67 ± 0.00 | 205550.46 ± 0.00 |
+| inkling | tg128 @ d130048 |  20.52 ± 0.00 | 21.00 ± 0.00 |                  |                  |                  |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:18:26 | latency mode: api

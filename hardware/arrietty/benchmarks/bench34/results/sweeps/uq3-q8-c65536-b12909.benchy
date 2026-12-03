@@ -1,0 +1,90 @@
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:54:42
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.62 ms
+Running test: pp=512, tg=128, depth=4096, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |          test |            t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|--------------:|---------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d4096 | 1656.82 ± 7.04 |              | 2781.89 ± 11.82 | 2781.28 ± 11.82 | 2825.50 ± 11.71 |
+| inkling | tg128 @ d4096 |   58.40 ± 0.05 | 59.00 ± 0.00 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:54:42 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:55:09
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.65 ms
+Running test: pp=512, tg=128, depth=32768, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |           test |            t/s |     peak t/s |       ttfr (ms) |    est_ppt (ms) |   e2e_ttft (ms) |
+|:--------|---------------:|---------------:|-------------:|----------------:|----------------:|----------------:|
+| inkling | pp512 @ d32768 | 1254.77 ± 0.08 |              | 26523.33 ± 1.78 | 26522.68 ± 1.78 | 26571.61 ± 2.51 |
+| inkling | tg128 @ d32768 |   52.86 ± 0.07 | 53.00 ± 0.00 |                 |                 |                 |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:55:09 | latency mode: api
+llama-benchy (0.4.0)
+Date: 2026-12-02 21:56:47
+Benchmarking model: inkling at http://127.0.0.1:8890/v1
+Concurrency levels: [1]
+Loading text from cache: /home/irae/.cache/llama-benchy/a81b1efe77f495bd374a7bc846ab9099.txt
+Total tokens available in text corpus: 196462
+Warming up...
+Warmup (User only) complete. Delta: 15 tokens (Server: 36, Local: 21)
+Warmup (System+Probe) complete. Delta: 18 tokens (Server: 40, Local context: 21, Probe: 1)
+
+Running coherence test...
+Coherence test PASSED.
+Measuring latency using mode: api...
+Average latency (api): 0.76 ms
+Running test: pp=512, tg=128, depth=64512, concurrency=1
+  Warmup (batch size 1)...
+  No complete token_ids in response, using stream usage token count
+  Run 1/2 (batch size 1)...
+  Run 2/2 (batch size 1)...
+Printing results in MD format:
+
+
+
+| model   |           test |           t/s |     peak t/s |        ttfr (ms) |     est_ppt (ms) |    e2e_ttft (ms) |
+|:--------|---------------:|--------------:|-------------:|-----------------:|-----------------:|-----------------:|
+| inkling | pp512 @ d64512 | 973.13 ± 1.31 |              | 66820.16 ± 89.96 | 66819.41 ± 89.96 | 66873.57 ± 88.59 |
+| inkling | tg128 @ d64512 |  47.40 ± 0.25 | 48.00 ± 0.00 |                  |                  |                  |
+
+llama-benchy (0.4.0)
+date: 2026-12-02 21:56:47 | latency mode: api

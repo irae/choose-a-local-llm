@@ -1,0 +1,13 @@
+0.00.058.474 I srv  llama_server: initializing ...
+0.00.058.484 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.059.462 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.060.942 I srv    load_model: loading model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.00.333.498 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.08.053.063 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 2176.00 MiB on device 0: cudaMalloc failed: out of memory
+0.08.053.067 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 2281701376
+0.08.057.715 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.08.057.720 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.08.057.724 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.08.057.740 E srv    load_model: failed to create_context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.08.057.764 I srv    operator(): operator(): cleaning up before exit...
+0.08.058.361 E srv  server_run_i: exiting due to model loading error

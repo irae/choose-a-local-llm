@@ -1,0 +1,15 @@
+0.00.380.665 I srv  llama_server: initializing ...
+0.00.380.677 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.381.706 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.383.190 I srv    load_model: loading model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.00.645.624 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.668.587 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.03.893.286 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 1044.57 MiB on device 0: cudaMalloc failed: out of memory
+0.03.893.291 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 1095307520
+0.03.893.291 E graph_reserve: failed to allocate compute buffers
+0.03.895.877 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers
+0.03.895.881 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.03.895.884 E cmn  common_init_: failed to create context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.03.895.888 E srv    load_model: failed to create_context with model '/home/irae/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file'
+0.03.895.903 I srv    operator(): operator(): cleaning up before exit...
+0.03.896.187 E srv  server_run_i: exiting due to model loading error

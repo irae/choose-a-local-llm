@@ -1,0 +1,5 @@
+2026-12-03T00:36:38Z before-load vram=683 avail=24805 swapused=7986
+2026-12-03T00:36:44Z loaded vram=15646 avail=23762 swapused=7986
+2026-12-03T00:37:11Z d4096 vram=15722 avail=23112 swapused=7983
+2026-12-03T00:38:59Z d32768 vram=15724 avail=22889 swapused=7748
+2026-12-03T00:41:45Z d65536 vram=15724 avail=18070 swapused=7601

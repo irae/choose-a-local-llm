@@ -420,5 +420,56 @@
     "setups": [
       "kamaji"
     ]
+  },
+  {
+    "id": "inkling2-mini-ista-iq3s",
+    "model": "inkling-2-mini",
+    "title": "Inkling-2-Mini IQ3_S (ISTA GSQ-RCO)",
+    "spec": {
+      "base": "Inkling-2-Mini",
+      "quant": "IQ3_S",
+      "publisher": "ISTA-DASLab",
+      "server": "llama-server"
+    },
+    "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "setups": [
+      "arrietty"
+    ]
+  },
+  {
+    "id": "inkling2-mini-unsloth-ud-q3kxl",
+    "model": "inkling-2-mini",
+    "title": "Inkling-2-Mini UD-Q3_K_XL (unsloth)",
+    "spec": {
+      "base": "Inkling-2-Mini",
+      "quant": "UD-Q3_K_XL",
+      "publisher": "unsloth",
+      "server": "llama-server"
+    },
+    "repo": "unsloth/Inkling-2-Mini-GGUF",
+    "file": "Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file",
+    "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+    "setups": [
+      "arrietty"
+    ]
+  },
+  {
+    "id": "inkling2-mini-unsloth-ud-q4kxl",
+    "model": "inkling-2-mini",
+    "title": "Inkling-2-Mini UD-Q4_K_XL (unsloth)",
+    "spec": {
+      "base": "Inkling-2-Mini",
+      "quant": "UD-Q4_K_XL",
+      "publisher": "unsloth",
+      "server": "llama-server"
+    },
+    "repo": "unsloth/Inkling-2-Mini-GGUF",
+    "file": "Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file",
+    "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+    "setups": [
+      "kamaji"
+    ]
   }
 ]

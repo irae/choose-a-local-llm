@@ -901,6 +901,36 @@
       "added": "2026-09-21",
       "command": "BONSAI2_PACK=<pack dir> \\\n  BONSAI2_MANIFEST=<pack dir>/bonsai2-runtime.sha256 \\\n  <venv>/bin/python tools/sweeps/bonsai2-mlx-server.py",
       "note": "No stock server runs this pack; served via custom wrapper tools/sweeps/bonsai2-mlx-server.py (no prompt cache). Fastest at 4k (21.5 tok/s) but swap-caps at 28k."
+    },
+    {
+      "id": "inkling2-mini-ud-q4kxl-high",
+      "config": "Inkling-2-Mini, GGUF, UD-Q4_K_XL, f16 KV, no drafter, effort high",
+      "spec": {
+        "base": "Inkling-2-Mini",
+        "quant": "UD-Q4_K_XL",
+        "publisher": "unsloth",
+        "repo": "unsloth/Inkling-2-Mini-GGUF",
+        "server": "llama-server",
+        "drafter": "",
+        "kv": "f16",
+        "effort": "high"
+      },
+      "maxCtx": "pending",
+      "gatedBy": "mem",
+      "tokShallow": "pending",
+      "tokDeep": "pending",
+      "memory": "pending",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "hidden": false,
+      "added": "2026-12-03",
+      "command": "llama-server -m \"$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file --revision 8078d149286eec7193795413b9e0643da6d11fa1)\" \\\n  --alias inkling-2-mini-ud-q4kxl --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 131072 \\\n  --jinja --port 8080",
+      "note": "Pending run 35.",
+      "pi": {
+        "provider": "llama",
+        "id": "inkling-2-mini-ud-q4kxl",
+        "contextWindow": 126976
+      }
     }
   ],
   "models": {
@@ -947,6 +977,9 @@
     "bonsai-2-27b": {
       "rowMatch": "Ternary-Bonsai-2-",
       "compareWith": "bonsai-27b"
+    },
+    "inkling-2-mini": {
+      "rowMatch": "Inkling-2-Mini,"
     }
   },
   "evalplusRuns": [
