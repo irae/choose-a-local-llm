@@ -156,6 +156,16 @@ Daily driver reference (results.md): base/plus 0.976/0.933, guided 85, blind 91.
 - The ISTA dspark run needed the pinned context at 98304 and then 65536. Neither fit with the drafter. That is a real result, not a fault.
 - Stop-and-sync (owner decisions): the run branch `run34` has not merged to `master`, and the events file is not removed from history. Both are for the coordinator at merge.
 
+## Reopened: ISTA q8_0 blocks (coordinator order, 2026-12-03)
+
+Reason: ISTA q8_0 KV scored higher on EvalPlus (base 0.982, plus 0.945, `ista-quality-high-otherkv`). Its agent rows run too. The GPU must not idle.
+
+- Heartbeat re-enabled (`scheduled-task:7c394f9c-…`). Official router stopped (`tools/llama-router.sh stop`). Restore at the next close.
+- Serve: preset section `[inkling-2-mini-ista-iq3s]` changed to `cache-type-k/v = q8_0`, `ctx-size = 131072`. The name stays the pi id, so the Mendel rows match. Unit `run34-serve-q8`, log `logs/serve-ista-q8-c131k.log`. Loads at `n_ctx_slot = 131072`. VRAM 15246 MiB used on the card (1065 MiB free, passes the 1024 MiB rule).
+- Sweeps reference for this context: `ista-iq3s-q8-c131k`, clean 130048 at 44.95 tok/s. Window 126976.
+- New blocks, in order: `ista-q8-tool-smoke` (SMOKE_MENDEL_CONTEXT_WINDOW=126976, same site id), `ista-q8-guided` and `ista-q8-blind` (window 126976).
+- Events logs over 50 MB stay out of the index from the start.
+
 ## Evidence note (coordinator, 2026-12-03)
 
 - Any `*-events.jsonl` over 50 MB is not committed. It stays on disk, and it is removed from the index with `git rm --cached`. It is copied with `tools/archive-evidence.sh` at close.

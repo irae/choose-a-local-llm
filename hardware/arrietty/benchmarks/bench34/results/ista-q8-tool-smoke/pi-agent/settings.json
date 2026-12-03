@@ -1,0 +1,9 @@
+{
+  "compaction": {
+    "enabled": true,
+    "keepRecentTokens": 16384
+  },
+  "retry": {
+    "enabled": true
+  }
+}
