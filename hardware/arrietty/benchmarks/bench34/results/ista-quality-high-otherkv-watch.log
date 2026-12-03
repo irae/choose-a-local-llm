@@ -1,0 +1,1 @@
+run-watch: log=/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/logs/serve-otherkv.log output=/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-quality-high-otherkv/finish.jsonl url=http://127.0.0.1:8888 silence=600s probe_timeout=300s poll=10s mem_log=benchmarks/run-watch-mem.log mem_interval=20s

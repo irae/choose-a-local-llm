@@ -1,0 +1,184 @@
+Greedy decoding ON (--greedy): setting bs=1, n_samples=1, temperature=0
+Initializing a decoder model: inkling-2-mini-ista-iq3s-q8-32k ...
+Sanitized code outputs will be saved to /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-quality-high-otherkv/humaneval/inkling-2-mini-ista-iq3s-q8-32k_openai_temp_0.0.jsonl
+Raw outputs will be saved to /home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-quality-high-otherkv/humaneval/inkling-2-mini-ista-iq3s-q8-32k_openai_temp_0.0.raw.jsonl
+Codegen: HumanEval/0 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/1 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/2 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/3 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/4 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/5 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/6 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/7 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/8 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/9 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/10 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/11 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/12 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/13 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/14 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/15 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/16 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/17 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/18 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/19 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/20 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/21 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/22 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/23 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/24 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/25 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/26 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/27 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/28 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/29 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/30 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/31 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/32 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/33 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/34 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/35 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/36 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/37 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/38 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/39 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/40 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/41 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/42 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/43 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/44 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/45 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/46 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/47 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/48 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/49 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/50 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/51 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/52 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/53 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/54 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/55 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/56 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/57 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/58 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/59 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/60 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/61 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/62 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/63 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/64 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/65 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/66 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/67 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/68 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/69 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/70 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/71 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/72 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/73 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/74 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/75 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/76 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/77 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/78 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/79 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/80 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/81 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/82 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/83 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/84 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/85 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/86 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/87 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/88 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/89 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/90 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/91 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/92 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/93 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/94 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/95 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/96 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/97 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/98 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/99 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/100 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/101 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/102 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/103 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/104 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/105 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/106 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/107 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/108 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/109 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/110 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/111 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/112 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/113 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/114 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/115 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/116 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/117 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/118 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/119 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/120 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/121 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/122 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/123 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/124 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/125 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/126 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/127 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/128 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/129 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/130 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/131 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/132 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/133 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/134 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/135 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/136 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/137 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/138 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/139 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/140 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/141 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/142 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/143 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/144 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/145 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/146 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/147 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/148 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/149 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/150 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/151 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/152 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/153 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/154 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/155 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/156 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/157 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/158 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/159 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/160 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/161 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/162 @ inkling-2-mini-ista-iq3s-q8-32k
+Codegen: HumanEval/163 @ inkling-2-mini-ista-iq3s-q8-32k
+humaneval •100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 164/164 • 1:29:41
+/home/irae/code/choose-a-local-llm-run34/hardware/arrietty/benchmarks/bench34/results/ista-quality-high-otherkv/humaneval/inkling-2-mini-ista-iq3s-q8-32k_openai_temp_0.0.jsonl
+Load from ground-truth from /home/irae/.cache/evalplus/fe585eb4df8c88d844eeb463ea4d0302.pkl
+Reading samples...
+0it [00:00, ?it/s]1it [00:00,  1.84it/s]164it [00:00, 292.46it/s]
+  0%|          | 0/164 [00:00<?, ?it/s]  1%|          | 1/164 [00:00<01:58,  1.38it/s]  6%|▌         | 10/164 [00:00<00:10, 14.86it/s] 11%|█         | 18/164 [00:00<00:05, 26.36it/s] 20%|█▉        | 32/164 [00:01<00:02, 47.43it/s] 27%|██▋       | 44/164 [00:01<00:01, 62.86it/s] 34%|███▎      | 55/164 [00:01<00:01, 73.07it/s] 41%|████▏     | 68/164 [00:01<00:01, 86.38it/s] 49%|████▉     | 81/164 [00:01<00:00, 95.04it/s] 56%|█████▌    | 92/164 [00:01<00:00, 86.81it/s] 62%|██████▏   | 102/164 [00:01<00:00, 62.39it/s] 67%|██████▋   | 110/164 [00:02<00:00, 60.97it/s] 72%|███████▏  | 118/164 [00:02<00:00, 58.13it/s] 76%|███████▌  | 125/164 [00:02<00:00, 48.60it/s] 82%|████████▏ | 134/164 [00:02<00:00, 56.28it/s] 86%|████████▌ | 141/164 [00:02<00:00, 59.23it/s] 91%|█████████ | 149/164 [00:02<00:00, 63.57it/s] 96%|█████████▌| 157/164 [00:02<00:00, 64.70it/s]100%|██████████| 164/164 [00:05<00:00,  9.47it/s]100%|██████████| 164/164 [00:05<00:00, 30.73it/s]
+humaneval (base tests)
+pass@1:	0.982
+humaneval+ (base + extra tests)
+pass@1:	0.945
+=== done: ista-quality-high-otherkv ===
+humaneval (base tests)
+pass@1:	0.982
+humaneval+ (base + extra tests)
+pass@1:	0.945
+rc=0
