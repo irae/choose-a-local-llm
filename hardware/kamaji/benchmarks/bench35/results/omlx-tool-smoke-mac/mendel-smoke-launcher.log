@@ -1,0 +1,7 @@
+mendel-smoke: model Inkling-2-Mini-oQ4e-mtp, thinking high, task xtend, cap 1500s
+mendel-smoke: everything lands in /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac
+mendel-smoke: fixture ready (xtend, 2 files, 310 bytes under lib), one commit, clean tree
+/Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/pi-agent: Inkling-2-Mini-oQ4e-mtp (site id inkling-2-mini-ud-q4kxl) window=61440 keep=8192
+mendel-smoke: pi config pinned at /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/pi-agent
+mendel-smoke: pi exited 0 after 42s, session /Users/irae/code/choose-a-local-llm-run35/hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/session/2026-12-04T04-09-32-974Z_01a23f3e-3c2c-7553-98c2-28bb37429627.jsonl
+SMOKE-MENDEL model=Inkling-2-Mini-oQ4e-mtp level=high task=xtend window=61440 pi=1.8.0 calls=7 distinct=7 longest_run=1 loop=ok:1.00 compactions=0 splits=0 peak=5509 commits=1 clean=yes end=stop wall_s=42 verdict=pass

@@ -61,3 +61,24 @@ estimate is not a valid prefill measurement for this server. At depth 64512,
 `llama-benchy` completed one run at 29.90 tok/s, comfortably above the 8
 tok/s gate; swap did not grow from the pre-cell baseline. Per coordinator
 decision, `omlx_window = 61440`.
+
+## oMLX tool-calling smoke gate — pass (unscored)
+
+Tested model: canonical API ID `Inkling-2-Mini-oQ4e-mtp`, Pi thinking high,
+61440 context window. The isolated Pi config resolved to
+`http://127.0.0.1:8080/v1`; the site/evidence label remains
+`inkling-2-mini-omlx-oq4e` and is not the API model ID. High effort used the
+approved Inkling chat-template mapping. The API key was referenced only via
+`${OMLX_API_KEY}` in the private launch environment. No `maxTokens` or
+`reserveTokens` override was added. This smoke is a gate, not a scored Mendel
+row.
+
+```text
+SMOKE-MENDEL model=Inkling-2-Mini-oQ4e-mtp level=high task=xtend window=61440 pi=1.8.0 calls=7 distinct=7 longest_run=1 loop=ok:1.00 compactions=0 splits=0 peak=5509 commits=1 clean=yes end=stop wall_s=42 verdict=pass
+```
+
+Authenticated Pi warmup returned `READY`; its session recorded the canonical
+model and `thinking_level_change=high`. Swap remained 989.75 MB before/after
+warmup and after smoke; wired limit remained 25000 MB. The block-started oMLX
+server and watcher were stopped at close. Evidence:
+`hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/`.

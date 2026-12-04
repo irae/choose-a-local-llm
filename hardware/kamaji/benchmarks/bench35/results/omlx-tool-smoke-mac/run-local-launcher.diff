@@ -1,0 +1,57 @@
+diff --git a/benchmarks/mendel-smoke.sh b/.run35-local/mendel-smoke-mac.sh
+index 13123b3a..72ae58d3 100755
+--- a/benchmarks/mendel-smoke.sh
++++ b/.run35-local/mendel-smoke-mac.sh
+@@ -390,7 +390,7 @@ build_pi_config() {
+     local gen="$ROOT/tools/gen-pi-models.mjs"
+     [ -e "$gen" ] || { echo "abort: no generator at $gen" >&2; exit 1; }
+     local site_id="${SITE_ID:-$MODEL}"
+-    local gen_args=(--run-dir "$PI_DIR" --id "$site_id" --as "$MODEL")
++    local gen_args=(--run-dir "$PI_DIR" --id "$site_id" --as "$MODEL" --setup kamaji)
+     [ -n "$WINDOW" ] && gen_args+=(--window "$WINDOW")
+     [ -n "$KEEP_RECENT" ] && gen_args+=(--keep "$KEEP_RECENT")
+     if ! ( cd "$ROOT" && node tools/gen-pi-models.mjs "${gen_args[@]}" ); then
+@@ -398,6 +398,43 @@ build_pi_config() {
+         exit 1
+     fi
+ 
++    # Run 35 isolated oMLX endpoint + Inkling reasoning config. Keep the
++    # API key as a Pi env-variable reference; the launcher supplies it privately.
++    python3 - "$PI_DIR/models.json" <<'PYEOF'
++import json
++import sys
++from pathlib import Path
++
++path = Path(sys.argv[1])
++data = json.loads(path.read_text())
++provider = data['providers']['llama']
++provider['baseUrl'] = 'http://127.0.0.1:8080/v1'
++provider['apiKey'] = '${OMLX_API_KEY}'
++model = provider['models'][0]
++model['reasoning'] = True
++model['thinkingLevelMap'] = {
++    'off': 'none',
++    'minimal': 'minimal',
++    'low': 'low',
++    'medium': 'medium',
++    'high': 'high',
++    'xhigh': 'xhigh',
++    'max': 'max',
++}
++model['compat'] = {
++    'supportsDeveloperRole': False,
++    'supportsReasoningEffort': False,
++    'thinkingFormat': 'chat-template',
++    'chatTemplateKwargs': {
++        'reasoning_effort': {'$var': 'thinking.effort'},
++    },
++}
++assert model.get('id') == 'Inkling-2-Mini-oQ4e-mtp', model.get('id')
++assert model.get('contextWindow') == 61440, model.get('contextWindow')
++assert 'maxTokens' not in model and 'reserveTokens' not in model
++path.write_text(json.dumps(data, indent=2) + '\n')
++PYEOF
++
+     for f in auth.json models-store.json; do
+         [ -e "$HOME/.pi/agent/$f" ] && cp "$HOME/.pi/agent/$f" "$PI_DIR/"
+     done

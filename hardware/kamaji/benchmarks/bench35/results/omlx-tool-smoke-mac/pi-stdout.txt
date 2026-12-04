@@ -1,0 +1,7 @@
+Done. Changes committed as `ce2888b`:
+
+- `lib/core/tree-hash-walker.js` — dropped `require('xtend')`; `done()` now returns `Object.assign({}, this._result, {error: this.error})`
+- `lib/config/index.js` — dropped `require('xtend')`; `loadConfig()` now returns `Object.assign({}, fileConfig, config)`
+- `package.json` — removed the `xtend` dependency (and the now-empty `dependencies` block)
+
+Verified: both functions still merge and return a fresh object without mutating inputs, and `grep` confirms no remaining `xtend` references.

@@ -1,0 +1,62 @@
+captured_at=2026-12-04T01:05:53-03:00
+
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   907700.
+Pages active:                                 409255.
+Pages inactive:                               476797.
+Pages speculative:                              6834.
+Pages throttled:                                   0.
+Pages wired down:                             169396.
+Pages purgeable:                               14261.
+"Translation faults":                    17670366118.
+Pages copy-on-write:                      1407750835.
+Pages zero filled:                        6351388972.
+Pages reactivated:                          50022003.
+Pages purged:                               27620760.
+File-backed pages:                            473006.
+Anonymous pages:                              419880.
+Pages stored in compressor:                   184654.
+Pages occupied by compressor:                  70747.
+Decompressions:                             24397036.
+Compressions:                               36552628.
+Pageins:                                  1604021666.
+Pageouts:                                      59453.
+Swapins:                                      160681.
+Swapouts:                                     243044.
+
+--- swap ---
+vm.swapusage: total = 2048.00M  used = 989.75M  free = 1058.25M  (encrypted)
+
+--- wired limit ---
+25000
+
+--- memory pressure ---
+The system has 34359738368 (2097152 pages with a page size of 16384).
+
+Stats: 
+Pages free: 907676 
+Pages purgeable: 14261 
+Pages purged: 27620760 
+
+Swap I/O:
+Swapins: 160681 
+Swapouts: 243044 
+
+Page Q counts:
+Pages active: 409255 
+Pages inactive: 476819 
+Pages speculative: 6836 
+Pages throttled: 0 
+Pages wired down: 169396 
+
+Compressor Stats:
+Pages used by compressor: 70747 
+Pages decompressed: 24397036 
+Pages compressed: 36552628 
+
+File I/O:
+Pageins: 1604021669 
+Pageouts: 59453 
+
+System-wide memory free percentage: 88%

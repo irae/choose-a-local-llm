@@ -1,0 +1,21 @@
+Config and warmup gate (credential value intentionally omitted)
+
+generator source ID: inkling-2-mini-ud-q4kxl (scaffolding only)
+run-local Pi model ID: Inkling-2-Mini-oQ4e-mtp
+resolved endpoint: http://127.0.0.1:8080/v1
+contextWindow: 61440
+reasoning: true
+Pi thinking level: high
+thinkingLevelMap[high]: high
+compat.thinkingFormat: chat-template
+compat.chatTemplateKwargs.reasoning_effort: {"$var":"thinking.effort"}
+apiKey config reference: ${OMLX_API_KEY}; value available only in private launch environment from ~/.omlx/run35-api-key (mode 0600)
+maxTokens override: absent
+reserveTokens override: absent
+
+Authenticated GET /v1/models: HTTP 200; canonical model visible; lookup alias not visible.
+Pi warmup: completed with READY; session model ID Inkling-2-Mini-oQ4e-mtp; thinking_level_change=high.
+oMLX server log: Chat completion for canonical model, finish_reason=stop.
+Swap: 989.75 MB before warmup and 989.75 MB after warmup; wired limit remained 25000 MB.
+
+Endpoint/model/effort fields are configured by .run35-local/mendel-smoke-mac.sh immediately after generation. Exact launcher diff: run-local-launcher.diff. Exact post-generation models.json diff: pi-config-after-generation.diff.

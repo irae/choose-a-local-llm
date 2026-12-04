@@ -1,0 +1,6 @@
+01:09:32 free_mb=5008 d_swapin=0 d_swapout=0 d_compress=0 d_decompress=0
+01:09:52 free_mb=275 d_swapin=4 d_swapout=0 d_compress=5992 d_decompress=3938
+01:10:12 free_mb=1115 d_swapin=0 d_swapout=0 d_compress=102 d_decompress=773
+01:10:33 free_mb=3796 d_swapin=0 d_swapout=0 d_compress=0 d_decompress=362
+01:10:53 free_mb=3823 d_swapin=0 d_swapout=0 d_compress=0 d_decompress=596
+01:11:14 free_mb=4570 d_swapin=0 d_swapout=0 d_compress=0 d_decompress=779
