@@ -78,12 +78,13 @@ report() {
 
 usage() {
     cat <<'EOF'
-usage: preflight.sh [--help]
+usage: preflight.sh [--help | --disk-only [path ...]]
 
 Reads the machine and prints one line per check: ok, warn, fix or ask.
 Changes nothing. Exit 0 when every line is ok or warn, 1 otherwise.
 
 Checks:
+  disk-space     reject filesystems over 95% used; --disk-only also checks supplied paths
   gpu-free       no llama-server, no mlx_lm, no LM Studio app, no Docker
   apps           every app row of the machine file has a check here
   login-items    mac-services.sh status: the listed items are off already
@@ -430,7 +431,34 @@ check_reboot() {
 }
 
 
+check_disk_space() {
+    local target path percent
+    for target in "$HOME" "$PWD" "${HF_HUB_CACHE:-${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}/hub}" "$@"; do
+        path="$target"
+        case "$path" in /*) ;; *) path="$PWD/$path" ;; esac
+        while [ ! -e "$path" ] && [ "$path" != / ]; do
+            path=$(dirname -- "$path")
+        done
+        percent=$(LC_ALL=C df -P "$path" | awk 'END {sub(/%$/, "", $5); print $5}')
+        case "$percent" in
+            ''|*[!0-9]*) report ask disk-space "$target: cannot read filesystem usage" ;;
+            *)
+                if [ "$percent" -gt 95 ]; then
+                    report fix disk-space "$target: ${percent}% used; stop downloads and runs"
+                else
+                    report ok disk-space "$target: ${percent}% used"
+                fi
+                ;;
+        esac
+    done
+}
+
 case "${1:-}" in
+    --disk-only)
+        shift
+        check_disk_space "$@"
+        exit "$exit_code"
+        ;;
     --help|-h)
         usage
         exit 0
@@ -537,6 +565,7 @@ check_pi_version() {
     report fix pi-version "$installed -> $newest: $upgrade_cmd"
 }
 
+check_disk_space
 check_gpu_free
 check_apps
 check_login_items

@@ -13,8 +13,18 @@ Store persistent run evidence (session logs, generated KV bias files) under `~/.
 
 ## Runtime and Model Files
 
-One runtime and nothing else, so the method works on a first local
-setup:
+Use the language runtimes already installed on the machine. The owner manages
+Python, Node.js and other languages. Do not install or fetch language runtimes,
+package managers, or environments in a repository or `scratchpad/`. If the
+existing tools do not suffice, stop and ask. Install only the benchmark binaries
+the owner approves.
+
+Before every run or download, run `tools/preflight.sh --disk-only` with the
+worktree, cache, and output destinations. Stop if any filesystem is over 95%
+used. Check that projected writes fit before starting. On `ENOSPC`, stop the
+queue and report the failure before attempting recovery.
+
+For llama.cpp:
 
 - **One llama.cpp build per machine:** the newest official
   `ggml-org/llama.cpp` release asset for your platform, through `mise`

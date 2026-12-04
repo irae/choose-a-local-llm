@@ -103,6 +103,11 @@ not apply here.
 Environment: `scratchpad/laya-venv`, `uv venv --python 3.12`, Python
 3.12.14. `scratchpad/` is now in `.gitignore`.
 
+2026-12-04 cleanup: the scratchpad environment was no longer present. The
+associated uv-managed Python 3.12.14 was uninstalled. Keep this setup as
+historical evidence; do not recreate it. Use the current
+[runtime policy](../../../../docs/repo/hardware-setup.md#runtime-and-model-files).
+
 ### `laya-cost` — CUDA cells closed, CPU cells moved to the end of the run
 
 The CUDA cells are in `results.md`. All 24 cells and the nine cold

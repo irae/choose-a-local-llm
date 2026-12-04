@@ -58,6 +58,11 @@ the block names at the point it is needed.
    [Speed & Memory](../../site/method/speed-and-memory.md#memory-ceilings-unified-memory-vs-discrete-vram)
    and [Hardware Setup](../repo/hardware-setup.md). A
    step whose line already said `ok` is done; do not repeat it.
+   **`fix disk-space` blocks the queue.** Before every new run or download,
+   check custom worktree, cache, dependency-store, and output paths with
+   `tools/preflight.sh --disk-only <paths>`. Keep the evidence. See
+   [Hardware Setup](../repo/hardware-setup.md#runtime-and-model-files).
+
    1. `fix gpu-free`: quit what the line names. `lms unload` is not
       enough for LM Studio; quit the app
       (`osascript -e 'quit app "LM Studio"'`) and confirm with
@@ -253,11 +258,12 @@ the block names at the point it is needed.
     not memory recovery — a sweep started ~3 min after killing a 23 GB
     server ran the whole window with 60-220 MB free and continuous
     swap-ins, and OOMed ([server lore](./server-lore.md)).
-14. Clean up processes only: `pgrep -fl "llama-server|mlx_lm"`,
-    `lms ps`, kill strays, no background task holding the GPU. Do not
-    remove a worktree, a branch, a session file or a pinned config of
-    a run that did not end on its own; they stay until the coordinator
-    closes the row ([Agent Coding](../../site/method/agent-coding.md) and [standing-rules.md](./standing-rules.md)).
+14. Stop only the run's processes. For every closed Mendel attempt,
+    archive the checklist and run evidence, verify the task branch and final
+    SHA, then remove the disposable worker checkout as part of handoff. Keep
+    the branch. Retain an interrupted checkout only if its session and state
+    may permit a resume, as decided by the coordinator. Follow the Mendel
+    benchmark plan's worktree cleanup procedure.
 15. A failure the runner can repeat with no human action (a dead
     benchy cell, a server that died under a request, a row the
     machine killed) is retried at once, inside its block, before the
