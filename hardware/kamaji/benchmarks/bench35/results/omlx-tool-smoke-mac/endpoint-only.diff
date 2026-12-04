@@ -1,0 +1,11 @@
+--- hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/models-generated-default.json	2026-12-04 00:55:53
++++ hardware/kamaji/benchmarks/bench35/results/omlx-tool-smoke-mac/pi-agent/models.json	2026-12-04 00:55:53
+@@ -3,7 +3,7 @@
+     "llama": {
+       "name": "llama-server",
+       "api": "openai-completions",
+-      "baseUrl": "http://127.0.0.1:8888/v1",
++      "baseUrl": "http://127.0.0.1:8080/v1",
+       "apiKey": "no-key",
+       "models": [
+         {

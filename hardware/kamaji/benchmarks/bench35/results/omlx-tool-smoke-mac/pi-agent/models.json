@@ -1,0 +1,17 @@
+{
+  "providers": {
+    "llama": {
+      "name": "llama-server",
+      "api": "openai-completions",
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "apiKey": "no-key",
+      "models": [
+        {
+          "id": "Inkling-2-Mini-oQ4e-mtp",
+          "name": "Inkling-2-Mini-oQ4e-mtp (llama)",
+          "contextWindow": 61440
+        }
+      ]
+    }
+  }
+}
