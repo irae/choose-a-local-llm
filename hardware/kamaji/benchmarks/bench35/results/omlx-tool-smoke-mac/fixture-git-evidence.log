@@ -1,0 +1,8 @@
+total_commits=2
+head=ce2888b2db2dd78ef687b4a66b1f3b7071816e45
+
+--- log ---
+ce2888b (HEAD -> master) Replace xtend with Object.assign
+9f4ad83 Fixture: files that require xtend
+
+--- porcelain status (empty means clean) ---
