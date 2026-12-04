@@ -960,7 +960,7 @@
       "hidden": false,
       "added": "2026-12-03",
       "command": "# oMLX 0.8.4 app (official release), model mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea042\n# settings: activation_fp16_enabled=false (BF16; FP16 breaks on M1 Max), mtp_enabled=false,\n#   context 65536, memory_guard_tier=aggressive, max-concurrent-requests 1, port 8080\n# request: chat_template_kwargs reasoning_effort=high, temp 1.0, top-p 1.0, top-k 0, min-p 0",
-      "note": "5.5× llama.cpp on the same Mac: 40.9→29.9 tok/s at 4K→64K, no swap growth. Agent rows pending."
+      "note": "oMLX decoded 40.9→29.9 tok/s with no swap growth. Guided scored 72 at a 61,440-token Pi window, with a worktree isolation failure. No blind result."
     }
   ],
   "models": {
