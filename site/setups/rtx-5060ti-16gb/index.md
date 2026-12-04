@@ -11,11 +11,11 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 
 ## Top Picks
 
-- **Best blind score & daily driver:** [Qwen3.8-27B](/models/qwen3.8-27b) IQ3_S-mtp (`ISTA-DASLab`, `q8_0` KV, no drafter, `xhigh`) — **91/100 blind** and **85/100 guided** (both 8/8, `65k` ctx / `61,440` harness window, `29.4 → 21.1 tok/s`), **0.976 / 0.933** fast-mode EvalPlus (`11/164` forced). The author's daily driver, with an adjusted compaction trigger.
-- **Fastest coding agent:** [Inkling 2 Mini](/models/inkling-2-mini) IQ3_S (`ISTA-DASLab`, `f16` KV, `high`, b12909) — **92/100 guided**, **86.5/100 blind** (8/8, `96k`, `66.48 → 44.41 tok/s`), **0.970 / 0.933** EvalPlus.
+- **Daily driver:** [Qwen3.8-27B](/models/qwen3.8-27b) ISTA IQ3_S-mtp (`q8_0` KV, no drafter, `xhigh`) — **91 blind**, **85 guided** (`61,440` Pi window, `29.4 → 21.1 tok/s`). [Arete-27B](/models/arete-27b) ties its blind score at a **53,248-token Pi window**.
+- **Fastest scored coding agent:** [Inkling 2 Mini](/models/inkling-2-mini) ISTA IQ3_S (`q8_0` KV, `high`, b12909) — **93.5 guided**, **89 blind** (`128k`, `67.84 → 44.95 tok/s`), **0.982 / 0.945** EvalPlus at `-c 32768`.
 - **Best long-context 27B:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (`prism-ml` fork `prism-b10685-7dffb15`, `xhigh`) — **82/100 blind** on `PTQ1_0` `f16` KV (`135k`, `42.1 → 22.4 tok/s`, **0.976 / 0.945**); **77/100** on `PQ2_0` `f16` (`119k`, `46.3 → 25.1 tok/s`); **73.5/100** on `PTQ1_0` `q8_0` (`240k`, peaked `225,161` tokens, 0 compactions); **75/100** with refusal-ablation LoRA 1.0 (0 critical defects). *Requires PrismML fork.*
 - **Fastest MoE (CPU-MoE offload):** [Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b) UD-Q4_K_XL (`--n-cpu-moe 21`, `mtp/2`, `q8_0` KV, `97k`, `61.2 → 45.4 tok/s`, **0.976 / 0.933** EvalPlus, **48.5/100 guided** 6/8).
-- **Latest additions (`llama.cpp` v0.9.0 / b12110):** [Arete-27B](/models/arete-27b) Q3_K_M (`64k`, `27.6 → 20.1 tok/s`, **0.976 / 0.951** EvalPlus, passed smoke; Mendel pending). [S5-nano](/models/s5-nano) (`Q8_0` `261k` `0.811/0.726`; `BF16` `204k` `0.841/0.774`) failed tool smoke on both quants.
+- **Fast long-context option without a Mendel score:** [S5-nano](/models/s5-nano) `Q8_0` reaches `261k` and passed the latest tool smoke. Its full agent attempts did not finish.
 
 ## RTX 5060 Ti CUDA Quirks
 
@@ -29,13 +29,14 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 <!-- gen:setup-complete:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" top /> | 128k | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="93.5" pill="mendel-guided" top /> | <span title="EvalPlus 1h30 · Mendel 0h49"><b>2h19</b></span> |
 | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" top /> | 96k | <TokCell shallow="66.48" deep="44.41" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.970/0.933" sub="99% completion" top /> | <ScoreCell value="92" pill="mendel-guided" top /> | <span title="EvalPlus 1h37 · Mendel 0h48"><b>2h25</b></span> |
 | <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="q8_0" effort="xhigh" page="/files/qwen38-ista-iq3s-mtp" model-page="/models/qwen3.8-27b" top /> | 65k | <TokCell shallow="29.43" deep="21.13" cap="mem" /> | <ScoreCell value="0.976/0.933" sub="100% completion" top /> | <ScoreCell value="91" pill="mendel-blind" top /> | <span title="EvalPlus 2h55 · Mendel 1h15">4h10</span> |
-| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" top /> | 128k | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="89" pill="mendel-blind" top /> | <span title="EvalPlus 1h30 · Mendel 0h41"><b>2h11</b></span> |
+| <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" page="/files/arete-bartowski-q3km" model-page="/models/arete-27b" top /> | 64k | <TokCell shallow="27.60" deep="20.07" cap="mem" /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="91" pill="mendel-blind" top /> | <span title="EvalPlus 3h24 · Mendel 1h36">5h00</span> |
 | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" top /> | 64k | <TokCell shallow="58.40" deep="47.40" cap="mem" top-deep /> | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | <ScoreCell value="84.5" pill="mendel-guided" top /> | <span title="EvalPlus 1h46 · Mendel 3h33">5h19</span> |
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PTQ1_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="f16" effort="xhigh" page="/files/bonsai2-prism-ptq1" model-page="/models/bonsai-2-27b" /> | 135k | <TokCell shallow="42.1" deep="22.4" cap="mem" /> | <ScoreCell value="0.976/0.945" sub="100% completion" top /> | <ScoreCell value="82" pill="mendel-blind" /> | <span title="EvalPlus 2h05 · Mendel 1h28">3h33</span> |
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="q8_0" effort="xhigh" page="/files/qwen38-unsloth-ud-iq3s" model-page="/models/qwen3.8-27b" /> | 65k | <TokCell shallow="29.36" deep="20.92" cap="mem" /> | <ScoreCell value="0.963/0.921" sub="100% completion" top /> | <ScoreCell value="79" note="88%" pill="mendel-guided" /> | <span title="EvalPlus 3h08 · Mendel 4h46">7h54</span> |
-| <ModelSpec base="Ternary-Bonsai-2-27B" quant="PQ2_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="f16" effort="xhigh" page="/files/bonsai2-prism-pq2" model-page="/models/bonsai-2-27b" /> | 119k | <TokCell shallow="46.3" deep="25.1" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="100% completion" top /> | <ScoreCell value="77" pill="mendel-blind" /> | <span title="EvalPlus 2h01 · Mendel 1h15">3h16</span> |
+| <ModelSpec base="Ternary-Bonsai-2-27B" quant="PQ2_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="f16" effort="xhigh" page="/files/bonsai2-prism-pq2" model-page="/models/bonsai-2-27b" /> | 119k | <TokCell shallow="46.3" deep="25.1" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="100% completion" top /> | <ScoreCell value="77" pill="mendel-blind" /> | <span title="EvalPlus 2h01 · Mendel 1h15"><b>3h16</b></span> |
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PTQ1_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" adapter="refusal-ablation LoRA 1.0" kv="f16" effort="xhigh" page="/files/bonsai2-prism-ptq1" model-page="/models/bonsai-2-27b" /> | 135k | <TokCell shallow="40.8" deep="22.0" cap="mem" /> | <ScoreCell value="0.976/0.945" sub="100% completion" top /> | <ScoreCell value="75" pill="mendel-blind" /> | <span title="EvalPlus 2h32 · Mendel 1h22">3h54</span> |
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PTQ1_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="q8_0" effort="xhigh" page="/files/bonsai2-prism-ptq1" model-page="/models/bonsai-2-27b" /> | **240k** | <TokCell shallow="41.7" deep="12.8" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="100% completion" top /> | <ScoreCell value="73.5" pill="mendel-blind" /> | <span title="EvalPlus 2h20 · Mendel 2h03">4h23</span> |
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PQ2_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="q8_0" effort="xhigh" page="/files/bonsai2-prism-pq2" model-page="/models/bonsai-2-27b" /> | 208k | <TokCell shallow="46.0" deep="14.5" cap="mem" /> | <ScoreCell value="0.988/0.945" sub="100% completion" top /> | <ScoreCell value="60.5" pill="mendel-blind" /> | <span title="EvalPlus 1h59 · Mendel 1h32">3h31</span> |
@@ -45,7 +46,6 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 | <ModelSpec base="Gemma-4-12B" quant="NVFP4" server="llama-server" publisher="FreedomAISVR" repo="FreedomAISVR/Gemma-4-12B-it-NVFP4-GGUF" kv="f16" effort="on" page="/files/gemma12-freedomaisvr-nvfp4" model-page="/models/gemma-4-12b-it" /> | **261k** | <TokCell shallow="49.55" deep="33.11" cap="mem" /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="0" note="0%" pill="model-failed" /> | <span title="EvalPlus 3h31 · Mendel 0h06">3h37</span> |
 | <ModelSpec base="Gemma-4-12B" quant="NVFP4" server="llama-server" publisher="FreedomAISVR" repo="FreedomAISVR/Gemma-4-12B-it-NVFP4-GGUF" kv="f16" effort="off" page="/files/gemma12-freedomaisvr-nvfp4" model-page="/models/gemma-4-12b-it" /> | **261k** | <TokCell shallow="49.55" deep="33.11" cap="mem" /> | <ScoreCell value="0.927/0.896" sub="100% completion" /> | <ScoreCell value="0" note="0%" pill="model-failed" /> | <span title="EvalPlus 0h51 · Mendel 0h01"><b>0h52</b></span> |
 | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" page="/files/s5-nano-maritaca-bf16" model-page="/models/s5-nano" /> | 204k | <TokCell shallow="45.68" deep="26.41" cap="mem" /> | <ScoreCell value="0.841/0.774" sub="100% completion" /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="EvalPlus 3h42 · Mendel —">3h42†</span> |
-| <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" page="/files/s5-nano-maritaca-q8" model-page="/models/s5-nano" /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow /> | <ScoreCell value="0.811/0.726" sub="100% completion" /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="EvalPlus 1h56 · Mendel —">1h56†</span> |
 <!-- gen:setup-complete:end -->
 
 ## In-Progress Configurations
@@ -53,8 +53,8 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 <!-- gen:setup-partial:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
-| <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" page="/files/arete-bartowski-q3km" model-page="/models/arete-27b" top /> | **64k** | <TokCell shallow="27.60" deep="20.07" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 3h24 · Mendel —">3h24†</span> |
 | <ModelSpec base="Gemma-4-12B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-12b-it-GGUF" kv="f16" effort="off" page="/files/gemma12-unsloth-ud-q4kxl" model-page="/models/gemma-4-12b-it" top /> | **261k** | <TokCell shallow="47.39" deep="32.18" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.951/0.909" sub="100% completion" top /> | <ScoreCell value="not run" /> | <span title="EvalPlus 0h26 · Mendel —">0h26†</span> |
+| <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" page="/files/s5-nano-maritaca-q8" model-page="/models/s5-nano" top /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.811/0.726" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 1h56 · Mendel —">1h56†</span> |
 <!-- gen:setup-partial:end -->
 
 ## Fast-Mode HumanEval+
@@ -90,6 +90,21 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 ### Official `llama-server` presets
 
 ```ini
+[inkling-2-mini-ista-iq3s-q8]
+hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
+hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+no-mmproj = true
+parallel = 1
+n-gpu-layers = 999
+fit = off
+flash-attn = on
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning-budget = 8192
+reasoning-budget-message = Thinking budget reached. Give the final answer now.
+
 [inkling-2-mini-ista-iq3s]
 hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
 hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
@@ -118,15 +133,15 @@ jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.
 
-[inkling-2-mini-ista-iq3s-q8]
-hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
-hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+[arete-27b-q3km]
+hf-repo = bartowski/NousResearch_Arete-27B-GGUF
+hf-file = NousResearch_Arete-27B-Q3_K_M.gguf
 no-mmproj = true
 parallel = 1
 n-gpu-layers = 999
 fit = off
 flash-attn = on
-ctx-size = 131072
+ctx-size = 65536
 cache-type-k = q8_0
 cache-type-v = q8_0
 jinja = true
@@ -223,21 +238,6 @@ flash-attn = on
 ctx-size = 262144
 cache-type-k = f16
 cache-type-v = f16
-jinja = true
-reasoning-budget = 8192
-reasoning-budget-message = Thinking budget reached. Give the final answer now.
-
-[arete-27b-q3km]
-hf-repo = bartowski/NousResearch_Arete-27B-GGUF
-hf-file = NousResearch_Arete-27B-Q3_K_M.gguf
-no-mmproj = true
-parallel = 1
-n-gpu-layers = 999
-fit = off
-flash-attn = on
-ctx-size = 65536
-cache-type-k = q8_0
-cache-type-v = q8_0
 jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.

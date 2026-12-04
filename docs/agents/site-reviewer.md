@@ -16,8 +16,9 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 - [ ] Verify active model caveats stay attached wherever the row is featured (check `data/` first in case a pending run has landed):
   - `Qwen3.8-27B unsloth UD-IQ3_S` (M1 Max blind `90.5`): merged `master` mid-run (not strictly base-comparable).
   - `Ternary-Bonsai-2-27B`: requires PrismML `llama.cpp` fork (`prism-b10685-7dffb15`); stock `llama-server` rejects `PQ2_0`/`PTQ1_0`.
-  - `S5-nano`: failed Mendel tool smoke on both `Q8_0` and `BF16`; full Mendel skipped.
-  - `Arete-27B`: passed tool smoke and EvalPlus; full Mendel pending.
+  - `S5-nano`: `Q8_0` passed the repeat tool smoke; no full Mendel score. `BF16` has no passing smoke.
+  - `Arete-27B`: the scored blind window is 53,248 tokens, not the earlier 61,440-token speed-run window.
+  - `Inkling 2 Mini`: keep the two RTX `q8_0` guided scores and the changed Pi/router defaults together when discussing the repeat.
   - `Qwen3.8-27B ISTA` (RTX 5060 Ti): served without drafter (`mtp/2` crashed 3× under desktop VRAM contention).
 
 ## 3. Compute Ledger Consistency

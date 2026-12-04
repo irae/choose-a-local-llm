@@ -1,10 +1,10 @@
 # S5-nano
 
-Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 5060 Ti 16 GB under `llama.cpp` v0.9.0 (`b12110`). Fast with huge context, but not viable as a coding agent.
+Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 5060 Ti 16 GB with llama.cpp. It decodes quickly at long context. No completed agent score yet.
 
 ## Verdict
 
-- **Failed the coding-agent gate on both quants:** Both `Q8_0` (`q8_0` KV) and `BF16` (`f16` KV) failed the Mendel tool-calling smoke — deleting the fixture's `.git` directory and committing against the outer repository — so full Mendel runs were skipped.
+- **Q8_0 passed the latest tool smoke.** Blind was interrupted, and guided setup ran out of disk before the agent started. `BF16` still has no passing smoke. Neither has a Mendel score.
 - **High speed and deep context:** `Q8_0` / `q8_0` KV reaches the full `261k` context cap (`-c 262144`, harness window `258,048`) at **77.37 → 30.59 tok/s** in `10.9 GiB` VRAM. `BF16` / `f16` KV reaches `203,776` clean tokens (`-c 204800`, window `200,704`) at **45.68 → 26.41 tok/s** in `15.5 GiB` VRAM (`37%` slower at 32K than `Q8_0`/`q8_0`).
 - **Single-turn coding quality:** Passes the `0.800` base gate with thinking on — **0.811 / 0.726** on `Q8_0` (`26/164` forced) and **0.841 / 0.774** on `BF16` / `f16` KV (`31/164` forced, measured at `-c 65536`). Thinking-off (`Q8_0` Instruct) drops to **0.720 / 0.634** (`0` forced), confirming thinking helps even at 4B scale.
 
@@ -14,7 +14,7 @@ Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 50
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
 | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" hide="server" /> | **204k** | <TokCell shallow="45.68" deep="26.41" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="EvalPlus 3h42 · Mendel —">3h42†</span> |
-| <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-q8" hide="server" /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.811/0.726" sub="100% completion" top /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="EvalPlus 1h56 · Mendel —">1h56†</span> |
+| <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-q8" hide="server" top /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.811/0.726" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 1h56 · Mendel —">1h56†</span> |
 <!-- gen:model-configs:end -->
 
 ## Decode Speed vs Context Depth

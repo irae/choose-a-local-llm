@@ -20,15 +20,15 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **128k** | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | **14.1 GiB** | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="93.5" pill="mendel-guided" top /> | <span title="EvalPlus 1h30 · Mendel 0h49"><b>2h19</b></span> |
 | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **96k** | <TokCell shallow="66.48" deep="44.41" cap="mem" top-shallow top-deep /> | **14.5 GiB** | <ScoreCell value="0.970/0.933" sub="99% completion" top /> | <ScoreCell value="92" pill="mendel-guided" top /> | <span title="EvalPlus 1h37 · Mendel 0h48"><b>2h25</b></span> |
-| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" top /> | **128k** | <TokCell shallow="67.84" deep="44.95" cap="mem" top-shallow top-deep /> | **14.1 GiB** | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="89" pill="mendel-blind" top /> | <span title="EvalPlus 1h30 · Mendel 0h41"><b>2h11</b></span> |
 
 ## Serve presets
 
-Best served preset (RTX 5060 Ti 16 GB, `llama-server`, pi id `inkling-2-mini-ista-iq3s`):
+Best served preset (RTX 5060 Ti 16 GB, `llama-server`, pi id `inkling-2-mini-ista-iq3s-q8`):
 
 ```ini
-[inkling-2-mini-ista-iq3s]
+[inkling-2-mini-ista-iq3s-q8]
 hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
 hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
 no-mmproj = true
@@ -36,30 +36,15 @@ parallel = 1
 n-gpu-layers = 999
 fit = off
 flash-attn = on
-ctx-size = 98304
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
 jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.
 ```
 
 ### All presets for this file
-
-#### `inkling-2-mini-ista-iq3s` (RTX 5060 Ti 16 GB)
-
-```ini
-[inkling-2-mini-ista-iq3s]
-hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
-hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
-no-mmproj = true
-parallel = 1
-n-gpu-layers = 999
-fit = off
-flash-attn = on
-ctx-size = 98304
-jinja = true
-reasoning-budget = 8192
-reasoning-budget-message = Thinking budget reached. Give the final answer now.
-```
 
 #### `inkling-2-mini-ista-iq3s-q8` (RTX 5060 Ti 16 GB)
 
@@ -80,16 +65,24 @@ reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.
 ```
 
-### Direct serve commands
+#### `inkling-2-mini-ista-iq3s` (RTX 5060 Ti 16 GB)
 
-RTX 5060 Ti 16 GB (f16 KV):
-
-```bash
-llama-server -m "$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)" \
-  --alias inkling-2-mini-ista-iq3s --no-mmproj --parallel 1 \
-  -ngl 999 --fit off -fa on -c 98304 \
-  --jinja --port 8888
+```ini
+[inkling-2-mini-ista-iq3s]
+hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
+hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+no-mmproj = true
+parallel = 1
+n-gpu-layers = 999
+fit = off
+flash-attn = on
+ctx-size = 98304
+jinja = true
+reasoning-budget = 8192
+reasoning-budget-message = Thinking budget reached. Give the final answer now.
 ```
+
+### Direct serve commands
 
 RTX 5060 Ti 16 GB (q8_0 KV):
 
@@ -98,6 +91,15 @@ llama-server -m "$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2
   --alias inkling-2-mini-ista-iq3s-q8 --no-mmproj --parallel 1 \
   -ngl 999 --fit off -fa on -c 131072 \
   --cache-type-k q8_0 --cache-type-v q8_0 \
+  --jinja --port 8888
+```
+
+RTX 5060 Ti 16 GB (f16 KV):
+
+```bash
+llama-server -m "$(hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --revision f0da1097633dd7c2f5733e4077cff861be122245)" \
+  --alias inkling-2-mini-ista-iq3s --no-mmproj --parallel 1 \
+  -ngl 999 --fit off -fa on -c 98304 \
   --jinja --port 8888
 ```
 
@@ -121,5 +123,5 @@ Guided test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 128k | **93.5** | 8/8/done | 49.1 | 15,322k | 111k | 2 | 257 | 19 |  |
 | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 96k | **92** | 8/8/done | 48.4 | 10,486k | 77k | 3 | 209 | 22 |  |
-| <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 128k | **79.5** | 8/8/done | 51.5 | 13,653k | 111k | 2 | 214 | 18 |  |

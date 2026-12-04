@@ -6,6 +6,12 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench36, 2026-12-04 ([results](bench36/results.md), [state](bench36/state.md))
+
+- Inkling 2 Mini ISTA IQ3_S `q8_0` at 128K scored **93.5 guided** on the second attempt, up from **79.5**. It tested and fixed the async-glob bug before commit. Pi and router defaults changed between attempts.
+- Arete Q3_K_M `q8_0` scored **91 blind** at a **53,248-token Pi window**. The 64K allocation failed before Mendel. Guided was interrupted.
+- S5-nano Q8 passed the tool smoke. Blind was interrupted and guided setup ran out of disk before Pi started. BF16 did not run.
+
 ## bench34, 2026-12-02 to 2026-12-03 ([report](bench34/report.md), [state](bench34/state.md), [results](bench34/results.md))
 
 - Runbook: [bench34/AGENT.md](bench34/AGENT.md). Inkling 2 Mini, a

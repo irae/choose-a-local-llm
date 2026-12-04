@@ -1,19 +1,19 @@
 # Arete-27B
 
-Dense 27B reasoning model (`NousResearch_Arete-27B`, `bartowski Q3_K_M`) measured on RTX 5060 Ti 16 GB under `llama.cpp` v0.9.0 (`b12110`). Full Mendel agent evaluation is pending.
+Dense 27B reasoning model (`NousResearch_Arete-27B`, `bartowski Q3_K_M`) measured on RTX 5060 Ti 16 GB with llama.cpp.
 
 ## Verdict
 
 - **Strong quality gate and lowest forced-answer rate among 27Bs:** Fast-mode EvalPlus (`xhigh`, `8192` think / `16384` output) scored **0.976 / 0.951** (`0` empty) with only **7/164 forced answers** — the lowest forced rate of any 27B reasoning model tested.
-- **Clean 64k window on 16 GB VRAM:** At `q8_0` KV with no drafter (`-c 65536`, harness window `61,440`), decode holds **27.60 → 20.07 tok/s** across `64,512` tokens at `15.4 GiB` peak VRAM (`15,771 MiB`), slightly slower than 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) (`29.4 → 21.1 tok/s`) at the same window.
-- **Agent status (pending):** Passed the Mendel tool-calling smoke cleanly (`14` tool calls, `1` commit, `122s`, clean tree). Full blind and guided Mendel runs are deferred to a future benchmark run, so Arete-27B is not yet ranked against finished coding agents.
+- **Earlier speed sweep:** On b12110, `q8_0` KV with no drafter (`-c 65536`) held **27.60 → 20.07 tok/s** through `64,512` tokens at `15.4 GiB` peak VRAM.
+- **91/100 blind, 8/8:** On b12909 the 64K allocation ran out of GPU memory before Mendel. The blind run used `-c 57344`, `-ub 256` and a **53,248-token Pi window**. It caught the async-glob bug but left legacy rimraf references. Guided was interrupted and has no score.
 
 ## Configurations
 
 <!-- gen:model-configs:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
-| <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/arete-bartowski-q3km" hide="server" top /> | **64k** | <TokCell shallow="27.60" deep="20.07" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 3h24 · Mendel —">3h24†</span> |
+| <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/arete-bartowski-q3km" hide="server" top /> | **64k** | <TokCell shallow="27.60" deep="20.07" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="91" pill="mendel-blind" top /> | <span title="EvalPlus 3h24 · Mendel 1h36"><b>5h00</b></span> |
 <!-- gen:model-configs:end -->
 
 ## Decode Speed vs Context Depth
@@ -39,7 +39,13 @@ The served arm of each config is in bold. A pill under a reading shows its exact
 ## Mendel Agent Runs
 
 <!-- gen:model-mendel:start -->
-No agent run yet.
+Blind test:
+
+| Model / Config | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
+|---|--:|--:|--:|--:|--:|---|---|
+| <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/arete-bartowski-q3km" /> | <ScoreCell value="91" top /> | **96 min** | <span class="ctxuse">**52k**†<br><TokCell shallow="27.60" deep="20.07" top-shallow top-deep /></span> | <span class="ctxuse">116k<br><span class="ms-pill cs-pill cs-pill-gray">5.2M</span></span> | <span class="ctxuse">**670%**<br><span class="ms-pill cs-pill cs-pill-yellow">6 compactions</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">5 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 236/22</span> <span class="ms-pill cs-pill cs-pill-gray">commits 17</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 196</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 74%</span></span> |
+
+Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
 ## Model Files

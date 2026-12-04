@@ -504,11 +504,11 @@
       "tokDeep": "30.59",
       "memory": "10.9 GiB",
       "evalplus": "0.811/0.726/100%",
-      "mendel": "failed-smoke",
+      "mendel": "pending",
       "hidden": false,
       "added": "2026-11-08",
       "command": "llama-server -m \"$(hf download maritaca-ai/S5-nano-GGUF S5-nano-Q8_0.gguf --revision 5fd041274829d60aeeba1e2edc4aabb621a432e4)\" \\\n  --alias s5-nano-q8 --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 262144 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
-      "note": "4B-class model at 261k window (77.4→30.6 tok/s); fast-mode EvalPlus 0.811/0.726 (thinking-off 0.720/0.634). Failed agent tool smoke; full Mendel skipped.",
+      "note": "Q8_0 passed the latest tool smoke. Blind was interrupted; guided setup ran out of disk before the agent started. No valid Mendel score.",
       "pi": {
         "provider": "llama",
         "id": "s5-nano-q8",
@@ -539,7 +539,7 @@
       "hidden": false,
       "added": "2026-11-08",
       "command": "llama-server -m \"$(hf download bartowski/NousResearch_Arete-27B-GGUF NousResearch_Arete-27B-Q3_K_M.gguf --revision 9762c8502a79bd2b8634735d75f426b9febe092c)\"   --alias arete-27b-q3km --no-mmproj --parallel 1   -ngl 999 --fit off -fa on -c 65536   --cache-type-k q8_0 --cache-type-v q8_0   --jinja --port 8888",
-      "note": "64k clean window at q8_0 KV (27.6→20.1 tok/s); fast-mode EvalPlus 0.976/0.951 (7/164 forced, lowest among 27Bs). Passed agent smoke; Mendel pending.",
+      "note": "64k speed and EvalPlus are from the earlier run. Blind Mendel scored 91 at a 53,248-token Pi window after 64K failed to load. Guided incomplete.",
       "pi": {
         "provider": "llama",
         "id": "arete-27b-q3km",
@@ -1179,7 +1179,7 @@
     "inkling-2-mini-ista-iq3s-high-issue-13": 44.5,
     "inkling-2-mini-ud-q3kxl-high-guided-v3-issue-13": 212.9,
     "inkling-2-mini-ud-q3kxl-high-issue-13": 56.2,
-    "inkling-2-mini-ista-iq3s-q8-high-guided-v3-issue-13": 51.5,
+    "inkling-2-mini-ista-iq3s-q8-high-guided-v3-issue-13": 49.1,
     "inkling-2-mini-ista-iq3s-q8-high-issue-13": 41.1
   },
   "curves": [
