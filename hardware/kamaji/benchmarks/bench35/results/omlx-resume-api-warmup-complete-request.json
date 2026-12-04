@@ -1,0 +1,1 @@
+{"model":"Inkling-2-Mini-oQ4e-mtp","messages":[{"role":"user","content":"Reply with exactly READY."}],"max_tokens":256,"temperature":1.0,"top_p":1.0,"top_k":0,"min_p":0.0,"chat_template_kwargs":{"reasoning_effort":"high"},"stream":false}

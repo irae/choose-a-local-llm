@@ -1,0 +1,7 @@
+stop_requested=2026-12-04T00:44:14-0300
+92675 S    omlx-server            
+
+post_signal_process:
+92675 S    omlx-server            
+
+port_8080_listener:

@@ -7,8 +7,8 @@ Planned 2026-12-02; work is on `/Users/irae/code/choose-a-local-llm-run35`, bran
 - `WORKTREE = /Users/irae/code/choose-a-local-llm-run35` (run35 worktree).
 - `LLAMA = /Users/irae/.local/share/choose-a-local-llm/llama.cpp-b12909` (verified build 12909).
 - `TOKENIZER = /Users/irae/code/choose-a-local-llm/scratchpad/run35-setup/tokenizer` (pinned tokenizer files).
-- `HOOK = unavailable` (T3 did not return a webhook URL).
-- `HEARTBEAT = scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` (20-minute interval; disabled at the pause).
+- `HOOK = unavailable` (event-webhook task `scheduled-task:360e091b-1546-4a83-88bc-6b568df2f4a9` returned no URL and is disabled; scoring watcher not started).
+- `HEARTBEAT = scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` (20-minute interval; enabled after the 2026-12-04 resume).
 - `KIT = hardware/kamaji/benchmarks/bench35` (`AGENT.md`).
 - `BUDGET_MSG = Thinking budget reached. Give the final answer now.` (`AGENT.md`).
 - `EVALPLUS_PYTHON = /Users/irae/.local/pipx/venvs/evalplus/bin/python` (`evalplus.codegen` shebang).
@@ -57,7 +57,13 @@ The first no-draft 4096 warmup was rejected by the default balanced memory guard
 
 Valid no-draft depth 64512 result: one `--no-cache` run at context cap 65536, high thinking and vendor sampling, `tg128=29.90 tok/s` (peak 30.00), e2e TTFT 192,769.98 ms for 65,024 input tokens (~337 effective tok/s). The pp512 estimate is invalid for oMLX streaming. The pre-cell swap baseline was 3048.56 MB; post-cell use fell to 1205.75 MB, so no swap growth. Warmup and coherence passed. Coordinator gate passed; selected `OMLX_WINDOW = 61440`. Evidence is in `results/omlx-no-draft-64512*` and `results.md`.
 
-**PAUSED after the speed block.** Commit `19353839` (oMLX speed results) is pushed to `origin/run35`. oMLX PID 429 and corpus HTTP PID 71296 have stopped; ports 8080 and 8089 have no listeners. The 20-minute heartbeat is disabled. No benchmark is running. Wait for coordinator “resume” before starting any work. `next: omlx-tool-smoke, then omlx-guided, omlx-blind, same config` (`inkling-2-mini-omlx-oq4e`, window 61440, high thinking, BF16 activations, MTP off, context cap 65536, aggressive memory guard).
+**Resume gate — stopped before `omlx-tool-smoke` (2026-12-04).** Owner/coordinator approved the earlier setup deviation: leave Backblaze and Little Snitch unchanged; no reboot, sudo, login-item change, download, or wired-limit change. Resume preflight exited 1 with `ask little-snitch` because the copied Node probe failed to load `libnode.147.dylib` before any network request (not a confirmed firewall deny), and `fix reboot` because disabled Backblaze items were still running. `warn claude-auth` could not read the Claude login; the checklist says it blocks nothing. No system changes were made. Evidence: `results/omlx-resume-preflight-connection.log`.
+
+Fresh pre-load baseline: free memory 16,781 MB, swap used 989.75 MB, wired limit 25,000 MB (`results/omlx-resume-preload-memory.log`). oMLX 0.8.4 loaded the pinned model/revision with BF16 activations, MTP off, context cap 65536, aggressive memory guard, and one concurrent request. Swap remained 989.75 MB after load and warmup; no guard rejection occurred. The first 64-token warmup returned HTTP 200 but ended at the output limit with no visible text; the 256-token retry completed `READY` (HTTP 200, `finish_reason=stop`, 44.24 tok/s). Evidence is in `results/omlx-resume-api-warmup-*` and `results/omlx-resume-load*`.
+
+The canonical API model ID `Inkling-2-Mini-oQ4e-mtp` works on `127.0.0.1:8080`. The old Pi alias `inkling-2-mini-omlx-oq4e` is not an API-visible oMLX model alias (`/v1/models` reports alias null; requesting it returned 404); no persistent oMLX settings were changed. Per coordinator direction, use the canonical API ID in run-local Pi config and worker arguments, with `inkling-2-mini-omlx-oq4e` only as the site/config lookup ID and evidence label. The existing generator could not map that lookup ID: `node tools/gen-pi-models.mjs --run-dir ... --id inkling-2-mini-omlx-oq4e --window 61440 --as Inkling-2-Mini-oQ4e-mtp --setup kamaji` exited 1 with `no pi id "inkling-2-mini-omlx-oq4e" in data/setups/m1-max-32gb/models.json`. The matching pending row seen on `origin/master` has no `pi` entry; no merge, shared-data edit, or shared-tool edit was made. Exact probe: `results/omlx-tool-smoke-mac/config-map-probe.log`.
+
+No tool smoke or simulator row started. The restarted oMLX server PID 92675 was stopped after the config-map failure; ports 8080 and 8089 have no listeners. The 20-minute heartbeat is enabled. Resume only after the site/config lookup mapping is available without editing shared tools. Next remains `omlx-tool-smoke`, then `omlx-guided`, `omlx-blind` if the smoke gate passes; canonical API ID `Inkling-2-Mini-oQ4e-mtp`, window 61440, high thinking, BF16 activations, MTP off, context cap 65536, aggressive guard.
 
 Heartbeat 2026-12-03 08:37 -03: `omlx-no-draft-32768` PID 2752 is alive. Real output growth: first 33280-token prompt completed 128 tokens in 102.13 s (32.5 tok/s); second request started at 08:36:53 and server log shows prefill reached 6048 tokens by 08:37:09. Progress JSONL and oMLX log timestamps advanced; result markdown is not written yet. Swap remains 93.81 MB; memory log reports 22.4 GB wired pages. Job left running; no limit changes.
 
@@ -73,6 +79,6 @@ Preflight records are in `results/machine-setup-preflight.log`, `results/machine
 
 ## Deviations / wake
 
-- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` was re-enabled after coordinator `resume` and disabled at this pause; long jobs run under `nohup`.
+- Webhook task `scheduled-task:ca0ed2a2-42c5-4b32-8125-4d4c9ab89410` returned no URL and was deleted. On resume, event-webhook task `scheduled-task:360e091b-1546-4a83-88bc-6b568df2f4a9` also returned no URL and was disabled. The 20-minute heartbeat `scheduled-task:5d35d783-dc43-42b9-bec1-f49d24ca7c8d` is enabled; long jobs run under `nohup`.
 - `iogpu.wired_limit_mb` read 0 at setup start, then 25000 after the model test; I did not set it.
 - The Little Snitch and reboot preflight items remain recorded as above; no firewall change or reboot was made.
