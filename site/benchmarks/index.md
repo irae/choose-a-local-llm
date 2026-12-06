@@ -9,11 +9,11 @@ Every headline number on this site is computed directly from structured JSON und
 |---|--:|--:|--:|
 | **EvalPlus — net active GPU time** (61 runs) | 139.2h (26) | 86.4h (35) | **225.6h** |
 | *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *241.8h* |
-| **Mendel local — structured JSON** (63 runs) | 89.3h (42) | 27.8h (21) | **117.2h** |
-| **Verified JSON local subtotal (non-overlapping)** | **228.5h** | **114.2h** | **342.7h** |
+| **Mendel local — structured JSON** (64 runs) | 89.3h (42) | 28.2h (22) | **117.6h** |
+| **Verified JSON local subtotal (non-overlapping)** | **228.5h** | **114.6h** | **343.2h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 63 JSON runs: **546.9M** total tokens (**4.26M** output), **12,031** tool calls, **584** commits. Dataset catalog: **10** models, **31** model files, **49** active configs, **52** decode curves, **30** executed benchmark runs.
+Local Mendel telemetry across 64 JSON runs: **553.0M** total tokens (**4.30M** output), **12,193** tool calls, **601** commits. Dataset catalog: **10** models, **31** model files, **49** active configs, **52** decode curves, **30** executed benchmark runs.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules
