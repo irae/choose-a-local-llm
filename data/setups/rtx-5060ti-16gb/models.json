@@ -704,7 +704,8 @@
       "tokShallow": "69.30",
       "tokDeep": "24.52",
       "memory": "14.9 GB",
-      "evalplus": "pending",
+      "evalplus": "0.970/0.909/100%",
+      "evalplusWall": 37.8,
       "mendel": "pending",
       "id": "qwen4-ud-iq3s-q8-moecache8g",
       "spec": {
@@ -1242,6 +1243,20 @@
       "forced": "2/164",
       "wall": 31.0,
       "row": "qwen4-ud-iq3s-strata-int8"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF UD-IQ3_S, unsloth, llama.cpp, q8_0 KV, 256K)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.970",
+      "plus": "0.909",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "3/164",
+      "wall": 37.8,
+      "row": "qwen4-ud-iq3s-q8-moecache8g"
     }
   ],
   "mendelWalls": {
