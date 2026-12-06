@@ -213,6 +213,7 @@ for (const { data } of RAW_SETUPS) {
   }
 }
 
+const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms']
 function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware = '', modelPage = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
@@ -1288,6 +1289,7 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
   }
   for (const c of data.curves || []) {
     if (!validModels.includes(c.model)) throw new Error(`${file}: curves "${c.arm}" has unknown model "${c.model}"`)
+    if (!CURVE_SERVERS.includes(c.server)) throw new Error(`${file}: curves "${c.arm}" needs server, one of ${CURVE_SERVERS.join(', ')}`)
   }
   checkRows(data.rows, data.hardwareSlug)
   for (const r of data.rows) {
@@ -1330,17 +1332,48 @@ const stats = buildSiteStats(setupsAll)
 syncFile('site/.vitepress/data/site-stats.json', `${JSON.stringify(stats, null, 2)}\n`)
 
 // 1b. decode-curves.json feeds the DecodeChart component
+// Fixed colour slot (--dc-N) per hardware and engine pair, so a pair keeps its colour on every page.
+// A new pair takes the next free slot.
+const CURVE_PAIR_COLORS = {
+  'rtx-5060ti-16gb|llama-server': 0,
+  'm1-max-32gb|mlx_lm.server': 1,
+  'm1-max-32gb|llama-server': 2,
+  'm1-max-32gb|omlx': 3,
+  'rtx-5060ti-16gb|strata': 4,
+  'm1-max-32gb|lms': 5,
+  'rtx-5060ti-16gb|prism-llama': 6,
+  'm1-max-32gb|prism-llama': 7,
+}
+// "quant · kv · extras": the arm text without engine or publisher parentheses and without "no drafter".
+const curveLabel = (arm) =>
+  arm
+    .replace(/`/g, '')
+    .split(', ')
+    .map((part) => part.replace(/\s*\([^)]*\)/g, '').trim())
+    .filter((part) => part && part !== 'no drafter')
+    .map((part) => {
+      const kv = part.match(/^(\S+) KV$/)
+      return kv ? (kv[1] === 'unquantized' ? 'f16' : kv[1]) : part
+    })
+    .join(' · ')
 const modelTitleOf = (slug) => [...MODEL_SLUG_BY_BASE.entries()].find(([, s]) => s === slug)?.[0] || slug
+const pairCounts = new Map()
+for (const d of setupsAll) for (const c of d.curves || []) pairCounts.set(`${d.hardwareSlug}|${c.server}`, (pairCounts.get(`${d.hardwareSlug}|${c.server}`) || 0) + 1)
+const pairKeys = [...pairCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([k]) => k)
 const decodeCurves = {
   models: [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))]
     .map((slug) => ({ slug, title: modelTitleOf(slug) }))
     .sort((a, b) => a.title.localeCompare(b.title, 'en')),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
+  pairs: pairKeys.map((key, i) => ({ key, machine: key.split('|')[0], server: key.split('|')[1], color: CURVE_PAIR_COLORS[key] ?? i % 8 })),
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({
       model: c.model,
       machine: d.hardwareSlug,
       arm: c.arm.replace(/`/g, ''),
+      label: curveLabel(c.arm),
+      server: c.server,
+      pair: `${d.hardwareSlug}|${c.server}`,
       c: c.c || null,
       served: Boolean(c.served),
       creep: c.method === 'creep',
@@ -1554,12 +1587,12 @@ const bestPerModel = [...modelsAll].map(([slug, rows]) => {
   const complete = rows.filter(isComplete)
   return { ...sortRows(complete.length ? complete : rows)[0], modelSlug: slug }
 })
-writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true, hide: 'server' }))
+writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true }))
 
 // 5. Models index & canonical model pages
 const allModelRows = [...modelsAll.values()].flat()
-writeBlock('site/models/index.md', 'models-complete', renderTable(allModelRows.filter(isComplete), { memory: false, hardware: true, hide: 'server' }))
-writeBlock('site/models/index.md', 'models-incomplete', renderTable(allModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true, hide: 'server' }))
+writeBlock('site/models/index.md', 'models-complete', renderTable(allModelRows.filter(isComplete), { memory: false, hardware: true }))
+writeBlock('site/models/index.md', 'models-incomplete', renderTable(allModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true }))
 
 function renderModelAgent(slug) {
   const mine = (rows) => currentPromptVersion(rows).filter((r) => MENDEL_SLUGS[r.model] === slug)
@@ -1585,7 +1618,7 @@ function renderModelCompare(slug) {
   return [
     `Every config of both models ranked together. Sibling model: [${siblingName}](/models/${sibling}).`,
     '',
-    renderTable(rows, { memory: false, hardware: true, hide: 'server', footnotes: false }),
+    renderTable(rows, { memory: false, hardware: true, footnotes: false }),
   ].join('\n')
 }
 
@@ -1599,7 +1632,7 @@ for (const [slug, rows] of modelsAll) {
       .map((r) => `Retired (${data.hardwareName}): ${r.config} — ${r.retired.reason} ([archive](${r.retired.details})).`)
   })
   const configsBlock = [
-    renderTable(rows, { memory: false, hardware: true, hide: 'server', linkModel: false }),
+    renderTable(rows, { memory: false, hardware: true, linkModel: false }),
     ...retiredLines.map((l) => `\n${l}`),
   ].join('\n')
 

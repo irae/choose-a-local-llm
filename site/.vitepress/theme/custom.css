@@ -52,6 +52,14 @@
   --dc-5: #5d6b79;
   --dc-6: #6c7a1c;
   --dc-7: #23938a;
+
+  --e-llama: #6a43c4;
+  --e-strata: #b2441c;
+  --e-prism: #0e766c;
+  --e-mlx: #9b34b0;
+  --e-omlx: #5d6a08;
+  --e-lms: #0b6f93;
+  --eng-ink: #ffffff;
 }
 
 .dark {
@@ -82,6 +90,14 @@
   --dc-5: #a8b3bf;
   --dc-6: #b9c66e;
   --dc-7: #6fd6c9;
+
+  --e-llama: #b7a3f7;
+  --e-strata: #f2956d;
+  --e-prism: #45d3c1;
+  --e-mlx: #dc8fea;
+  --e-omlx: #c5d45c;
+  --e-lms: #5cc9ee;
+  --eng-ink: #10151b;
 }
 
 body {
@@ -540,9 +556,64 @@ body {
   color: var(--vp-c-text-2);
 }
 
-.vp-doc .ms-sep {
-  margin-left: -0.35em;
+.vp-doc .ms-pub {
+  margin-left: 0.4em;
+  font-size: 0.86em;
+  font-weight: 400;
+  color: var(--vp-c-text-3);
 }
+
+.vp-doc .ms-dot {
+  margin-right: 0.35em;
+}
+
+.vp-doc .ms-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.15em 0.15em;
+  background: var(--vp-c-divider);
+}
+
+/* Engine pill: neutral outline, a solid monogram tile carries the engine
+   hue. The tile ink is dark on the dark theme's light tiles and white on
+   the light theme's dark tiles (>= 4.5:1 in both). */
+.eng {
+  --t: var(--e-llama);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0 0.5em 0 0;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--vp-c-divider);
+  background: color-mix(in srgb, var(--vp-c-text-1) 3%, transparent);
+  color: var(--vp-c-text-1);
+  font-size: 0.86em;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.eng i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 1.75em;
+  padding: 0 0.2em;
+  background: var(--t);
+  color: var(--eng-ink);
+  font: 600 0.78em/1 var(--vp-font-family-mono);
+  font-style: normal;
+  letter-spacing: -0.03em;
+}
+
+.eng-llama { --t: var(--e-llama); }
+.eng-strata { --t: var(--e-strata); }
+.eng-prism { --t: var(--e-prism); }
+.eng-mlx { --t: var(--e-mlx); }
+.eng-omlx { --t: var(--e-omlx); }
+.eng-lms { --t: var(--e-lms); }
 
 .vp-doc .cs-sub {
   display: inline-flex;
@@ -566,16 +637,14 @@ body {
 
 .vp-doc a.ms-publisher {
   color: var(--vp-c-text-2);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--vp-c-divider);
   font-weight: 400;
 }
 
 .vp-doc a.ms-publisher:hover {
   color: var(--vp-c-brand-1);
-  text-decoration-color: var(--vp-c-brand-1);
+  border-bottom-color: var(--vp-c-brand-1);
 }
 
 .vp-doc .ms-hardware {
@@ -1007,6 +1076,61 @@ body {
 .dc-legend button:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 1px;
+}
+
+.vp-doc .dc-legend-pairs {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vp-doc .dc-arms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 14px;
+  margin: 0;
+  padding: 0 0 0 7px;
+  list-style: none;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .dc-arms li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.dc-arms svg {
+  color: var(--dc-c);
+  overflow: visible;
+}
+
+.dc-arms line {
+  stroke: currentColor;
+}
+
+.dc-arms .dc-mk,
+.dc-series .dc-mk {
+  fill: currentColor;
+  stroke: none;
+}
+
+.dc-series:not(.is-served) .dc-mk {
+  opacity: 0.6;
+}
+
+.dc-line-key {
+  color: var(--dc-c);
+  overflow: visible;
+}
+
+.dc-line-key line {
+  stroke: currentColor;
+}
+
+.dc-legend .eng {
+  font-size: 12px;
 }
 
 .dc-swatch {

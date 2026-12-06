@@ -1249,6 +1249,7 @@
     {
       "model": "bonsai-2-27b",
       "arm": "PQ2_0, q8_0 KV, no drafter",
+      "server": "prism-llama",
       "c": 212992,
       "cAt": 211968,
       "served": true,
@@ -1264,6 +1265,7 @@
     {
       "model": "bonsai-2-27b",
       "arm": "PQ2_0, f16 KV, no drafter",
+      "server": "prism-llama",
       "c": 122880,
       "cAt": 121856,
       "served": false,
@@ -1279,6 +1281,7 @@
     {
       "model": "bonsai-2-27b",
       "arm": "PTQ1_0, q8_0 KV, no drafter",
+      "server": "prism-llama",
       "c": 245760,
       "cAt": 244736,
       "served": true,
@@ -1294,6 +1297,7 @@
     {
       "model": "bonsai-2-27b",
       "arm": "PTQ1_0, f16 KV, no drafter",
+      "server": "prism-llama",
       "c": 139264,
       "cAt": 138240,
       "served": true,
@@ -1309,6 +1313,7 @@
     {
       "model": "bonsai-2-27b",
       "arm": "PTQ1_0, f16 KV, refusal-ablation LoRA at scale 1.0",
+      "server": "prism-llama",
       "c": 139264,
       "cAt": 138240,
       "served": true,
@@ -1324,6 +1329,7 @@
     {
       "model": "gemma-4-12b-it",
       "arm": "NVFP4, f16 KV, no drafter",
+      "server": "llama-server",
       "c": 262144,
       "cAt": 261120,
       "served": true,
@@ -1338,6 +1344,7 @@
     {
       "model": "gemma-4-12b-it",
       "arm": "UD-Q4_K_XL, f16 KV, no drafter",
+      "server": "llama-server",
       "c": 262144,
       "cAt": 261120,
       "served": true,
@@ -1352,6 +1359,7 @@
     {
       "model": "gemma-4-26b-a4b",
       "arm": "NVFP4Q8, f16 KV, `--n-cpu-moe 7`",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": true,
@@ -1366,6 +1374,7 @@
     {
       "model": "qwen3.6-35b-a3b",
       "arm": "UD-Q4_K_XL, q8_0 KV, no drafter, `--n-cpu-moe 17`",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": false,
@@ -1380,6 +1389,7 @@
     {
       "model": "qwen3.6-35b-a3b",
       "arm": "UD-Q4_K_XL, MTP n-max 1, q8_0 KV, `--n-cpu-moe 19`",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": false,
@@ -1394,6 +1404,7 @@
     {
       "model": "qwen3.6-35b-a3b",
       "arm": "UD-Q4_K_XL, MTP n-max 2, q8_0 KV, `--n-cpu-moe 21`",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": true,
@@ -1408,6 +1419,7 @@
     {
       "model": "qwen3.6-35b-a3b",
       "arm": "UD-Q4_K_XL, MTP n-max 3, q8_0 KV, `--n-cpu-moe 21`",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": false,
@@ -1422,6 +1434,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": true,
@@ -1436,6 +1449,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 1",
+      "server": "llama-server",
       "c": 57344,
       "cAt": 56320,
       "served": false,
@@ -1450,6 +1464,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 2",
+      "server": "llama-server",
       "c": 57344,
       "cAt": 56320,
       "served": false,
@@ -1464,6 +1479,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 3",
+      "server": "llama-server",
       "c": 49152,
       "cAt": 48128,
       "served": false,
@@ -1478,6 +1494,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "UD-IQ3_S, q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": true,
@@ -1492,6 +1509,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "UD-IQ3_S, f16 KV, no drafter",
+      "server": "llama-server",
       "c": 53248,
       "cAt": 52224,
       "served": false,
@@ -1506,6 +1524,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "UD-IQ3_S, q8_0 KV, MTP n-max 1",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": false,
@@ -1520,6 +1539,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "UD-IQ3_S, q8_0 KV, MTP n-max 2",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": false,
@@ -1534,6 +1554,7 @@
     {
       "model": "qwen3.8-27b",
       "arm": "UD-IQ3_S, q8_0 KV, MTP n-max 3",
+      "server": "llama-server",
       "c": 57344,
       "cAt": 56320,
       "served": false,
@@ -1548,6 +1569,7 @@
     {
       "model": "arete-27b",
       "arm": "Q3_K_M, q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": true,
@@ -1563,6 +1585,7 @@
     {
       "model": "s5-nano",
       "arm": "Q8_0, q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 262144,
       "cAt": 261120,
       "served": true,
@@ -1582,6 +1605,7 @@
     {
       "model": "s5-nano",
       "arm": "BF16, f16 KV, no drafter",
+      "server": "llama-server",
       "method": "benchy",
       "points": {
         "4096": 45.68,
@@ -1599,6 +1623,7 @@
     {
       "model": "inkling-2-mini",
       "arm": "IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter",
+      "server": "llama-server",
       "c": 98304,
       "cAt": 97280,
       "served": true,
@@ -1614,6 +1639,7 @@
     {
       "model": "inkling-2-mini",
       "arm": "IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 131072,
       "cAt": 130048,
       "served": true,
@@ -1629,6 +1655,7 @@
     {
       "model": "inkling-2-mini",
       "arm": "UD-Q3_K_XL, q8_0 KV, no drafter",
+      "server": "llama-server",
       "c": 65536,
       "cAt": 64512,
       "served": true,
@@ -1643,6 +1670,7 @@
     {
       "model": "inkling-2-mini",
       "arm": "UD-Q3_K_XL, q4_0 KV, no drafter",
+      "server": "llama-server",
       "c": 131072,
       "cAt": 130048,
       "served": false,
@@ -1658,6 +1686,7 @@
     {
       "model": "qwen4-35b-a3b",
       "arm": "UD-IQ3_S (Strata), int8 KV, 6 GiB RAM pool",
+      "server": "strata",
       "c": 262144,
       "cAt": 260081,
       "served": true,
@@ -1677,6 +1706,7 @@
     {
       "model": "qwen4-35b-a3b",
       "arm": "UD-IQ3_S, q8_0 KV, 8 GiB MoE cache (llama.cpp)",
+      "server": "llama-server",
       "c": 262144,
       "cAt": 260081,
       "served": true,
