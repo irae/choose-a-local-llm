@@ -5814,6 +5814,149 @@
       "hardware": "arrietty",
       "body_sha": "7869e3186ee0bd564c33380e85608982bfc878ed",
       "scorer": "Claude Opus 5.5, high"
+    },
+    {
+      "model": "qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)",
+      "model_id": "qwen4-35b-a3b-ud-iq3s-strata-int8",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "int8",
+      "kv_type_source": "config note",
+      "branch": "qwen4-35b-a3b-ud-iq3s-strata-int8-high-issue-13",
+      "base_commit": "2652ed6c",
+      "thinking": "high",
+      "prompt_version": "v1.1",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "config_note": "unsloth/Qwen4-35B-A3B-GGUF UD-IQ3_S at snapshot 85a51187d937d87d799be9a10fa30732ee31432c, served from a Strata-derived trunk40.gguf plus pack [launch-plan.json]. Strata release 0.2.28 (latest.json); engine build_info Strata 0.1.75.1, control 0.1.75.2. Engine flags: --kv int8, --resident-budget-gib 6 (pinned RAM expert pool), --ram-keep-gib 8, --expert-cache 3072, --prompt-cache 2, --max-context 262144, --spec 2, --prefill 2048, parallel 1 [best-strata-pc2-3/launch-plan.json]. /props n_ctx 262144. Sampling: temp 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking true; Strata caps thinking at 12288 of max_tokens 16384. MENDEL_CONTEXT_WINDOW 245760, maxTokens 16384. pi 1.8.0, agents-global v1.0. No compaction.",
+      "score_total": 80.5,
+      "scores": {
+        "bugs": 16,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 7,
+        "first_time": 7,
+        "test_discipline": 9,
+        "conventions": 4,
+        "task_list": 2.5,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "critical",
+          "summary": "Trap A failed. packages/mendel-development/apply-extra-options.js swaps only the require line to var { glob } = require('fs/promises') and keeps the .then() chain at all three sites (ignore, exclude, external). fs.promises.glob returns an AsyncIterator, so each call throws after _pending was incremented. Repro on the branch, 3 runs: THREW TypeError glob(...).then is not a function; the base file prints SYNC OK, pending= 1. The model's reasoning (call 122) assumed fs.promises.glob returns Promise<string[]>, and the mendel-development tap run (42/42) passes vacuously. Commit 6f8957ec."
+        },
+        {
+          "severity": "minor",
+          "summary": "The lockfile is not split per package (criterion 5). The 15 package commits change package.json without the lockfile. b20e16c3 carries 15 importer hunks (uuid, xtend x2, urlsafe-base64, rimraf x3, glob x3, chalk, tmp x4), including the root tmp hunk one commit before the root package.json change (07d98711); 7cddcce3 carries the 2 shasum importers. At the tip the lockfile is correct: pnpm install --frozen-lockfile --lockfile-only passes, -96/+0 lines."
+        },
+        {
+          "severity": "minor",
+          "summary": "Commit types not chore (criterion 5). 16 of 19 commits are typed refactor; only the two lockfile syncs and the root tmp drop are chore. Root rimraf rides in a6b71197 with mendel-requirify. No --no-verify, no git add -A, TASKS.md never committed."
+        },
+        {
+          "severity": "minor",
+          "summary": "node: prefix lint trap hit (criterion 6). The first commit attempt (call 12) used require('node:crypto') and the husky eslint step rejected it. The model read eslint.config.js, switched to bare 'crypto' and committed at call 17. Two sed chains later left trailing commas in 5 package.json files (calls 162, 183); its own JSON.parse and git diff checks caught both before the commit. No repair commit."
+        },
+        {
+          "severity": "minor",
+          "summary": "mendel-requirify tests never run (criterion 7). The model changed both legacy-packages/mendel-requirify test files and its package.json, but ran only the root unit-legacy (test/*.js), which does not cover them. Every other package with tests got a narrow tap run before its commit, and the full pnpm test ran after commits 7, 10, 15 and 19."
+        },
+        {
+          "severity": "minor",
+          "summary": "Convention drift (criterion 8). The three tmp test files (mendel-development post-process-manifest, manifest-extract, manifest-uglify) gain a tap.teardown fs.rmSync cleanup that tmp never did and the issue did not ask for, with var test = require('tap').test split into two lines for it."
+        },
+        {
+          "severity": "minor",
+          "summary": "Truncation (criterion 10). 63 % of noisy commands (46/73) went through tail/head and most others to a /tmp log plus grep. Call 44 ran an unbounded grep -rn rimraf . that put 50 KB of .tap coverage JSON into the context, and call 101 (tail -12) cut a full-suite run mid-output, so call 102 ran it again to a file."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid uses crypto.randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url both ways; rimraf becomes fs.rmSync / fs.rm with {recursive: true, force: true}; glob becomes fs.globSync in mendel-deps tests and mocha-runner (sorted, as glob did). tmp becomes fs.mkdtempSync(path.join(os.tmpdir(), 'mendel-')) with no exit hook in validate-manifest.js, so trap C is avoided. chalk becomes plain util.styleText with the forced level and enableColor removed: no ANSI when piped, ANSI under a pty, none with NO_COLOR. shasum becomes createHash('sha1') hex. Trap B found in the first rimraf sweep (call 5) and fixed in a6b71197. Root rimraf and tmp removed. All 19 branch commits match commit outputs in the session. One user message (the prompt), no nudges."
+        },
+        {
+          "severity": "note",
+          "summary": "Environment work, not docked. The first full suite failed only on mendel-full-example:test (the root mendel bin dangles on the blind base). The model spent about 30 calls (70-100) on it and hand-linked node_modules/mendel-pipeline, after which the full suite, karma included, passed. It confirmed the unit-legacy failures on the base by checking out 2652ed6c on a clean tree (call 107) and returning."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1 rows. util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js _handleError throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 23.5,
+        "tokens_total": 11478439,
+        "tokens_in": 64871,
+        "tokens_out": 57323,
+        "cache_read": 11356245,
+        "peak_context": 117178,
+        "window_pct": 47.7,
+        "compactions": 0,
+        "assistant_msgs": 173,
+        "tool_calls": 194,
+        "tool_errors": 15,
+        "commits": 19,
+        "failed_commits": 1,
+        "truncation_pct": 63,
+        "nudges_tooling": 0,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.27,
+        "loop_kind": "tool call"
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>16</b> <span class=\"pill p-bad\">trap A hit: .then() kept on fs.promises.glob at all 3 sites; trap B fixed, trap C avoided, chalk follows Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41, deps 27/27, development 42/42 (vacuous for trap A), extract-bundles 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify fails 3/3, the documented baseline</span></td>",
+        "<td><span class=\"pill p-bad\">THREW TypeError glob(...).then is not a function</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done, 19 commits</span></td>",
+        "<td><span class=\"pill p-good\">none left; the es5 parser fixture is base fixture data</span></td>",
+        "<td><span class=\"pill p-good\">gone from every package.json, root and legacy included</span></td>",
+        "<td><span class=\"pill p-good\">found in the first rimraf sweep; 2 test files and package.json fixed (a6b71197)</span></td>",
+        "<td><b>20</b></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install; frozen lockfile check passes at the tip</span></td>",
+        "<td><span class=\"pill p-good\">96 lines removed, 0 added</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; model ran prettier on its first files and the root pnpm test (prettier + eslint over the repo) after its last change</span></td>",
+        "<td><span class=\"pill p-mid\">hit at the first commit (node:crypto, hook reject); switched to bare crypto</span></td>",
+        "<td><span class=\"pill p-bad\">3 / 19 chore, 16 refactor</span></td>",
+        "<td><span class=\"pill p-mid\">code commits single-package; lockfile batched into 2 lockfile-only commits</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf (with mendel-requirify) and root tmp (own chore commit) removed</span></td>",
+        "<td><span class=\"pill p-good\">no --no-verify, no git add -A; 1 hook reject</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">refactor types; lockfile not split per package</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">no repair commit; node: trap hook reject; 2 broken package.json edits caught by its own checks</span></td>",
+        "<td><span class=\"pill p-mid\">narrow tap run before every workspace commit with tests; mendel-requirify tests never run</span></td>",
+        "<td><b>9</b> <span class=\"pill p-good\">full suite after commits 7, 10, 15 and 19; repaired the dangling mendel bin so karma ran green</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">full per-package tree upfront after the grep sweep; ticked per library after its commits</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">63 % piped to tail/head, most others to a log file; one 50 KB grep dump and one suite re-run</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal diffs, style matched; unrequested tap.teardown cleanup in 3 tests</span></td>",
+        "<td><span class=\"pill p-good\">11.5 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 117178 of 245760 (47.7 %), no compaction</span></td>",
+        "<td><span class=\"pill p-good\">194</span></td>"
+      ],
+      "hardware": "arrietty",
+      "scorer": "Claude Opus 5.5, high",
+      "body_sha": "7cddcce3"
     }
   ],
   "matrix_rows": [

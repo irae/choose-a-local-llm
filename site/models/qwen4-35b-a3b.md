@@ -9,14 +9,15 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 - **Strata needs a manual setup for this quant.** Release `v0.2.28` does not list `UD-IQ3_S`. We built the trunk view and pack with its own tools from the same files; no weights were converted or re-quantized.
 - **KV:** Strata `int8` read a `16k` prompt **17–20%** faster than `fp8`; both returned exact recall.
 - **Speeds are from 128-token probes,** not `llama-benchy`. Treat small decode differences as noise.
-- **EvalPlus (fast mode):** Strata scored **0.976 / 0.927** in 31 minutes; llama.cpp scored **0.970 / 0.909** in 38 minutes. Neither run had empty answers. Mendel scores are pending.
+- **EvalPlus (fast mode):** Strata scored **0.976 / 0.927** in 31 minutes; llama.cpp scored **0.970 / 0.909** in 38 minutes. Neither run had empty answers.
+- **Mendel blind:** Strata scored **80.5/100** in 23.5 minutes. It completed all eight tasks but left a runtime bug in the async glob migration. The agent run used a pinned 6 GiB expert pool and two prompt checkpoints; the speed sweep used a pageable pool.
 
 ## Configurations
 
 <!-- gen:model-configs:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h31 · Mendel —">0h31†</span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | <ScoreCell value="80.5" pill="mendel-blind" top /> | <span title="EvalPlus 0h31 · Mendel 0h24"><b>0h55</b></span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h38 · Mendel —">0h38†</span> |
 <!-- gen:model-configs:end -->
 
@@ -45,7 +46,13 @@ The served arm of each config is in bold. A pill under a reading shows its exact
 ## Mendel Agent Runs
 
 <!-- gen:model-mendel:start -->
-No agent run yet.
+Blind test:
+
+| Model / Config | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
+|---|--:|--:|--:|--:|--:|---|---|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" /> | <ScoreCell value="80.5" top /> | **24 min** | <span class="ctxuse">**240k**<br><TokCell shallow="59.45" deep="72.5" top-shallow top-deep /></span> | <span class="ctxuse">57k<br><span class="ms-pill cs-pill cs-pill-gray">11.5M</span></span> | **48%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">6 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 194/15</span> <span class="ms-pill cs-pill cs-pill-gray">commits 19</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 173</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 63%</span></span> |
+
+Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
 ## Model Files

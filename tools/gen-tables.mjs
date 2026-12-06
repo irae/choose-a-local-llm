@@ -136,6 +136,7 @@ const MENDEL_SLUGS = {
   'inkling-2-mini-ista-iq3s-q8 (ISTA-DASLab IQ3_S, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': 'arete-27b',
+  'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': 'qwen4-35b-a3b',
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': 'inkling-2-mini',
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': 'qwen3.8-27b',
 }
@@ -179,6 +180,7 @@ const MENDEL_SPECS = {
   'inkling-2-mini-ista-iq3s-q8 (ISTA-DASLab IQ3_S, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'IQ3_S', publisher: 'ISTA-DASLab', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'UD-Q3_K_XL', publisher: 'unsloth', repo: 'unsloth/Inkling-2-Mini-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': { base: 'Arete-27B', quant: 'Q3_K_M', publisher: 'bartowski', repo: 'bartowski/NousResearch_Arete-27B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'xhigh' },
+  'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'strata', kv: 'int8', effort: 'high' },
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': { base: 'Inkling-2-Mini', quant: 'oQ4e', publisher: 'mlx-community', repo: 'mlx-community/Inkling-2-Mini-oQ4e-mtp', drafter: '', server: 'omlx', kv: 'f16', effort: 'high' },
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': { base: 'Qwen3.8-27B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen3.8-27B-GGUF', drafter: '' },
 }
