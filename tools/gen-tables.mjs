@@ -1332,18 +1332,9 @@ const stats = buildSiteStats(setupsAll)
 syncFile('site/.vitepress/data/site-stats.json', `${JSON.stringify(stats, null, 2)}\n`)
 
 // 1b. decode-curves.json feeds the DecodeChart component
-// Fixed colour slot (--dc-N) per hardware and engine pair, so a pair keeps its colour on every page.
-// A new pair takes the next free slot.
-const CURVE_PAIR_COLORS = {
-  'rtx-5060ti-16gb|llama-server': 0,
-  'm1-max-32gb|mlx_lm.server': 1,
-  'm1-max-32gb|llama-server': 2,
-  'm1-max-32gb|omlx': 3,
-  'rtx-5060ti-16gb|strata': 4,
-  'm1-max-32gb|lms': 5,
-  'rtx-5060ti-16gb|prism-llama': 6,
-  'm1-max-32gb|prism-llama': 7,
-}
+// A pair's line takes its engine's pill hue. Tone 1 is the lighter or deeper step of that hue
+// that tells a second hardware apart when one chart shows the same engine on two machines.
+const CURVE_HARDWARE_TONE = { 'rtx-5060ti-16gb': 0, 'm1-max-32gb': 1 }
 // "quant · kv · extras": the arm text without engine or publisher parentheses and without "no drafter".
 const curveLabel = (arm) =>
   arm
@@ -1365,7 +1356,7 @@ const decodeCurves = {
     .map((slug) => ({ slug, title: modelTitleOf(slug) }))
     .sort((a, b) => a.title.localeCompare(b.title, 'en')),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
-  pairs: pairKeys.map((key, i) => ({ key, machine: key.split('|')[0], server: key.split('|')[1], color: CURVE_PAIR_COLORS[key] ?? i % 8 })),
+  pairs: pairKeys.map((key) => ({ key, machine: key.split('|')[0], server: key.split('|')[1], tone: CURVE_HARDWARE_TONE[key.split('|')[0]] ?? 0 })),
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({
       model: c.model,

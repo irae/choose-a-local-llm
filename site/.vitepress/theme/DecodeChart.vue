@@ -2,6 +2,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import data from '../data/decode-curves.json'
 import EnginePill from './EnginePill.vue'
+import { ENGINES } from './engines.js'
 
 const props = defineProps({
   model: { type: String, default: '' },
@@ -26,6 +27,7 @@ const colorOf = (k) => (byModel ? groupOrder.indexOf(k) % 8 : [0, 2, 3, 4][group
 // colour per model.
 const pairMode = !byModel
 const pairInfo = new Map(data.pairs.map((p) => [p.key, p]))
+const pairClass = (p) => `dc-e-${ENGINES[p.server]?.id || 'llama'} dc-t-${p.tone}`
 const DASHES = ['', '8 4', '2 4', '10 3 2 3', '5 3', '14 4 2 4']
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'cross', 'flip']
 const markerPath = (shape, x, y) => {
@@ -46,7 +48,7 @@ const series = data.curves
     ...c,
     id: i,
     group: pairMode ? c.pair : groupKey(c),
-    color: pairMode ? pairInfo.get(c.pair).color : colorOf(groupKey(c)),
+    color: pairMode ? pairClass(pairInfo.get(c.pair)) : `dc-c-${colorOf(groupKey(c))}`,
   }))
   .sort((a, b) => Number(a.served) - Number(b.served))
 
@@ -67,12 +69,12 @@ const groups = pairMode
         key: p.key,
         name: machineName.get(p.machine) || p.machine,
         server: p.server,
-        color: p.color,
+        color: pairClass(p),
         arms: series.filter((s) => s.group === p.key).sort((a, b) => Number(b.served) - Number(a.served) || a.id - b.id),
       }))
   : groupOrder
       .filter((k) => series.some((s) => s.group === k))
-      .map((k) => ({ key: k, name: groupName(k), color: colorOf(k) }))
+      .map((k) => ({ key: k, name: groupName(k), color: `dc-c-${colorOf(k)}` }))
 
 const hasCreep = series.some((s) => s.creep)
 const maxDepth = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])))
@@ -162,7 +164,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <li v-for="g in groups" :key="g.key">
         <button
           type="button"
-          :class="`dc-c-${g.color}`"
+          :class="g.color"
           :aria-pressed="pinnedGroup === g.key"
           @click="togglePin(g.key)"
           @mouseenter="hoverGroup = g.key"
@@ -173,7 +175,7 @@ onBeforeUnmount(() => observer?.disconnect())
           <svg v-if="pairMode" class="dc-line-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke-width="2.25" stroke-linecap="round" /></svg>
           <span v-else class="dc-swatch" />{{ g.name }}<EnginePill v-if="pairMode" :server="g.server" />
         </button>
-        <ul v-if="pairMode" class="dc-arms" :class="`dc-c-${g.color}`">
+        <ul v-if="pairMode" class="dc-arms" :class="g.color">
           <li v-for="a in g.arms" :key="a.id" :class="{ 'is-served': a.served }" @mouseenter="hoverSeries = a.id" @mouseleave="hoverSeries = null">
             <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
               <line x1="1" x2="23" y1="5" y2="5" :stroke-width="a.served ? 2.25 : 1.4" :stroke-dasharray="a.dash || null" stroke-linecap="round" />
@@ -206,7 +208,7 @@ onBeforeUnmount(() => observer?.disconnect())
           v-for="s in plotted"
           :key="s.id"
           class="dc-series"
-          :class="[`dc-c-${s.color}`, { 'is-served': s.served, 'is-creep': s.creep && !pairMode, 'is-focus': isFocus(s) }]"
+          :class="[s.color, { 'is-served': s.served, 'is-creep': s.creep && !pairMode, 'is-focus': isFocus(s) }]"
         >
           <polyline :points="s.line" :stroke-dasharray="s.dash || null" />
           <template v-if="pairMode"><path v-for="(p, i) in s.dots" :key="i" class="dc-mk" :d="markerPath(s.shape, p.cx, p.cy)" /></template>

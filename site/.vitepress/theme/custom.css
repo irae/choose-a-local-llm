@@ -60,6 +60,12 @@
   --e-omlx: #5d6a08;
   --e-lms: #0b6f93;
   --eng-ink: #ffffff;
+  --e-llama-2: #977be6;
+  --e-strata-2: #e4733f;
+  --e-prism-2: #1fa493;
+  --e-mlx-2: #c66fdb;
+  --e-omlx-2: #96a81a;
+  --e-lms-2: #2b9fd0;
 }
 
 .dark {
@@ -98,6 +104,12 @@
   --e-omlx: #c5d45c;
   --e-lms: #5cc9ee;
   --eng-ink: #10151b;
+  --e-llama-2: #7a57e6;
+  --e-strata-2: #e0622e;
+  --e-prism-2: #14a898;
+  --e-mlx-2: #c04fd8;
+  --e-omlx-2: #9aab1a;
+  --e-lms-2: #1fa4dc;
 }
 
 body {
@@ -1145,6 +1157,20 @@ body {
   font-size: 12.5px;
   color: var(--vp-c-text-3);
 }
+
+/* Pair line colour = engine pill hue; tone 1 (second hardware) is a lighter or deeper step. */
+.dc-e-llama { --dc-c: var(--e-llama); }
+.dc-e-llama.dc-t-1 { --dc-c: var(--e-llama-2); }
+.dc-e-strata { --dc-c: var(--e-strata); }
+.dc-e-strata.dc-t-1 { --dc-c: var(--e-strata-2); }
+.dc-e-prism { --dc-c: var(--e-prism); }
+.dc-e-prism.dc-t-1 { --dc-c: var(--e-prism-2); }
+.dc-e-mlx { --dc-c: var(--e-mlx); }
+.dc-e-mlx.dc-t-1 { --dc-c: var(--e-mlx-2); }
+.dc-e-omlx { --dc-c: var(--e-omlx); }
+.dc-e-omlx.dc-t-1 { --dc-c: var(--e-omlx-2); }
+.dc-e-lms { --dc-c: var(--e-lms); }
+.dc-e-lms.dc-t-1 { --dc-c: var(--e-lms-2); }
 
 .dc-c-0 { --dc-c: var(--dc-0); }
 .dc-c-1 { --dc-c: var(--dc-1); }

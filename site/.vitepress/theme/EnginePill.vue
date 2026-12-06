@@ -1,18 +1,9 @@
 <script setup>
 import { computed } from 'vue'
+import { ENGINES } from './engines.js'
 
 const props = defineProps({ server: { type: String, required: true } })
 
-// Monograms are plain letters, not the engines' logos. `mlx` is the old data
-// name of mlx_lm.server.
-const ENGINES = {
-  'llama-server': { id: 'llama', mark: 'll' },
-  strata: { id: 'strata', mark: 'St' },
-  'prism-llama': { id: 'prism', mark: 'pr' },
-  'mlx_lm.server': { id: 'mlx', mark: 'mx' },
-  omlx: { id: 'omlx', mark: 'om' },
-  lms: { id: 'lms', mark: 'lm' },
-}
 const name = computed(() => (props.server === 'mlx' ? 'mlx_lm.server' : props.server))
 const engine = computed(() => {
   const e = ENGINES[name.value]
