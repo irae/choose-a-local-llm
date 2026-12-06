@@ -1,0 +1,164 @@
+# Run 37: Qwen4-35B-A3B UD-IQ3_S on 16 GiB
+
+From startup, log a short status at each 20-minute boundary. Use bounded
+jobs and checkpoints for the heartbeat, not the obsolete ScheduleWakeup
+tool. At T+120 min report both engines' scout rows or exact blockers.
+Do not spend the first two hours on one engine. Use `state.md` to resume.
+
+- shared-weights
+- dual-engine-scout
+- llama-sweep-smokes
+- strata-sweep-smokes
+- optional-follow-up
+- retry-sweep
+
+Read [the checklist](../../../../docs/agents/checklist.md),
+[status lines](../../../../docs/agents/status-lines.md), and `CONVENTIONS.md`.
+Use only the coordinator-assigned run worktree. Keep one server at a time
+on loopback port 8888; the owner disabled the router and asks for custom
+servers. Do not restart or enable the router. Use a scoped memory watcher
+for each smoke and the depth tool's memory samples for sweeps. Do not touch
+shared scripts, site, data, owner Pi config or existing Mendel checkouts.
+Commit in this kit only; keep commits local. Do not push or publish.
+Use a fresh external evidence directory per cell and archive sessions with
+`tools/archive-evidence.sh`. Commit concise logs/tables, not secrets or bulky
+artifacts. No `/tmp` for run files. Stop on ENOSPC, growing swap, or device
+faults. On recoverable failure, retry at most once in the cell with logs.
+
+## shared-weights
+
+Run `tools/preflight.sh` and `tools/preflight.sh --disk-only "$PWD" /mnt/models ~/.cache/huggingface/hub ~/.local/share/choose-a-local-llm`
+first. Verify `/mnt/models` is mounted and the cache resolves there. Allow
+30 GB for weights, up to 30 GB of additional Strata derivations on that
+SSD, run outputs and a 10 GiB home reserve. No installs that need sudo or
+new language runtimes. Record versions/devices and the desktop baseline.
+
+Fixed: `unsloth/Qwen4-35B-A3B-GGUF`, revision
+`85a51187d937d87d799be9a10fa30732ee31432c`, and exactly these two paths:
+
+| path under `UD-IQ3_S/` | bytes | SHA-256 |
+|---|---:|---|
+| `Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf` | 18288935008 | `63ad2e3c3a7c34cc35d68f94e57a9de3b809831f869510fc2a31663874f21f74` |
+| `Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf` | 11520258240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+
+Use `hf download <repo> <both exact paths> --revision <revision>` to the
+shared default Hub cache so both engines use the same files. Check bytes,
+SHA-256 and mount before loading. The second shard is the IQ4_NL n-gram
+embedding table (engram/PLE), not KV or a drafter. No other weights,
+quantizations, vision files, external drafters or `.strata` tiers. Stage
+Strata tooling during the download if useful; do not run two GPU jobs.
+
+## dual-engine-scout
+
+Read [common rules](../../../../docs/agents/common-rules.md) and
+[server lore](../../../../docs/agents/server-lore.md). Fixed: one slot,
+text only, no speculation (including lookup), routed experts in host RAM,
+engram SSD-backed, GPU expert cache on. Compare KV types in each engine
+before any full sweep. Qwen4's default thinking effort is `high`, with
+preserved thinking. Use it for smokes. Speed probes use the same sampling,
+corpus, output cap, and thinking setting on both engines; add a labelled
+thinking-off probe. Validate the response shape and effective settings.
+
+- llama.cpp: try the installed CUDA build 13007 first; record its commit
+  and `--list-devices`. Start `llama-server -m "$SHARD1" --host 127.0.0.1
+  --port 8888 --alias "$ID" -np 1 -c "$CTX" -ngl 999 --fit off -fa on
+  --no-mmproj --offline --jinja --load-mode mmap --lazy-mode on
+  -ot per_layer_token_embd=CPU --cpu-moe --moe-cache-mib "$CACHE_MIB"
+  -ctk "$KV" -ctv "$KV" --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0`.
+  Start at 4096 MiB expert cache, with the same cache size across the KV
+  pair. If a cell OOMs, retry once at 2048 MiB and label it a different
+  configuration. Verify SSD backing/lazy PLE, CPU MoE and actual KV/K/V
+  backends in logs. Do not silently accept a KV fallback.
+- Strata: use official Linux x86_64 CUDA 13 q4-lite engine from
+  [`v0.2.28`](https://github.com/Niko1221/Strata/releases/tag/v0.2.28),
+  with its matching control distribution (record exact builds). Put
+  derived files on the SSD. **UD-IQ3_S is not in this release's managed
+  quant registry.** Use a manual config with the existing GGUF pair. See
+  [upstream manual recipe](https://github.com/Niko1221/Strata/blob/v0.2.28/docs/QWEN4_35B.md):
+  split a trunk view from shard 1, pack it with `iq_pack.py --compat-bf16`,
+  and use a uniform `make_profile.py --no-base --n-layer 40 --n-expert 256`
+  profile. Prefer the documented byte-exact in-place path if the pinned
+  release supports it. Inspect the pack tools for IQ3_S before spending
+  time on conversion; never re-quantize or pretend another quant is ours.
+  Use `--native` and `--native-dense-gguf` with the trunk, `--ple-gguf`
+  with shard 2, `--ple-io mmap` (or verified SSD `direct`),
+  `--expert-cache auto --vram-reserve-mib 1152 --prefill 4096`,
+  `--max-context "$CTX" --kv "$KV"`, no external add-ons. Verify the
+  flag names and actual cache/prefill in stderr. If auto sets different
+  cache sizes for the two KV types, record them and repeat with the same
+  slot count if practical. Strata `int8` KV is its own 8-bit format,
+  not GGML `q8_0`. Compare `int8` against `fp16` (llama.cpp `q8_0`
+  against `f16`). Do not run Strata's managed downloader for this quant.
+  Cap compatibility work at 30 min after the GGUF is available; record
+  exact failures and carry on with llama.cpp if blocked.
+
+Start both engines' 8-bit probes before tuning either engine. For each
+viable engine test both KV types at a common 32K allocated window
+(planning value); use warmed matched cold-prompt 4K and 16K cells, 128
+output tokens, and a short EvalPlus smoke if time. Capture TTFT, engine
+prefill and decode rates, token counts, free VRAM, resident RAM and swap
+delta, plus flags and startup logs. Repeat a noisy cell once. Then try
+8-bit at 262144 allocated context with the same short cell, or step down
+through 131072 and 65536 if it fails. Allocation is not measured depth.
+If time remains before T+120 min, probe one distinct cache-size option
+or use the built-in MTP depth 2 if supported from the same shard. Do not
+let an optional cell delay the first matrix.
+
+Keep one candidate per viable engine. Prefer the verified 8-bit arm
+unless it fails or f16 is at least 20% faster on the common cells at
+representative prompt/decode mix **and** meets the same depth target.
+Record the provisional candidate, matched delta, and evidence at two
+hours. If a full sweep exposes a failure, retest the next surviving arm
+and say why. Do not confuse a degraded 8-bit backend path with a model
+quality difference.
+
+## llama-sweep-smokes
+
+## strata-sweep-smokes
+
+Repeat the following for each surviving candidate. Read the
+[speed method](../../../../site/method/speed-and-memory.md) and
+[quality method](../../../../site/method/quality.md). Start at the
+largest verified allocation from the scout. Sweep real code at 4K, 16K,
+32K, 64K, 128K, 192K, and near 256K (leave output/template headroom).
+Use `llama-benchy` or the existing context-creep tool where supported;
+record tool revision/options, separate cold from warm reuse, verify actual
+token counts and sentinel retrieval at depth, and preserve completed cells.
+If a backend cannot expose comparable server timing, label wall/TTFT
+separately. An OOM, swap growth, wrong sentinel or runtime failure is not
+a clean ceiling; refine the bracket without skipping the other engine.
+
+Run `benchmarks/evalplus-smoke.py "$ID" "$ID" '{"reasoning_effort":"high"}'`
+with the existing EvalPlus Python and `SMOKE_BASE=http://127.0.0.1:8888`,
+`SMOKE_MAX_TOKENS=16384`, and a named `SMOKE_OUT`. Use 8192 reasoning
+budget if parity is supported, otherwise run both arms without it. Check
+what the API actually honors. Report counts, not pass@1.
+
+Run the `xtend` task in `benchmarks/mendel-smoke.sh "$ID" high` with a
+fresh `SMOKE_MENDEL_OUT`, the measured window from the
+[harness curve](../../../../site/method/agent-coding.md), and a 25 min
+cap. The fixture must be isolated; do not use the real Mendel checkout.
+The helper requires a site row and copies owner auth into its private
+Pi dir. For this unpublished model, use a scratch-only kit copy with a
+local test row in that copy's dataset, or manually run the same fixture
+and verdict path with a private minimal Pi config. Do not change the
+tracked dataset or archive copied credentials. Point at the loopback
+server with a dummy key, map Pi high to Qwen4 high and set no token cap
+in Pi. Record tool-call success, fixture verifier result and failures.
+Both selected engines get their sweep and both smokes before extras.
+
+## optional-follow-up
+
+If both viable arms are done (or explicitly blocked) and time remains,
+repeat the discriminating depth cell or run the existing full EvalPlus
+only on the arm with clean smokes and the best measured usable depth and
+speed. No full Mendel run tonight. Record a provisional recommendation,
+not a default service change. Do not add a model to owner Pi or restore
+the daemon; the coordinator owns the final serving decision.
+
+## retry-sweep
+
+Record exact blockers and pending cells. Archive evidence and commit
+`state.md`, `results.md` and selected raw records locally. Leave only a
+verified custom candidate serving if safe and clearly documented; do not
+leave two servers or a failed process up.
