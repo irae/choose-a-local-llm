@@ -488,5 +488,39 @@
     "setups": [
       "kamaji"
     ]
+  },
+  {
+    "id": "qwen4-unsloth-ud-iq3s",
+    "model": "qwen4-35b-a3b",
+    "title": "Qwen4-35B-A3B UD-IQ3_S (unsloth)",
+    "spec": {
+      "base": "Qwen4-35B-A3B",
+      "quant": "UD-IQ3_S",
+      "publisher": "unsloth",
+      "server": "llama-server"
+    },
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+    "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "setups": [
+      "arrietty"
+    ]
+  },
+  {
+    "id": "qwen4-unsloth-ud-iq3s-strata",
+    "model": "qwen4-35b-a3b",
+    "title": "Qwen4-35B-A3B UD-IQ3_S (unsloth, Strata)",
+    "spec": {
+      "base": "Qwen4-35B-A3B",
+      "quant": "UD-IQ3_S",
+      "publisher": "unsloth",
+      "server": "strata"
+    },
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+    "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "setups": [
+      "arrietty"
+    ]
   }
 ]

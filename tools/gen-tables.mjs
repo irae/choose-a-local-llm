@@ -136,6 +136,8 @@ const MENDEL_SLUGS = {
   'inkling-2-mini-ista-iq3s-q8 (ISTA-DASLab IQ3_S, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': 'arete-27b',
+  'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': 'qwen4-35b-a3b',
+  'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': 'qwen4-35b-a3b',
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': 'inkling-2-mini',
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': 'qwen3.8-27b',
 }
@@ -179,6 +181,8 @@ const MENDEL_SPECS = {
   'inkling-2-mini-ista-iq3s-q8 (ISTA-DASLab IQ3_S, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'IQ3_S', publisher: 'ISTA-DASLab', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'UD-Q3_K_XL', publisher: 'unsloth', repo: 'unsloth/Inkling-2-Mini-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': { base: 'Arete-27B', quant: 'Q3_K_M', publisher: 'bartowski', repo: 'bartowski/NousResearch_Arete-27B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'xhigh' },
+  'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'strata', kv: 'int8', effort: 'high' },
+  'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': { base: 'Inkling-2-Mini', quant: 'oQ4e', publisher: 'mlx-community', repo: 'mlx-community/Inkling-2-Mini-oQ4e-mtp', drafter: '', server: 'omlx', kv: 'f16', effort: 'high' },
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': { base: 'Qwen3.8-27B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen3.8-27B-GGUF', drafter: '' },
 }
@@ -213,6 +217,7 @@ for (const { data } of RAW_SETUPS) {
   }
 }
 
+const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms']
 function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware = '', modelPage = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
@@ -1288,6 +1293,7 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
   }
   for (const c of data.curves || []) {
     if (!validModels.includes(c.model)) throw new Error(`${file}: curves "${c.arm}" has unknown model "${c.model}"`)
+    if (!CURVE_SERVERS.includes(c.server)) throw new Error(`${file}: curves "${c.arm}" needs server, one of ${CURVE_SERVERS.join(', ')}`)
   }
   checkRows(data.rows, data.hardwareSlug)
   for (const r of data.rows) {
@@ -1330,17 +1336,39 @@ const stats = buildSiteStats(setupsAll)
 syncFile('site/.vitepress/data/site-stats.json', `${JSON.stringify(stats, null, 2)}\n`)
 
 // 1b. decode-curves.json feeds the DecodeChart component
+// A pair's line takes its engine's pill hue. Tone 1 is the lighter or deeper step of that hue
+// that tells a second hardware apart when one chart shows the same engine on two machines.
+const CURVE_HARDWARE_TONE = { 'rtx-5060ti-16gb': 0, 'm1-max-32gb': 1 }
+// "quant · kv · extras": the arm text without engine or publisher parentheses and without "no drafter".
+const curveLabel = (arm) =>
+  arm
+    .replace(/`/g, '')
+    .split(', ')
+    .map((part) => part.replace(/\s*\([^)]*\)/g, '').trim())
+    .filter((part) => part && part !== 'no drafter')
+    .map((part) => {
+      const kv = part.match(/^(\S+) KV$/)
+      return kv ? (kv[1] === 'unquantized' ? 'f16' : kv[1]) : part
+    })
+    .join(' · ')
 const modelTitleOf = (slug) => [...MODEL_SLUG_BY_BASE.entries()].find(([, s]) => s === slug)?.[0] || slug
+const pairCounts = new Map()
+for (const d of setupsAll) for (const c of d.curves || []) pairCounts.set(`${d.hardwareSlug}|${c.server}`, (pairCounts.get(`${d.hardwareSlug}|${c.server}`) || 0) + 1)
+const pairKeys = [...pairCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([k]) => k)
 const decodeCurves = {
   models: [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))]
     .map((slug) => ({ slug, title: modelTitleOf(slug) }))
     .sort((a, b) => a.title.localeCompare(b.title, 'en')),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
+  pairs: pairKeys.map((key) => ({ key, machine: key.split('|')[0], server: key.split('|')[1], tone: CURVE_HARDWARE_TONE[key.split('|')[0]] ?? 0 })),
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({
       model: c.model,
       machine: d.hardwareSlug,
       arm: c.arm.replace(/`/g, ''),
+      label: curveLabel(c.arm),
+      server: c.server,
+      pair: `${d.hardwareSlug}|${c.server}`,
       c: c.c || null,
       served: Boolean(c.served),
       creep: c.method === 'creep',
@@ -1554,12 +1582,12 @@ const bestPerModel = [...modelsAll].map(([slug, rows]) => {
   const complete = rows.filter(isComplete)
   return { ...sortRows(complete.length ? complete : rows)[0], modelSlug: slug }
 })
-writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true, hide: 'server' }))
+writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true }))
 
 // 5. Models index & canonical model pages
 const allModelRows = [...modelsAll.values()].flat()
-writeBlock('site/models/index.md', 'models-complete', renderTable(allModelRows.filter(isComplete), { memory: false, hardware: true, hide: 'server' }))
-writeBlock('site/models/index.md', 'models-incomplete', renderTable(allModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true, hide: 'server' }))
+writeBlock('site/models/index.md', 'models-complete', renderTable(allModelRows.filter(isComplete), { memory: false, hardware: true }))
+writeBlock('site/models/index.md', 'models-incomplete', renderTable(allModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true }))
 
 function renderModelAgent(slug) {
   const mine = (rows) => currentPromptVersion(rows).filter((r) => MENDEL_SLUGS[r.model] === slug)
@@ -1585,7 +1613,7 @@ function renderModelCompare(slug) {
   return [
     `Every config of both models ranked together. Sibling model: [${siblingName}](/models/${sibling}).`,
     '',
-    renderTable(rows, { memory: false, hardware: true, hide: 'server', footnotes: false }),
+    renderTable(rows, { memory: false, hardware: true, footnotes: false }),
   ].join('\n')
 }
 
@@ -1599,7 +1627,7 @@ for (const [slug, rows] of modelsAll) {
       .map((r) => `Retired (${data.hardwareName}): ${r.config} — ${r.retired.reason} ([archive](${r.retired.details})).`)
   })
   const configsBlock = [
-    renderTable(rows, { memory: false, hardware: true, hide: 'server', linkModel: false }),
+    renderTable(rows, { memory: false, hardware: true, linkModel: false }),
     ...retiredLines.map((l) => `\n${l}`),
   ].join('\n')
 

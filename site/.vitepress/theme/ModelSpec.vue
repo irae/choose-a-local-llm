@@ -1,5 +1,6 @@
 <script setup>
 import { withBase, useData } from 'vitepress'
+import EnginePill from './EnginePill.vue'
 const props = defineProps({
   base: { type: String, default: '' },
   quant: { type: String, default: '' },
@@ -19,7 +20,7 @@ const props = defineProps({
 })
 
 const EFFORTS = ['off', 'on', 'low', 'medium', 'high', 'xhigh', 'max']
-const KVS = ['f16', 'q8_0', 'q4_0', 'q4_0+bias']
+const KVS = ['f16', 'q8_0', 'int8', 'q4_0', 'q4_0+bias']
 const FIELDS = ['quant', 'server', 'publisher', 'drafter', 'kv', 'effort', 'hardware']
 const name = `ModelSpec ${props.base || '?'} ${props.quant || ''}`.trim()
 
@@ -49,7 +50,7 @@ const resolvePage = (p) => (p ? withBase(p + (site.value.cleanUrls ? '' : '.html
 const pageHref = resolvePage(props.page)
 const modelHref = resolvePage(props.modelPage)
 const title = show('quant') ? `${props.base} ${props.quant}` : props.base
-const hasServing = show('server') || show('publisher') || show('hardware')
+const hasLead = show('server') || show('hardware')
 const hasPills = show('drafter') || show('offload') || show('adapter') || show('kv') || show('effort')
 </script>
 
@@ -62,12 +63,12 @@ const hasPills = show('drafter') || show('offload') || show('adapter') || show('
       <a v-else-if="modelHref" class="ms-link" :href="modelHref">{{ title }}</a>
       <a v-else-if="pageHref" class="ms-link" :href="pageHref">{{ title }}</a>
       <template v-else>{{ title }}</template>
+      <span v-if="show('publisher')" class="ms-pub"><span class="ms-dot" aria-hidden="true">·</span><a class="ms-publisher" :href="card" target="_blank" rel="noreferrer">{{ publisher }}</a></span>
     </span>
-    <span v-if="hasServing || hasPills" class="ms-sub">
-      <span v-if="show('hardware')" class="ms-serving ms-hardware">{{ hardware }}</span><span v-if="show('hardware') && (show('publisher') || show('server'))" class="ms-serving ms-sep">,</span>
-      <a v-if="show('publisher')" class="ms-publisher" :href="card" target="_blank" rel="noreferrer">{{ publisher }}</a><span v-if="show('publisher') && show('server')" class="ms-serving ms-sep">,</span>
-      <span v-if="show('server')" class="ms-serving">{{ server }}</span>
-      <span v-if="hasServing && hasPills" class="ms-serving">–</span>
+    <span v-if="hasLead || hasPills" class="ms-sub">
+      <span v-if="show('hardware')" class="ms-hardware">{{ hardware }}</span>
+      <EnginePill v-if="show('server')" :server="server" />
+      <span v-if="hasLead && hasPills" class="ms-divider" aria-hidden="true" />
       <span v-if="show('drafter')" class="ms-pill ms-drafter">{{ drafter }}</span>
       <span v-if="show('offload')" class="ms-pill ms-offload">{{ offload }}</span>
       <span v-if="show('adapter')" class="ms-pill">{{ adapter }}</span>
