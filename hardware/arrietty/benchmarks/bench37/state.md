@@ -147,3 +147,15 @@ Script `strata-kv-ab3.sh` in the SSD root, with guard v3 (`observe-pressure-v3.p
 - Mendel guided started 12:23:45 (gh auth ok, warmup stop). A queue bug (`local` with `set -u`) cost 5 min idle before it; fixed in `queue2.sh`.
 - 12:28 guard v3 stopped `-r2` (engine VmSwap 321 MiB: the pageable 6 GiB expert copy went to zram). The guided row started 12:23:45 ran against a dead server from 12:28 (ECONNREFUSED, `tooling_budget_exhausted` 12:31): **INFRASTRUCTURE-INVALID, never score.** Preserved as branch `qwen4-35b-a3b-ud-iq3s-strata-int8-high-guided-v3-issue-13-invalid`, worktree `~/code/mendel-bench-guided-qwen4-35b-a3b-ud-iq3s-strata-int8-high-invalid`, runs/pi-config files renamed `*-guided-invalid*` under `run-37-best/`. Blind and EvalPlus skipped (server down).
 - Owner order: no Mendel/EvalPlus until both sweeps are recorded. llama.cpp 8 GiB arm sweep (`best-sweep-llama.sh`, guard v3, 10-min prefill stop) started 12:50. Next Strata serve uses `STRATA_RESIDENT_PIN=1` and guard v4 (`observe-pressure-v4.py`: engine VmSwap growth >1 GiB, MemAvailable <6 GiB, OOM, Xid), via `best-serve-v4.sh`.
+- llama.cpp 8 GiB arm sweep (`best-llama-q8-262144-8192-sweep`; q8_0, -c 262144, --cpu-moe, --moe-cache-mib 8192, mmap + lazy SSD PLE; guard v3), all cold, sentinels exact. Prompt tok/s / decode tok/s:
+
+  | depth | speed | sentinel |
+  |---|---|---|
+  | 32K | 354 / 47.0 | ok (644 pp) |
+  | 64K | 687 / 48.6 | ok |
+  | 128K | 679 / 37.1 | ok |
+  | 192K | 655 / 29.6 | ok |
+  | 254K (260081) | 598 / 24.5 | ok |
+
+  Deepest 260096, no guard stop, TTFT max ~7.3 min. 4 GiB config not run (owner rule). llama window 245760.
+- llama gate smokes on the same config (`best-llama-q8-262144-8192-serve-1`): EvalPlus 3/4, 0 empty; `xtend` window 245760 `verdict=pass`, 10 calls, peak 3018. Final queue `final.sh` continues: Strata blind -> llama blind -> Strata EvalPlus -> llama EvalPlus -> Strata guided -> llama guided -> Strata left up.
