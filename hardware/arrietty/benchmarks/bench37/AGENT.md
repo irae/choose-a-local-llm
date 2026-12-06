@@ -25,6 +25,46 @@ Use a fresh external evidence directory per cell and archive sessions with
 artifacts. No `/tmp` for run files. Stop on ENOSPC, growing swap, or device
 faults. On recoverable failure, retry at most once in the cell with logs.
 
+## Recovery after a swap stop
+
+Owner update after the first scout: stop and save the affected cell, not
+ the whole engine, on new swap activity. Continue with changed settings or
+ an already clean smaller configuration. Do not change swap, kernel or
+ drivers. Treat GPU faults or reset as a hard stop. Preserve the original
+ evidence. Reuse the verified weights and official binaries; no additional
+ weights or runtimes. Aim for 200 MiB free RTX VRAM under peak load, not
+ at idle; the Radeon drives the desktop.
+
+Start the known clean llama.cpp `q8_0` 32K allocation and 4096 MiB
+expert-cache arm now and run both smokes at a window justified by a clean
+16K probe. A depth failure must not block these small tests. For depth,
+try the planned 4096 MiB fallback at 262144 with a fresh 32K probe, then
+lower batch/microbatch (`-b 512 -ub 128`, then `-ub 64` if needed), or
+lower allocation to 131072 and 65536. Change one knob at a time where
+practical. If host pressure persists with plenty of free VRAM, test a
+small measured subset of routed layers on GPU, with most experts still
+in RAM. Keep mmap, lazy SSD engram and the expert cache. Advance from the
+last clean rung; run remaining depth cells toward 256K.
+
+For Strata, start with a smaller fixed expert-cache slot count instead
+of `auto`, 32K allocation, 1024 prefill then 512 if necessary, and SSD
+direct PLE. Compare arena versus pageable resident complement only with
+changed memory settings; inspect native placement and avoid redundant
+copies if the official release supports it. Try FP16 on a small viable
+configuration if int8 still fails. Keep original GGUF expert precision
+and most experts in RAM. Prioritize first HTTP completion, then run the
+matched matrix, sweep and both smokes if viable. Alternate at safe cell
+boundaries; never run two servers on the GPU.
+
+Record idle and per-cell `pswpin`/`pswpout`, `MemAvailable`, swap used,
+process RSS/PSS when available, and free VRAM. Existing swap usage is
+not new swapping. A cell with new swap-out or sustained paging cannot
+claim a clean result. Stop the affected cell, let the machine recover,
+then try a different footprint. No repeat of an unchanged failing cell.
+Cap a recovery arm at 20 minutes without new usable evidence and switch
+to eligible work. Keep shallow smokes and subsequent tests moving if an
+engine remains blocked. Do not change the owner Pi config or daemon.
+
 ## shared-weights
 
 Run `tools/preflight.sh` and `tools/preflight.sh --disk-only "$PWD" /mnt/models ~/.cache/huggingface/hub ~/.local/share/choose-a-local-llm`
