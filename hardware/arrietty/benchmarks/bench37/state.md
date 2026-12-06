@@ -107,3 +107,27 @@ The next depth rung uses 131072 allocation for a 65536-token target and a separa
 The 131072 allocation with p2048 stopped during the 65526-token prefill. Last logged progress: 59392 input tokens. The guard saw three consecutive page-in samples (+13 pages total, no new swap-out); swap used fell from 207.59 to 207.54 MiB. Available host RAM stayed above 23 GiB and free RTX was 5625 MiB. Host PSI stayed flat. No GPU fault or OOM was found. There was no measured decode or sentinel. The conditional 262144 allocation test did not start. The 98304 allocation retry keeps input, KV, cache, prefill and placement unchanged. It starts only after the port, GPU and both paging counters are idle.
 
 `npm run verify` passed in a disposable SSD checkout with existing dependencies: 58 pages, 3300 links, zero dead. Only this run kit changed.
+
+## 10:31 -03 — 64K recovery and ordered depth lanes
+
+Strata passed speed and exact recall at 98304 allocation, int8, 3072 requested / 3455 actual expert slots, p2048, mmap experts and direct PLE. Cold 65526 input / 128 output: 58.28 s TTFT, 1125.9 prefill, 55.8 decode tok/s. Separate 65529-token thinking-off request returned the exact sentinel. Free RTX reached a minimum of 6001 MiB. No new swap-out; one isolated page-in, no sustained paging. The 131072 failure and 98304 pass do not isolate the cause of paging.
+
+The owner authorized a serial queue: Strata 262144 allocation with a 4K gate, then real 128K, 192K and near-256K speed/recall rungs, then llama.cpp q8_0 at the measured partial-offload serving settings. The queue checks paging between servers and retains the last successful depth after any failure. Strata lane cutoff 11:04:07 -03, finishing the active rung; llama.cpp gets up to 35 min from handoff. The SSD root holds `ordered-depth.sh`, calibrated corpora, exact launch flags and per-request output. A file-specific cache advisory before engine handoff only targets the inactive derived Strata trunk. It does not change file contents or system settings.
+
+## T+40, 10:36 -03 — 128K verified on Strata
+
+The 262144 allocation passed the 4080-input/16-output gate, then the 131065-input/128-output cold speed probe and exact recall at 131064 input tokens. TTFT was 116.06 s; rates were 1130.3 prefill and 64.3 decode tok/s. Min free RTX 4109 MiB. No new swap-out or sustained paging; two isolated page-ins since start. The 192K rung is active on the same server. No new llama.cpp launch yet.
+
+## 10:41 -03 — Strata closes at 128K; llama.cpp starts
+
+The 196590-token speed request stopped after the last logged 77824 prefill tokens, at +1957 host swap-out pages. No decode or recall result. The single smaller bracket on a fresh 262144 allocation completed cold speed at 163829 input / 128 output, 148.16 s TTFT and 1106.8/56.1 prefill/decode tok/s with flat paging. Its separate 163827-token recall request stopped after the log showed 159744 input tokens and host swap-out climbed 651 pages. Free RTX was 4109 MiB at both stops. Keep the 160K speed row with no recall verdict. The deepest speed-and-recall pass is 128K. No near-256K attempt followed the failed 192K rung.
+
+The queue switched to llama.cpp at 10:41:32 -03, cutoff 11:16:32 -03 after the active bounded cell. Only the inactive derived Strata trunk received `POSIX_FADV_DONTNEED`; its resident file-cache bytes went from 17506787328 to zero. The original files remain intact. Llama.cpp q8_0, 4096 MiB requested cache, `--n-cpu-moe 32 -b 512 -ub 64`, 65536 allocation and lazy SSD PLE passed the cold 4080-token fit gate at 120.66 prefill and 47.48 decode tok/s. Minimum free RTX 5715 MiB. No paging. The 32K speed and recall pair follows on the same server.
+
+## 11:53 -03 — Pressure-guard follow-up (replacement runner)
+
+The guard in `pressure-launch-functions.sh`, `cell-pressure.sh` and `observe-pressure.py` was checked against the new owner guard and used unchanged. Strata, 262144 allocation, int8, 3072 requested / 3455 actual slots, p2048, direct PLE, `--resident-budget-gib 6`, `STRATA_RESIDENT_PIN=0`: speed and exact sentinel passed at 128K, 160K, 192K and 260K. This is the last known-good Strata configuration. Its cells are `resident-strata-int8-262144-3072-p2048-budget6{,-ladder}`. The full complement was blocked at boot by 102 MiB of swap-out in 30 s.
+
+llama.cpp q8_0, 4096 MiB cache, `--n-cpu-moe 32 -b 512 -ub 64`, mmap, lazy SSD PLE: allocation 131072 was boot-blocked twice by about 75 MiB of load swap-out (`llama-retry{,2}-…`). At 98304 allocation, 64K speed plus exact sentinel passed (`llama-retry3-q8-98304-4096-cpumoe32-ub64`). This is the last known-good llama.cpp configuration. 128K was not attempted.
+
+Strata KV A/B (`kvab{,2}-strata-{int8,fp8}-32k-3072-p2048-mmap`) was blocked on sustained full PSI during cold mmap boot or first request; no result. Scripts: `resident-followup.sh`, `budget6-ladder.sh`, `llama-depth-retry{,3}.sh`, `strata-kv-ab{,2}.sh`. No server is left running; port 8888 and the GPU are idle.

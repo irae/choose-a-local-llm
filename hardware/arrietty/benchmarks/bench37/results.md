@@ -77,7 +77,7 @@ The separate llama.cpp 16366-token sentinel returned the exact value with thinki
 
 ### Strata 32K short tuning
 
-The best measured Strata setting is int8 with 3072 requested expert slots and prefill 2048. It verified 16K input on a 32768 allocation and 32K input on a 65536 allocation. The 16-token output cap in the quick tuning table only supports a short profile, not a long decode claim. All rows used identical code, high effort and sampling. The engine reported no prompt reuse and no drafts.
+The best measured Strata setting is int8 with 3072 requested expert slots and prefill 2048. It verified 16K input on a 32768 allocation, 32K on 65536, 64K on 98304, and 128K on 262144. The 16-token output cap in the quick tuning table only supports a short profile, not a long decode claim. All rows used identical code, high effort and sampling. The engine reported no prompt reuse and no drafts.
 
 | KV | Cache requested / actual slots | Prefill chunk | TTFT (s) | Prefill (tok/s) | Decode (tok/s) | Min free RTX (MiB) | Paging |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -93,8 +93,38 @@ At 32768 allocation, the same int8/3455-slot/p1024 setup stopped during the 1637
 
 At 32768 allocation and p2048, the 16378-token prompt completed 128 reasoning tokens at 1169.9 prefill / 62.9 decode tok/s, 14.03 s TTFT. A separate 16367-token thinking-off request returned the exact sentinel. Minimum free RTX was 6757 MiB. Paging counters were flat. The engine logged 91249.3 MB of expert reads and 460.1 MB of OS storage reads for the speed request. At the matched 4080-token prompt, p2048 reduced expert reads to 30472.8 MB; OS storage reads were 205.7 MB. These are measured read volumes, not RAM or VRAM allocations.
 
-On 65536 allocation, p2048 passed the 32749-input/128-output cold probe at 1117.2 prefill / 51.8 decode tok/s, 29.37 s TTFT. The separate 32756-input sentinel returned the exact code with zero reasoning. Minimum free RTX was 6379 MiB, with flat paging. The speed probe logged 177094.4 MB of expert reads and 1139.3 MB of storage reads. This verifies 32K usable depth, not 64K input. On 131072 allocation, the 65526-input prefill stopped after the last log at 59392 input tokens. The host guard saw three consecutive page-in samples (+13 pages total, zero new swap-out). Free RTX was 5625 MiB. Host PSI did not rise. No speed or sentinel result at 64K on that allocation.
+On 65536 allocation, p2048 passed the 32749-input/128-output cold probe at 1117.2 prefill / 51.8 decode tok/s, 29.37 s TTFT. The separate 32756-input sentinel returned the exact code with zero reasoning. Minimum free RTX was 6379 MiB, with flat paging. The speed probe logged 177094.4 MB of expert reads and 1139.3 MB of storage reads. This verifies 32K usable depth, not 64K input. On 131072 allocation, the 65526-input prefill stopped after the last log at 59392 input tokens. The host guard saw three consecutive page-in samples (+13 pages total, zero new swap-out). Free RTX was 5625 MiB. Host PSI did not rise. No speed or sentinel result at 64K on that allocation. The 98304 allocation retried the exact 65526-token speed prompt and passed at 1125.9 prefill / 55.8 decode tok/s, 58.28 s TTFT. The separate 65529-token request returned the exact sentinel. Free RTX reached a minimum of 6001 MiB. No swap-out and one isolated page-in. This verifies 64K prompt depth without sustained paging.
 
 The separate `--ssd-experts` diagnostic used unbuffered SSD expert reads, not the mmap baseline. Its 147-input/16-output probe passed without paging at 32.9 prefill / 7.2 decode tok/s, with 7063 MiB free RTX. It issued 15984.3 MB of OS storage reads for 15828.8 MB of expert reads. It is not a serving candidate.
 
+### Ordered depth rungs
+
+The profiles use cold standard-library code, 128 high-effort output tokens and a separate cold thinking-off recall check. The allocation is not counted as a depth result. The 4K fit gate warmed each backend but is not a depth rung.
+
+| Engine / KV | Allocation | Speed input / output | TTFT (s) | Prefill / decode (tok/s) | Sentinel input / result | Min free RTX (MiB) | Paging |
+|---|---:|---:|---:|---:|---|---:|---|
+| Strata int8, p2048 | 262144 | 131065 / 128 | 116.06 | 1130.3 / 64.3 | 131064 / exact | 4109 | No swap-out; one isolated page-in in each request |
+| Strata int8, p2048, smaller bracket | 262144 | 163829 / 128 | 148.16 | 1106.8 / 56.1 | 163827 / interrupted at 159744 | 4109 | Flat on speed; +651 host swap-out pages on recall |
+| Strata int8, p2048 | 262144 | 196590 / not completed | — | — | Not run | 4109 | +1957 host swap-out pages during prefill; last logged 77824 inputs |
+
+The 128K speed request recorded 614512.2 MB of expert reads and 2950.1 MB of storage reads. The 160K speed-only request recorded 779476.8 MB and 3917.9 MB, respectively. Reported expert volume counts repeated reads of the same mmap pages. It is not file size or resident memory. Strata's deepest verified speed-and-recall result is 128K. Paging during the 160K and 192K requests is not a model capacity or GPU OOM finding. Near-256K was not attempted after the failed 192K rung.
+
 See `state.md` for the startup blocks, file-cache evidence and exact launcher paths. `results/recovery-cells.tsv` records per-launch memory extrema and paging/PSI deltas.
+
+### Pressure-guard follow-up (10:56–11:53 -03)
+
+New owner guard: a cell stops only for at least 64 MiB of global swap-out in 30 s, swap growth in the run scope, MemAvailable below about 4 GiB, sustained full host PSI, OOM or a GPU fault. Small host-only page-in/out is logged but does not stop a cell.
+
+| Engine / config | Allocation | Speed input / output | TTFT (s) | Prefill / decode (tok/s) | Sentinel input / result | Min free RTX (MiB) | Paging |
+|---|---:|---:|---:|---:|---|---:|---|
+| Strata int8, p2048, 6 GiB pageable resident budget | 262144 | 131065 / 128 | 107.22 | 1222.4 / 56.2 | 131064 / exact | 4107 | Under guard |
+| same | 262144 | 163829 / 128 | 134.24 | 1220.4 / 59.7 | 163827 / exact | 4107 | Under guard |
+| same | 262144 | 196590 / 128 | 161.17 | 1219.8 / 73.5 | 196592 / exact | 4107 | Under guard |
+| same | 262144 | 260081 / 128 | 218.06 | 1192.7 / 72.5 | 260080 / exact | 4107 | Under guard; swap 370→432 MiB over 19 min |
+| llama.cpp q8_0, cache 4096, `--n-cpu-moe 32 -b 512 -ub 64` | 98304 | 65526 / 128 | 519.04 | 126.2 / 43.2 | 65529 / exact | 5241 | Under guard; swap flat at 583 MiB |
+
+Strata logged `allocating 6.00 GiB pageable resident cache complement … ready: resident 6.00 GiB, pinned 0.00 GiB`, which covers 4250 of the 9.58 GiB of experts not held in the GPU cache. It did not fall back to file-only reads. Minimum MemAvailable was 16.2 GiB, and peak server-tree RSS was 21.7 GiB, mostly from mapped file pages. The full pageable `--resident-experts` complement tripped the guard at boot, with 102 MiB of global swap-out in 30 s, so it does not qualify. Strata's deepest verified speed-and-recall result is near-256K (260K input), using the 6 GiB budget arm.
+
+Llama.cpp at 131072 allocation tripped the guard on two boots, with about 75 MiB of load-time swap-out each time. Allocation 98304 booted clean. The 64K rung needed a 10-minute cap; the earlier rc=124 was a timeout. A 128K rung cannot run on that allocation and the lane had no time for it, so the deepest llama.cpp result is 64K.
+
+Strata KV A/B (int8 vs fp8, 32K mmap baseline) is blocked. Two fresh boots per arm each stopped on sustained full host PSI (4–12% avg10) during cold mmap reads. Swap-out was +5041 pages on int8 and +1771 on fp8, MemAvailable stayed above 24 GiB and free RTX was 6759 MiB. There is no speed result. The engine command line shows `--kv fp8`, but no fp8 request completed to confirm the runtime path.
