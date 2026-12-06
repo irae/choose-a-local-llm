@@ -128,3 +128,17 @@ Strata logged `allocating 6.00 GiB pageable resident cache complement … ready:
 Llama.cpp at 131072 allocation tripped the guard on two boots, with about 75 MiB of load-time swap-out each time. Allocation 98304 booted clean. The 64K rung needed a 10-minute cap; the earlier rc=124 was a timeout. A 128K rung cannot run on that allocation and the lane had no time for it, so the deepest llama.cpp result is 64K.
 
 Strata KV A/B (int8 vs fp8, 32K mmap baseline) is blocked. Two fresh boots per arm each stopped on sustained full host PSI (4–12% avg10) during cold mmap reads. Swap-out was +5041 pages on int8 and +1771 on fp8, MemAvailable stayed above 24 GiB and free RTX was 6759 MiB. There is no speed result. The engine command line shows `--kv fp8`, but no fp8 request completed to confirm the runtime path.
+
+### Strata KV A/B on the budget6 configuration (11:56–11:59 -03)
+
+Fresh boot per arm, in the order int8, fp8, int8. Settings: 262144 allocation, 3072 requested / 3455 actual slots, p2048, direct PLE, `--resident-budget-gib 6`, `STRATA_RESIDENT_PIN=0`. Apart from `--kv`, the configs are byte-identical. Each arm ran a 512-token warm request (discarded), then cold 4K and 16K requests with high effort and 128 output tokens, using the same corpus files as earlier runs. Guard v3 logs PSI only. A global swap-out of at least 64 MiB in 30 s stops a cell only when MemAvailable is below 8 GiB. No guard fired.
+
+| Arm | 4K TTFT (s) | 4K prefill / decode | 16K TTFT (s) | 16K prefill / decode | Min free RTX (MiB) | Min MemAvailable (GiB) | Swap used (MiB) | Max full PSI avg10 |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| 1 int8 | 4.78 | 857.6 / 60.9 | 13.04 | 1258.9 / 69.1 | 4107 | 16.9 | 559.7→629.7 | 11.3% |
+| 2 fp8 | 4.20 | 977.2 / 62.0 | 15.20 | 1079.6 / 71.9 | 4107 | 17.0 | 584.6→616.6 | 7.0% |
+| 3 int8 | 3.72 | 1103.7 / 58.0 | 12.66 | 1297.1 / 82.4 | 4109 | 17.2 | 616.6→616.8 | 3.1% |
+
+The fp8 16367-token thinking-off sentinel returned the exact answer. Run-scope swap and engine `VmSwap` stayed at zero in every arm.
+
+At 16K, int8 is faster. Its prefill beat fp8 by 17–20% in both runs and its TTFT was 14–17% lower. Decode at 16K was within run-to-run noise. At 4K, the results are a tie. The two int8 runs (858 and 1104 tok/s prefill) bracket fp8 (977), and decode differed by less than 5%. Arm 1 ran first after an idle period and paged more (+26006 `pswpout` pages, against +14339 and +3518 in arms 2 and 3). This probably explains its slow 4K result. Every figure is a single sample. fp8 uses the same KV bytes as int8, so VRAM is identical. Keep int8. Per-request data is in `results/kvab3-cells.tsv`.
