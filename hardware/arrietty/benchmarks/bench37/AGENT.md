@@ -65,6 +65,44 @@ Cap a recovery arm at 20 minutes without new usable evidence and switch
 to eligible work. Keep shallow smokes and subsequent tests moving if an
 engine remains blocked. Do not change the owner Pi config or daemon.
 
+## best-candidate
+
+Owner decision: run the full agent and quality rows on the best Strata
+configuration only. Do not run full rows on llama.cpp or `fp8`.
+
+Serve from the official Strata v0.2.28 build as a transient user unit, outside
+the agent's cgroup, so it stays up after the runner exits:
+`systemd-run --user --unit=strata-qwen4 --collect <strata control serve ...>`.
+Use the same config file shape as the `kvab3-1` cell, alias
+`qwen4-35b-a3b-ud-iq3s-strata-int8`, port 8888, one slot. Fixed: `--kv int8
+--max-context 262144 --expert-cache 3072 --prefill 2048 --mmap-experts
+--resident-budget-gib 6 --ple-io direct --no-prefill-borrow
+--conversation-cache-mib 0`, `STRATA_RESIDENT_PIN=0`, effort high. Keep the
+default prompt cache (daily-driver setting). Do not enable the old router.
+The owner's Pi entry `strata/qwen4-35b-a3b-ud-iq3s-strata-int8` uses window
+245760; the harness keep budget is the default 20000.
+
+Use the v3 pressure guard: small host swap and PSI are logged only. Stop a
+cell on 64 MiB swap-out in 30 s with MemAvailable under 8 GiB, run-scope
+swap growth, MemAvailable under 4 GiB, OOM, or a GPU fault (hard stop).
+
+Order, no waiting between blocks:
+
+1. Gate smokes on the served config: `evalplus-smoke.py` (8192 reasoning,
+   16384 total) and the `xtend` smoke with window 245760. A fail that the
+   model causes ends the full rows; record it and report.
+2. Mendel guided v3.0, then blind v1.1, at effort high, following the
+   run-36 worker procedure (`hardware/arrietty/benchmarks/bench36/AGENT.md`,
+   "Guided repeat and full rows"). `MENDEL_CONTEXT_WINDOW=245760`. The model
+   has no site row: use a scratch kit copy with a local row, as the smokes
+   did; never edit the tracked dataset. Run the watcher. Preserve the task
+   commit, session, events and peak context. The coordinator scores.
+3. Full EvalPlus with `benchmarks/run-humaneval.sh` in fast mode against the
+   served alias, with `benchmarks/run-watch.sh`.
+
+Report each block in one or two lines. Leave the served unit running at the
+end.
+
 ## shared-weights
 
 Run `tools/preflight.sh` and `tools/preflight.sh --disk-only "$PWD" /mnt/models ~/.cache/huggingface/hub ~/.local/share/choose-a-local-llm`
