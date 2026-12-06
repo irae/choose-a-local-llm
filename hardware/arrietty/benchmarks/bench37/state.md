@@ -32,6 +32,78 @@ Cold code sweep used `llama-benchy` 0.4.0 and a pinned-shard-derived local token
 
 The 4096 and 16384 targets passed with no swap growth and exact sentinel recall. At 23:51:40 the sampler saw swap increase from 12.042969 to 12.117188 MiB and sent SIGTERM during the **32790-token speed prompt** (engine reported 32274 processed; no measured decode). The subsequent sentinel attempt got HTTP 503 during shutdown. The GPU still had 1017 MiB free; no Xid/reset was found. Preserve the 16K cell; do not treat this as a tested 256K window or a GPU OOM. Both engines now meet the owner’s stop-on-swap rule. No retries, smokes, or GPU work remain in authorized scope. This closes the scout before T+120; there was no live run to report at T+120.
 
-## Handoff
+## First scout handoff — superseded by the recovery below
 
 No model server remains. Port 8888 is closed, GPU free VRAM returned to 15909 MiB, and the old router is still inactive and disabled. No owner Pi or system settings were changed. EvalPlus and the isolated simulator(mendel) `xtend` smoke were not run. Pending if separately authorized: a clean llama.cpp sweep past 16K, EvalPlus and `xtend`; Strata FP16, sweep and smokes only after a stable host-RAM path is demonstrated. Logs are archived under `~/.local/share/choose-a-local-llm/evidence/run37-arrietty/`. Full cell JSON, memory samples, scripts, and model derivations remain in `/mnt/models/bench37-20261205/`. The kit retains only selected scout and stop records. `git diff --check` passed. `npm run verify` passed from a disposable SSD snapshot with the existing dependencies: 58 pages, 3300 links, zero dead. No tracked site or dataset changes; no push.
+
+## 2026-12-06 09:55 -03 — recovery
+
+The recovery section of `AGENT.md` supersedes the first scout's engine-wide stop. Recovery evidence: `/mnt/models/bench37-recovery-20261206-095546-uXnb/`. The original files remain in place. The managed branch is `2d2d449d`, based on `ed50a518`.
+
+Disk preflight passed. Full preflight returned 1 for macOS-only checks and mistook its calling shell for a server, as in the first scout. Linux checks found no prior job, no listener on 8888, an inactive/disabled router, and no process on the RTX. No GPU fault appeared after the prior run. The Hub cache resolves to the mounted NVMe volume. SSD free: 137 GiB. Home free: 88 GiB. Linux baseline: 27,750,260 KiB MemAvailable; 12.95 MiB swap used; `pswpin=0`, `pswpout=3195`; 15,909 MiB VRAM free. The same pinned GGUF and released builds remain in use.
+
+| cell | first failure | `pswpout` delta | free VRAM at stop |
+|---|---|---:|---:|
+| llama.cpp q8_0, 32768, 4096 MiB cache, default batches | 504-token warmup, shutdown HTTP 503 | +2 pages | 8931 MiB |
+| llama.cpp q8_0, 32768, 4096 MiB, 512/128 | 504-token warmup passed; stopped on 16K prefill | +3 pages | 9055 MiB |
+| Strata int8, 32768, 1536 requested slots, 1024 prefill, 12 GiB pageable budget | profile cache fill during startup; no HTTP completion | +1 page | 10449 MiB |
+
+The swap guard stopped only the affected cells. `pswpin` stayed at zero. Global `pswpout` rose despite more than 25 GiB of host MemAvailable at each stop. These numbers do not identify the process that paged. Neither smoke started. The next llama.cpp arm reduces microbatch to 64 and moves the last 8 routed layers to CUDA (`--n-cpu-moe 32`).
+
+## 10:04 -03 — llama.cpp smokes pass; Strata boot isolation
+
+The partial-offload arm completed a 16,379-token cold high-effort request at 156.30 prefill and 60.33 decode tok/s. A separate cold 16,366-token request returned the exact sentinel. Both requests had flat `pswpin` and `pswpout`; 6,121 MiB free VRAM at load. Swap-out rose by four pages just after the probes, during EvalPlus startup. The bridge lost its upstream server before the first problem. The recovery kept the same measured arm and removed the private 255 MB evaluator-cache copy. The second sandbox mounted the existing EvalPlus cache read-only instead. The fixtures had private homes and no route except to the model API.
+
+Both smokes passed on the second launch, with flat paging counters. EvalPlus used `reasoning_effort=high`, 8192 reasoning tokens and a 16384 total output cap. The API honored the 4-token test budget and logged 8192 for each smoke request. Four base passes, four plus passes, zero empty, zero forced; 2274 output tokens. The `xtend` fixture used Pi 1.8.0, window 16384, keep 8192, and high effort. It finished in 20 s: eight valid tool calls, zero tool errors, one clean commit, no loop. A separate sandbox verifier checked both merge functions and the dependency removal.
+
+Strata mmap-only int8 with 768 requested slots (864 actual), prefill 512, and direct PLE completed profile fill and native warm-up. It did not return an HTTP completion. The sampler had a startup race; a manual stop found `pswpout=4938` after shutdown versus 3205 idle. The parent agent cgroup's `memory.swap.current` rose from zero to 1,609,728 bytes. The next launcher pre-arms its sampler before starting the executable. A 32K arm with conversation cache disabled and `STRATA_PREFILL_WARM=0` stopped at profile fill (`pswpout` +219, 11707 MiB free at stop). The owner moved quick boot tests ahead of long probes and sweeps at 10:04.
+
+## 10:06–10:13 -03 — Strata quick boot matrix
+
+No-conversation-cache int8 at 32K with warm-up left on stopped during profile fill (+5901 `pswpout` pages at the guard). Adding `--prompt-cache 0` stopped at the same stage (+6626 pages at the guard); neither reached HTTP. The first attempt to reduce allocation to 8192 did not exec because idle `pswpin` was still increasing. The cgroup limits did not change. There were no OOM or high-watermark events in the sampled agent parent slice.
+
+`fincore` measured 18,284,695,552 resident bytes for the unused original llama.cpp shard and 2,999,377,920 for Strata's separate trunk. With no server running, one unprivileged `POSIX_FADV_DONTNEED` call on the original shard reduced its file-cache residency to zero. It did not touch weights on disk or any other cache. The old cache can refill on the next llama.cpp launch. Strata mmap-only keeps exact experts in the reclaimable file cache; it does not copy the resident complement. The pinned source ignores `STRATA_UNBUFFERED_LOAD=1` on that path, so an env-only change would not test direct expert I/O.
+
+The first isolated 8K int8 boot reached native readiness with flat paging counters. The run was interrupted before it sent a request. There is no non-isolated 8K control. After resuming, the same arm completed a 147-input/16-output HTTP probe and the 4080-input/16-output probe. Int8/32768 and fp16/8192 each passed the same 147-input probe at unchanged prefill, cache slots and placement. No in-cell swap growth. Host PSI during the 8K 4K cell increased by 160 µs `some` and 103 µs `full`; the three tiny cells had no change. Two pages swapped in between the 4K cell and the next launch; counters were flat at the next start. The first 147-token request used a colder GGUF file cache; do not read its timing as an int8 versus fp16 difference.
+
+The short paging stops show global swap activity, not a CUDA or allocator OOM. Sampled counters in the engine's execution scope and the agent parent's high/max event counts did not indicate an engine-local breach. Most paging in the large bursts was outside the engine or continued after shutdown. Competing file caches are a plausible explanation, not a controlled causal result.
+
+Exact setup: `PLACEMENT=mmap PREFILL=512 WARM=0 bash "$EVIDENCE/go-quick-v2.sh" strata int8 8192 768 strata-quick-int8-8k-resume quick`, where `EVIDENCE=/mnt/models/bench37-recovery-20261206-095546-uXnb`. Use a fresh name for a repeat. The working control `config.json`, launch plan, server flags and effective engine flags are in `strata-quick-int8-8k-resume/`. The 4K arm uses `go-quick-v3.sh` and `quick4k`. Both launchers check the empty RTX/port and idle counters, then arm the memory guard before exec. The first successful cell used the release's native int8 setting, 864 actual cache slots (1.22 GiB), live native context 8192, and zero drafts. The engine reported 10.8 GB of 19.0 GB of expert reads served from file cache, not a private RAM copy. The 4K cell reached 17,757.6 MiB peak process-tree RSS, including file pages; free RTX VRAM never went below 11243 MiB. No daemon or owner config changed.
+
+## T+20, 10:16 -03 — Strata 32K quick tuning
+
+At matched 4080 input and 16 output tokens, int8 with prefill 512 and 768 requested slots reached 283.5/34.3 prefill/decode tok/s. FP16 was 275.2/35.3, with one isolated page-in and no swap-out. Larger fixed cache: 3072 requested, 3455 actual, 4.87 GiB. With prefill 512 this reached 365.5/36.2 tok/s and 7215 MiB free RTX at peak. With prefill 1024 it reached 614.3/36.1 tok/s and 7063 MiB free RTX. TTFT fell from 11.20 to 6.67 s at the same cache. Both larger-cache arms had flat paging and host PSI. These are short response measurements, not long decode rates or a 32K depth claim.
+
+Exact launcher: `PLACEMENT=mmap PREFILL=1024 WARM=0 bash "$EVIDENCE/go-quick-v3.sh" strata int8 32768 3072 strata-tune-int8-32k-3072-p1024 quick4k`. Verified settings and per-launch samples are in the same-named SSD cell. The next arm keeps this cache and prefill, with 16K input and 128 output tokens. It checks exact recall separately. The following cell raises allocation alone to 65536.
+
+## 10:19 -03 — p2048 recovers 16K depth
+
+P1024 at 32768 allocation stopped after the log showed 10240 of 16378 input tokens. Host `pswpout` rose by 4855 pages. GPU free memory was 7065 MiB at stop. No sentinel, decode or per-request I/O summary from this failed request. At 65536 allocation, p1024 instead passed the 4080-input/16-output short probe with 6685 MiB free RTX, flat paging and flat host PSI. It did not test 65536 input tokens.
+
+The `--ssd-experts` diagnostic confirmed unbuffered expert reads with the same 3455 actual slots. Its tiny 147-input/16-output probe completed at 7.2 decode tok/s and flat paging. The engine counted 15984.3 MB of storage reads. Do not use this as the mmap performance baseline.
+
+At 32768 allocation with p2048, the mmap arm completed 4080 input / 16 output and 16378 input / 128 output on one launch. Both were cold prompts. The engine counted zero reused prompt tokens and no drafts. The 16K speed request reached 1169.9/62.9 prefill/decode tok/s. Separate 16367-token thinking-off input returned the exact sentinel, with zero reasoning tokens. Minimum free RTX across the two launches was 6757 MiB. Paging stayed flat at `pswpin=2901`, `pswpout=41109`. The 16K speed request logged 91249.3 MB of expert reads and 460.1 MB of storage reads. These counts include repeated reads of mapped pages.
+
+Exact speed launch: `PLACEMENT=mmap PREFILL=2048 WARM=0 bash "$EVIDENCE/go-quick-v6.sh" strata int8 32768 3072 strata-depthcheck-int8-32k-3072-p2048-4k16k quick4k16k`. Recall used `go-quick-v7.sh` with `quick16krecall`. Evidence for both is in the SSD root. The recovered window is 16384 for the harness, not a depth claim for the full 32768 allocation.
+
+## 10:22 -03 — Strata 32K recall; first smoke interrupted
+
+On the 32768/p2048 mmap arm, Strata honored a 4-token reasoning cap. It counted the injected wrap-up as reasoning in usage (21 tokens total). Pi sent tool calls at high effort. The host guard stopped the server on +5861 `pswpout` pages while 6757 MiB RTX remained free. The Pi fixture received `ECONNRESET` after six parsed calls and before its first commit. This is an interrupted smoke, not a model or tool-parser verdict. EvalPlus did not start on that server. The sampled engine scope and its process swap counters do not establish that the engine paged.
+
+The 65536 allocation with p2048 passed the 32749-input/128-output cold speed probe at 1117.2 prefill and 51.8 decode tok/s, TTFT 29.37 s. A separate 32756-token thinking-off probe returned the exact sentinel. The engine reported no prompt reuse or drafts. Minimum free RTX was 6379 MiB. `pswpin=2901` and `pswpout=46970` stayed flat. This validates a 32K measured depth, not 64K input. The 32K speed probe logged 177094.4 MB of expert reads and 1139.3 MB of storage reads. Command: `PLACEMENT=mmap PREFILL=2048 WARM=0 bash "$EVIDENCE/go-quick-v8.sh" strata int8 65536 3072 strata-depthcheck-int8-64k-3072-p2048-32k quick32ksentinel`.
+
+The next isolated run starts EvalPlus alone on 32768/p2048. It mounts the dataset cache read-only and timestamps sandbox setup and completions. A half-second sampler separates host paging, run-scope counters, engine `VmSwap`, and sandbox `VmSwap`. The fresh `xtend` attempt disables native prompt checkpoints (`--prompt-cache 0`) as its changed condition. It retains the measured 16384 harness window and high effort.
+
+## 10:25 -03 — isolated Strata smoke retry
+
+EvalPlus alone passed all four base and plus cases with 2351 output tokens and zero empty/forced. It requested the same 8192 reasoning / 16384 total caps as llama.cpp. None of the tasks reached the reasoning cap. The earlier 4-token diagnostic confirmed Strata can force closure, but its usage counts injected wrap-up tokens differently. Scoring started after the last HTTP completion. Host counters stayed flat during fixture setup and all four generations. During CPU evaluation, the guard stopped the idle server at +7657 host swap-out pages; the separate sampler saw +7744 total. It sampled zero engine and sandbox `VmSwap`, zero run-scope swap, and no cgroup high/max/OOM events. The broader application slice's swap charge rose. The evaluator completed all four pre-stop samples. Keep the quality counts, not an end-to-end clean-memory claim.
+
+A fresh `xtend` fixture passed with native prompt checkpoints off. Pi made nine parsed calls, one of which failed when it tried to load the fixture's pre-existing undeclared `TreeHashWalker` constructor directly. It still produced one clean commit and no loop in 27 s. A separate sandbox supplied the constructor stub and verified both merges, argument non-mutation, and dependency removal. Host and run-scope paging counters stayed flat. Raw session transcripts are archived under `archive/choose-a-local-llm/evidence/run37-arrietty-recovery/` in the SSD root; no credentials were copied.
+
+The next depth rung uses 131072 allocation for a 65536-token target and a separate sentinel. The released control tokenizer calibrated UTF-8 prefixes of the scout's stdlib corpus; the API counts are the measured depths. No changes to the weights, model server release, router or user Pi configuration.
+
+## 10:27 -03 — 64K depth retry at lower allocation
+
+The 131072 allocation with p2048 stopped during the 65526-token prefill. Last logged progress: 59392 input tokens. The guard saw three consecutive page-in samples (+13 pages total, no new swap-out); swap used fell from 207.59 to 207.54 MiB. Available host RAM stayed above 23 GiB and free RTX was 5625 MiB. Host PSI stayed flat. No GPU fault or OOM was found. There was no measured decode or sentinel. The conditional 262144 allocation test did not start. The 98304 allocation retry keeps input, KV, cache, prefill and placement unchanged. It starts only after the port, GPU and both paging counters are idle.
+
+`npm run verify` passed in a disposable SSD checkout with existing dependencies: 58 pages, 3300 links, zero dead. Only this run kit changed.

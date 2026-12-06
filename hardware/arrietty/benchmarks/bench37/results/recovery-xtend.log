@@ -1,0 +1,3 @@
+SMOKE-MENDEL model=qwen4-35b-a3b-ud-iq3s-llama-q8_0 level=high task=xtend window=16384 pi=1.8.0 calls=8 distinct=8 longest_run=1 loop=ok:1.00 compactions=0 splits=0 peak=2418 commits=1 clean=yes end=stop wall_s=20 verdict=pass
+pass: both merges return fresh objects, preserve inputs, use rightmost values, and drop xtend
+{"results":8,"errors":0}

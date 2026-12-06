@@ -48,4 +48,53 @@ Llama.cpp CUDA b13007, q8_0, 262144 allocated, 8192 MiB requested expert cache (
 | 16384 | 16406 / 128 | 24.76 | 662.94 | 69.72 | 16370 / exact | 1017 | 19679.9 | 0 |
 | 32768 | 32790 / 0 | — | — | — | Not completed | 1017 | 20065.9 | +0.074 |
 
-This is a memory stop, not a CUDA allocation failure, speed floor, or proven model limit. No second llama.cpp launch or cache-size fallback was allowed after swap growth. The 64K, 128K, 192K, and near-256K sweep cells and both smokes remain unrun. Both engines stopped; no serving recommendation was verified.
+This is a memory stop, not a CUDA allocation failure, speed floor, or proven model limit. No second llama.cpp launch or cache-size fallback was allowed after swap growth. The 64K, 128K, 192K, and near-256K sweep cells and both smokes remain unrun. Both engines stopped; no serving recommendation was verified in the first scout. The recovery results below supersede that stop.
+
+## Recovery — 2026-12-06
+
+Llama.cpp passed both coding smokes on the measured 16K arm. Strata reached a clean HTTP completion and 4K code prefill with mmap experts and direct SSD PLE. The inactive llama.cpp weight file had been advised out of the file cache before those tests. There is no control proving what stopped paging. This is not a matched engine comparison or a deep-context ceiling.
+
+Weights, quant and builds are unchanged. Llama.cpp b13007, one slot, q8_0 K/V, 32768 allocated context, 4096 MiB requested expert cache (4092.62 MiB actual), `-b 512 -ub 64 --n-cpu-moe 32`. The last eight routed layers use CUDA, while 11952 MiB of expert weights remain mapped on the host. Strata v0.2.28, engine 0.1.75.1 and control 0.1.75.2; fixed 768 requested expert slots (864 actual, 1.22 GiB), 512-token prefill, exact GGUF experts via mmap, direct SSD PLE, conversation cache off, no prefill borrowing, GEMM warm-up off. Both used cold code, high reasoning, temperature 1.0, top-p 0.95, top-k 20, min-p 0, no drafts. The Strata probes used a 16-token output cap to test safe startup. They are not the 128-output scout matrix.
+
+| Engine / KV | Allocation | Input / output | TTFT (s) | Prefill (tok/s) | Decode (tok/s) | Min free RTX (MiB) | Paging |
+|---|---:|---:|---:|---:|---:|---:|---|
+| llama.cpp q8_0 | 32768 | 16379 / 128 | 104.81 | 156.30 | 60.33 | 6121 | Flat through 16K probes |
+| Strata int8 | 8192 | 147 / 16 | 8.93 | 16.6 | 18.4 | 11243 | Flat |
+| Strata int8 | 8192 | 4080 / 16 | 15.72 | 260.1 | 33.6 | 11243 | Flat |
+| Strata int8 | 32768 | 147 / 16 | 1.84 | 81.5 | 34.7 | 10959 | Flat |
+| Strata fp16 | 8192 | 147 / 16 | 1.83 | 81.5 | 35.1 | 11165 | Flat |
+| Strata fp16 | 32768 | 147 / 16 | 1.88 | 79.5 | 35.0 | 10649 | Flat |
+
+The separate llama.cpp 16366-token sentinel returned the exact value with thinking off. Paging started after both 16K probes, at the first smoke launch. A fresh launch with a read-only evaluator cache mount passed both smokes without paging. `pswpin` and `pswpout` stayed flat, at 0 and 4938 respectively. The Strata smoke attempt followed the quick tests after 16K recall passed.
+
+| Gate | Config | Result | Verdict |
+|---|---|---|---|
+| EvalPlus smoke | llama.cpp 32K q8_0, high, 8192 reasoning / 16384 total cap | 4 base and 4 plus passes, 0 empty, 0 forced, 2274 output tokens | Smoke complete; no matched quality verdict |
+| `xtend` fixture | Same llama.cpp server, Pi 1.8.0, high, 16384 window / 8192 keep | 8 valid tool calls, 0 errors, 1 clean commit, no loop, 20 s. Independent merge and dependency checks passed. | Pass |
+| `xtend` fixture | Strata int8, 32768 allocated, 3455 slots, p2048, Pi 1.8.0, same window and keep | 6 parsed calls, 0 commits, uncommitted edits. Guard stopped on +5861 host `pswpout` pages; Pi received `ECONNRESET`. | Interrupted by paging; no harness verdict |
+| EvalPlus smoke | Strata int8, 32768 allocated, 3455 slots, p2048, high, 8192 reasoning / 16384 total cap | 4 base and 4 plus passes, 0 empty, 0 forced, 2351 output tokens. All four generations were clean. CPU scoring completed after a host paging stop of the idle server. | Same counts as llama.cpp; not an end-to-end clean-memory cell |
+| `xtend` retry | Same Strata settings with `--prompt-cache 0`, Pi 1.8.0, high, 16384 window / 8192 keep | 9 parsed calls, 1 test command error (fixture constructor undeclared), 1 clean commit, no loop, 27 s. Independent semantic verifier passed. | Pass; no paging |
+
+### Strata 32K short tuning
+
+The best measured Strata setting is int8 with 3072 requested expert slots and prefill 2048. It verified 16K input on a 32768 allocation and 32K input on a 65536 allocation. The 16-token output cap in the quick tuning table only supports a short profile, not a long decode claim. All rows used identical code, high effort and sampling. The engine reported no prompt reuse and no drafts.
+
+| KV | Cache requested / actual slots | Prefill chunk | TTFT (s) | Prefill (tok/s) | Decode (tok/s) | Min free RTX (MiB) | Paging |
+|---|---:|---:|---:|---:|---:|---:|---|
+| int8 | 768 / 864 | 512 | 14.43 | 283.5 | 34.3 | 10959 | Flat |
+| fp16 | 768 / 864 | 512 | 14.86 | 275.2 | 35.3 | 10649 | One isolated page-in; no swap-out |
+| int8 | 3072 / 3455 | 512 | 11.20 | 365.5 | 36.2 | 7215 | Flat |
+| int8 | 3072 / 3455 | 1024 | 6.67 | 614.3 | 36.1 | 7063 | Flat |
+| int8 | 3072 / 3455 | 2048 | 4.23 | 970.9 | 36.0 | 6757 | Flat |
+
+Keep int8 as the provisional KV choice. FP16 did not gain 20% on these short probes. The 8192 cold-cache and warm-cache tiny probes do not establish a KV speed delta.
+
+At 32768 allocation, the same int8/3455-slot/p1024 setup stopped during the 16378-token request. The last progress message showed 10240 input tokens processed. Host `pswpout` rose by 4855 pages while 7065 MiB of RTX VRAM remained free. There was no decode or sentinel result on p1024 at 16K, so there is no matched speed baseline at that depth. Increasing allocation alone to 65536 passed the 4080-token probe: 6.74 s TTFT, 608.2 prefill, 35.7 decode, 6685 MiB free RTX, flat host paging and PSI. The engine logged 47726.0 MB of expert reads and 200.4 MB of OS storage reads for that request. Allocation is not usable depth.
+
+At 32768 allocation and p2048, the 16378-token prompt completed 128 reasoning tokens at 1169.9 prefill / 62.9 decode tok/s, 14.03 s TTFT. A separate 16367-token thinking-off request returned the exact sentinel. Minimum free RTX was 6757 MiB. Paging counters were flat. The engine logged 91249.3 MB of expert reads and 460.1 MB of OS storage reads for the speed request. At the matched 4080-token prompt, p2048 reduced expert reads to 30472.8 MB; OS storage reads were 205.7 MB. These are measured read volumes, not RAM or VRAM allocations.
+
+On 65536 allocation, p2048 passed the 32749-input/128-output cold probe at 1117.2 prefill / 51.8 decode tok/s, 29.37 s TTFT. The separate 32756-input sentinel returned the exact code with zero reasoning. Minimum free RTX was 6379 MiB, with flat paging. The speed probe logged 177094.4 MB of expert reads and 1139.3 MB of storage reads. This verifies 32K usable depth, not 64K input. On 131072 allocation, the 65526-input prefill stopped after the last log at 59392 input tokens. The host guard saw three consecutive page-in samples (+13 pages total, zero new swap-out). Free RTX was 5625 MiB. Host PSI did not rise. No speed or sentinel result at 64K on that allocation.
+
+The separate `--ssd-experts` diagnostic used unbuffered SSD expert reads, not the mmap baseline. Its 147-input/16-output probe passed without paging at 32.9 prefill / 7.2 decode tok/s, with 7063 MiB free RTX. It issued 15984.3 MB of OS storage reads for 15828.8 MB of expert reads. It is not a serving candidate.
+
+See `state.md` for the startup blocks, file-cache evidence and exact launcher paths. `results/recovery-cells.tsv` records per-launch memory extrema and paging/PSI deltas.
