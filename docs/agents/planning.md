@@ -63,7 +63,8 @@ and the methodology pages the runbook points to.
   anything. A sub-agent that spawns a sub-agent of its own passes the
   same instruction down. A sub-agent that has not been given the index
   will not find it.
-- **Runner** (smaller model, minimal context). Executes
+- **Runner** (smallest model tier that can execute the runbook,
+  minimal context). Executes
   `hardware/<hardware-id>/benchmarks/bench<N>/AGENT.md` block by block.
   It gets everything it needs from that file and the pages it links.
   If the runner has to guess, the runbook failed.
