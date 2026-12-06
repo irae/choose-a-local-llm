@@ -5,7 +5,7 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 ## Hardware & Standing Limits
 
 - **GPU & Host:** NVIDIA GeForce RTX 5060 Ti 16 GB (`16,311 MiB`), 12 CPU threads, 32 GB RAM, Linux.
-- **Shared display headroom:** Keep ~1–1.2 GB VRAM free for desktop stability during long agent runs.
+- **Display on a separate card:** Since Run 37 a Radeon drives the desktop, so the RTX is compute-only. Earlier rows kept ~1–1.2 GB VRAM free for the shared display.
 - **Explicit placement:** Every row runs `-ngl 999 --fit off -fa on` so offload never shifts silently.
 - **Retired builds:** Qwen3.8-27B OBLITERATED and dropped repacks live in the [RTX 5060 Ti archive](/setups/rtx-5060ti-16gb/archive).
 
@@ -15,6 +15,7 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 - **Fastest scored coding agent:** [Inkling 2 Mini](/models/inkling-2-mini) ISTA IQ3_S (`q8_0` KV, `high`, b12909) — **93.5 guided**, **89 blind** (`128k`, `67.84 → 44.95 tok/s`), **0.982 / 0.945** EvalPlus at `-c 32768`.
 - **Best long-context 27B:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (`prism-ml` fork `prism-b10685-7dffb15`, `xhigh`) — **82/100 blind** on `PTQ1_0` `f16` KV (`135k`, `42.1 → 22.4 tok/s`, **0.976 / 0.945**); **77/100** on `PQ2_0` `f16` (`119k`, `46.3 → 25.1 tok/s`); **73.5/100** on `PTQ1_0` `q8_0` (`240k`, peaked `225,161` tokens, 0 compactions); **75/100** with refusal-ablation LoRA 1.0 (0 critical defects). *Requires PrismML fork.*
 - **Fastest MoE (CPU-MoE offload):** [Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b) UD-Q4_K_XL (`--n-cpu-moe 21`, `mtp/2`, `q8_0` KV, `97k`, `61.2 → 45.4 tok/s`, **0.976 / 0.933** EvalPlus, **48.5/100 guided** 6/8).
+- **Longest fast context (scores pending):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) Unsloth `UD-IQ3_S` on Strata (`int8` KV, `high`) — exact recall at `260k` with about **1,200 tok/s** prefill. EvalPlus and Mendel are running.
 - **Fast long-context option without a Mendel score:** [S5-nano](/models/s5-nano) `Q8_0` reaches `261k` and passed the latest tool smoke. Its full agent attempts did not finish.
 
 ## RTX 5060 Ti CUDA Quirks
@@ -251,6 +252,26 @@ n-gpu-layers = 999
 fit = off
 flash-attn = on
 ctx-size = 262144
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning-budget = 8192
+reasoning-budget-message = Thinking budget reached. Give the final answer now.
+
+[qwen4-35b-a3b-ud-iq3s-q8]
+hf-repo = unsloth/Qwen4-35B-A3B-GGUF
+hf-file = UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf
+no-mmproj = true
+parallel = 1
+n-gpu-layers = 999
+fit = off
+cpu-moe = true
+moe-cache-mib = 8192
+flash-attn = on
+ctx-size = 262144
+load-mode = mmap
+lazy-mode = on
+ot = per_layer_token_embd=CPU
 cache-type-k = q8_0
 cache-type-v = q8_0
 jinja = true

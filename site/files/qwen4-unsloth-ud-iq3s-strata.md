@@ -1,0 +1,46 @@
+---
+editLink: false
+generated: true
+---
+
+# Qwen4-35B-A3B UD-IQ3_S (unsloth, Strata)
+
+| Field | Value |
+|---|---|
+| Model | [Qwen4-35B-A3B](/models/qwen4-35b-a3b) |
+| Quant | `UD-IQ3_S` |
+| Publisher | unsloth |
+| Server | `strata` |
+| Hugging Face Repo | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) |
+| File | `UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf` |
+| Pinned Revision | `85a51187d937d87d799be9a10fa30732ee31432c` |
+| Tested On | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+
+## Served configurations
+
+| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | **11.9 GB** | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+
+## Serve presets
+
+
+### Direct serve commands
+
+RTX 5060 Ti 16 GB (int8 KV):
+
+```bash
+strata serve --config qwen4-strata.json --port 8888 --parallel 1
+# engine args (trunk view + pack built per Strata docs/QWEN4_35B.md):
+#   --kv int8 --max-context 262144 --expert-cache 3072 --prefill 2048
+#   --mmap-experts --resident-budget-gib 6 --ple-io direct
+#   --no-prefill-borrow --conversation-cache-mib 0
+```
+
+## HumanEval+ runs
+
+No EvalPlus run yet.
+
+## Mendel runs
+
+No Mendel run yet.

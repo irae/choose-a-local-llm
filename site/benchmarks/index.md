@@ -13,7 +13,7 @@ Every headline number on this site is computed directly from structured JSON und
 | **Verified JSON local subtotal (non-overlapping)** | **228.5h** | **112.7h** | **341.2h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 62 JSON runs: **535.5M** total tokens (**4.20M** output), **11,837** tool calls, **565** commits. Dataset catalog: **9** models, **29** model files, **47** active configs, **50** decode curves, **30** executed benchmark runs.
+Local Mendel telemetry across 62 JSON runs: **535.5M** total tokens (**4.20M** output), **11,837** tool calls, **565** commits. Dataset catalog: **10** models, **31** model files, **49** active configs, **52** decode curves, **30** executed benchmark runs.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules

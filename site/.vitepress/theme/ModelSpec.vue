@@ -19,7 +19,7 @@ const props = defineProps({
 })
 
 const EFFORTS = ['off', 'on', 'low', 'medium', 'high', 'xhigh', 'max']
-const KVS = ['f16', 'q8_0', 'q4_0', 'q4_0+bias']
+const KVS = ['f16', 'q8_0', 'int8', 'q4_0', 'q4_0+bias']
 const FIELDS = ['quant', 'server', 'publisher', 'drafter', 'kv', 'effort', 'hardware']
 const name = `ModelSpec ${props.base || '?'} ${props.quant || ''}`.trim()
 

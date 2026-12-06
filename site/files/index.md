@@ -5,7 +5,7 @@ generated: true
 
 # Model Files
 
-Every tested model weight file (29 files across 9 models), generated automatically from structured benchmark data.
+Every tested model weight file (31 files across 10 models), generated automatically from structured benchmark data.
 
 ## [Arete-27B](/models/arete-27b)
 
@@ -73,6 +73,13 @@ Every tested model weight file (29 files across 9 models), generated automatical
 | [MLX 4-bit](/files/qwen38-mlx-4bit) | `4-bit` | mlx-community | `mlx_lm.server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [Qwen3.8-27B-OBLITERATED-Q3_K_M.gguf](/files/qwen38-obliteratus-q3km) | `Q3_K_M` | OBLITERATUS | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf](/files/qwen38-obliteratus-q4km) | `Q4_K_M` | OBLITERATUS | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+
+## [Qwen4-35B-A3B](/models/qwen4-35b-a3b)
+
+| File | Quant | Publisher | Server | Tested On |
+|---|---|---|---|---|
+| [UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf](/files/qwen4-unsloth-ud-iq3s) | `UD-IQ3_S` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf](/files/qwen4-unsloth-ud-iq3s-strata) | `UD-IQ3_S` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 
 ## [S5-nano](/models/s5-nano)
 
