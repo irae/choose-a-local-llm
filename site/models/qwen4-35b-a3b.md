@@ -11,15 +11,15 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 - **Speeds are from 128-token probes,** not `llama-benchy`. Treat small decode differences as noise.
 - **EvalPlus (fast mode):** Strata scored **0.976 / 0.927** in 31 minutes; llama.cpp scored **0.970 / 0.909** in 38 minutes. Neither run had empty answers.
 - **Mendel blind:** Strata scored **80.5/100** in 23.5 minutes. llama.cpp scored **75.5/100** in 24.7 minutes. Both completed all eight tasks. Strata left a runtime bug in the async glob migration. llama.cpp missed a legacy dependency and deleted a debug manifest on exit. Strata used a pinned 6 GiB expert pool and two prompt checkpoints for the blind run; its speed sweep used a pageable pool.
-- **Mendel guided:** Strata scored **87/100** in 54.1 minutes with a single prompt checkpoint. It completed all eight tasks, but an exit hook deleted the debug manifest it had just reported.
+- **Mendel guided:** llama.cpp scored **91/100** in 58.3 minutes; Strata scored **87/100** in 54.1 minutes with one prompt checkpoint. Both completed all eight tasks and added an exit hook that deleted the debug manifest they had just reported.
 
 ## Configurations
 
 <!-- gen:model-configs:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="91" pill="mendel-guided" top /> | <span title="EvalPlus 0h38 · Mendel 0h58"><b>1h36</b></span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | <ScoreCell value="87" pill="mendel-guided" top /> | <span title="EvalPlus 0h31 · Mendel 0h54"><b>1h25</b></span> |
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="75.5" pill="mendel-blind" top /> | <span title="EvalPlus 0h38 · Mendel 0h25"><b>1h03</b></span> |
 <!-- gen:model-configs:end -->
 
 ## Decode Speed vs Context Depth
@@ -58,6 +58,7 @@ Guided test:
 
 | Model / Config | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
 |---|--:|--:|--:|--:|--:|---|---|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" /> | <ScoreCell value="91" top /> | **58 min** | <span class="ctxuse">**240k**<br><TokCell shallow="69.30" deep="24.52" top-shallow top-deep /></span> | <span class="ctxuse">76k<br><span class="ms-pill cs-pill cs-pill-gray">14.6M</span></span> | **57%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 244/12</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 18</span> <span class="ms-pill cs-pill cs-pill-gray">turns 205</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 86%</span></span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" /> | <ScoreCell value="87" top /> | **54 min** | <span class="ctxuse">**240k**<br><TokCell shallow="59.45" deep="72.5" top-shallow top-deep /></span> | <span class="ctxuse">136k<br><span class="ms-pill cs-pill cs-pill-gray">38.4M</span></span> | **92%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">5 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 347/13</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 17</span> <span class="ms-pill cs-pill cs-pill-gray">turns 315</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 79%</span></span> |
 
 Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
