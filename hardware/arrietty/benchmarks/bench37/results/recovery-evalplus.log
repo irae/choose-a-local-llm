@@ -1,0 +1,5 @@
+HumanEval/53	pass	pass	false	348	-1	stop	6.4
+HumanEval/45	pass	pass	false	228	-1	stop	4.3
+HumanEval/34	pass	pass	false	348	-1	stop	6.2
+HumanEval/129	pass	pass	false	1350	-1	stop	23.1
+SMOKE	label=qwen4-35b-a3b-ud-iq3s-llama-q8_0	problems=4	passed=4	empty=0	completion_tokens=2274	max_tokens=16384	wall_s=62.0	out=/cell/out

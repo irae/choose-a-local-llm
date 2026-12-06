@@ -1,0 +1,8 @@
+cell	kv	probe	prompt_tokens	ttft_s	prefill_tps	decode_tps	sentinel
+kvab3-1-strata-int8-262144-3072-p2048-budget6	int8	quick-4k-high	4080	4.78	857.6	60.9	
+kvab3-1-strata-int8-262144-3072-p2048-budget6	int8	quick-16k-high	16378	13.04	1258.9	69.1	
+kvab3-2-strata-fp8-262144-3072-p2048-budget6	fp8	quick-4k-high	4080	4.2	977.2	62.0	
+kvab3-2-strata-fp8-262144-3072-p2048-budget6	fp8	quick-16k-high	16378	15.2	1079.6	71.9	
+kvab3-2-strata-fp8-262144-3072-p2048-budget6	fp8	quick-16k-sentinel	16367	14.98	1094.6	44.4	true
+kvab3-3-strata-int8-262144-3072-p2048-budget6	int8	quick-4k-high	4080	3.72	1103.7	58.0	
+kvab3-3-strata-int8-262144-3072-p2048-budget6	int8	quick-16k-high	16378	12.66	1297.1	82.4	
