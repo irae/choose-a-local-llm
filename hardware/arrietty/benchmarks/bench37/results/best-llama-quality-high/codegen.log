@@ -1,0 +1,14 @@
+Greedy decoding ON (--greedy): setting bs=1, n_samples=1, temperature=0
+Initializing a decoder model: qwen4-35b-a3b-ud-iq3s-llama-q8_0 ...
+Sanitized code outputs will be saved to /home/irae/code/.worktrees/choose-a-local-llm/2d2d449d-c43d3e1368f6bfc2/hardware/arrietty/benchmarks/bench37/results/best-llama-quality-high/humaneval/qwen4-35b-a3b-ud-iq3s-llama-q8_0_openai_temp_0.0.jsonl
+Raw outputs will be saved to /home/irae/code/.worktrees/choose-a-local-llm/2d2d449d-c43d3e1368f6bfc2/hardware/arrietty/benchmarks/bench37/results/best-llama-quality-high/humaneval/qwen4-35b-a3b-ud-iq3s-llama-q8_0_openai_temp_0.0.raw.jsonl
+Codegen: HumanEval/0 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/1 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/2 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/3 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/4 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/5 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/6 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/7 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/8 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
+Codegen: HumanEval/9 @ qwen4-35b-a3b-ud-iq3s-llama-q8_0
