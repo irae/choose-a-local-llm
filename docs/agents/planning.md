@@ -325,6 +325,14 @@ committed measurement, the block that measures it comes first.
    includes the values it sets for later blocks; write them as
    assignments the runner records in `state.md`, so a later block
    reads its parameters from `state.md`, not from this file.
+   **Workload-sized verification goes in a runbook at most once per
+   configuration** (owner rule, 2026-12-06). Do not elect to schedule
+   it more than once per configuration, and never add a 4K gate solely
+   for an engine switch. A depth sweep of that configuration already
+   satisfies it. On every later server start of a verified
+   configuration, schedule health and one discarded short warmup only
+   (`docs/agents/checklist.md`, step 5; `docs/agents/common-rules.md`,
+   rule 2).
 9. Bake in the failure paths so the GPU never sits idle: what to check
    when output stops growing (server log first; see
    `docs/agents/server-lore.md`), how to resume each block, and

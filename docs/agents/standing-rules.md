@@ -292,6 +292,13 @@ Benchmark work:
   breaks while the run is going and the owner is away, the runner
   dispatches a subagent on the best available model to fix it and
   continues; the run does not wait.
+- **Workload-sized verification runs at most once per configuration**
+  (owner rule, 2026-12-06). Do not elect to run it more than once per
+  configuration, and never add a 4K gate solely for an engine switch. A
+  depth sweep of that configuration already counts. Every server start
+  still confirms health and sends one discarded short warmup
+  (`docs/agents/checklist.md`, step 5; `docs/agents/common-rules.md`,
+  rule 2).
 - **Run the exact files the runbook names.** A different file is
   stop-and-ask. A missing file is fetched, by the download rule below
   (`docs/agents/common-rules.md`, rule 8).

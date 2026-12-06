@@ -144,10 +144,19 @@ the block names at the point it is needed.
    `npm run docs:tables`. The id must match a section exactly: the
    router also lists every cached file with default flags, and a wrong
    id loads one of those in silence. Without a router service, start
-   the server for ONE config. Either way, verify it serves, with a request the
-   size of the work this block will send, not a one-token warmup: a
-   config can pass a small probe and OOM on the first real request
+   the server for ONE config. Either way, on every server start confirm
+   health and send one discarded short warmup request
+   ([common rules](./common-rules.md), rule 2). Run **workload-sized
+   verification** (a request the size of the work this block will send,
+   not a tiny probe) **at most once per configuration** (owner rule,
+   2026-12-06): an unproven config can pass a small probe and OOM on the
+   first real request
    ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
+   A depth sweep of the same configuration already satisfies this check.
+   Do not elect to run it more than once per configuration; when a run
+   switches engines back to an already-verified configuration, run
+   health and the one discarded short warmup only, with no repeated 4K
+   gate.
    LM Studio: load explicitly with `lms load`, verify with `lms ps`,
    then check the SERVER is up with `lms server status` and start it
    with `lms server start` if it is not. `lms load` does not start it

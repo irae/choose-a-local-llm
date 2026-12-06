@@ -8,8 +8,14 @@ timings, prompt-cache reuse, the KV type decision) live in
 
 1. **One model on the GPU at a time.** Fresh server start per
    configuration. Long runs go in background tasks.
-2. **Warmup first.** Send a discarded warmup request; measure only after
-   it.
+2. **Warmup per start; workload-sized verification at most once per
+   configuration** (owner rule, 2026-12-06). On every server start,
+   confirm health and send one discarded short warmup request before
+   measuring. Run the workload-sized verification
+   ([checklist](./checklist.md), step 5) at most once per configuration;
+   do not elect to run it more than once per configuration. A depth
+   sweep of that configuration already satisfies it, and an engine
+   switch alone never triggers a repeat or a 4K gate.
 3. **Read the server's own numbers, not wall clocks**, where the server
    has them. Each test page says which field to read on which backend.
 4. **KV cache type is a per-model decision, never a default.** f16 and

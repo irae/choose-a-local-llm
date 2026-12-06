@@ -22,8 +22,10 @@ shared scripts, site, data, owner Pi config or existing Mendel checkouts.
 Commit in this kit only; keep commits local. Do not push or publish.
 Use a fresh external evidence directory per cell and archive sessions with
 `tools/archive-evidence.sh`. Commit concise logs/tables, not secrets or bulky
-artifacts. No `/tmp` for run files. Stop on ENOSPC, growing swap, or device
-faults. On recoverable failure, retry at most once in the cell with logs.
+artifacts. No `/tmp` for run files. Stop on ENOSPC, OOM, or device faults.
+Use the cell's documented swap gate for scouts and sweeps, and the Linux
+serving watchdog below for the remaining full rows and final service. On
+recoverable failure, retry at most once in the cell with logs.
 
 ## Recovery after a swap stop
 
@@ -82,9 +84,19 @@ default prompt cache (daily-driver setting). Do not enable the old router.
 The owner's Pi entry `strata/qwen4-35b-a3b-ud-iq3s-strata-int8` uses window
 245760; the harness keep budget is the default 20000.
 
-Use the v3 pressure guard: small host swap and PSI are logged only. Stop a
-cell on 64 MiB swap-out in 30 s with MemAvailable under 8 GiB, run-scope
-swap growth, MemAvailable under 4 GiB, OOM, or a GPU fault (hard stop).
+**Linux serving watchdog (owner update, 2026-12-06).** Applies to Linux
+Run 37 serving only (remaining full rows and final service); this does not
+change earlier sweep gates or the separate macOS memory rules. At the next
+normal server transition, replace the earlier single-sample `MemAvailable`
+(v3 4 GiB / v5 6 GiB) and swap-growth serving stops with a sustained low-RAM
+stop. Sample Linux `/proc/meminfo` `MemAvailable` about every 200 ms. Stop
+the server if `MemAvailable` stays **below 2 GiB (2048 MiB) for 10 continuous
+seconds**. Measure elapsed time with a monotonic clock, not a tick count. Any
+sample at or above 2048 MiB resets the timer. Log swap and memory PSI;
+neither alone triggers this watchdog. OOM and GPU/device faults remain
+independent hard stops without waiting for the 10-second timer. Record the
+watchdog version with each row. Do not interrupt or repeat a row to apply
+this change.
 
 Order, no waiting between blocks:
 
