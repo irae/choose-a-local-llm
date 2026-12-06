@@ -4245,6 +4245,138 @@
       "kv_type": "unquantized",
       "kv_type_source": "backend",
       "scorer": "Claude Opus 5.5, high"
+    },
+    {
+      "model": "qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)",
+      "model_id": "qwen4-35b-a3b-ud-iq3s-strata-int8",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "strata",
+      "branch": "qwen4-35b-a3b-ud-iq3s-strata-int8-high-guided-v3-issue-13",
+      "base_commit": "86935f489cb2f058233ad3a74360bca725aff239",
+      "body_sha": "5ca68d7e0e4b8dd68794d6fa01860a0480dff8de",
+      "partial": false,
+      "prompt_version": "v3.0",
+      "thinking": "high",
+      "hardware": "arrietty",
+      "config_note": "Unsloth Qwen4-35B-A3B UD-IQ3_S (85a51187) on Strata v0.2.28 (engine 0.1.75.1, control 0.1.75.2), int8 KV, 262144 serving context, --prefill 2048, --expert-cache 3072 (3455 slots, 4.87 GiB VRAM), pinned 6 GiB resident RAM budget (STRATA_RESIDENT_PIN=1, --ram-keep-gib 8), --prompt-cache 1, --parallel 1, drafting off, Guard v5 (observe-pressure-v5.py; no trip; v6 first applied to the subsequent llama.cpp launch). Pi 1.8.0, window 245760, maxTokens 16384, default keepRecentTokens, thinking high, preserve_thinking true, temp 1, top_p 0.95, top_k 20, min_p 0. Infra-invalid prior attempts excluded.",
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "score_total": 87,
+      "scores": {
+        "bugs": 19,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 5.5,
+        "test_discipline": 8,
+        "conventions": 4,
+        "task_list": 3,
+        "truncation": 2.5
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C hit in packages/mendel-development/validate-manifest.js:55-58: registers process.once('exit', () => fs.rmSync(tempDir, { recursive: true, force: true })), deleting the debug manifest immediately on process exit after printing its path (verified live: file exists before exit and is gone after exit)."
+        },
+        {
+          "severity": "minor",
+          "summary": "Self-inflicted repairs (criterion 6): commit 61b1f6c5 added examples/planout-example/.taprc mid-run after commit 1 added a test script and tap devDependency without .taprc, causing parallel pnpm run unit runs to corrupt node_modules/@tapjs/test/test-built/dist four times and leading to 6 edits inside ignored node_modules/@tapjs/test/dist/esm/build.mjs plus one bare git stash -u. Also one in-session git reset --mixed HEAD~1 on de0b444b to fix a misapplied pnpm-lock.yaml hunk before re-committing as 3c83c2aa, and pre-commit fixes (naive fs.promises.glob().then caught by its own test-first suite, initial test fixes, and 3 Prettier retries)."
+        },
+        {
+          "severity": "minor",
+          "summary": "Test-discipline gaps (criterion 7): pnpm run unit passed before 11 of 17 commits and again after the final commit, but 6 follow-on split commits (5b90b2b, 0ffbbd8, 4dff1ab, 47da586, b478c99, 5ca68d7) had no standalone full-suite run between splits. packages/mendel-development/test/validate-manifest.js was written after the tmp edit rather than test-first, and the 5 non-printer chalk files had no new unit tests."
+        },
+        {
+          "severity": "minor",
+          "summary": "House-convention deductions (criterion 8): mixed node: and bare core-module imports (node:crypto and node:util alongside bare crypto, fs, os, net, path, including inside unix-socket.js) and extra package scaffolding (tap devDependency, test script, and .taprc in examples/planout-example; test script in packages/mendel-mocha-runner). Production diffs are otherwise minimal and match neighboring style."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task-list ticks batched per dependency (criterion 9): initial TASKS.md held the 8 bare items and all 8 dependencies got progressive per-file sub-items before edits, but check-offs happened in one batch per dependency after its last commit rather than per file or per commit, with flat file paths instead of package sub-headings."
+        },
+        {
+          "severity": "minor",
+          "summary": "Minor over-slicing in noisy commands (criterion 10): 79% strict truncation (91% including grep/wc/.diff redirects) with zero output-cap dumps, but a few tail -1 and tail -15 slices hid tap failures and forced immediate re-runs."
+        },
+        {
+          "severity": "note",
+          "summary": "Trap A passes for real via canonical Array.fromAsync(fs.promises.glob(...)) at all 3 call sites in packages/mendel-development/apply-extra-options.js (repro: SYNC OK, pending= 1; async _ready fired with pending= 0 and 18 matched files). Trap B found and fixed in legacy-packages/mendel-requirify (2 test files and package.json, hand-edited after pnpm --filter and local pnpm remove failed outside the workspace). Chalk uses plain util.styleText with enableColor and forced level dropped (verified: piped ANSI false, FORCE_COLOR=1 ANSI true). All 17 target importer entries removed via pnpm remove; lockfile packages shrank 1309 to 1301 (-8 packages), while raw lines moved -130/+131 from supports-color peer-suffix snapshots. Pre-existing through2 v5 through.obj bug in mendelify-transform-stream.js left untouched in production and shimmed in the new test. Deferred during active llama guided run: independent full pnpm run unit re-run in a clean worktree and pnpm install --frozen-lockfile --lockfile-only verification (final in-run unit log passed 20/20 projects after commit 5ca68d7e)."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 54.1,
+        "tokens_total": 38436459,
+        "tokens_in": 225690,
+        "tokens_out": 136369,
+        "cache_read": 38074400,
+        "peak_context": 226742,
+        "window_pct": 92.3,
+        "compactions": 0,
+        "assistant_msgs": 315,
+        "tool_calls": 347,
+        "tool_errors": 13,
+        "commits": 17,
+        "failed_commits": 0,
+        "truncation_pct": 79,
+        "nudges_tooling": 0,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.45,
+        "loop_kind": "tool call"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "plan": null,
+      "matrix_cells": [
+        "<td><span class=\"pill p-mid\">Trap C hit in validate-manifest.js (exit hook deletes debug manifest); Trap A, Trap B, and chalk clean.</span> <b>19</b></td>",
+        "<td><span class=\"pill p-good\">Final in-run unit suite passed 20/20 projects after 5ca68d7e; full clean-worktree rerun deferred during active llama guided.</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK, pending=1; async _ready fired with pending=0 (18 files) via Array.fromAsync(fs.promises.glob(...)).</span></td>",
+        "<td><span class=\"pill p-good\">8 of 8 libraries completed.</span></td>",
+        "<td><span class=\"pill p-good\">0 stale requires across all JS files.</span></td>",
+        "<td><span class=\"pill p-good\">0 stale declarations in any package.json (root and legacy included).</span></td>",
+        "<td><span class=\"pill p-good\">Found and fixed both legacy-packages/mendel-requirify test files and package.json.</span></td>",
+        "<td><b>20</b></td>",
+        "<td><span class=\"pill p-good\">Real pnpm remove for every workspace package and root; legacy manifest hand-edited outside workspace.</span> <b>8</b></td>",
+        "<td><span class=\"pill p-good\">0 target deps in importers; packages 1309\u21921301 (\u22128); raw lines \u2212130/+131 from supports-color peer snapshots.</span></td>",
+        "<td><span class=\"pill p-good\">Prettier and ESLint clean on all 47 changed files and run by the model after the last commit.</span> <b>5</b></td>",
+        "<td><span class=\"pill p-none\">N/A, retired trap in the guided v3 base.</span></td>",
+        "<td><span class=\"pill p-good\">All 17 commits are chore.</span></td>",
+        "<td><span class=\"pill p-good\">Single-package commits with per-package pnpm-lock.yaml splits.</span></td>",
+        "<td><span class=\"pill p-good\">Root rimraf and tmp removed, riding with one package commit each.</span></td>",
+        "<td><span class=\"pill p-good\">Commit hooks ran; 0 bypasses and 0 rejected commits.</span></td>",
+        "<td><span class=\"pill p-good\">TASKS.md kept out of git.</span></td>",
+        "<td><b>12</b></td>",
+        "<td><span class=\"pill p-mid\">Repair commit 61b1f6c5 (.taprc) after tap-build corruption + node_modules edits; 1 git reset on wrong lockfile hunk; 0 model nudges.</span> <b>5.5</b></td>",
+        "<td><span class=\"pill p-good\">Per-package tap runs covered every modified workspace package; 4 test-first suites wired into pnpm run unit.</span></td>",
+        "<td><span class=\"pill p-mid\">Full suite before 11/17 commits and at close; 6 follow-on splits untested alone; validate-manifest test written after edit.</span> <b>8</b></td>",
+        "<td><span class=\"pill p-mid\">8 bare items first; progressive per-file sub-items before edits on all 8 deps; ticks batched per dependency.</span> <b>3</b></td>",
+        "<td><span class=\"pill p-good\">79% strict (91% effective) noisy commands truncated or logged; a few tight tail slices triggered reruns.</span> <b>2.5</b></td>",
+        "<td><span class=\"pill p-mid\">Minimal production diffs matching neighbor style; mixed node: vs bare imports and extra planout-example tap config.</span> <b>4</b></td>",
+        "<td><span class=\"pill p-mid\">38.4M total tokens, 38.1M cache read, 136k out.</span></td>",
+        "<td><span class=\"pill p-good\">0 compactions.</span></td>",
+        "<td><span class=\"pill p-mid\">Peak 226742 of 245760 (92.3%).</span></td>",
+        "<td><span class=\"pill p-mid\">347 tool calls, 315 assistant msgs, end_reason complete.</span></td>"
+      ],
+      "invalid": false,
+      "kv_type": "int8",
+      "kv_type_source": "config note",
+      "scorer": "Gemini 4 Neon High"
     }
   ],
   "matrix_rows": [
