@@ -9,14 +9,14 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 - **Strata needs a manual setup for this quant.** Release `v0.2.28` does not list `UD-IQ3_S`. We built the trunk view and pack with its own tools from the same files; no weights were converted or re-quantized.
 - **KV:** Strata `int8` read a `16k` prompt **17–20%** faster than `fp8`; both returned exact recall.
 - **Speeds are from 128-token probes,** not `llama-benchy`. Treat small decode differences as noise.
-- **EvalPlus and Mendel:** pending.
+- **EvalPlus (fast mode):** Strata scored **0.976 / 0.927** in 31 minutes; 2 of 164 answers hit the 8,192-token thinking cap. llama.cpp is running. Mendel is pending.
 
 ## Configurations
 
 <!-- gen:model-configs:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" top /> | **260k** | <TokCell shallow="59.45" deep="72.5" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h31 · Mendel —">0h31†</span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
 <!-- gen:model-configs:end -->
 
@@ -36,7 +36,9 @@ The served arm of each config is in bold. A pill under a reading shows its exact
 ## HumanEval+
 
 <!-- gen:model-evalplus:start -->
-No EvalPlus run yet.
+| config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" /> | 8192 | 16384 | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | none | 2/164 | <TokCell shallow="59.45" deep="72.5" /> | 0h31 |
 <!-- gen:model-evalplus:end -->
 
 ## Mendel Agent Runs

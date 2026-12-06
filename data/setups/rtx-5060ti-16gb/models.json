@@ -673,7 +673,7 @@
       "tokShallow": "59.45",
       "tokDeep": "72.5",
       "memory": "11.9 GB",
-      "evalplus": "pending",
+      "evalplus": "0.976/0.927/100%",
       "mendel": "pending",
       "id": "qwen4-ud-iq3s-strata-int8",
       "spec": {
@@ -689,12 +689,13 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-strata.json --port 8888 --parallel 1\n# engine args (trunk view + pack built per Strata docs/QWEN4_35B.md):\n#   --kv int8 --max-context 262144 --expert-cache 3072 --prefill 2048\n#   --mmap-experts --resident-budget-gib 6 --ple-io direct\n#   --no-prefill-borrow --conversation-cache-mib 0",
-      "note": "Strata v0.2.28 on the exact Unsloth GGUF. Speed and exact recall to 260k at about 1,200 tok/s prefill. Decode from 128-token probes.",
+      "note": "Strata v0.2.28 on the exact Unsloth GGUF. Exact recall to 260k at about 1,200 tok/s prefill. Fast-mode EvalPlus 0.976/0.927; 2 answers hit the thinking cap.",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-iq3s-strata-int8",
         "contextWindow": 245760
-      }
+      },
+      "evalplusWall": 31.0
     },
     {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
@@ -1227,6 +1228,20 @@
       "forced": "14/164",
       "wall": 89.7,
       "row": "inkling2-mini-ista-iq3s-q8-high"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF UD-IQ3_S, unsloth, Strata, int8 KV, 256K)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.976",
+      "plus": "0.927",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "2/164",
+      "wall": 31.0,
+      "row": "qwen4-ud-iq3s-strata-int8"
     }
   ],
   "mendelWalls": {
