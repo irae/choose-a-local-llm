@@ -1,0 +1,13 @@
+Llama.cpp q8_0 262144 / 8192 MiB
+Swap growth: 12.04 to 12.12 MiB
+2.36.053.888 I slot print_timing: id  0 | task 327 | prompt processing, n_tokens =  32274, progress = 0.98, t =  49.17 s / 656.32 tokens per second
+2.36.285.653 W srv          stop: cancel task, id_task = 327
+2.36.672.688 W srv          stop: cancel task, id_task = 347
+
+Strata int8 32768 / arena
+Swap growth: 0.00 to 11.42 MiB
+
+Strata int8 32768 / resident complement
+Swap growth: 11.42 to 11.86 MiB
+strata generate: PLE direct read probe: 40653 rows/s (fine)
+strata generate: experts via mmap (--mmap-experts; the GGUF shards in place, no experts.bin)

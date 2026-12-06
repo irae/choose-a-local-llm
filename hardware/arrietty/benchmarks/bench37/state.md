@@ -1,3 +1,37 @@
 # Run 37 state
 
-Runbook ready. No measurements yet. Keep the T+120 min checkpoint here.
+## 2026-12-05 23:32 -03 — start
+
+Managed worktree at `d8b8bc04`, branch `523d5fdd`. Evidence: `/mnt/models/bench37-20261205/`. T+20: 23:52; T+120: 01:32 -03. The pinned two-shard Hub download started at 23:32:49.
+
+Disk preflight passed. `/mnt/models` is ext4 on NVMe with 185 GiB free; the default Hub cache resolves there. Home has 89 GiB free. The Linux checks supersede the macOS login-item, wired-memory, and app checks. Preflight matched its invoking `bash` as a server; there was no `llama-server`, no listener on 8888, and no NVIDIA process. Router inactive and disabled. Start: 26368 MiB RAM available, zero swap used, NVIDIA driver 620.73.04 / CUDA 13.5, 15909 MiB free VRAM. Installed CUDA llama.cpp build 13007, commit `8f50b1db9`; CUDA0 detected.
+
+Owner override: use only official released builds. Bind explicitly to the RTX 5060 Ti (PCI `00000000:01:00.0`). Its display is inactive and its DRM outputs are disconnected; the connected DP output uses amdgpu. Target ~200 MiB minimum free RTX VRAM at measured peak load. Start Strata reserve at 200 MiB; use the llama.cpp cache dial with fit off. Back off after OOM or a sub-guard sample. Use more headroom if peak cannot be verified. Stop the affected engine on Xid/reset or growing swap. Do not change the driver or kernel, the router, or owner Pi configuration.
+
+## 23:39–23:44 -03 — weights verified; Strata stopped
+
+Both pinned shards passed size and SHA-256 checks on `/mnt/models`. See `shared-weights/checks.log`. No alternate weights or add-ons were used. Verified Strata release v0.2.28 control 0.1.75.2 (commit `e1fa6a33bd11fb906cc256f83fb0851dfa2f3f57`) and q4_lite 0.1.75.1 `release-0.1.75.1-cuda13-13.0` archives with the official checksums. `strata` is the bundle's GGUF executable; its `strata-q4-lite` sibling is for `.strata` tiers and was not run. The `strata --help` process printed help and then exited SIGSEGV in libc `fprintf`; the serving executable reached native model load with a valid config. No GPU fault was seen in the journal.
+
+The Strata control archive lacked `make_profile.py`; the official tag copy produced 10,240 uniform pairs. `qwen4_split_gguf.py` wrote the 40-block trunk (1 MTP block excluded, 320 row splits). System Python's `iq_pack.py` run stopped at `ModuleNotFoundError: regex`; the bundled Python 3.12.15 completed it with `--compat-bf16`, which rounded 302 small projections and kept the expert and PLE bytes unchanged. The native pack used the derived trunk file for experts rather than a duplicate `experts.bin`. The original SSD shard 2 remained the PLE source.
+
+A control-only plan first refused a missing `tokenizer` path. With the derived tokenizer, the engine refused `--spec 0` (exit 2: native IQ packs need `--spec T`, `T >= 2`, and `--prefill CHUNK`). The documented plain-decode route uses `--spec 2 --suffix-draft 0`; also set `--lookup-max-t 0`, `drafting=off`, no MTP, and `STRATA_ADAPT_FETCH=0` to disable the non-bit-exact adaptive fetch. This config got through native projections and found shard 2 on CUDA GPU 0. At 23:44 the 200 ms sampler saw host swap rise from 0 to 11.42 MiB during int8/32768 expert pacing/load; it sent SIGTERM. VRAM was 12953 MiB free at that sample. Strata never became ready. Per the owner stop condition, no FP16 launch or further Strata work was attempted. Evidence: `strata-tooling/`, `strata-int8-32k-200-*`, `stop-strata`. Llama.cpp continued independently after VRAM recovered (15909 MiB free), with the new swap baseline recorded per cell.
+
+## 23:46–23:47 -03 — lower-RAM Strata retry also stopped
+
+The owner allowed one materially lower-RAM retry at a safe handoff. The official v0.2.28 source describes `--mmap-experts --resident-cpu-experts` as the pageable complement of the GPU expert cache. Unlike a budgeted or soft fallback, this explicit form fails if the complement does not fit. Set `--no-prefill-borrow` to avoid duplicating the borrowed GPU slots in RAM, `--ple-io direct` for shard 2, and a 512 MiB reserve because peak prefill headroom was still unverified. Disable Strata's optional file-cache trim actions for this retry. No caches, driver, or swap settings were changed. At handoff, the GPU had 15909 MiB free, host RAM available was 26308 MiB, and `pswpin=0` and `pswpout=2912` were unchanged since the first stop.
+
+The int8/32768 retry verified direct PLE at 40653 rows/s and mapped the exact GGUF expert bytes. It did not finish the GPU cache fill or confirm RAM residency. Swap rose from 11.42 to 11.86 MiB (12651 MiB free VRAM); the 200 ms sampler stopped the process before readiness. No further Strata launch. No completed Strata scout, sweep, or smokes. Evidence: `strata-int8-32k-512-resident/`, `stop-strata`, `stop-strata-arena`.
+
+## 23:39–23:48 -03 — llama.cpp scout complete
+
+Both q8_0 and f16 passed the matched 32768-allocation probes. Trace logs and `/props` verify requested KV format on CUDA0, no speculative implementation, CPU-mapped experts with a GPU cache, lazy PLE from shard 2, and a template that supports preserved reasoning. The high/off probes returned reasoning-only/answer-only at the short cap. The initial q8 run overlapped Strata pack derivation and was repeated once. f16 versus repeated q8 at 4K: −0.6% prefill/−9.4% decode; at 16K: +0.5% prefill/+2.7% decode. Keep q8_0. The 262144 allocation passed at 4096 MiB and 8192 MiB requested cache. The 8192 MiB cell had 1017 MiB minimum free VRAM and +23% decode on the short probe. See `results.md` and `llama-*/`.
+
+## T+20, 23:52 -03 — stop; scout checkpoint closed early
+
+Cold code sweep used `llama-benchy` 0.4.0 and a pinned-shard-derived local tokenizer. The corpus is Python stdlib source (SHA-256 `5536252013cc490a155d43a5715fd8cd1ff7c4399d3864709e67c9a59bbef8bd`); `benchy/source-files.txt` lists files. Context-creep was not run: both local `204acec` and fetched upstream `e38c467` require macOS memory tools. Warmup was discarded. Each depth got its own cold speed and separate cold sentinel request. Clock rate, flag and GPU/RAM samples are in `llama-q8-8192-sweep/` and `llama-q8-262144-8192-sweep-server/`.
+
+The 4096 and 16384 targets passed with no swap growth and exact sentinel recall. At 23:51:40 the sampler saw swap increase from 12.042969 to 12.117188 MiB and sent SIGTERM during the **32790-token speed prompt** (engine reported 32274 processed; no measured decode). The subsequent sentinel attempt got HTTP 503 during shutdown. The GPU still had 1017 MiB free; no Xid/reset was found. Preserve the 16K cell; do not treat this as a tested 256K window or a GPU OOM. Both engines now meet the owner’s stop-on-swap rule. No retries, smokes, or GPU work remain in authorized scope. This closes the scout before T+120; there was no live run to report at T+120.
+
+## Handoff
+
+No model server remains. Port 8888 is closed, GPU free VRAM returned to 15909 MiB, and the old router is still inactive and disabled. No owner Pi or system settings were changed. EvalPlus and the isolated simulator(mendel) `xtend` smoke were not run. Pending if separately authorized: a clean llama.cpp sweep past 16K, EvalPlus and `xtend`; Strata FP16, sweep and smokes only after a stable host-RAM path is demonstrated. Logs are archived under `~/.local/share/choose-a-local-llm/evidence/run37-arrietty/`. Full cell JSON, memory samples, scripts, and model derivations remain in `/mnt/models/bench37-20261205/`. The kit retains only selected scout and stop records. `git diff --check` passed. `npm run verify` passed from a disposable SSD snapshot with the existing dependencies: 58 pages, 3300 links, zero dead. No tracked site or dataset changes; no push.
