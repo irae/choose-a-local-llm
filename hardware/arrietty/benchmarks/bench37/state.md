@@ -159,3 +159,4 @@ Script `strata-kv-ab3.sh` in the SSD root, with guard v3 (`observe-pressure-v3.p
 
   Deepest 260096, no guard stop, TTFT max ~7.3 min. 4 GiB config not run (owner rule). llama window 245760.
 - llama gate smokes on the same config (`best-llama-q8-262144-8192-serve-1`): EvalPlus 3/4, 0 empty; `xtend` window 245760 `verdict=pass`, 10 calls, peak 3018. Final queue `final.sh` continues: Strata blind -> llama blind -> Strata EvalPlus -> llama EvalPlus -> Strata guided -> llama guided -> Strata left up.
+- Switch to Strata 13:35 (`best-strata-pin-1`, `STRATA_RESIDENT_PIN=1`, guard v4): engine log "mapped pinned cache complement ready: resident 6.00 GiB, pinned 6.00 GiB ... page-locked". Size-of-work check: 260K sentinel exact, 260082 prompt tokens at 1451 tok/s. (13:32-13:35 idle: a `systemctl stop` of a missing unit left llama up; fixed in `final2.sh`.) Strata blind started 13:38:19.
