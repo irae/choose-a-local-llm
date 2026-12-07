@@ -85,6 +85,13 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Studies',
+        collapsed: false,
+        items: [
+          { text: 'Qwen4 Full-RAM Placement', link: '/studies/qwen4-full-ram-placement' },
+        ],
+      },
+      {
         text: 'Method',
         collapsed: true,
         items: [

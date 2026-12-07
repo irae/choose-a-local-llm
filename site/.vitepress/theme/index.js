@@ -9,6 +9,9 @@ import ScoreCell from './ScoreCell.vue'
 import TokCell from './TokCell.vue'
 import CurveCell from './CurveCell.vue'
 import DecodeChart from './DecodeChart.vue'
+import PlacementDepthCharts from './PlacementDepthCharts.vue'
+import PlacementSizingChart from './PlacementSizingChart.vue'
+import PlacementClimbChart from './PlacementClimbChart.vue'
 import './custom.css'
 
 export default {
@@ -20,5 +23,8 @@ export default {
     app.component('TokCell', TokCell)
     app.component('CurveCell', CurveCell)
     app.component('DecodeChart', DecodeChart)
+    app.component('PlacementDepthCharts', PlacementDepthCharts)
+    app.component('PlacementSizingChart', PlacementSizingChart)
+    app.component('PlacementClimbChart', PlacementClimbChart)
   },
 }

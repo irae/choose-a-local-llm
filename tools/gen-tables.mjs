@@ -957,7 +957,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
 
 const CURVE_BUCKETS = [
   4096, 8192, 16384, 24576, 32768, 40960, 49152, 65536, 81920, 98304,
-  131072, 163840, 196608, 212992, 245760, 262144,
+  131072, 163840, 196608, 212992, 245760, 262144, 393216, 524288,
 ]
 
 function curveBucket(depth) {
