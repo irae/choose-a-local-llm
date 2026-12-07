@@ -720,7 +720,7 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-q4km-fp16.json --port 8888 --parallel 1\n# engine args (trunk view + pack built per Strata docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 147456 --expert-cache 3200 --prefill 2048\n#   --resident-experts --ple-io direct --no-prefill-borrow --conversation-cache-mib 0",
-      "note": "Strata v0.2.28 on Unsloth UD-Q4_K_M with native FP16 KV and full 11.91 GiB pinned RAM complement (0 SSD expert reads). Exact recall to 142k at 1,746 tok/s prefill. Fast-mode EvalPlus 0.945/0.896 (0 empties, 1 length hit); Mendel pending.",
+      "note": "Strata v0.2.28 on Unsloth UD-Q4_K_M with native FP16 KV and full 11.91 GiB pinned RAM complement (0 SSD expert reads). Exact recall to 142k at 1,746 tok/s prefill. EvalPlus 0.945/0.896; Mendel guided v3.1 94.5/100 (0 code bugs, 2 compactions, 64.6m), blind v1.2 77.5/100 (0 critical, 26.2m).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4km-fp16",
