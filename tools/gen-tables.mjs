@@ -137,6 +137,7 @@ const MENDEL_SLUGS = {
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': 'inkling-2-mini',
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': 'arete-27b',
   'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': 'qwen4-35b-a3b',
+  'qwen4-35b-a3b-ud-q4km-fp16 (unsloth UD-Q4_K_M, Strata, f16 KV, high, arrietty)': 'qwen4-35b-a3b',
   'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': 'qwen4-35b-a3b',
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': 'inkling-2-mini',
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': 'qwen3.8-27b',
@@ -182,6 +183,7 @@ const MENDEL_SPECS = {
   'inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, arrietty)': { base: 'Inkling-2-Mini', quant: 'UD-Q3_K_XL', publisher: 'unsloth', repo: 'unsloth/Inkling-2-Mini-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, arrietty)': { base: 'Arete-27B', quant: 'Q3_K_M', publisher: 'bartowski', repo: 'bartowski/NousResearch_Arete-27B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'xhigh' },
   'qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'strata', kv: 'int8', effort: 'high' },
+  'qwen4-35b-a3b-ud-q4km-fp16 (unsloth UD-Q4_K_M, Strata, f16 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-Q4_K_M', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'strata', kv: 'f16', effort: 'high' },
   'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': { base: 'Inkling-2-Mini', quant: 'oQ4e', publisher: 'mlx-community', repo: 'mlx-community/Inkling-2-Mini-oQ4e-mtp', drafter: '', server: 'omlx', kv: 'f16', effort: 'high' },
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': { base: 'Qwen3.8-27B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen3.8-27B-GGUF', drafter: '' },
@@ -262,7 +264,7 @@ function evalplusCell(text) {
 function mendelCellParts(r) {
   if (r.mendel === 'failed-smoke') return { value: '0', note: '0%', pill: 'failed-smoke' }
   if (r.mendel === 'model-failed' || r.mendelFailed) return { value: '0', note: '0%', pill: 'model-failed' }
-  const m = String(r.mendel).match(/^([\d.]+)(?:\s*\(partial\s*(\d+%)\))?$/)
+  const m = String(r.mendel).match(/^([\d.]+†?)(?:\s*\(partial\s*(\d+%)\))?$/)
   if (!m) return { value: String(r.mendel), note: '', pill: '' }
   return { value: m[1], note: m[2] || '', pill: `mendel-${r.mendelTest || 'blind'}` }
 }
@@ -321,7 +323,8 @@ function deriveMendel(rows, blind, guided) {
       .sort((a, b) => done(b.r) - done(a.r) || capped(b.r) - capped(a.r))[0]
     if (!match) continue
     const partial = match.r.partial === 'True'
-    row.mendel = `${capped(match.r)}${partial ? ` (partial ${Math.round((100 * done(match.r)) / 8)}%)` : ''}`
+    const dagger = match.r._priorPrompt ? '†' : ''
+    row.mendel = `${capped(match.r)}${dagger}${partial ? ` (partial ${Math.round((100 * done(match.r)) / 8)}%)` : ''}`
     row.mendelTest = match.test
     row.mendelFailed = match.r['telemetry.commits'] === '0'
     if (row.simulatorWall == null) row.simulatorWall = mendelWallOf(match.r)
@@ -341,13 +344,25 @@ function mendelCell(r, { global = false, linkModel = true } = {}) {
 function mendelScore(r) {
   const done = r.libraries_done === '' ? 8 : Number(r.libraries_done)
   const cap = Math.min(Number(r.score_total), (100 * done) / 8)
-  return `**${cap}/100**${r.partial === 'True' ? ' (partial)' : ''}`
+  return `**${cap}/100**${r._priorPrompt ? '†' : ''}${r.partial === 'True' ? ' (partial)' : ''}`
 }
 
 function currentPromptVersion(rows) {
   const num = (v) => String(v || 'v0').replace(/^v/, '').split('.').reduce((a, p) => a * 1000 + Number(p), 0)
   const latest = rows.map((r) => r.prompt_version).sort((a, b) => num(a) - num(b)).at(-1)
-  return rows.filter((r) => r.prompt_version === latest)
+  if (!latest) return []
+  const minActive = latest.startsWith('v1.') ? num('v1.1') : latest.startsWith('v3.') ? num('v3.0') : num(latest)
+  const eligible = rows.filter((r) => num(r.prompt_version) >= minActive)
+  const bestVer = new Map()
+  for (const r of eligible) {
+    const k = `${hardwareOf(r)}|${r.model}|${r.thinking || ''}`
+    const prev = bestVer.get(k) || -1
+    const v = num(r.prompt_version)
+    if (v > prev) bestVer.set(k, v)
+  }
+  return eligible
+    .filter((r) => num(r.prompt_version) === bestVer.get(`${hardwareOf(r)}|${r.model}|${r.thinking || ''}`))
+    .map((r) => (r.prompt_version === latest ? r : { ...r, _priorPrompt: true }))
 }
 
 function checkMendelImport() {
