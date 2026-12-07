@@ -1,0 +1,47 @@
+---
+editLink: false
+generated: true
+---
+
+# Qwen4-35B-A3B UD-Q4_K_M (unsloth, Strata)
+
+| Field | Value |
+|---|---|
+| Model | [Qwen4-35B-A3B](/models/qwen4-35b-a3b) |
+| Quant | `UD-Q4_K_M` |
+| Publisher | unsloth |
+| Server | `strata` |
+| Hugging Face Repo | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) |
+| File | `UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf` |
+| Pinned Revision | `85a51187d937d87d799be9a10fa30732ee31432c` |
+| Tested On | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+
+## Served configurations
+
+| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" top /> | **142k** | <TokCell shallow="64.0" deep="75.0" cap="mem" top-shallow top-deep /> | **14.8 GB** | <ScoreCell value="0.945/0.896" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h40 · Mendel —">0h40†</span> |
+
+## Serve presets
+
+
+### Direct serve commands
+
+RTX 5060 Ti 16 GB (f16 KV):
+
+```bash
+strata serve --config qwen4-q4km-fp16.json --port 8888 --parallel 1
+# engine args (trunk view + pack built per Strata docs/QWEN4_35B.md):
+#   --kv fp16 --max-context 147456 --expert-cache 3200 --prefill 2048
+#   --resident-experts --ple-io direct --no-prefill-borrow --conversation-cache-mib 0
+```
+
+## HumanEval+ runs
+
+| config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" /> | 8192 | 16384 | <ScoreCell value="0.945/0.896" sub="100% completion" top /> | none | 1/164 | <TokCell shallow="64.0" deep="75.0" /> | 0h40 |
+
+## Mendel runs
+
+No Mendel run yet.

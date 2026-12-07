@@ -7,13 +7,13 @@ Every headline number on this site is computed directly from structured JSON und
 <!-- gen:compute-ledger:start -->
 | Category | M1 Max 32 GB | RTX 5060 Ti 16 GB | Total |
 |---|--:|--:|--:|
-| **EvalPlus — net active GPU time** (61 runs) | 139.2h (26) | 86.4h (35) | **225.6h** |
-| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *241.8h* |
+| **EvalPlus — net active GPU time** (62 runs) | 139.2h (26) | 87.1h (36) | **226.3h** |
+| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *242.5h* |
 | **Mendel local — structured JSON** (66 runs) | 89.3h (42) | 30.1h (24) | **119.5h** |
-| **Verified JSON local subtotal (non-overlapping)** | **228.5h** | **116.5h** | **345.0h** |
+| **Verified JSON local subtotal (non-overlapping)** | **228.5h** | **117.2h** | **345.7h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 66 JSON runs: **606.0M** total tokens (**4.51M** output), **12,784** tool calls, **636** commits. Dataset catalog: **10** models, **31** model files, **49** active configs, **52** decode curves, **30** executed benchmark runs.
+Local Mendel telemetry across 66 JSON runs: **606.0M** total tokens (**4.51M** output), **12,784** tool calls, **636** commits. Dataset catalog: **10** models, **32** model files, **50** active configs, **54** decode curves, **30** executed benchmark runs.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules

@@ -79,9 +79,9 @@ const groups = pairMode
 const hasCreep = series.some((s) => s.creep)
 const maxDepth = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])))
 const maxSpeed = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])))
-const xStep = maxDepth > 160 * 1024 ? 32 * 1024 : 16 * 1024
+const xStep = maxDepth > 320 * 1024 ? 64 * 1024 : maxDepth > 160 * 1024 ? 32 * 1024 : 16 * 1024
 const xMax = Math.ceil(maxDepth / xStep) * xStep
-const yStep = maxSpeed > 40 ? 10 : 5
+const yStep = maxSpeed > 80 ? 20 : maxSpeed > 40 ? 10 : 5
 const yMax = Math.ceil((maxSpeed + 2) / yStep) * yStep
 
 const root = ref(null)

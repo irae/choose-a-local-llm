@@ -33,6 +33,14 @@ When a weight file exceeds GPU memory:
 - **Dense layer offload (`-ngl <N>`):** Streaming dense layers across PCIe on every generated token collapses decode throughput well below the `8 tok/s` floor.
 - **Sparse MoE expert offload (`--n-cpu-moe <N>`):** Keeping attention and shared layers on GPU while placing a measured number of inactive expert layers in host RAM preserves fast decode at deep context because only a small fraction of experts activate per token.
 
+## Tiered Placement and GPU Cache Sizing
+
+Some sparse architectures split weights across three tiers: a GPU expert cache, a host-RAM expert arena or pool, and direct-read or lazily mapped storage for large auxiliary embedding tables (such as per-layer or n-gram tables). Benchmarking these layouts adds three rules beyond a standard decode curve:
+
+- **Measure cold prefill, decode, and exact recall together:** Host-to-GPU expert movement can bottleneck prompt ingestion even when decode stays above `8 tok/s`. Run separate cold speed and exact-recall probes at each depth with zero prompt reuse.
+- **Size the GPU cache at peak target depth and verify effective flags:** Step GPU cache slots upward at the deepest target prompt while recording minimum workload VRAM headroom, then back off to a measured safety margin (for example, `>= 300 MiB` free) before sweeping the depth ladder. Reject any cell where the runtime silently reduces the effective prefill chunk size or falls back to another weight tier.
+- **Separate held-fixed tiers from changed variables:** Log host `MemAvailable`, process-scope swap, global swap counters, and memory pressure (PSI) alongside VRAM, because host paging can stall a run while gigabytes of VRAM remain free. Keep storage-tier placement constant unless an explicit A/B isolates it, and report when host residency and GPU cache size move together.
+
 ## Speculative Decoding (MTP Drafters)
 
 Multi-token prediction (MTP) drafters never change greedy output quality, only speed and memory footprint. Test `n-max` values `1`, `2`, `3` against no drafter on real code text:
