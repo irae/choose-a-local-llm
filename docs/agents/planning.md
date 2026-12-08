@@ -210,13 +210,16 @@ committed measurement, the block that measures it comes first.
    `<alias> (<publisher> <quant>, <level>, <id>)`, beside
    `"hardware": "<id>"`.
 2. **The first section of every runbook, above the order list, is
-   the wakeup** (owner rule, 2026-09-15): `ScheduleWakeup` every 1200
-   seconds from the first action to the end of the run, also while a
-   background task runs, with the short status line at every wakeup,
-   for the owner's inspection as much as against stalls
-   (`docs/agents/checklist.md`, step 7). This is the one rule a
-   runbook repeats from the checklist: most runners that trusted a
-   background task stalled their runs.
+   the wakeup and backgrounding rule** (owner rules, 2026-09-15 and
+   2026-12-08): launch every long-running benchmark job in the background
+   and end the turn so the runner can receive heartbeats and user
+   messages; arm `ScheduleWakeup` every 1200 seconds from the first
+   action to the end of the run, also while a background task runs; and
+   post one short line per step or wakeup in chat
+   (`docs/agents/checklist.md`, step 7; `docs/agents/status-lines.md`).
+   This is the one rule a runbook repeats from the checklist: most
+   runners that trusted a background task or waited in the foreground
+   stalled their runs or missed messages.
    Then open with one short essentials section: the run's `state.md`
    history, the worktree command, and the rules that apply to every
    block. Do not front-load a reading list. Each block names the

@@ -2,11 +2,15 @@
 
 Owner approved Run 41 on 2026-12-08. Do not download or start Run 41 jobs
 until the Run 39 pause and GPU release are verified. From the runner's
-first action, arm a 20-minute heartbeat
-bound to the runner's own T3 thread. Run 39 forwarded scheduled child
-completions to the coordinator, so use a **top-level runner**. At each
-wakeup check real output growth, not just process liveness, and post one
-short line in the runner thread only. Stop the timer on close.
+first action, arm a 20-minute heartbeat bound to the runner's own T3
+thread. Run 39 forwarded scheduled child completions to the coordinator,
+so use a **top-level runner**. **Always launch long-running benchmark
+jobs in the background** (transient user systemd unit or background task)
+and end the turn immediately after arming the wakeup; never block the
+turn in the foreground, or the runner cannot receive heartbeats or user
+messages. At each wakeup or step boundary, check real output growth, not
+just process liveness, and post **one short line** in the runner thread
+only. Stop the timer on close.
 
 - pinned-inputs
 - expert-cache-curve

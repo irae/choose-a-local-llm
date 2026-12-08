@@ -423,6 +423,14 @@ Benchmark work:
   violation: record it as its own serving config, and never patch a
   file inside a pack or an installed package to make it load without
   saying so.
+- **Runners always background benchmark jobs and post one-liners**
+  (owner rules, 2026-12-08). Launch every long-running sweep, EvalPlus,
+  or `simulator(mendel)` job in the background (transient systemd user
+  unit or background task) and end the turn after arming the 20-minute
+  wakeup; never block a turn in the foreground, or the runner cannot
+  receive heartbeats or user/coordinator messages. Post one short line
+  per step or wakeup in chat ([status-lines.md](./status-lines.md));
+  write all detail to `state.md` and `results.md`.
 - **Stay quiet while the owner is away** (owner rule, 2026-09-21).
   One to three lines per event, and no more: what happened, the
   numbers, what is blocked. No summary, no conclusion, no analysis and

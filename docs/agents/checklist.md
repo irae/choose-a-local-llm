@@ -203,8 +203,14 @@ the block names at the point it is needed.
 
 ## During the run
 
-7. **Schedule a wakeup every 20 minutes, always** (owner rule,
-   2026-09-15). Use `ScheduleWakeup` with 1200 seconds from the first
+7. **Always run benchmark jobs in the background, and schedule a wakeup
+   every 20 minutes** (owner rules, 2026-09-15 and 2026-12-08). Launch
+   every long-running benchmark job (sweep, EvalPlus, `simulator(mendel)`)
+   in the background (transient systemd user unit or background task) and
+   end the turn immediately after arming the wakeup. Never block the
+   runner turn on a foreground benchmark command; a foreground wait blocks
+   both the 20-minute heartbeat and incoming owner or coordinator
+   messages. Use `ScheduleWakeup` with 1200 seconds from the first
    action of the run to its last, and schedule the next one at every
    wakeup. **This holds while a background task, a `Monitor` or
    `run-watch.sh` runs.** Say it plainly: the majority of agents that
@@ -212,8 +218,9 @@ the block names at the point it is needed.
    stalled until a person came back. The wakeup is also for human
    inspection, not only a guard against stalls: at every wakeup the
    owner gets the short status line and can see the run. A wakeup
-   with nothing new still sends its line. Never less than 20 minutes,
-   and never shortened to watch a step land
+   with nothing new still sends its line. Every runner step update in
+   chat stays a single-line status (owner rule, 2026-12-08). Never less
+   than 20 minutes, and never shortened to watch a step land
    ([status lines](./status-lines.md), "Context budget", rule 1).
    At every wakeup verify REAL output growth
    (result-file line count, not process liveness), because a server

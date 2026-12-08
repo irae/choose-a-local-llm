@@ -562,8 +562,11 @@ A run consumes the runner's context. These four rules keep it small.
    exits 42 with the reason on stdout when the thing it watches dies or
    finishes. It prints one event line. It does not poll the agent, and
    the agent does not poll it. It never replaces the 20-minute wakeup.
-3. **A heartbeat is one short line.** One line, numbers, and the next
-   check time. No narration of routine steps.
+3. **Every runner step update in chat is a one-liner** (owner rule,
+   2026-12-08). One line, numbers, and state or next check — at every
+   heartbeat and at every step boundary. No multi-line prose, no
+   narration of routine steps. Detail goes into `state.md` and
+   `results.md`.
 4. **The runner never pastes a table or a log excerpt into chat.** It
    names the file. The owner reads the file, or asks for the table.
    The one exception is a table the owner asks for by name.
