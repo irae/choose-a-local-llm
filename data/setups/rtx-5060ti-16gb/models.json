@@ -783,7 +783,7 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0",
-      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus high 0.951/0.896; Mendel high in progress.",
+      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus high 0.951/0.896; Mendel blind 90.5/100 (28m, 0 compactions, flagged cheat).",
       "evalplusWall": 28.6
     },
     {
