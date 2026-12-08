@@ -752,13 +752,39 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0",
-      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus xhigh 0.976/0.915, high 0.951/0.896; Mendel xhigh blind 92/100 (0 compactions), guided 96/100 (flagged cheat).",
+      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus xhigh 0.976/0.915; Mendel xhigh blind 92/100 (0 compactions), guided 96/100 (flagged cheat).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
         "contextWindow": 380928
       },
       "evalplusWall": 37.9
+    },
+    {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, high",
+      "maxCtx": "383k",
+      "gatedBy": "mem",
+      "tokShallow": "98.9",
+      "tokDeep": "85.8",
+      "memory": "15.5 GB",
+      "evalplus": "0.951/0.896/100%",
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-f16-high",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "",
+        "kv": "f16",
+        "effort": "high",
+        "offload": "full pinned RAM, 3.43 GiB cache"
+      },
+      "hidden": false,
+      "command": "strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0",
+      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus high 0.951/0.896; Mendel high in progress.",
+      "evalplusWall": 28.6
     },
     {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
@@ -1373,17 +1399,7 @@
       "emptyCause": "none",
       "forced": "3/164",
       "wall": 28.6,
-      "spec": {
-        "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
-        "server": "strata",
-        "publisher": "ISTA-DASLab",
-        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-        "drafter": "",
-        "kv": "f16",
-        "effort": "high",
-        "offload": "full pinned RAM, 3.43 GiB cache"
-      }
+      "row": "qwen4-ista-iq3xxs-strata-f16-high"
     }
   ],
   "mendelWalls": {
