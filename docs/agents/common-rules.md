@@ -66,25 +66,16 @@ timings, prompt-cache reuse, the KV type decision) live in
    method era; retired or superseded entries move to
    `site/setups/<hardware-slug>/archive.md` (raw run artifacts stay
    under `hardware/<hardware-id>/`).
-8. **Run the exact files the runbook names**, at the revision and quant
-   it names. A different file is stop-and-ask, never a substitute. A
-   missing file does not block the run: the runner fetches it via plain
-   `hf download <repo> <file> --revision <rev>` or `llama-server -hf` using
-   the client's configured defaults — never passing `--cache-dir`,
-   `--local-dir`, custom client storage flags, or cache/client env
-   overrides unless explicitly instructed by the owner (never inferred) —
-   and the report names it, checked as
-   [Runtime and Model Files](../repo/hardware-setup.md#runtime-and-model-files)
-   says. Never place runs, evidence, derived packs/trunks, runtimes, or
-   Mendel files on a dedicated model storage volume (models only, zero
-   competing I/O), and evict non-target Strata trunks during preflight
-   before switching models so at most one trunk exists in
-   `~/.local/share/strata/`. If a filesystem lacks space, stop and report
-   rather than overriding client paths or routing files to the wrong volume. On the Mac a download needs the
-   owner's approval, written into the runbook (2026-09-14). Exactness
-   stops at identity: the files, the backend, the thinking level, the
-   prompt version, the KV type once picked. The values measured around
-   them are rule 10.
+8. **Run the exact files the runbook names**, at its revision and quant.
+   If a file is missing, read [Run storage](./standing-rules.md#run-storage)
+   and pass disk preflight. On the Mac, check that the runbook records owner
+   approval before each download except a drafter (owner rule, 2026-09-08).
+   Fetch with `hf download <repo> <file> --revision <rev>`
+   or `llama-server -hf` and the client's configured defaults. Verify
+   the file as [Hardware Setup](../repo/hardware-setup.md#runtime-and-model-files)
+   directs. Report the file and revision. If only a substitute is available,
+   stop and ask. Exactness covers the files, backend, thinking level, prompt
+   version, and selected KV type. For measured values, see rule 10.
 10. **Measured parameters come from the newest measurement, never from
    a planning snapshot.** The serving `-c`, the harness window, the
    output budget, the drafter depth and every gate input are
@@ -96,9 +87,9 @@ timings, prompt-cache reuse, the KV type decision) live in
    such. Run 11 measured an 82K clean depth in its first block and
    ran its Mendel rows on a 49152 window because the runbook froze
    the window; this rule exists so that does not repeat.
-9. **After tests, check for leftovers and clean up** (the checklist has
-   the commands). Do not delete model files or tools early — keep
-   variants for debugging until many successes.
+9. **After tests, clean up scratch and archive the audit files.** Follow
+   the [checklist](./checklist.md#after-the-run) and
+   [Evidence retention](./evidence-retention.md).
 11. **The drafter is a speed and memory decision, never a quality one,
    and it is per build.** A speculative decoder accepts a draft token
    only when it matches the token the target model would have picked,

@@ -5,8 +5,8 @@
 > (revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, `UD-Q4_K_XL` shard 1
 > SHA-256 `df7f699db92f...`; main layers `blk.0..39` and shard 2 PLE
 > `419b93856e79` are unchanged). `q4xl-strata` (no drafting) stays on its
-> already-staged files. For `q4xl-llama` MTP comparisons, fetch the Dec 7
-> revision via default HF cache (`hf download unsloth/Qwen4-35B-A3B-GGUF
+> pinned revision in the default Hugging Face cache. For `q4xl-llama` MTP
+> comparisons, fetch the Dec 7 revision via default HF cache (`hf download unsloth/Qwen4-35B-A3B-GGUF
 > UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --revision
 > 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, or standalone
 > `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`) so `--spec-type draft-mtp
@@ -35,19 +35,21 @@ loopback port 8888. The Mac queue is independent.
 The coordinator commits this kit on `master` and assigns an isolated
 `run39` worktree based on that commit. Start by verifying the assigned
 checkout (`git branch --show-current` must print `run39`) and reading
-[`state.md`](./state.md). For a manual launch, the coordinator can prepare
-it with `git worktree add -b run39 "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run39" master`;
-a managed launch supplies the worktree instead. Never run from the main
-checkout or use the owner's Mendel worktree.
+[`state.md`](./state.md). For a manual launch, the coordinator resolves
+`WORKTREE_ROOT` per [Worktree roots](../../../../docs/agents/standing-rules.md#worktree-roots)
+and runs `git worktree add -b run39 "$WORKTREE_ROOT/run39" master`.
 
 At each block close, update `state.md` and `results.md` with the measured
 settings, verdicts, evidence paths, and the next action. Commit only files
 under `hardware/arrietty/benchmarks/bench39/` on `run39`. Report branch,
 commit and any blocker to the coordinator; the coordinator verifies and
 merges each block into `master`, appends scores/index entries, and updates
-the site separately. Keep raw logs and sessions outside the worktree, and
-archive with `tools/archive-evidence.sh` before cleanup. No credentials in
-Git. Push or publish only with owner authorization. At close, verify the
+the site separately. Keep live logs and sessions in
+`${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/runs/run39/`. Follow
+[Evidence retention](../../../../docs/agents/evidence-retention.md) at
+close. On resume, replace any legacy paths from `state.md` with the
+[approved storage paths](../../../../docs/agents/standing-rules.md#run-storage).
+No credentials in Git. Push or publish only with owner authorization. At close, verify the
 handoff service and archive the final state before removing the worktree.
 
 ## Fixed controls and gates
@@ -82,33 +84,30 @@ handoff service and archive the final state before removing the worktree.
   sentinel. Record actual input depth, not only allocated context.
 - Derive the Pi window from the newest clean speed/recall rung with
   output/template headroom. Run isolated `xtend` before the agent rows.
-  Use the sibling `mendel-benchmark` worker with distinct evidence and
-  Pi config directories, per-row worktrees, and a scoped watcher. Verify
+  Use the assigned Mendel kit, with a worktree per row under the resolved
+  Mendel root. Put Mendel output and Pi config under the run scratch path.
+  Use a scoped watcher. Verify
   blind `v1.2` base `5bc3d921` and guided `v3.1` base `470429fc`. Enforce
-  the 300-minute wall **per attempt**, preserve valid/invalid evidence,
+  the 300-minute wall **per attempt**, apply evidence retention rules,
   and do not retry model timeouts. Report each completed row for
   independent Neon High scoring; do not overwrite an existing valid row.
 
 ## q4xl-strata
 
-Use these exact files under `UD-Q4_K_XL/` of the pinned snapshot. Both
-are cached in the default Hugging Face cache; verify size and SHA-256 before use.
+Use these exact files under `UD-Q4_K_XL/` of the pinned snapshot. Use
+Hugging Face's default cache. Fetch if missing. Verify size and SHA-256.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
-Shard 2 is the same cached PLE blob as Q4_K_M and IQ3_S. **Preflight trunk
-eviction (owner rule, 2026-12-08):** before building or serving `UD-Q4_K_XL`,
-delete any other Strata trunks/packs (e.g. Run 42's `IQ3_XXS` trunk) under
-`~/.local/share/strata/` so only one trunk exists at a time. Build the
-`UD-Q4_K_XL` trunk/pack/profile in Strata's own default location
-(`~/.local/share/strata/`, never passing path overrides and never placing
-derived files on the model storage volume or in `bench-evidence/`) with the
-[official Strata recipe](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
-and use the original PLE shard directly from the default HF cache. Do not re-quantize or reuse
-another quant's trunk. Start from the Run 38
+Shard 2 is the same cached PLE blob as Q4_K_M and IQ3_S. Follow
+[Strata preflight](../../../../docs/agents/standing-rules.md#run-storage).
+Evict non-target trunks and packs before preparing `UD-Q4_K_XL`.
+Use the [official Strata recipe](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
+in Strata's own data directory. Use the original PLE shard directly from
+Hugging Face's default cache. Do not re-quantize or reuse another quant's trunk. Start from the Run 38
 split: adaptive GPU cache and a pinned complement of the remaining
 experts, not a duplicate full-RAM copy. Use `int8` KV, p2048, one prompt
 checkpoint, and direct SSD PLE. Keep drafting off for the baseline;
@@ -127,7 +126,8 @@ configuration and report each completed score without blocking the GPU.
 Autostart only if the owner is away when `q4xl-strata` closes; otherwise
 wait for that decision. Use Run 37's exact `UD-IQ3_S` files at the same
 revision, Strata `int8`, 393216 allocation, fully resident experts and
-SSD PLE. For sizing, use the verified 384K full pinned arena evidence in
+SSD PLE. Repeat Strata preflight for `UD-IQ3_S` before this switch.
+For sizing, use the verified 384K full pinned arena evidence in
 `~/.local/share/choose-a-local-llm/evidence/strata-sweeps-20261206/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
 is an anchor, not proof of a faster cache or a different placement. Do
 one matched sweep on the chosen settings, reusing exact matching passes.

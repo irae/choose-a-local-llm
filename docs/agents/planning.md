@@ -236,12 +236,11 @@ committed measurement, the block that measures it comes first.
    of one runbook, or the next run loses it.
    `docs/agents/checklist.md` is still the first block's reading, and the
    runbook's first instruction is its step 1: create the run worktree
-   and move into it before any other action. Runners skip this when
-   the runbook only implies it, so spell out the exact `git worktree
-   add` command with the run's number. A benchmark runbook says bash
-   and `cd`. A research or planning kit says `EnterWorktree` with
-   `path` instead, because that work is interactive and the owner's
-   HUD reads the session directory. See `docs/agents/standing-rules.md`.
+   and move into it before any other action. Give the `git worktree add`
+   command with the run's number and the [resolved root](./standing-rules.md#worktree-roots).
+   A benchmark runbook says bash and `cd`. An interactive research or
+   planning kit says `EnterWorktree` with `path` so the owner's HUD can
+   read the session directory.
 3. Require the run to record its own evidence, and say where.
    - **Verify `peak_context` with the counter before you commit a row.**
      The context of every turn is already in the session log: each
@@ -249,13 +248,10 @@ committed measurement, the block that measures it comes first.
      those messages is the peak, across all compaction cycles.
      `benchmark/count-tool-calls.mjs` in the Mendel repo prints it. Make
      the run print it and compare it with the row.
-   - **Session logs must leave the scratch directory.** Mendel run 7
-     produced 17 local rows and only 8 surviving session logs. The rest
-     lived under a gitignored `scratchpad/` and went away with their
-     worktrees, so those rows cannot be audited, defended or reproduced.
-     End every run by archiving its evidence:
-     `tools/archive-evidence.sh <runs-dir> <run-slug>`, which copies to
-     `~/.local/share/choose-a-local-llm/evidence/`.
+   - **Give the scratch path and archive step.** Set the output and Pi
+     config paths for Mendel as well as the benchmark log paths. Use
+     [Run storage](./standing-rules.md#run-storage) and
+     [Evidence retention](./evidence-retention.md).
    - **A split turn is not a compaction.** pi writes a `compaction`
      record for both. The split turn carries a summary that begins
      `No prior history`. Counting it inflates the number; it did, twice,
@@ -265,33 +261,16 @@ committed measurement, the block that measures it comes first.
    `vm_stat`) and, only when a value is wrong, reports it and shows the
    owner the command to run. The owner's Mac is not the runner's to
    change.
-5. Name the exact model files, revision and quant each block serves.
-   A download never blocks a run (owner rule, 2026-09-14): the runner
-   fetches a named file that is missing via plain `hf download` or
-   `llama-server -hf` into the machine's default cache and goes on.
-   **Never override official client storage or path defaults unless the
-   owner explicitly instructs it (never inferred), and never place runs,
-   evidence, derived packs/trunks, runtimes, staging, or Mendel outputs on
-   the model storage volume** (owner rules, 2026-12-08). Official clients
-   (`hf`, `llama-server`, `strata`, `mlx_lm`, etc.) must always honor the
-   user's own configuration and default directories. Every Strata runbook's
-   preflight section must evict any other Strata trunks before Strata
-   creates a new trunk in `~/.local/share/strata/`. A dedicated model
-   storage volume holds only canonical model weight caches
-   (`~/.cache/huggingface`, `~/.cache/llama.cpp`) so direct-I/O model and
-   n-gram reads never compete with benchmark I/O. If preflight shows a
-   filesystem lacks space, stop and ask the owner to free space rather
-   than overriding client paths or placing run files on the model volume.
-   Approval before a download is a
-   rule of the Mac only; a Mac runbook says which downloads the owner
-   approved, and a missing file there is stop and ask.
-   That exactness covers identity only ("Fixed and derived parameters"
-   above). The serving parameters beside the files are derived, and
-   the block says where the run takes them from.
-6. State the execution rules the runner must not relearn: local run
-   branch in a fresh worktree under the configured worktrees root (never
-   the repo's parent directory `../`; the main worktree stays with the
-   coordinator); no bare `git stash`, named stashes only, applied by
+5. Name the exact model files, revision, and quant each block serves.
+   Use [Run storage](./standing-rules.md#run-storage) for client paths and
+   disk preflight. For Strata, put trunk eviction before every build or
+   quant switch, even between blocks. For Mac downloads, record the owner
+   approvals required by [common rules](./common-rules.md), rule 8.
+   State the source of each derived serving parameter separately from
+   model identity ("Fixed and derived parameters" above).
+6. State the execution rules the runner must not relearn: work on the run
+   branch under the [resolved root](./standing-rules.md#worktree-roots);
+   no bare `git stash`, named stashes only, applied by
    name (see `docs/agents/standing-rules.md`); scoring in a subagent on the
    best available model, never a smaller one, because scoring is LLM
    judgment; bug fixes of run tools during the run on the best model

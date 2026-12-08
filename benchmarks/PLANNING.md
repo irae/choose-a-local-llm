@@ -255,10 +255,9 @@ committed measurement, the block that measures it comes first.
    That exactness covers identity only ("Fixed and derived parameters"
    above). The serving parameters beside the files are derived, and
    the block says where the run takes them from.
-6. State the execution rules the runner must not relearn: local run
-   run branch in a fresh worktree under the configured worktrees root
-   (never the repo's parent directory `../`; the main worktree stays with
-   the coordinator); no bare `git stash`, named stashes only, applied by
+6. State the execution rules the runner must not relearn: work on the run
+   branch under the [resolved worktree root](../docs/agents/standing-rules.md#worktree-roots);
+   no bare `git stash`, named stashes only, applied by
    name (see `AGENTS.md` standing rules); scoring in a subagent on the
    best available model, never a smaller one, because scoring is LLM
    judgment; bug fixes of run tools during the run on the best model

@@ -33,17 +33,13 @@ for every run, so a runbook never repeats them and a runner never has
 to go looking for them. Everything else a run reads, the runbook or
 the block names at the point it is needed.
 
-1. **Leave the main worktree BEFORE any other action**, in this repo
-   and in `../mendel` when the run touches it. Never create worktrees in
-   the repo's parent directory (`../`); put them under
-   `CHOOSE_WORKTREES_DIR` (or `Worktrees` in
-   `~/.config/choose-a-local-llm/machine.md`, default
-   `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees`):
-   `git worktree add "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run<N>" -b run<N>`,
-   then `cd` into it and verify with `git worktree list` and `pwd`. Every
-   later command of the run happens there. Push the run branch after
-   every block commit and report the block to the coordinator, who
-   merges it; never merge `master` yourself. Never run a bare
+1. **Leave the main worktree before any run action.** Resolve the
+   [worktree roots](./standing-rules.md#worktree-roots) for this repo and
+   for Mendel if the run uses it. Use the assigned checkout under that
+   root or create one there with the runbook's command. Then `cd` into it.
+   Check the branch and path with `git worktree list` and `pwd`.
+   Push the run branch after every block commit. Report the block to the
+   coordinator, who merges it. Never merge `master` yourself. Never run a bare
    `git stash`. The reasons and the stop-and-sync steps are in
    [standing-rules.md](./standing-rules.md).
 2. **Run `tools/preflight.sh` first.** It reads the machine and prints
@@ -62,10 +58,14 @@ the block names at the point it is needed.
    [Speed & Memory](../../site/method/speed-and-memory.md#memory-ceilings-unified-memory-vs-discrete-vram)
    and [Hardware Setup](../repo/hardware-setup.md). A
    step whose line already said `ok` is done; do not repeat it.
-   **`fix disk-space` blocks the queue.** Before every new run or download,
-   check custom worktree, cache, dependency-store, and output paths with
-   `tools/preflight.sh --disk-only <paths>`. Keep the evidence. See
-   [Hardware Setup](../repo/hardware-setup.md#runtime-and-model-files).
+   **Before creating output directories or downloading, read
+   [Run storage](./standing-rules.md#run-storage).** Use the run scratch
+   directory for all live output and check that it resolves off the model
+   volume. Run `tools/preflight.sh --disk-only <paths>` with the actual
+   cache, dependency-store, worktree, and output destinations.
+   **`fix disk-space` blocks the queue.** Report it and keep client defaults.
+   Before any Strata build or model/quant switch, complete the runbook's
+   trunk eviction check.
 
    1. `fix gpu-free`: quit what the line names. `lms unload` is not
       enough for LM Studio; quit the app
@@ -119,10 +119,8 @@ the block names at the point it is needed.
       invalidates a speed or ceiling number and is a recorded
       deviation on a judged score.
    8. Only now start the real benchmark.
-4. Serve the exact files the runbook names. A missing file is fetched,
-   and the report names it; on the Mac it is STOP and ask unless the
-   runbook says the owner approved the download. The
-   parameters beside the files (`-c`, the harness window, the output
+4. Serve the exact files the runbook names. Follow [common rules](./common-rules.md),
+   rule 8, for missing files. The parameters beside the files (`-c`, the harness window, the output
    budget, the drafter depth) come from the newest measurement, not
    from the runbook's number: this run's earlier blocks first, then
    the newest committed result for the same files, backend and KV
@@ -184,7 +182,8 @@ the block names at the point it is needed.
    or under `Monitor`) right after the warmup request:
    `RUNWATCH_SERVER_LOG=<server log> RUNWATCH_OUTPUT=<growing output file>
    RUNWATCH_BASE_URL=<base url> RUNWATCH_MODEL=<model id>
-   RUNWATCH_MEM_LOG=~/.local/share/choose-a-local-llm/<run>-mem.log bash benchmarks/run-watch.sh`.
+   RUNWATCH_MEM_LOG="$RUN_DIR/<run>-mem.log" bash benchmarks/run-watch.sh`,
+   with `RUN_DIR` set to the run's scratch directory.
    It writes the run's only memory record (one line per
    `RUNWATCH_MEM_INTERVAL` seconds, default 20), tails the server log
    for the death signatures, and after `RUNWATCH_SILENCE` seconds
@@ -278,18 +277,13 @@ the block names at the point it is needed.
     not memory recovery — a sweep started ~3 min after killing a 23 GB
     server ran the whole window with 60-220 MB free and continuous
     swap-ins, and OOMed ([server lore](./server-lore.md)).
-14. Stop only the run's processes. For every closed Mendel attempt,
-    archive canonical evidence via `tools/archive-evidence.sh`
-    ([evidence-retention.md](./evidence-retention.md)), verify the task
-    branch and final SHA, then remove the disposable worker checkout as
-    part of handoff. Keep the branch. Delete unrequired artifacts from
-    astray, failed, or superseded attempts (raw `*-events.jsonl`,
-    `*-session.html`, `pressure.jsonl`, duplicate corpora, temporary
-    worktree/package-manager dirs, and unused derived trunks), keeping
-    only a tiny post-mortem receipt (`<= 1 MB`). Retain an interrupted
-    checkout only if its session and state may permit a resume, as
-    decided by the coordinator. Follow the Mendel benchmark plan's
-    worktree cleanup procedure.
+14. Stop only the run's processes. Follow [Evidence retention](./evidence-retention.md)
+    to archive each closed, scored attempt and to clean up invalid or
+    superseded attempts immediately. Verify each archive before removing
+    its scratch. For Mendel, record the task branch and final SHA. Keep
+    that branch and remove its disposable checkout as the Mendel plan
+    directs. Keep an interrupted checkout only if the coordinator
+    confirms that it may be needed to resume.
 15. A failure the runner can repeat with no human action (a dead
     benchy cell, a server that died under a request, a row the
     machine killed) is retried at once, inside its block, before the

@@ -151,11 +151,8 @@ Benchmark work:
   one of the two runs at a time: `start` refuses while the other is up.
   Runs use it instead of starting a server
   (`docs/agents/checklist.md`, step 5).
-- `tools/archive-evidence.sh`. Copy and gzip-compress a run's canonical
-  audit evidence (skipping `*-events.jsonl`, `*-session.html`,
-  `pressure.jsonl`, and files over `50 MiB`) into
-  `~/.local/share/choose-a-local-llm/evidence/`. Run it before removing a
-  run's worktree; see [evidence-retention.md](./evidence-retention.md).
+- `tools/archive-evidence.sh`. Archive compact audit evidence before
+  removing a run's worktree. See [evidence retention](./evidence-retention.md).
 - `tools/mem-probe.py`. Measure what the machine will wire for an MLX
   allocation. Investigation only; not part of run preparation. Read
   `Pages wired down`, never the allocation total.
@@ -164,6 +161,52 @@ Benchmark work:
   backlog item or a rule can link one as its evidence.
 - `HANDOFF.md`. The owner's working context for the next main-thread
   agent. Read it first when you start a session. Not committed.
+
+## Worktree roots
+
+Resolve the root before creating a worktree (owner rule, 2026-12-08):
+
+| Repository | Environment variable | `Worktrees` row | Fallback |
+| --- | --- | --- | --- |
+| This repo | `CHOOSE_WORKTREES_DIR` | `Worktrees` | `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees` |
+| Mendel | `MENDEL_WORKTREES_DIR` | `Worktrees` plus `/mendel` | `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees/mendel` |
+
+Use the first nonempty value. Read `Worktrees` under `## Ports and paths`
+in `~/.config/choose-a-local-llm/machine.md`. Check the resolved destination.
+If the worktree would sit beside either repo or on the model volume, stop
+and report the path.
+
+## Run storage
+
+- **Client paths (owner rule, 2026-12-08).** Use the effective defaults
+  of `hf`, `llama-server`, `strata`, `mlx_lm`, and other official clients.
+  Leave the owner's existing config and environment intact. Set, unset,
+  or change a storage environment variable or pass a storage override
+  only if the owner requests that exact change. This includes
+  `--cache-dir`, `--local-dir`, and custom pack or trunk locations.
+  A different override or low disk space is not authorization. If space
+  is insufficient or preflight flags an owner setting, stop and report.
+- **Model volume (owner rule, 2026-12-08).** Use a dedicated model volume
+  only for canonical `huggingface/` and `llama.cpp/` weight caches. Keep
+  all other run I/O off that volume, including evidence, runtimes, staging,
+  packs, trunks, worktrees, and Mendel I/O. Check resolved paths, including
+  symlink targets. Direct PLE and n-gram reads need the volume to themselves
+  during measurements.
+- **Strata preflight (owner rule, 2026-12-08).** Let Strata keep its runtime,
+  packs, and trunks in its own default data location (`~/.local/share/strata/`).
+  Before each build or model/quant switch, keep only the exact trunk you
+  will reuse. Remove all other trunks and their packs before Strata writes
+  a new trunk. If any is still in use, stop and report. Verify the final
+  trunk count is at most one. Include this step in each Strata runbook.
+- **Run scratch.** Put live outputs, logs, fixtures, and staging under
+  `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/runs/<slug>/`.
+  Put worker checkouts under [Worktree roots](#worktree-roots), not in run
+  scratch. Nothing a run makes or needs goes under `/tmp` (owner rule,
+  2026-09-13).
+- **Evidence.** Archive only compact audit files under
+  `${XDG_DATA_HOME:-$HOME/.local/share}/choose-a-local-llm/evidence/`.
+  Follow [evidence retention](./evidence-retention.md) for gzip and
+  immediate cleanup of failed or superseded attempts.
 
 ## Standing rules
 
@@ -247,16 +290,8 @@ Benchmark work:
   7. Verify and report: `git branch` lists no run branch, `git
      rev-parse master origin/master` prints the same hash twice,
      `git status` is clean. Quote these outputs.
-- **The main worktree belongs to the coordinator, and worktrees never go in
-  the repo's parent directory** (owner rule, 2026-12-08). A runner never
-  works in the main worktree of this repo or of `../mendel`, and never
-  creates worktrees as siblings under the parent code directory (`../`).
-  Resolve the worktree root from `CHOOSE_WORKTREES_DIR` (or
-  `MENDEL_WORKTREES_DIR` for Mendel workers), else the `Worktrees` row
-  under `## Ports and paths` in `~/.config/choose-a-local-llm/machine.md`,
-  else `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees`
-  (with Mendel worker trees under `.../worktrees/mendel`). Example:
-  `git worktree add "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run<N>" -b run<N>`.
+- **The main worktree belongs to the coordinator.** Runners use isolated
+  checkouts of this repo and of Mendel. See [Worktree roots](#worktree-roots).
 - **How you enter the worktree depends on the work.**
   - *Research and planning* is interactive; the owner watches. Create
     the run worktree under the configured worktrees root with
@@ -270,11 +305,9 @@ Benchmark work:
     worktree root convention.
   - *Benchmark runs* are long and unattended. Use `git worktree add`
     under the configured worktrees root plus `cd` in bash. No tool call,
-    nothing to watch. Mendel runs use
-    two mendel worktrees: the benchmark branch checkout
-    (`../mendel-benchmark`) and the per-model worktrees that
-    `run-worker.sh` creates under the configured Mendel worktrees root
-    (never `../`). When the run closes, the runner removes
+    nothing to watch. Mendel runs use the assigned `benchmark` branch
+    checkout for the kit. `run-worker.sh` creates per-model checkouts under
+    the configured Mendel worktree root. When the run closes, the runner removes
     its worktrees (`git worktree remove`, then `git worktree prune`)
     and keeps only the branches. Never reuse an old worktree;
     gitignored artifacts stay behind in it. The merge of a run branch
@@ -311,8 +344,8 @@ Benchmark work:
   (`docs/agents/checklist.md`, step 5; `docs/agents/common-rules.md`,
   rule 2).
 - **Run the exact files the runbook names.** A different file is
-  stop-and-ask. A missing file is fetched, by the download rule below
-  (`docs/agents/common-rules.md`, rule 8).
+  stop-and-ask. Fetch a missing named file and continue after disk preflight
+  (owner rule, 2026-09-14). Follow [common rules](./common-rules.md), rule 8.
 - **Measured parameters come from the newest data, never from the
   runbook's snapshot** (owner rule, 2026-09-06). The serving `-c`, the
   harness window, the output budget and every gate input are
@@ -339,48 +372,6 @@ Benchmark work:
   and takes to the owner only what needs the owner: sudo, a reboot,
   money, a rule change, or a download on the Mac. The coordinator never
   opens a conversation with the runner on its own.
-- **A download never blocks a run** (owner rule, 2026-09-14), **and never
-  override official client storage or path defaults** (owner rule,
-  2026-12-08). Always let official clients (`hf`, `llama-server`, `strata`,
-  `mlx_lm`, etc.) use their own configured default paths so every user's
-  custom machine configuration is honored at all times. Never pass path or
-  cache override flags (`--cache-dir`, `--local-dir`, custom `--pack-path`
-  or `--native` outside client defaults) or override env vars (`HF_HOME`,
-  `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, `LLAMA_CACHE`, `STRATA_HOME`,
-  `STRATA_RUNTIME_DIR`, `STRATA_PROFILE_DIR`, `STRATA_INSTALL_DIR`,
-  `STRATA_STATE_DIR`) unless the owner **explicitly instructs** that exact
-  override — never infer an override from another phrase, another path
-  override, or low disk space. If `tools/preflight.sh --disk-only` shows a
-  client's configured filesystem lacks space, stop and report to the
-  coordinator or owner rather than working around it with override flags.
-- **Model storage volume is models-only — zero run, bench, or Mendel I/O**
-  (owner rule, 2026-12-08). When a machine symlinks `~/.cache/huggingface`
-  or `~/.cache/llama.cpp` onto a dedicated model SSD, that volume holds
-  **only** canonical model weight caches (`huggingface`, `llama.cpp`) and
-  nothing else. Never place `bench*`, `run*`, `mendel*`, `strata-*`,
-  evidence, logs, derived engine packs/trunks, runtime binaries, staging
-  files, or worktrees there: models read n-gram/PLE tables directly from
-  that drive (`--ple-io direct`) and no other read or write may share the
-  drive. Keep compact audit evidence under
-  `~/.local/share/choose-a-local-llm/evidence/` and disposable scratch
-  (temporary worktrees, smoke fixtures) under
-  `~/.cache/choose-a-local-llm/` (or the configured `Worktrees` path).
-- **Keep at most one Strata trunk — evict other trunks in preflight**
-  (owner rule, 2026-12-08). Strata stores its own runtime, packs, and
-  trunks in its default location (`~/.local/share/strata/`), never inside
-  `choose-a-local-llm`, `bench-evidence/`, or the model storage volume.
-  Every Strata runbook's preflight section must delete any existing Strata
-  trunks/packs other than the model/quant about to run **before** Strata
-  creates a new trunk, so a single active quant stays indefinitely while
-  switching models never accumulates multiple 15–24 GiB trunks.
-  The runner fetches a file its block names and goes on, and the
-  report names every file the run fetched, with its revision. Approval
-  before a download is a rule of the Mac, not of the project: on the Mac
-  every download except a drafter file goes to the owner (owner rule,
-  2026-09-08). A drafter the run fetched is always named in the report,
-  because a drafter that arrives silently makes every speed number of
-  that block unreadable: the reader cannot tell a build that ships a
-  head from a build that borrowed one.
 - **A missing harness entry is never a reason to skip a block.** A pi
   entry for a model under test is a derived artifact: the runner
   creates or updates it in the run's pinned config from the block's
@@ -445,22 +436,6 @@ Benchmark work:
   tool-call loop. Never "collapse" for repetition
   (`hardware/kamaji/research/run2/results/terminology.md`).
 - **Do not write code comments** unless the owner asks for them.
-- **Three places for machine state, and they are not interchangeable.**
-  `~/.config/choose-a-local-llm/` holds configuration the owner edits.
-  `~/.local/share/choose-a-local-llm/` holds small audit evidence that
-  must survive (session logs, receipts, summaries, small memory traces,
-  KV bias files — KB to low MB per run, never tens of GB): a cache is by
-  definition safe to delete, and a session log behind a published
-  measurement is not. `~/.cache/choose-a-local-llm/` is for rebuildable
-  derived artifacts (split trunks, packed experts, runtime tarballs),
-  which are removed after a run closes. Model weights belong only in the
-  machine's default Hugging Face or llama.cpp cache, never inside an
-  evidence directory. When in doubt, do not store multi-GB binaries in an
-  evidence directory.
-  **Nothing a run makes or needs goes under `/tmp`** (owner rule,
-  2026-09-13): not a log, not a generated file a serving command
-  points at, not a scratch directory. A bias file kept there was lost
-  once and blocked a run twice.
 - **An agent solves the problem; it does not hand it back** (owner
   rule, 2026-09-21). A gate stops a wrong measurement, not an
   investigation. Before a stop-and-ask, research the failure and try

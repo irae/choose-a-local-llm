@@ -30,6 +30,6 @@ npm run deploy -- "what changed" # build, verify, commit locally (never pushes)
 - **Editing `site/` or `data/`:** [docs/agents/site-writer.md](./docs/agents/site-writer.md) — single-home rules, current-era framing, and prose word caps.
 - **Reviewing `site/` or `data/` edits:** [docs/agents/site-reviewer.md](./docs/agents/site-reviewer.md) — cross-page parity audit and blocking-defect gates.
 - **Planning a run, writing `bench<N>/AGENT.md`, or updating `HANDOFF.md`:** [docs/agents/planning.md](./docs/agents/planning.md) — coordinator/runner split, parameter derivation, and runbook format.
-- **Working with run branches/worktrees, or touching `benchmarks/`, `hardware/`, or `tools/`:** [docs/agents/standing-rules.md](./docs/agents/standing-rules.md) — owner standing rules and repo tool index.
+- **Choosing worktree or run storage paths, working with run branches, or touching `benchmarks/`, `hardware/`, or `tools/`:** [standing rules](./docs/agents/standing-rules.md) — [worktree roots](./docs/agents/standing-rules.md#worktree-roots), [run storage](./docs/agents/standing-rules.md#run-storage), and tool index.
 - **Executing a benchmark run or diagnosing a server:** [docs/agents/README.md](./docs/agents/README.md) — index of runner SOPs (`checklist`, `common-rules`, `server-lore`, `status-lines`).
 - **Adding or editing scripts under `tools/` or `benchmarks/`, or filing a `backlog/` item:** [CONVENTIONS.md](./CONVENTIONS.md) — script headers, tooling shape, and markdown rules.

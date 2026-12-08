@@ -1,10 +1,18 @@
 # Evidence retention and cleanup
 
-Evidence directories hold only small, auditable proof behind published
-and candidate measurements: **kilobytes to low megabytes per run, never
-tens of gigabytes**. Store persistent run evidence under
-`~/.local/share/choose-a-local-llm/evidence/<run-slug>/` via
-`tools/archive-evidence.sh`.
+Keep only auditable proof behind published and candidate measurements:
+**kilobytes to low megabytes per run**. Keep live files in
+[run scratch](./standing-rules.md#run-storage). After scoring, archive
+from each attempt's output directory:
+
+```bash
+tools/archive-evidence.sh "$ATTEMPT_DIR" "$RUN_SLUG/$ATTEMPT_SLUG"
+```
+
+Use distinct attempt slugs so files with the same name do not overwrite
+one another. The tool does not walk arbitrary output subdirectories.
+Check that the archive contains every required audit file and stays compact
+before you delete the scratch directory.
 
 ## What to keep (canonical allow-list)
 
@@ -29,10 +37,11 @@ Keep only the files needed to reproduce, audit, or defend a number:
 - **Raw streaming event dumps (`*-events.jsonl`, 25–45 MB each):** exclude from normal archives. Keep temporarily only when investigating a confirmed parser or streaming bug (pass `--include-events` to `archive-evidence.sh`), and delete once the finding is recorded.
 - **Rendered session HTML (`*-session.html`):** regenerable from `*-session.jsonl`; do not archive.
 - **High-frequency raw guard streams (`pressure.jsonl`, 20+ MB per server):** keep `memory.csv.gz` and `stop-reason.txt` instead.
-- **Model weights (`.gguf`, `.safetensors`, `.bin`):** belong only in the machine's default Hugging Face or llama.cpp cache (`~/.cache/huggingface`, `~/.cache/llama.cpp`).
-- **Model storage volume is models-only (zero run/bench/Mendel I/O):** when the owner symlinks `~/.cache/huggingface` or `~/.cache/llama.cpp` onto a dedicated model SSD, keep ONLY model weight caches on that volume. Never place `bench*`, `run*`, `mendel*`, `strata-*`, derived packs/trunks, runtime binaries, staging files, logs, evidence, or worktrees there — direct-I/O model/n-gram reads must not share the drive with run I/O.
-- **Derived engine artifacts (`trunk40.gguf`, `pack/`, uniform profiles):** rebuildable from cached weights. They belong in the client's own default location (Strata: `~/.local/share/strata/`), never in evidence directories, never in `~/.cache/choose-a-local-llm/`, and never on the model storage volume. Keep at most one active Strata trunk at a time: evict any other trunk during runbook preflight before creating a new one.
-- **Tooling clutter:** Python virtualenvs (`*-venv`), `node_modules`, cloned repo copies (`site-verification/`), downloaded `.tar.gz` tarballs once extracted, and `.incomplete` downloads.
+- **Client artifacts:** Keep model weights, runtime files, and derived
+  packs and trunks in their [client storage locations](./standing-rules.md#run-storage),
+  outside the archive.
+- **Tooling clutter:** Keep virtualenvs, dependency stores, checkouts, and
+  temporary downloads out of evidence. Remove disposable copies at close.
 
 ## Runs that go astray or are superseded
 
@@ -40,8 +49,13 @@ When a run fails, stalls, goes invalid, is dropped at a scout gate, or
 is superseded by a clean retry:
 
 1. **Preserve during active debugging only** if a resume or post-mortem is still in progress.
-2. **Once superseded or closed as invalid:** keep at most a tiny post-mortem receipt (`<= 1 MB` total: `stop-reason.txt`, `*-meta.json`, `*-runner.log.gz`, and the tail of the server log or the `state.md` entry).
-3. **Delete all other artifacts from the astray attempt immediately** (raw `*-events.jsonl`, `*-session.html`, `pressure.jsonl`, duplicate corpora, temporary package-manager/worktree dirs, and unused derived trunks). Do not leave failed attempts accumulating across runs.
+2. **Once superseded or closed as invalid,** keep a receipt of at most
+   1 MB total. Keep the stop reason, run metadata, and relevant log tails
+   or a `state.md` entry. Do not archive the whole attempt.
+3. **Immediately delete the rest of the attempt's scratch**, including
+   raw streams, duplicate corpora, and temporary dependency stores.
+   Remove its disposable checkout after recording the commit. Remove
+   unused derived trunks from the client store. Keep shared model weights.
 
 ## Compression
 
@@ -54,17 +68,15 @@ readable with `zcat`, `zgrep`, `gzip -dc`, and Python `gzip.open`.
 
 Compression rules:
 
-- **Archive and compress only closed, already-scored runs.** Never run
-  `--compress` on an active run or on an engine/runtime/pack directory
-  (`--compress` prunes `pack/`, `engine/`, `control/`, `runtime/`,
-  `derived*`, `.git/`, `node_modules/`, and `*-venv/`).
+- **Archive and compress only closed, already-scored attempts.** Run
+  `--compress` on an evidence directory only. It compresses files in
+  place. It skips engine and tooling directories; it does not remove them.
 - **Tool compatibility:** `benchmarks/loop-check.py` and
   `benchmarks/thinking-budget.py` read `.gz` files transparently.
   External Mendel scoring tools (`count-tool-calls.mjs`, `score.mjs`)
   read plain UTF-8 `*-session.jsonl`, `*-meta.json`, and `*-worker.json`:
-  run them before compressing, or decompress a temporary copy
-  (`gzip -dc run-session.jsonl.gz > /tmp/run-session.jsonl`) when
-  re-auditing an archived run.
+  run them before compressing. To re-audit, use `gzip -dc` to decompress
+  copies into run scratch and remove those copies when done.
 
 ## Verification
 
