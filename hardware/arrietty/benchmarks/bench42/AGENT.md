@@ -10,12 +10,12 @@ thread only. Stop the timer on close.
 
 - verify-staged-inputs
 - int8-depth-sweep
-- evalplus-full
-- mendel-blind
-- mendel-guided
 - evalplus-high
 - mendel-blind-high
 - mendel-guided-high
+- evalplus-xhigh
+- mendel-blind-xhigh
+- mendel-guided-xhigh
 - retry-sweep
 
 ## Handoff and fixed controls
@@ -61,8 +61,10 @@ coordinator only at block closes, gates, or stop-and-ask events.
 - Run ID / API alias: `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`.
 - Coding smokes: **skipped** (owner, 2026-12-08). Go directly from the
   verified `int8` context ceiling to full EvalPlus and `simulator(mendel)`.
-- Effort pair: `xhigh` first (EvalPlus, blind, guided), then `high`
-  (EvalPlus, blind, guided) on the same verified configuration.
+- Effort pair: `high` first (EvalPlus, blind, guided), then `xhigh`
+  (EvalPlus, blind, guided) on the same verified configuration (owner,
+  2026-12-08; owner may drop `xhigh` depending on timing and Run 41
+  results).
 
 **Derived parameters (measured in this run):**
 
@@ -71,8 +73,8 @@ coordinator only at block closes, gates, or stop-and-ask events.
 - Pi `contextWindow`: `floor(last_clean_prompt_target / 4096) * 4096`,
   derived in `int8-depth-sweep` and recorded in `state.md`. Keep Pi's
   default 20000 `keepRecentTokens`; set no `maxTokens` or `reserveTokens`.
-- EvalPlus 0.800 base gates: measured in `evalplus-full` (gates `xhigh`
-  Mendel rows) and `evalplus-high` (gates `high` Mendel rows).
+- EvalPlus 0.800 base gates: measured in `evalplus-high` (gates `high`
+  Mendel rows) and `evalplus-xhigh` (gates `xhigh` Mendel rows).
 
 Verify whole-arena CUDA registration, live resident bytes before and after
 each probe, zero expert-file fallback, actual `int8` K/V, effective cache
@@ -187,35 +189,35 @@ selected serving profile to `lo`, derive
 `Pi contextWindow = floor((lo - 2048) / 4096) * 4096`, record both in
 `state.md`, and commit.
 
-## evalplus-full
+## evalplus-high
 
-Fixed: `xhigh` reasoning, temperature 0, 8192 reasoning budget, 16384
+Fixed: `high` reasoning, temperature 0, 8192 reasoning budget, 16384
 total output tokens, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`.
 Derived: selected `--max-context` from `int8-depth-sweep` in `state.md`.
 
 Use [Quality](../../../../site/method/quality.md). Because coding smokes
-are skipped for Run 42, verify on the first request/log of the run that
-the API applies greedy temperature 0, `xhigh` reasoning, 8192 reasoning
-budget, 16384 total output tokens, and positive effective `p2048`. Treat
-an ineffective cap or silent effort/temperature change as a harness
-blocker.
+are skipped for Run 42, verify on the first request/log of this run that
+the API applies greedy temperature 0, `high` reasoning (rendered `high`
+template header), 8192 reasoning budget, 16384 total output tokens, and
+positive effective `p2048`. Treat an ineffective cap or silent
+effort/temperature change as a harness blocker.
 
 Run `benchmarks/run-humaneval.sh` with `EVALPLUS_MAX_NEW_TOKENS=16384`,
-`EVALPLUS_BASE_URL` set to the loopback `/v1` endpoint, explicit `xhigh`
+`EVALPLUS_BASE_URL` set to the loopback `/v1` endpoint, explicit `high`
 in the extra body, and `RESULTS_BASE` pointing to the external evidence
 directory relative to the worktree under
-`/home/irae/bench-evidence/run42/output/evalplus-xhigh/`. Keep one scoped
+`/home/irae/bench-evidence/run42/output/evalplus-high/`. Keep one scoped
 `benchmarks/run-watch.sh` running beside the v6 guard. Verify 164 unique
 problems, run `benchmarks/thinking-budget.py` for forced/empty counts,
 record base/plus scores and active wall time in `results.md` and
 `state.md`, and commit.
 
-## mendel-blind
+## mendel-blind-high
 
-Fixed: `xhigh` reasoning, `simulator(mendel)` blind v1.2 at base
+Fixed: `high` reasoning, `simulator(mendel)` blind v1.2 at base
 `5bc3d921`, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`. Derived:
 `MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` in `state.md` (must be at
-least 46K), and `xhigh` EvalPlus base score from `evalplus-full` (must be
+least 46K), and `high` EvalPlus base score from `evalplus-high` (must be
 at least 0.800). No `xtend` smoke gate (owner, 2026-12-08).
 
 Use [Agent Coding](../../../../site/method/agent-coding.md),
@@ -223,64 +225,64 @@ Use [Agent Coding](../../../../site/method/agent-coding.md),
 Run `gh auth status` and verify base `5bc3d921` before launch. Generate the
 run-local Pi config via `tools/gen-pi-models.mjs` using the existing
 Qwen4 Strata row only as a provider/thinking-map template; verify the
-actual alias, `xhigh` mapping, loopback no-key route, derived window,
+actual alias, `high` mapping, loopback no-key route, derived window,
 default 20000 compaction keep, and zero `maxTokens`/`reserveTokens`
 overrides. Set `CHOOSE_REPO`, `MENDEL_CONTEXT_WINDOW`, `MENDEL_RUNS_DIR`
 and `MENDEL_PI_CONFIG_DIR` to Run 42 paths. Run
-`run-worker.sh "$ID" pi blind xhigh` under a 300-minute wall with one
+`run-worker.sh "$ID" pi blind high` under a 300-minute wall with one
 scoped `run-watch.sh`. Do not retry model timeouts. Verify `peak_context`
 with `benchmark/count-tool-calls.mjs`. Keep task SHA, prompt, raw
 session, events and tests for independent coordinator-routed best-tier
 scoring. Record in `results.md` and `state.md` and commit.
 
-## mendel-guided
-
-Fixed: `xhigh` reasoning, `simulator(mendel)` guided v3.1 at base
-`470429fc`, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`. Derived:
-`MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and `xhigh` EvalPlus
-0.800 gate from `evalplus-full`. A blind model failure does not block
-this row.
-
-Use the `mendel-blind` setup in a fresh isolated task checkout and
-distinct evidence directory. Run `gh auth status`, verify base `470429fc`,
-and run `run-worker.sh "$ID" pi guided xhigh`. Verify `peak_context` with
-`count-tool-calls.mjs`, retain all scoring evidence, record in
-`results.md` and `state.md`, and commit.
-
-## evalplus-high
-
-Fixed: `high` reasoning on the same verified `int8` configuration.
-Derived: selected `--max-context` from `int8-depth-sweep` in `state.md`.
-
-Change only reasoning effort from `xhigh` to `high`. Keep the 3.430 GiB
-actual expert cache, `int8` K/V, BF16 PLE, allocation, Pi window,
-sampling, budgets, and no-draft policy. Verify the resolved request and
-rendered `high` header. Run the `evalplus-full` procedure with `high` in
-the extra body and a distinct results directory under
-`/home/irae/bench-evidence/run42/output/evalplus-high/`. Do not reuse
-`xhigh` answers or scores. Record in `results.md` and `state.md` and
-commit.
-
-## mendel-blind-high
-
-Fixed: `high` reasoning, `simulator(mendel)` blind v1.2 at base
-`5bc3d921`. Derived: `MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and
-`high` EvalPlus 0.800 gate from `evalplus-high`.
-
-Use the `mendel-blind` procedure at `high` in a fresh isolated task
-checkout. Verify Pi resolves to `high`, run `gh auth status`, and run
-`run-worker.sh "$ID" pi blind high`. Verify `peak_context`, retain
-evidence, record in `results.md` and `state.md`, and commit.
-
 ## mendel-guided-high
 
 Fixed: `high` reasoning, `simulator(mendel)` guided v3.1 at base
-`470429fc`. Derived: `MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and
-`high` EvalPlus 0.800 gate from `evalplus-high`.
+`470429fc`, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`. Derived:
+`MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and `high` EvalPlus
+0.800 gate from `evalplus-high`. A blind model failure does not block
+this row.
 
-Use the `mendel-guided` procedure at `high` in a fresh isolated task
-checkout with distinct evidence. Verify Pi resolves to `high`, run
-`gh auth status`, and run `run-worker.sh "$ID" pi guided high`. Verify
+Use the `mendel-blind-high` setup in a fresh isolated task checkout and
+distinct evidence directory. Run `gh auth status`, verify base `470429fc`,
+and run `run-worker.sh "$ID" pi guided high`. Verify `peak_context` with
+`count-tool-calls.mjs`, retain all scoring evidence, record in
+`results.md` and `state.md`, and commit.
+
+## evalplus-xhigh
+
+Fixed: `xhigh` reasoning on the same verified `int8` configuration.
+Derived: selected `--max-context` from `int8-depth-sweep` in `state.md`.
+
+Change only reasoning effort from `high` to `xhigh`. Keep the 3.430 GiB
+actual expert cache, `int8` K/V, BF16 PLE, allocation, Pi window,
+sampling, budgets, and no-draft policy. Verify the resolved request and
+rendered `xhigh` header. Run the `evalplus-high` procedure with `xhigh`
+in the extra body and a distinct results directory under
+`/home/irae/bench-evidence/run42/output/evalplus-xhigh/`. Do not reuse
+`high` answers or scores. Record in `results.md` and `state.md` and
+commit.
+
+## mendel-blind-xhigh
+
+Fixed: `xhigh` reasoning, `simulator(mendel)` blind v1.2 at base
+`5bc3d921`. Derived: `MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and
+`xhigh` EvalPlus 0.800 gate from `evalplus-xhigh`.
+
+Use the `mendel-blind-high` procedure at `xhigh` in a fresh isolated task
+checkout. Verify Pi resolves to `xhigh`, run `gh auth status`, and run
+`run-worker.sh "$ID" pi blind xhigh`. Verify `peak_context`, retain
+evidence, record in `results.md` and `state.md`, and commit.
+
+## mendel-guided-xhigh
+
+Fixed: `xhigh` reasoning, `simulator(mendel)` guided v3.1 at base
+`470429fc`. Derived: `MENDEL_CONTEXT_WINDOW` from `int8-depth-sweep` and
+`xhigh` EvalPlus 0.800 gate from `evalplus-xhigh`.
+
+Use the `mendel-guided-high` procedure at `xhigh` in a fresh isolated
+task checkout with distinct evidence. Verify Pi resolves to `xhigh`, run
+`gh auth status`, and run `run-worker.sh "$ID" pi guided xhigh`. Verify
 `peak_context`, retain evidence, record in `results.md` and `state.md`,
 and commit.
 
