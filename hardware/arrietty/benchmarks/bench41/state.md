@@ -334,3 +334,25 @@ was still healthy but idle at 0% GPU. The stale blind watcher was stopped,
 and guided `high` was started immediately; its fresh watcher and the v6
 guard are active. Guided worker reached the Pi RPC startup, and the events
 JSONL is growing. No duplicate worker was started.
+
+## 2026-12-08 20:13 -03 — guided high complete; retry-sweep closed
+
+The guided `high` worker exited 0 (`run-worker.sh` journal says `done`),
+with `end_reason=complete`. Events JSONL grew to 46,371,815 bytes and 3,925
+lines, ending in `agent_settled` with `aborted=false`; its session JSONL and
+HTML, metadata, plans, runner log, task checklist and worker JSON are
+preserved. All eight library sections are checked in `TASKS.md`. The task
+branch `qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-guided-v3.1-issue-13` is
+clean at `5fadccfc765aeb816cb6dd1b493d038cc45fbe00`. Count tool reports 299
+tool calls, 246 assistant messages and peak context 235092/380928. The loop
+verdict is `ok` (worst ratio 0.28 on tool calls). This run is unscored; no
+score is claimed. Evidence was archived to
+`/home/irae/.local/share/choose-a-local-llm/evidence/mendel-guided-high/`.
+The scoped watcher exited cleanly with status 0 after close. Guard v6 source
+hash remains `e663927bfcec03f06c2bd65b134ebb2e6a5e085492e34b21ad7339320813c19a`.
+
+At retry-sweep, no external blocker was cleared for another attempt, and
+there is no queued independent GPU job. The interrupted guided-xhigh rows
+remain preserved and unscored; this heartbeat did not duplicate or retry a
+worker. The block is closed and Run 41 is closed. No site or data files
+were changed.

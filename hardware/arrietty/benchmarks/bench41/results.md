@@ -205,11 +205,6 @@ The blind worker ended `complete` at 21:36:40Z from base
 checked. The task branch is `qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-blind-v1.2-issue-13`, 18 commits after base. Peak context was 157825/380928, with 198 tool calls and no nudges. The loop check passed (worst ratio 0.42). Active run time was 28 minutes. No score is claimed. Evidence:
 `/home/irae/bench-evidence/run41/output/mendel-blind-high/`.
 
-## Pending
-
-Guided `high` Mendel is running; do not start another copy. Close with
-`retry-sweep`.
-
 ## Mendel blind xhigh, unscored
 
 The isolated task checkout started at `benchmark-blind-base`
@@ -218,3 +213,19 @@ all eight dependency replacements and a final green suite. Raw session,
 events, prompt, and tests stay under
 `/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/` for
 coordinator-routed scoring. No Mendel points are claimed in this file.
+
+## Mendel guided high — unscored
+
+The guided worker completed from base `470429fc` with all eight library
+sections checked. Its clean task branch is
+`qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-guided-v3.1-issue-13` at
+`5fadccfc765aeb816cb6dd1b493d038cc45fbe00`. The session contains 299 tool
+calls, peak context 235092/380928, 246 assistant messages, and loop verdict
+`ok` (worst ratio 0.28 on tool calls). It is unscored; no score is claimed.
+Evidence, including events JSONL, session JSONL/HTML, metadata, task list,
+plans, runner log and worker JSON, is archived at
+`/home/irae/.local/share/choose-a-local-llm/evidence/mendel-guided-high/`.
+Run-watch stopped cleanly after worker completion. At retry-sweep, no
+external blocker was cleared for retry and no independent GPU job remained
+queued. The guided-xhigh interrupted attempts remain preserved; no retry
+worker was duplicated or started. Run 41 is closed.
