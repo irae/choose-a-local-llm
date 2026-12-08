@@ -30,15 +30,15 @@ Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculati
 
 | arm | 4K | 8K | 16K | 24K | 32K | 40K | 48K | 64K | 80K | 96K |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| m1-max-32gb, UD-Q4_K_XL, MTP n-max 3, f16 KV, -c 40K, wired 25000 † | <CurveCell value="69.12" /> | <CurveCell value="71.34" /> | <CurveCell value="65.66" /> | <CurveCell value="61.03" /> | <CurveCell value="56.52" depth="32.0K" /> | <CurveCell value="52.6" depth="40.0K" /> |  |  |  |  |
-| rtx-5060ti-16gb, UD-Q4_K_XL, MTP n-max 2, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="61.16" served /> |  |  |  |  |  |  | <CurveCell value="50.04" served /> |  | <CurveCell value="45.42" depth="95.0K" served /> |
-| rtx-5060ti-16gb, UD-Q4_K_XL, MTP n-max 1, q8_0 KV, `--n-cpu-moe 19`, -c 96K | <CurveCell value="60.6" /> |  |  |  |  |  |  | <CurveCell value="44.12" /> |  | <CurveCell value="37.92" depth="95.0K" /> |
-| rtx-5060ti-16gb, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="57.85" /> |  |  |  |  |  |  | <CurveCell value="47.25" /> |  | <CurveCell value="46.76" depth="95.0K" /> |
-| rtx-5060ti-16gb, UD-Q4_K_XL, q8_0 KV, no drafter, `--n-cpu-moe 17`, -c 96K | <CurveCell value="55.81" /> |  |  |  |  |  |  | <CurveCell value="42.52" /> |  | <CurveCell value="37.8" depth="95.0K" /> |
-| m1-max-32gb, 4-bit, f16 KV, no drafter, -c 36K, wired 24000 † | <CurveCell value="53.3" served /> |  | <CurveCell value="49.6" served /> |  | <CurveCell value="42.2" depth="33.0K" served /> | <CurveCell value="42.0" depth="37.0K" served /> |  |  |  |  |
-| m1-max-32gb, UD-Q4_K_XL, f16 KV, no drafter, -c 64K, wired 25000 † | <CurveCell value="50.49" /> | <CurveCell value="48.41" /> | <CurveCell value="46.17" /> | <CurveCell value="43.71" /> | <CurveCell value="41.5" depth="32.0K" /> | <CurveCell value="39.32" depth="40.0K" /> | <CurveCell value="37.2" /> | <CurveCell value="33.64" /> |  |  |
-| m1-max-32gb, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K, wired 25000 † |  | <CurveCell value="44.1" /> | <CurveCell value="31.15" /> | <CurveCell value="24.16" /> | <CurveCell value="19.64" depth="32.0K" /> | <CurveCell value="16.55" depth="40.0K" /> |  | <CurveCell value="11.23" /> |  | <CurveCell value="7.86" depth="96.0K" /> |
-| m1-max-32gb, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K | <CurveCell value="43.68" served /> |  |  |  |  |  | <CurveCell value="19.23" served /> |  | <CurveCell value="13.01" served /> |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K | <CurveCell value="43.68" served /> |  |  |  |  |  | <CurveCell value="19.23" served /> |  | <CurveCell value="13.01" served /> |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, f16 KV, -c 40K, wired 25000 † | <CurveCell value="69.12" /> | <CurveCell value="71.34" /> | <CurveCell value="65.66" /> | <CurveCell value="61.03" /> | <CurveCell value="56.52" depth="32.0K" /> | <CurveCell value="52.6" depth="40.0K" /> |  |  |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, f16 KV, no drafter, -c 64K, wired 25000 † | <CurveCell value="50.49" /> | <CurveCell value="48.41" /> | <CurveCell value="46.17" /> | <CurveCell value="43.71" /> | <CurveCell value="41.5" depth="32.0K" /> | <CurveCell value="39.32" depth="40.0K" /> | <CurveCell value="37.2" /> | <CurveCell value="33.64" /> |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K, wired 25000 † |  | <CurveCell value="44.1" /> | <CurveCell value="31.15" /> | <CurveCell value="24.16" /> | <CurveCell value="19.64" depth="32.0K" /> | <CurveCell value="16.55" depth="40.0K" /> |  | <CurveCell value="11.23" /> |  | <CurveCell value="7.86" depth="96.0K" /> |
+| rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 2, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="61.16" served /> |  |  |  |  |  |  | <CurveCell value="50.04" served /> |  | <CurveCell value="45.42" depth="95.0K" served /> |
+| rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 1, q8_0 KV, `--n-cpu-moe 19`, -c 96K | <CurveCell value="60.6" /> |  |  |  |  |  |  | <CurveCell value="44.12" /> |  | <CurveCell value="37.92" depth="95.0K" /> |
+| rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="57.85" /> |  |  |  |  |  |  | <CurveCell value="47.25" /> |  | <CurveCell value="46.76" depth="95.0K" /> |
+| rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, q8_0 KV, no drafter, `--n-cpu-moe 17`, -c 96K | <CurveCell value="55.81" /> |  |  |  |  |  |  | <CurveCell value="42.52" /> |  | <CurveCell value="37.8" depth="95.0K" /> |
+| m1-max-32gb, mlx-community, 4-bit, f16 KV, no drafter, -c 36K, wired 24000 † | <CurveCell value="53.3" served /> |  | <CurveCell value="49.6" served /> |  | <CurveCell value="42.2" depth="33.0K" served /> | <CurveCell value="42.0" depth="37.0K" served /> |  |  |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
 

@@ -1012,8 +1012,20 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
     const first = buckets.find((b) => a.bins.has(b))
     return first == null ? -Infinity : Number(a.bins.get(first).value)
   }
+  const groupKeyOf = (a) => `${includeModel ? a.model : a.machine}|${a.server}|${a.publisher || ''}`
+  const groupBest = new Map()
+  for (const a of binned) {
+    const k = groupKeyOf(a)
+    const s = shallowOf(a)
+    if (!groupBest.has(k) || s > groupBest.get(k)) groupBest.set(k, s)
+  }
   const rows = [...binned]
-    .sort((a, b) => shallowOf(b) - shallowOf(a))
+    .sort((a, b) => {
+      const ka = groupKeyOf(a)
+      const kb = groupKeyOf(b)
+      if (ka !== kb) return groupBest.get(kb) - groupBest.get(ka) || ka.localeCompare(kb, 'en')
+      return Number(b.served) - Number(a.served) || shallowOf(b) - shallowOf(a)
+    })
     .map((a) => {
       const creep = a.method === 'creep'
       if (creep) anyCreep = true
@@ -1023,6 +1035,9 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
         parts.push(`[${modelTitle}](/models/${a.model})`)
       }
       if (includeMachine) parts.push(a.machine)
+      if (a.publisher && !a.arm.toLowerCase().includes(a.publisher.toLowerCase()) && !(a.publisher === 'ISTA-DASLab' && /\bISTA\b/i.test(a.arm))) {
+        parts.push(a.publisher)
+      }
       parts.push(a.arm)
       if (a.c) parts.push(`-c ${label(a.c)}`)
       if (creep && a.wired) parts.push(`wired ${a.wired}`)
@@ -1310,6 +1325,7 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
   for (const c of data.curves || []) {
     if (!validModels.includes(c.model)) throw new Error(`${file}: curves "${c.arm}" has unknown model "${c.model}"`)
     if (!CURVE_SERVERS.includes(c.server)) throw new Error(`${file}: curves "${c.arm}" needs server, one of ${CURVE_SERVERS.join(', ')}`)
+    if (!c.publisher) throw new Error(`${file}: curves "${c.arm}" needs publisher`)
   }
   checkRows(data.rows, data.hardwareSlug)
   for (const r of data.rows) {
@@ -1359,8 +1375,9 @@ const CURVE_HARDWARE_TONE = { 'rtx-5060ti-16gb': 0, 'm1-max-32gb': 1 }
 const curveLabel = (arm) =>
   arm
     .replace(/`/g, '')
+    .replace(/\s*\([^)]*\)/g, '')
     .split(', ')
-    .map((part) => part.replace(/\s*\([^)]*\)/g, '').trim())
+    .map((part) => part.trim())
     .filter((part) => part && part !== 'no drafter')
     .map((part) => {
       const kv = part.match(/^(\S+) KV$/)
@@ -1369,14 +1386,22 @@ const curveLabel = (arm) =>
     .join(' · ')
 const modelTitleOf = (slug) => [...MODEL_SLUG_BY_BASE.entries()].find(([, s]) => s === slug)?.[0] || slug
 const pairCounts = new Map()
-for (const d of setupsAll) for (const c of d.curves || []) pairCounts.set(`${d.hardwareSlug}|${c.server}`, (pairCounts.get(`${d.hardwareSlug}|${c.server}`) || 0) + 1)
+for (const d of setupsAll) {
+  for (const c of d.curves || []) {
+    const k = `${d.hardwareSlug}|${c.server}|${c.publisher}`
+    pairCounts.set(k, (pairCounts.get(k) || 0) + 1)
+  }
+}
 const pairKeys = [...pairCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([k]) => k)
 const decodeCurves = {
   models: [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))]
     .map((slug) => ({ slug, title: modelTitleOf(slug) }))
     .sort((a, b) => a.title.localeCompare(b.title, 'en')),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
-  pairs: pairKeys.map((key) => ({ key, machine: key.split('|')[0], server: key.split('|')[1], tone: CURVE_HARDWARE_TONE[key.split('|')[0]] ?? 0 })),
+  pairs: pairKeys.map((key) => {
+    const [machine, server, publisher] = key.split('|')
+    return { key, machine, server, publisher, tone: CURVE_HARDWARE_TONE[machine] ?? 0 }
+  }),
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({
       model: c.model,
@@ -1384,7 +1409,8 @@ const decodeCurves = {
       arm: c.arm.replace(/`/g, ''),
       label: curveLabel(c.arm),
       server: c.server,
-      pair: `${d.hardwareSlug}|${c.server}`,
+      publisher: c.publisher,
+      pair: `${d.hardwareSlug}|${c.server}|${c.publisher}`,
       c: c.c || null,
       served: Boolean(c.served),
       creep: c.method === 'creep',

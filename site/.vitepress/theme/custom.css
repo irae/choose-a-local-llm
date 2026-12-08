@@ -1145,6 +1145,12 @@ body {
   font-size: 12px;
 }
 
+.dc-legend .dc-pub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+}
+
 .dc-swatch {
   width: 14px;
   height: 3px;

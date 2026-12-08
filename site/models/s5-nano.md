@@ -24,8 +24,8 @@ Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 50
 
 | arm | 4K | 24K | 32K | 64K | 128K | 192K | 240K | 256K |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| rtx-5060ti-16gb, Q8_0, q8_0 KV, no drafter, -c 256K | <CurveCell value="77.37" served /> | <CurveCell value="69.0" served /> | <CurveCell value="66.01" served /> | <CurveCell value="56.76" served /> | <CurveCell value="44.29" served /> | <CurveCell value="36.16" depth="192.0K" served /> | <CurveCell value="31.76" served /> | <CurveCell value="30.59" served /> |
-| rtx-5060ti-16gb, BF16, f16 KV, no drafter, -c 200K | <CurveCell value="45.68" /> | <CurveCell value="42.46" /> | <CurveCell value="41.35" /> | <CurveCell value="37.31" /> | <CurveCell value="31.23" /> | <CurveCell value="26.41" depth="199.0K" /> |  |  |
+| rtx-5060ti-16gb, maritaca-ai, Q8_0, q8_0 KV, no drafter, -c 256K | <CurveCell value="77.37" served /> | <CurveCell value="69.0" served /> | <CurveCell value="66.01" served /> | <CurveCell value="56.76" served /> | <CurveCell value="44.29" served /> | <CurveCell value="36.16" depth="192.0K" served /> | <CurveCell value="31.76" served /> | <CurveCell value="30.59" served /> |
+| rtx-5060ti-16gb, maritaca-ai, BF16, f16 KV, no drafter, -c 200K | <CurveCell value="45.68" /> | <CurveCell value="42.46" /> | <CurveCell value="41.35" /> | <CurveCell value="37.31" /> | <CurveCell value="31.23" /> | <CurveCell value="26.41" depth="199.0K" /> |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
 <!-- gen:model-curves:end -->

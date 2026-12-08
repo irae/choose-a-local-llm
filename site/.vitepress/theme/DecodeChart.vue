@@ -22,12 +22,29 @@ const groupOrder = byModel ? data.models.map((m) => m.slug) : data.machines.map(
 const groupName = (k) => (byModel ? modelTitle.get(k) : machineName.get(k)) || k
 const colorOf = (k) => (byModel ? groupOrder.indexOf(k) % 8 : [0, 2, 3, 4][groupOrder.indexOf(k) % 4])
 
-// A model chart has one colour and one legend group per hardware and engine
-// pair; arms of one pair differ by dash pattern. A machine chart keeps one
-// colour per model.
+// A model chart has one colour and one legend group per hardware, engine,
+// and uploader triple; arms of one group differ by dash pattern and marker.
+// A machine chart keeps one colour per model.
 const pairMode = !byModel
-const pairInfo = new Map(data.pairs.map((p) => [p.key, p]))
-const pairClass = (p) => `dc-e-${ENGINES[p.server]?.id || 'llama'} dc-t-${p.tone}`
+const EXTRA_COLORS = [0, 3, 2, 6, 7, 1, 4, 5]
+const activePairs = pairMode
+  ? data.pairs.filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
+  : []
+const pairColorMap = new Map()
+if (pairMode) {
+  const usedEngines = new Set()
+  let extra = 0
+  for (const p of activePairs) {
+    const eng = ENGINES[p.server]?.id || 'llama'
+    if (!usedEngines.has(eng)) {
+      usedEngines.add(eng)
+      pairColorMap.set(p.key, `dc-e-${eng}`)
+    } else {
+      pairColorMap.set(p.key, `dc-c-${EXTRA_COLORS[extra++ % EXTRA_COLORS.length]}`)
+    }
+  }
+}
+const pairClass = (key) => pairColorMap.get(key) || 'dc-c-0'
 const DASHES = ['', '8 4', '2 4', '10 3 2 3', '5 3', '14 4 2 4']
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'cross', 'flip']
 const markerPath = (shape, x, y) => {
@@ -48,7 +65,7 @@ const series = data.curves
     ...c,
     id: i,
     group: pairMode ? c.pair : groupKey(c),
-    color: pairMode ? pairClass(pairInfo.get(c.pair)) : `dc-c-${colorOf(groupKey(c))}`,
+    color: pairMode ? pairClass(c.pair) : `dc-c-${colorOf(groupKey(c))}`,
   }))
   .sort((a, b) => Number(a.served) - Number(b.served))
 
@@ -63,15 +80,14 @@ if (pairMode) {
 if (!series.length) throw new Error(`DecodeChart: no curves for ${props.model || props.machine}`)
 
 const groups = pairMode
-  ? data.pairs
-      .filter((p) => series.some((s) => s.group === p.key))
-      .map((p) => ({
-        key: p.key,
-        name: machineName.get(p.machine) || p.machine,
-        server: p.server,
-        color: pairClass(p),
-        arms: series.filter((s) => s.group === p.key).sort((a, b) => Number(b.served) - Number(a.served) || a.id - b.id),
-      }))
+  ? activePairs.map((p) => ({
+      key: p.key,
+      name: machineName.get(p.machine) || p.machine,
+      server: p.server,
+      publisher: p.publisher,
+      color: pairClass(p.key),
+      arms: series.filter((s) => s.group === p.key).sort((a, b) => Number(b.served) - Number(a.served) || a.id - b.id),
+    }))
   : groupOrder
       .filter((k) => series.some((s) => s.group === k))
       .map((k) => ({ key: k, name: groupName(k), color: `dc-c-${colorOf(k)}` }))
@@ -123,7 +139,7 @@ const hasFocus = computed(() => hoverSeries.value != null || activeGroup.value !
 const describe = (s) => {
   const first = s.points[0]
   const last = s.points[s.points.length - 1]
-  const who = byModel ? modelTitle.get(s.model) : `${machineName.get(s.machine)} · ${s.server}`
+  const who = byModel ? modelTitle.get(s.model) : `${machineName.get(s.machine)} · ${s.server} · ${s.publisher}`
   return {
     who,
     arm: `${pairMode ? s.label : s.arm}${s.c ? `, -c ${kLabel(s.c)}` : ''}${s.creep ? ' †' : ''}`,
@@ -173,7 +189,7 @@ onBeforeUnmount(() => observer?.disconnect())
           @blur="hoverGroup = null"
         >
           <svg v-if="pairMode" class="dc-line-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke-width="2.25" stroke-linecap="round" /></svg>
-          <span v-else class="dc-swatch" />{{ g.name }}<EnginePill v-if="pairMode" :server="g.server" />
+          <span v-else class="dc-swatch" />{{ g.name }}<EnginePill v-if="pairMode" :server="g.server" /><span v-if="pairMode && g.publisher" class="dc-pub">{{ g.publisher }}</span>
         </button>
         <ul v-if="pairMode" class="dc-arms" :class="g.color">
           <li v-for="a in g.arms" :key="a.id" :class="{ 'is-served': a.served }" @mouseenter="hoverSeries = a.id" @mouseleave="hoverSeries = null">
@@ -223,10 +239,10 @@ onBeforeUnmount(() => observer?.disconnect())
       <template v-if="readout">
         <b>{{ readout.who }}</b> {{ readout.arm }}<template v-if="readout.served"> (served)</template>: {{ readout.run }}
       </template>
-      <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'hardware and engine pair' }}, to isolate it.</template>
+      <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'hardware, engine, and uploader group' }}, to isolate it.</template>
     </p>
     <figcaption class="dc-key">
-      <template v-if="pairMode">One colour per hardware and engine pair; dash pattern and marker shape tell arms of one pair apart. Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
+      <template v-if="pairMode">One colour per hardware, engine, and uploader group; dash pattern and marker shape tell arms of one group apart. Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
       <template v-else>Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; dashed lines are † earlier-method curves</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
     </figcaption>
   </figure>

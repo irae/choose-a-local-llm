@@ -31,10 +31,10 @@ Looped mixture-of-experts model from Thinking Machines (`26.4B` total, `3.4B` ac
 |---|--:|--:|--:|--:|--:|
 | rtx-5060ti-16gb, IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter, -c 128K | <CurveCell value="67.84" served /> | <CurveCell value="62.27" served /> | <CurveCell value="55.48" depth="64.0K" served /> |  | <CurveCell value="44.95" served /> |
 | rtx-5060ti-16gb, IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter, -c 96K | <CurveCell value="66.48" served /> | <CurveCell value="57.72" served /> | <CurveCell value="50.11" depth="64.0K" served /> | <CurveCell value="44.41" served /> |  |
-| rtx-5060ti-16gb, UD-Q3_K_XL, q8_0 KV, no drafter, -c 64K | <CurveCell value="58.4" served /> | <CurveCell value="52.86" served /> | <CurveCell value="47.4" depth="63.0K" served /> |  |  |
-| rtx-5060ti-16gb, UD-Q3_K_XL, q4_0 KV, no drafter, -c 128K | <CurveCell value="51.59" /> | <CurveCell value="38.32" /> | <CurveCell value="29.36" depth="64.0K" /> |  | <CurveCell value="20.52" /> |
-| m1-max-32gb, oQ4e (oMLX), unquantized KV, no drafter, -c 64K | <CurveCell value="40.87" served /> | <CurveCell value="33.26" served /> | <CurveCell value="29.9" depth="63.0K" served /> |  |  |
-| m1-max-32gb, UD-Q4_K_XL, f16 KV, no drafter (llama.cpp), -c 96K | <CurveCell value="7.31" /> |  |  |  |  |
+| rtx-5060ti-16gb, unsloth, UD-Q3_K_XL, q8_0 KV, no drafter, -c 64K | <CurveCell value="58.4" served /> | <CurveCell value="52.86" served /> | <CurveCell value="47.4" depth="63.0K" served /> |  |  |
+| rtx-5060ti-16gb, unsloth, UD-Q3_K_XL, q4_0 KV, no drafter, -c 128K | <CurveCell value="51.59" /> | <CurveCell value="38.32" /> | <CurveCell value="29.36" depth="64.0K" /> |  | <CurveCell value="20.52" /> |
+| m1-max-32gb, mlx-community, oQ4e (oMLX), unquantized KV, no drafter, -c 64K | <CurveCell value="40.87" served /> | <CurveCell value="33.26" served /> | <CurveCell value="29.9" depth="63.0K" served /> |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, f16 KV, no drafter (llama.cpp), -c 96K | <CurveCell value="7.31" /> |  |  |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
 <!-- gen:model-curves:end -->
