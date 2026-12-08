@@ -1,4 +1,4 @@
-# Run 39: Qwen4 on Strata and llama.cpp
+# Run 39: Qwen4 Q4_K_XL on Strata and llama.cpp
 
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
@@ -6,7 +6,6 @@ heartbeat every 20 minutes from startup. Use bounded detached jobs with
 checkpointed evidence; a disconnected coordinator does not restart work.
 
 - q4xl-strata
-- ista-iq3xxs-strata-scout
 - iq3s-strata-384k
 - q4xl-llama
 
@@ -14,7 +13,7 @@ checkpointed evidence; a disconnected coordinator does not restart work.
 
 Start only after the current Qwen3.8 ISTA guided retry finishes or reaches
 its 300-minute hard wall, and both its worker and GPU server release the
-machine. Preserve its evidence. Do not retry the Qwen3.8 ISTA row. Run 39
+machine. Preserve its evidence. Do not start another ISTA retry. Run 39
 uses one fresh Luna High worker, one server at a time, the RTX only and
 loopback port 8888. The Mac queue is independent.
 
@@ -44,9 +43,8 @@ handoff service and archive the final state before removing the worktree.
   a free RTX/port, disk for the new trunk/pack and evidence, and the
   detached worker's actual `node`/`pnpm`/Pi PATH and `gh` authentication.
   Use official released binaries. Record builds and effective arguments.
-- For the Unsloth blocks, use `unsloth/Qwen4-35B-A3B-GGUF` at
-  `85a51187d937d87d799be9a10fa30732ee31432c`. The ISTA scout lists its
-  own files. All blocks use text only and one slot. Use
+- Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF` at
+  `85a51187d937d87d799be9a10fa30732ee31432c`; no vision, one slot. Use
   exact weights and keep only PLE/n-gram SSD-backed (direct on Strata,
   verified lazy read on llama.cpp). All other weights must stay resident
   across VRAM and RAM. Distinguish expert-weight file reads from PLE and
@@ -102,54 +100,6 @@ largest verified useful context, not an untested allocation. Run EvalPlus
 4-problem smoke, then full fast-mode EvalPlus (8,192 reasoning / 16,384
 total), then `xtend`, blind v1.2 and guided v3.1. Keep the same selected
 configuration and report each completed score without blocking the GPU.
-
-## ista-iq3xxs-strata-scout
-
-Run at the next block boundary, not during an active measurement. When
-`q4xl-strata` closes, record the owner-availability decision for
-`iq3s-strata-384k` before starting this scout. If this scout is blocked,
-record the gate and continue to the next eligible block.
-
-Use `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` at
-`57c1c9fe6aeb68330d48cbe970f17e514896ba88` (the December 7 MTP update).
-The [model card](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/blob/57c1c9fe6aeb68330d48cbe970f17e514896ba88/README.md)
-shows no clear quality gain from IQ3_S and lists 1.08 GB more GPU
-weights. Scout IQ3_XXS only. Verify both sizes and hashes:
-
-| File | Bytes | SHA-256 |
-|---|---:|---|
-| `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15,537,914,144 | `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033` |
-| `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` | 21,760,487,616 | `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` |
-
-Use the Q8_0 table only. The Unsloth Q6/Q8 PLE with the same hash is a
-valid match. The cached Run 39 IQ4_NL table is not a match. Do not fetch
-BF16. Label the scout Q8_0 PLE; the model card's scores used BF16.
-Check the actual cache, tool, and output filesystems before download.
-Budget both input files if absent, the 15.05 GB trunk, about 1.8 GB for
-the pack, the release assets and extraction, and a 10 GiB evidence and
-worker reserve. Do not delete earlier run evidence to make room.
-
-Use the [Strata v0.2.29 release](https://github.com/Niko1221/Strata/releases/tag/v0.2.29),
-Linux x86-64 CUDA engine and Control **0.1.77**, in separate run-local
-paths. Do not upgrade the running or handoff service. If the release
-cannot be staged under the hardware setup rules, record it as blocked.
-Use the [official GSQ-RCO recipe](https://github.com/Niko1221/Strata/blob/v0.2.29/docs/QWEN4_35B.md#14-ista-das-gsq-rco-files-iq2_s-iq3_xxs-iq3_s):
-make a fresh trunk, `iq_pack.py --compat-bf16` pack, and 40 × 256
-profile. Set `--native` and `--native-dense-gguf` to that trunk and
-`--ple-gguf` to the verified Q8_0 file. Do not load a drafter. Use the
-`q4xl-strata` baseline settings and guards: `int8`, p2048, one prompt
-checkpoint, adaptive GPU cache with a pinned RAM complement, and a
-planning allocation of 262144. Size from this quant's layout.
-
-Verify `xhigh` as in the XL blocks, to match the model card and the XL
-comparison. After health and a discarded warmup, take one cold 4K speed
-cell and a separate exact-recall check at that depth. Run the four-problem
-EvalPlus smoke at the fast-mode budget. Record effective settings, peak
-VRAM, expert residency, actual prefill/decode speed, recall, and smoke
-outcomes. Reuse the 4K point if a later sweep verifies the same config.
-Do not start full EvalPlus or Mendel in this scout. Record the engine
-and PLE differences against the Unsloth arms, commit the outcome, and
-start the next eligible block.
 
 ## iq3s-strata-384k
 
