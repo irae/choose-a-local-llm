@@ -12,6 +12,7 @@ import DecodeChart from './DecodeChart.vue'
 import PlacementDepthCharts from './PlacementDepthCharts.vue'
 import PlacementSizingChart from './PlacementSizingChart.vue'
 import PlacementClimbChart from './PlacementClimbChart.vue'
+import IstaCacheSizingChart from './IstaCacheSizingChart.vue'
 import './custom.css'
 
 export default {
@@ -26,5 +27,6 @@ export default {
     app.component('PlacementDepthCharts', PlacementDepthCharts)
     app.component('PlacementSizingChart', PlacementSizingChart)
     app.component('PlacementClimbChart', PlacementClimbChart)
+    app.component('IstaCacheSizingChart', IstaCacheSizingChart)
   },
 }

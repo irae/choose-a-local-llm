@@ -14,8 +14,8 @@
       "tone": 0,
       "dash": "",
       "shape": "circle",
-      "label": "full RAM + 8.50 GiB GPU cache",
-      "shortLabel": "Strata full RAM (8.50 GiB cache)",
+      "label": "pinned RAM arena + 8.50 GiB GPU cache",
+      "shortLabel": "Strata pinned RAM (8.50 GiB cache)",
       "segments": [
         [
           { "target": 4096, "tokens": 4080, "prefill": 2046.5, "decode": 94.4, "wallSec": 3.36, "freeVramMib": 361, "recallTokens": 4087, "recallWallSec": 1.66, "recallPass": true },
@@ -97,6 +97,7 @@
         "hostSwapInPages": 81632,
         "hostSwapOutPages": 1345,
         "peakFullPsiAvg10Pct": 7.42,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -117,6 +118,7 @@
         "hostSwapInPages": 49841,
         "hostSwapOutPages": 5389,
         "peakFullPsiAvg10Pct": 2.04,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -137,6 +139,7 @@
         "hostSwapInPages": 1369,
         "hostSwapOutPages": 0,
         "peakFullPsiAvg10Pct": 2.15,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -157,6 +160,7 @@
         "hostSwapInPages": 544,
         "hostSwapOutPages": 0,
         "peakFullPsiAvg10Pct": 1.19,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -177,6 +181,7 @@
         "hostSwapInPages": 127931,
         "hostSwapOutPages": 0,
         "peakFullPsiAvg10Pct": 6.31,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -197,6 +202,7 @@
         "hostSwapInPages": 9246,
         "hostSwapOutPages": 2522,
         "peakFullPsiAvg10Pct": 1.44,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -217,6 +223,7 @@
         "hostSwapInPages": 6550,
         "hostSwapOutPages": 2,
         "peakFullPsiAvg10Pct": 0.91,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -237,6 +244,7 @@
         "hostSwapInPages": 4518,
         "hostSwapOutPages": 0,
         "peakFullPsiAvg10Pct": 1.90,
+        "effectivePrefill": 2048,
         "status": "coarse-pass"
       },
       {
@@ -250,6 +258,7 @@
         "decode": 84.3,
         "wallSec": 116.28,
         "minMemAvailableMib": 7400.324,
+        "effectivePrefill": 2048,
         "status": "pass"
       },
       {
@@ -263,6 +272,7 @@
         "decode": 88.7,
         "wallSec": 115.59,
         "minMemAvailableMib": 6646.047,
+        "effectivePrefill": 2048,
         "status": "pass"
       },
       {
@@ -283,6 +293,7 @@
         "hostSwapInPages": 10975,
         "hostSwapOutPages": 1745,
         "peakFullPsiAvg10Pct": 1.49,
+        "effectivePrefill": 2048,
         "status": "winner"
       },
       {
@@ -296,8 +307,11 @@
         "decode": 85.4,
         "wallSec": 114.59,
         "minMemAvailableMib": 6637.832,
+        "effectivePrefill": 2048,
         "status": "pass"
-      },
+      }
+    ],
+    "downgraded": [
       {
         "cell": "cache-5495",
         "tier": "fine",
@@ -309,7 +323,9 @@
         "decode": 87.0,
         "wallSec": 129.31,
         "minMemAvailableMib": 6938.281,
-        "status": "backoff-rejected"
+        "effectivePrefill": 1536,
+        "status": "downgraded",
+        "reason": "Pre-allocation reduced prefill from p2048 to p1536 (852 MiB needed, 1,348 MiB free) and left 297 MiB free (< 300 MiB guard); excluded from matched p2048 curve."
       },
       {
         "cell": "cache-5520",
@@ -322,7 +338,9 @@
         "decode": 88.4,
         "wallSec": 130.14,
         "minMemAvailableMib": 6719.785,
-        "status": "pass"
+        "effectivePrefill": 1536,
+        "status": "downgraded",
+        "reason": "Pre-allocation reduced prefill from p2048 to p1536 (852 MiB needed, 1,306 MiB free); excluded from matched p2048 curve."
       },
       {
         "cell": "cache-5600",
@@ -335,7 +353,9 @@
         "decode": 87.1,
         "wallSec": 154.79,
         "minMemAvailableMib": 5954.66,
-        "status": "pass"
+        "effectivePrefill": 1024,
+        "status": "downgraded",
+        "reason": "Pre-allocation reduced prefill from p2048 to p1024 (852 MiB needed, 1,178 MiB free); excluded from matched p2048 curve."
       },
       {
         "cell": "cache-5680",
@@ -348,7 +368,9 @@
         "decode": 89.3,
         "wallSec": 222.84,
         "minMemAvailableMib": 6570.152,
-        "status": "pass"
+        "effectivePrefill": 512,
+        "status": "downgraded",
+        "reason": "Pre-allocation reduced prefill from p2048 to p512 (852 MiB needed, 1,046 MiB free); excluded from matched p2048 curve."
       }
     ],
     "zeroDiagnostic": {

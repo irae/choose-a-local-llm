@@ -154,7 +154,7 @@ onBeforeUnmount(() => observer?.disconnect())
             :height="height"
             :viewBox="`0 0 ${prefillW} ${height}`"
             role="img"
-            aria-label="Cold prefill throughput versus prompt depth from 4K to 260K tokens for full-RAM Strata, 6 GiB pool Strata, and llama.cpp on RTX 5060 Ti 16 GB."
+            aria-label="Cold prefill throughput versus prompt depth from 4K to 260K tokens for pinned-RAM Strata, 6 GiB pool Strata, and llama.cpp on RTX 5060 Ti 16 GB."
           >
             <g class="dc-grid">
               <line
@@ -250,7 +250,7 @@ onBeforeUnmount(() => observer?.disconnect())
             :height="height"
             :viewBox="`0 0 ${decodeW} ${height}`"
             role="img"
-            aria-label="Decode throughput versus prompt depth from 4K to 260K tokens for full-RAM Strata, 6 GiB pool Strata, and llama.cpp on RTX 5060 Ti 16 GB, with the 8 tok/s usability floor marked."
+            aria-label="Decode throughput versus prompt depth from 4K to 260K tokens for pinned-RAM Strata, 6 GiB pool Strata, and llama.cpp on RTX 5060 Ti 16 GB, with the 8 tok/s usability floor marked."
           >
             <g class="dc-grid">
               <line

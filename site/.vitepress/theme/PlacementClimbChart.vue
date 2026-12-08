@@ -79,7 +79,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <EnginePill server="strata" />
         <h3>Exploratory 3.00 GiB cache climb (512K recall boundary)</h3>
       </div>
-      <span class="pc-units">Full RAM arena · 2,126 GPU expert slots · int8 KV · p2048 · no RoPE scaling · independent left/right scales (overlay)</span>
+      <span class="pc-units">Pinned RAM arena, 2,126 GPU expert slots, int8 KV, p2048, no RoPE scaling, independent left and right scales (overlay)</span>
     </div>
 
     <div class="pc-climb-key" aria-hidden="true">
