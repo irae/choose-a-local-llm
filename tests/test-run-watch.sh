@@ -65,6 +65,8 @@ start_watch() {
     RUNWATCH_POLL=1 \
     RUNWATCH_MEM_LOG="$MEM_LOG" \
     RUNWATCH_MEM_INTERVAL="${WATCH_MEM_INTERVAL:-0}" \
+    RUNWATCH_GPU_PROCESS="${WATCH_GPU_PROCESS:-llama-server}" \
+    RUNWATCH_GPU_MIN_MB="${WATCH_GPU_MIN_MB:-0}" \
         bash "$WATCH" > "$OUT_LOG" 2>&1 &
     WATCH_PID=$!
 }
@@ -316,6 +318,153 @@ test_memory_log_off_writes_nothing() {
     rm -rf "$CASE_DIR"
 }
 
+test_wrong_gpu_name_adopts_largest_vram_process() {
+    new_case
+    local bin="$CASE_DIR/bin"
+    mkdir -p "$bin"
+    cat > "$bin/nvidia-smi" <<'EOF'
+#!/bin/bash
+case "$*" in
+    *compute-apps*)
+        n=0
+        if [ -f "$FAKE_GPU_COUNT" ]; then n=$(cat "$FAKE_GPU_COUNT"); fi
+        echo $((n + 1)) > "$FAKE_GPU_COUNT"
+        if [ "$n" -lt 2 ]; then
+            printf '%s\n' \
+                "python3.12, 128" \
+                "/usr/bin/small-cuda-app, 2048" \
+                "/usr/local/bin/strata, 8000" \
+                "/usr/local/bin/strata, 7000" \
+                "/usr/bin/medium-cuda-app, 9000"
+        fi
+        ;;
+esac
+EOF
+    chmod +x "$bin/nvidia-smi"
+    export PATH="$bin:$PATH"
+    export FAKE_GPU_COUNT="$CASE_DIR/gpu.count"
+    WATCH_GPU_PROCESS=python3.12
+    WATCH_GPU_MIN_MB=1024
+    WATCH_SILENCE=60
+    WATCH_OUTPUT="$OUTPUT_FILE"
+    start_watch
+    wait_watch 8
+    export PATH="${PATH#"$bin:"}"
+    local out
+    out=$(cat "$OUT_LOG")
+    assert_contains "reports exact named VRAM under minimum" "$out" "python3.12 holds 128 MiB (under 1024 MiB)"
+    assert_contains "adopts the highest-VRAM aggregated process" "$out" "watching /usr/local/bin/strata instead"
+    assert_missing "does not adopt the first smaller process" "$out" "watching /usr/bin/small-cuda-app"
+    assert_missing "does not adopt a lower-total single-row process" "$out" "watching /usr/bin/medium-cuda-app"
+    assert_contains "exits when the adopted process leaves empty nvidia-smi stdout" "$out" "SERVER DEAD: /usr/local/bin/strata holds 0 MiB of VRAM, under 1024 MiB; it left the GPU"
+    assert_equal "a wrong configured name still exits 42" "$RESULT" "42"
+    unset WATCH_GPU_PROCESS WATCH_GPU_MIN_MB WATCH_SILENCE WATCH_OUTPUT FAKE_GPU_COUNT
+    rm -rf "$CASE_DIR"
+}
+
+test_watched_gpu_death_does_not_readopt_other_app() {
+    new_case
+    local bin="$CASE_DIR/bin"
+    mkdir -p "$bin"
+    cat > "$bin/nvidia-smi" <<'EOF'
+#!/bin/bash
+case "$*" in
+    *compute-apps*)
+        n=0
+        if [ -f "$FAKE_GPU_COUNT" ]; then n=$(cat "$FAKE_GPU_COUNT"); fi
+        echo $((n + 1)) > "$FAKE_GPU_COUNT"
+        if [ "$n" -lt 2 ]; then
+            printf '%s\n' \
+                "/usr/local/bin/llama-server, 12000" \
+                "/usr/bin/other-cuda-app, 4096"
+        else
+            printf '%s\n' "/usr/bin/other-cuda-app, 4096"
+        fi
+        ;;
+esac
+EOF
+    chmod +x "$bin/nvidia-smi"
+    export PATH="$bin:$PATH"
+    export FAKE_GPU_COUNT="$CASE_DIR/gpu.count"
+    WATCH_GPU_PROCESS=llama-server
+    WATCH_GPU_MIN_MB=1024
+    WATCH_SILENCE=60
+    start_watch
+    wait_watch 8
+    export PATH="${PATH#"$bin:"}"
+    local out
+    out=$(cat "$OUT_LOG")
+    assert_equal "watched process death beside another CUDA app exits 42" "$RESULT" "42"
+    assert_contains "reports the watched process left the GPU" "$out" "SERVER DEAD: llama-server holds 0 MiB of VRAM, under 1024 MiB; it left the GPU"
+    assert_missing "never re-adopts the other CUDA app" "$out" "watching /usr/bin/other-cuda-app"
+    unset WATCH_GPU_PROCESS WATCH_GPU_MIN_MB WATCH_SILENCE FAKE_GPU_COUNT
+    rm -rf "$CASE_DIR"
+}
+
+test_delayed_events_file_is_followed_then_exits_on_stall() {
+    new_case
+    local events="$CASE_DIR/run-events.jsonl"
+    echo "start" > "$CASE_DIR/worker.log"
+    WATCH_OUTPUT="$CASE_DIR/worker.log"
+    WATCH_SILENCE=3
+    WATCH_PROBE_TIMEOUT=1
+    WATCH_GPU_MIN_MB=0
+    start_watch
+    local waited=0
+    while [ "$waited" -lt 50 ]; do
+        if grep -q "run-watch:" "$OUT_LOG" 2>/dev/null; then
+            break
+        fi
+        sleep 0.1
+        waited=$(( waited + 1 ))
+    done
+    sleep 1
+    echo "event 1" > "$events"
+    local i
+    for i in 2 3 4 5 6 7 8; do
+        sleep 1
+        echo "event $i" >> "$events"
+    done
+    local mid_out
+    mid_out=$(cat "$OUT_LOG")
+    assert_contains "delayed events file is followed" "$mid_out" "following $events"
+    assert_missing "no probe fires across two silence windows of growth" "$mid_out" "probing one real completion"
+    assert_missing "growth of the followed events file is not death" "$mid_out" "SERVER DEAD"
+    wait_watch 15
+    local out
+    out=$(cat "$OUT_LOG")
+    assert_equal "stopping growth on the followed events file exits 42" "$RESULT" "42"
+    assert_contains "death after stall names the followed events file" "$out" "two probes did not return, each after 3s without output growth on $events"
+    unset WATCH_OUTPUT WATCH_SILENCE WATCH_PROBE_TIMEOUT WATCH_GPU_MIN_MB
+    rm -rf "$CASE_DIR"
+}
+
+test_stale_events_file_older_than_worker_log_is_ignored() {
+    new_case
+    local stale="$CASE_DIR/old-events.jsonl"
+    local fresh="$CASE_DIR/new-events.jsonl"
+    echo "old event" > "$stale"
+    touch -t 202001010000 "$stale"
+    echo "start" > "$CASE_DIR/worker.log"
+    WATCH_OUTPUT="$CASE_DIR/worker.log"
+    WATCH_SILENCE=10
+    WATCH_GPU_MIN_MB=0
+    start_watch
+    sleep 3
+    local mid_out
+    mid_out=$(cat "$OUT_LOG")
+    assert_missing "stale events file older than worker.log is ignored" "$mid_out" "following"
+    echo "fresh event" > "$fresh"
+    sleep 2
+    wait_watch 1
+    local out
+    out=$(cat "$OUT_LOG")
+    assert_contains "a newer events file is followed once created" "$out" "following $fresh"
+    assert_missing "the stale events file is never followed" "$out" "following $stale"
+    unset WATCH_OUTPUT WATCH_SILENCE WATCH_GPU_MIN_MB
+    rm -rf "$CASE_DIR"
+}
+
 
 echo "run-watch.sh"
 test_help_exits_zero
@@ -332,6 +481,10 @@ test_two_failed_probes_mean_death
 test_growth_during_a_probe_means_alive
 test_memory_lines_land_at_the_interval
 test_memory_log_off_writes_nothing
+test_wrong_gpu_name_adopts_largest_vram_process
+test_watched_gpu_death_does_not_readopt_other_app
+test_delayed_events_file_is_followed_then_exits_on_stall
+test_stale_events_file_older_than_worker_log_is_ignored
 
 echo "run-watch.sh: $PASS passed, $FAIL failed"
 [ "$FAIL" = "0" ]
