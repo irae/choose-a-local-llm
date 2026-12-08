@@ -206,3 +206,17 @@ blind base is `5bc3d92151b171a493beea060d3f8c62f768369e`; the guided base is
 `470429fc3c6c0b839ce08a6b9d1f5d625790decd`. `gh auth status` is valid for
 `irae`. Next run blind `xhigh` Mendel, then guided `xhigh`, then the `high`
 rows and `retry-sweep`.
+
+## 2026-12-08 — blind xhigh Mendel attempt complete, unscored
+
+`run-worker.sh qwen4-35b-a3b-gsq-iq3xxs-strata-f16 pi blind xhigh` finished
+`complete` at 14:18:03Z. Base tag `benchmark-blind-base` resolved to
+`5bc3d92151b171a493beea060d3f8c62f768369e`. The task branch tip is
+`f2bb8ebecfe8cdc2ad153589a6bb6e73258266cd`. Loop verdict `ok` (worst ratio
+0.32 on thinking). Pi 1.8.0 used `xhigh`, window 380928, keep default, and
+the Strata loopback alias. Peak context was 162012. The session had 208 tool
+calls, 149 assistant messages, 2 model nudges, 0 compactions, and 91344
+output tokens over 33.5 min. `TASKS.md` marks every issue-13 item and the
+final suite checkpoint done. This runner does not score the row. Evidence is
+`/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/`. Next is guided
+`xhigh` Mendel on base `470429fc`.

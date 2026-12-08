@@ -156,8 +156,19 @@ The final server log remained matched at effective prefill 2048. Evidence:
 
 ## Pending
 
-The depth sweep, coding smokes and full `xhigh` EvalPlus are complete.
-Base 0.976 clears the 0.800 Mendel gate, and the `xtend` smoke passed.
-Next run blind `xhigh` Mendel, then guided `xhigh` Mendel. After those
-blocks, run `high` EvalPlus and both `high` Mendel rows. Do not repeat
-the completed blocks. Close with `retry-sweep`.
+The depth sweep, coding smokes, full `xhigh` EvalPlus, and the blind
+`xhigh` Mendel attempt are complete. Base 0.976 clears the 0.800 Mendel
+gate, and the `xtend` smoke passed. The blind attempt ended `complete`
+with loop verdict `ok`, peak context 162012/380928, and task tip
+`f2bb8ebe`. It is not scored here. Next run guided `xhigh` Mendel. After
+that block, run `high` EvalPlus and both `high` Mendel rows. Do not
+repeat the completed blocks. Close with `retry-sweep`.
+
+## Mendel blind xhigh, unscored
+
+The isolated task checkout started at `benchmark-blind-base`
+(`5bc3d921`). The worker exited 0 after 33.5 minutes. `TASKS.md` records
+all eight dependency replacements and a final green suite. Raw session,
+events, prompt, and tests stay under
+`/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/` for
+coordinator-routed scoring. No Mendel points are claimed in this file.
