@@ -9,15 +9,19 @@
 # See docs/agents/evidence-retention.md for the keep/drop rules.
 #
 # What it changes:
-#   - Copies allow-listed evidence files from <source-dir> into
+#   - Copies allow-listed evidence files from <source-dir> (including
+#     humaneval/*.jsonl, humaneval/*_eval_results.json, *-uncommitted.patch,
+#     and session-*/.pi-agent-*/pi-config/ JSONL transcripts) into
 #     $XDG_DATA_HOME/choose-a-local-llm/evidence/<run-slug>/ (default
 #     ~/.local/share/choose-a-local-llm/evidence/<run-slug>/).
-#   - Compresses copied text/log/JSONL/CSV/TSV files >= ARCHIVE_GZIP_MIN_KB
+#   - Compresses copied text/log/JSONL/CSV/TSV/patch files >= ARCHIVE_GZIP_MIN_KB
 #     using gzip -6 (unless --no-gzip is passed).
 #   - Skips *-events.jsonl (unless --include-events), *-session.html,
 #     pressure.jsonl, corpus-*.txt, and any file over ARCHIVE_MAX_FILE_MB.
 #   - With --compress <dir>, gzips existing uncompressed text evidence files
-#     in place under <dir> (never modifies .gz files or files < min size).
+#     in place under <dir> for closed, already-scored runs only. Prunes
+#     pack/, engine/, control/, runtime/, derived*/, .git/, node_modules/,
+#     and *-venv/ directories; skips HTML and files < min size.
 #
 # Usage:
 #   archive-evidence.sh [--include-events] [--no-gzip] <source-dir> [run-slug]
@@ -58,6 +62,14 @@ show_list() {
 }
 
 
+file_size() {
+    local f="$1"
+    stat -Lc '%s' "$f" 2>/dev/null \
+        || stat -Lf '%z' "$f" 2>/dev/null \
+        || wc -c < "$f" | tr -d ' '
+}
+
+
 should_skip_file() {
     local file="$1"
     local base size
@@ -76,7 +88,7 @@ should_skip_file() {
             ;;
     esac
 
-    size=$(stat -Lc '%s' "$file" 2>/dev/null || echo 0)
+    size=$(file_size "$file")
     if [ "$size" -gt "$MAX_FILE_BYTES" ]; then
         echo "skip (over ${MAX_FILE_MB}M cap: ${size} bytes): $base"
         return 0
@@ -90,7 +102,7 @@ maybe_gzip() {
     local file="$1"
     [ "$USE_GZIP" -eq 1 ] || return 0
     local size
-    size=$(stat -Lc '%s' "$file" 2>/dev/null || echo 0)
+    size=$(file_size "$file")
     [ "$size" -ge "$GZIP_MIN_BYTES" ] || return 0
 
     case "$file" in
@@ -129,31 +141,54 @@ copy_evidence() {
     mkdir -p "$target"
 
     local copied=0
+    local seen=$'\n'
     local file
     for pattern in '*-session.jsonl' '*-events.jsonl' '*-meta.json' \
-                   '*-worker.json' '*-runner.log' '*-loop.txt' '*-TASKS.md' \
-                   '*-plan-*.json' '*-evidence.json' 'finish.jsonl' \
-                   'evaluate.log' 'codegen.log' 'depth-sweep.tsv' \
-                   'cache-curve.tsv' '*-validation.json' 'stop-reason.txt' \
-                   'memory.csv' 'prefill-gate-*.json' 'config.json' \
-                   'launch-plan.json' 'out-*.txt' 'server-*.log' '*.log'; do
+                   '*-worker.json' '*-loop.txt' '*-TASKS.md' \
+                   '*-plan-*.json' '*-evidence.json' '*-validation.json' \
+                   'prefill-gate-*.json' 'config.json' 'launch-plan.json' \
+                   'finish.jsonl' 'depth-sweep.tsv' 'cache-curve.tsv' \
+                   'stop-reason.txt' 'memory.csv' 'out-*.txt' \
+                   '*-uncommitted.patch' '*.log'; do
         for file in "$source"/$pattern; do
             [ -f "$file" ] || continue
+            case "$seen" in
+                *$'\n'"$file"$'\n'*) continue ;;
+            esac
+            seen="${seen}${file}"$'\n'
             if archive_one "$file" "$target"; then
                 copied=$(( copied + 1 ))
             fi
         done
     done
 
-    for subdir in "$source"/session-* "$source"/.pi-agent-*; do
+    if [ -d "$source/humaneval" ]; then
+        for pattern in '*.jsonl' '*_eval_results.json'; do
+            for file in "$source"/humaneval/$pattern; do
+                [ -f "$file" ] || continue
+                if archive_one "$file" "$target/humaneval"; then
+                    copied=$(( copied + 1 ))
+                fi
+            done
+        done
+    fi
+
+    for subdir in "$source"/session-* "$source"/.pi-agent-* "$source"/pi-config; do
         [ -d "$subdir" ] || continue
-        local name
+        local name rel rel_dir dst_dir
         name=$(basename "$subdir")
-        while IFS= read -r file; do
-            if archive_one "$file" "$target/$name"; then
+        while IFS= read -r -d '' file; do
+            rel="${file#"$subdir"/}"
+            rel_dir=$(dirname "$rel")
+            if [ "$rel_dir" = "." ]; then
+                dst_dir="$target/$name"
+            else
+                dst_dir="$target/$name/$rel_dir"
+            fi
+            if archive_one "$file" "$dst_dir"; then
                 copied=$(( copied + 1 ))
             fi
-        done < <(find "$subdir" -name '*.jsonl' -type f)
+        done < <(find "$subdir" -name '*.jsonl' -type f -print0)
     done
 
     if [ "$copied" -eq 0 ]; then
@@ -177,18 +212,23 @@ compress_dir() {
     fi
 
     local before after count=0 file size
-    before=$(du -sk "$dir" | cut -f1)
-    while IFS= read -r file; do
-        size=$(stat -Lc '%s' "$file" 2>/dev/null || echo 0)
+    before=$(du -sk "$dir" | awk '{print $1}')
+    while IFS= read -r -d '' file; do
+        size=$(file_size "$file")
         [ "$size" -ge "$GZIP_MIN_BYTES" ] || continue
         gzip -6 -f "$file"
         count=$(( count + 1 ))
-    done < <(find "$dir" -type f \( \
+    done < <(find "$dir" \( \
+        -name pack -o -name 'pack-*' -o -name engine -o -name control \
+        -o -name runtime -o -name 'derived*' -o -name .git \
+        -o -name node_modules -o -name '*-venv' -o -name venv \
+        -o -name __pycache__ \
+    \) -type d -prune -o -type f \( \
         -name '*.jsonl' -o -name '*.json' -o -name '*.log' \
         -o -name '*.txt' -o -name '*.csv' -o -name '*.tsv' \
-        -o -name '*.sse' -o -name '*.patch' -o -name '*.html' \
-    \))
-    after=$(du -sk "$dir" | cut -f1)
+        -o -name '*.sse' -o -name '*.patch' \
+    \) -print0)
+    after=$(du -sk "$dir" | awk '{print $1}')
     echo "Compressed $count files under $dir (${before} KiB -> ${after} KiB)"
 }
 
@@ -213,7 +253,7 @@ while [ $# -gt 0 ]; do
             exit 0
             ;;
         -h|--help)
-            sed -n '2,31p' "$0"
+            sed -n '2,35p' "$0"
             exit 0
             ;;
         *)

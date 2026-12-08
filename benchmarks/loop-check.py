@@ -40,6 +40,7 @@ Usage: loop-check.py <events.jsonl|session.jsonl> [window] [threshold]
 Defaults: window 60 lines, threshold 0.10. Exits 1 on repetition loop.
 """
 
+import gzip
 import json
 import re
 import sys
@@ -60,31 +61,35 @@ def shape(line):
 
 def read_lines(path):
     kinds = {}
-    for raw in open(path, errors='replace'):
-        try:
-            record = json.loads(raw)
-        except ValueError:
-            continue
-        event = record.get('assistantMessageEvent')
-        if event:
-            delta = event.get('delta')
-            if isinstance(delta, str):
-                kinds.setdefault(event.get('type'), []).append(delta)
-            elif event.get('type') == 'toolcall_end':
-                kinds.setdefault('toolcall_delta', []).append('\n')
-            continue
-        message = record.get('message') or {}
-        if record.get('type') != 'message' or message.get('role') != 'assistant':
-            continue
-        for block in message.get('content') or []:
-            kind = BLOCK_KINDS.get(block.get('type'))
-            if kind == 'thinking_delta':
-                kinds.setdefault(kind, []).append(block.get('thinking') or '')
-            elif kind == 'text_delta':
-                kinds.setdefault(kind, []).append(block.get('text') or '')
-            elif kind == 'toolcall_delta':
-                kinds.setdefault(kind, []).append(
-                    json.dumps(block.get('arguments')) + '\n')
+    with open(path, 'rb') as probe:
+        is_gzip = probe.read(2) == b'\x1f\x8b'
+    opener = gzip.open if is_gzip else open
+    with opener(path, 'rt', encoding='utf-8', errors='replace') as fh:
+        for raw in fh:
+            try:
+                record = json.loads(raw)
+            except ValueError:
+                continue
+            event = record.get('assistantMessageEvent')
+            if event:
+                delta = event.get('delta')
+                if isinstance(delta, str):
+                    kinds.setdefault(event.get('type'), []).append(delta)
+                elif event.get('type') == 'toolcall_end':
+                    kinds.setdefault('toolcall_delta', []).append('\n')
+                continue
+            message = record.get('message') or {}
+            if record.get('type') != 'message' or message.get('role') != 'assistant':
+                continue
+            for block in message.get('content') or []:
+                kind = BLOCK_KINDS.get(block.get('type'))
+                if kind == 'thinking_delta':
+                    kinds.setdefault(kind, []).append(block.get('thinking') or '')
+                elif kind == 'text_delta':
+                    kinds.setdefault(kind, []).append(block.get('text') or '')
+                elif kind == 'toolcall_delta':
+                    kinds.setdefault(kind, []).append(
+                        json.dumps(block.get('arguments')) + '\n')
     out = {}
     for kind, parts in kinds.items():
         text = ''.join(parts)

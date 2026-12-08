@@ -239,8 +239,10 @@ and `MENDEL_PI_CONFIG_DIR` to Run 42 paths. Run
 `run-worker.sh "$ID" pi blind high` under a 300-minute wall with one
 scoped `run-watch.sh`. Do not retry model timeouts. Verify `peak_context`
 with `benchmark/count-tool-calls.mjs`. Keep task SHA, prompt, raw
-session, events and tests for independent coordinator-routed best-tier
-scoring. Record in `results.md` and `state.md` and commit.
+session, and tests for independent coordinator-routed best-tier scoring;
+keep `*-events.jsonl` only until scoring completes, then drop it per
+`docs/agents/evidence-retention.md`. Record in `results.md` and `state.md`
+and commit.
 
 ## mendel-guided-high
 

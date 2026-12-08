@@ -41,10 +41,19 @@ reasoning to answer.
 """
 import argparse
 import glob
+import gzip
 import json
 import os
 import shutil
 import sys
+
+
+def open_text(path):
+    with open(path, "rb") as probe:
+        magic = probe.read(2)
+    if magic == b"\x1f\x8b":
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    return open(path, "r", encoding="utf-8", errors="replace")
 
 def reasoning_tokens(row):
     if row.get("reasoning_tokens"):
@@ -63,8 +72,10 @@ def answer_tokens(row):
 
 def load_finish(run_dir):
     path = os.path.join(run_dir, "finish.jsonl")
+    if not os.path.exists(path):
+        path = path + ".gz"
     last = {}
-    with open(path) as f:
+    with open_text(path) as f:
         for line in f:
             line = line.strip()
             if not line:
@@ -76,10 +87,14 @@ def load_finish(run_dir):
 
 
 def load_eval(run_dir):
-    files = glob.glob(os.path.join(run_dir, "humaneval", "*_eval_results.json"))
+    files = sorted(
+        glob.glob(os.path.join(run_dir, "humaneval", "*_eval_results.json"))
+        + glob.glob(os.path.join(run_dir, "humaneval", "*_eval_results.json.gz"))
+    )
     if not files:
         sys.exit(f"no eval results under {run_dir}/humaneval")
-    ev = json.load(open(files[0]))["eval"]
+    with open_text(files[0]) as f:
+        ev = json.load(f)["eval"]
     return {t: (v[0].get("base_status") == "pass" and v[0].get("plus_status", "pass") == "pass") for t, v in ev.items()}
 
 
@@ -90,8 +105,18 @@ def forced_failed(run_dir, message):
     return finish, passed, forced, sorted(t for t in forced if not passed.get(t, False))
 
 
+def sample_files(run_dir):
+    return sorted(
+        glob.glob(os.path.join(run_dir, "humaneval", "*.jsonl"))
+        + glob.glob(os.path.join(run_dir, "humaneval", "*.jsonl.gz"))
+    )
+
+
 def samples_path(run_dir):
-    files = [p for p in glob.glob(os.path.join(run_dir, "humaneval", "*.jsonl")) if not p.endswith(".raw.jsonl")]
+    files = [
+        p for p in sample_files(run_dir)
+        if not p.endswith(".raw.jsonl") and not p.endswith(".raw.jsonl.gz")
+    ]
     if not files:
         sys.exit(f"no samples under {run_dir}/humaneval")
     return files[0]
@@ -101,7 +126,7 @@ def count(args):
     finish = load_finish(args.run_dir)
     forced = sorted((t for t, r in finish.items() if args.message in (r.get("reasoning_tail") or "")), key=lambda x: int(x.split("/")[1]))
     empty = []
-    with open(samples_path(args.run_dir)) as f:
+    with open_text(samples_path(args.run_dir)) as f:
         for line in f:
             if line.strip():
                 row = json.loads(line)
@@ -118,11 +143,13 @@ def splice(args):
             if args.message not in (r.get("reasoning_tail") or "")
             and r.get("finish_reason") == "stop"
             and reasoning_tokens(r) <= args.think}
-    src = os.path.join(args.run_dir, "humaneval")
     dst = os.path.join(args.fast_dir, "humaneval")
     os.makedirs(dst, exist_ok=True)
-    for path in glob.glob(os.path.join(src, "*.jsonl")):
-        with open(path) as f, open(os.path.join(dst, os.path.basename(path)), "w") as out:
+    for path in sample_files(args.run_dir):
+        out_name = os.path.basename(path)
+        if out_name.endswith(".gz"):
+            out_name = out_name[:-3]
+        with open_text(path) as f, open(os.path.join(dst, out_name), "w") as out:
             for line in f:
                 if line.strip() and json.loads(line)["task_id"] in keep:
                     out.write(line)
@@ -130,9 +157,9 @@ def splice(args):
         for t in keep:
             out.write(json.dumps({**finish[t], "source": args.run_dir}) + "\n")
     regenerate = sorted((t for t in finish if t not in keep), key=lambda x: int(x.split("/")[1]))
-    json.dump({"message": args.message, "think": args.think, "source": args.run_dir,
-               "kept": sorted(keep), "regenerate": regenerate},
-              open(os.path.join(args.fast_dir, "splice.json"), "w"), indent=2)
+    with open(os.path.join(args.fast_dir, "splice.json"), "w") as out:
+        json.dump({"message": args.message, "think": args.think, "source": args.run_dir,
+                   "kept": sorted(keep), "regenerate": regenerate}, out, indent=2)
     print(f"kept\t{len(keep)}\tregenerate\t{len(regenerate)}")
     for t in regenerate:
         print(t)
@@ -140,16 +167,18 @@ def splice(args):
 
 def prepare(args):
     finish, passed, forced, failed = forced_failed(args.run_dir, args.message)
-    src = os.path.join(args.run_dir, "humaneval")
     dst = os.path.join(args.rerun_dir, "humaneval")
     os.makedirs(dst, exist_ok=True)
-    for path in glob.glob(os.path.join(src, "*.jsonl")):
-        with open(path) as f, open(os.path.join(dst, os.path.basename(path)), "w") as out:
+    for path in sample_files(args.run_dir):
+        out_name = os.path.basename(path)
+        if out_name.endswith(".gz"):
+            out_name = out_name[:-3]
+        with open_text(path) as f, open(os.path.join(dst, out_name), "w") as out:
             for line in f:
                 if line.strip() and json.loads(line)["task_id"] not in failed:
                     out.write(line)
-    json.dump({"message": args.message, "forced": sorted(forced), "forced_failed": failed},
-              open(os.path.join(args.rerun_dir, "forced.json"), "w"), indent=2)
+    with open(os.path.join(args.rerun_dir, "forced.json"), "w") as out:
+        json.dump({"message": args.message, "forced": sorted(forced), "forced_failed": failed}, out, indent=2)
     print(f"forced\t{len(forced)}\tforced_failed\t{len(failed)}")
     for t in failed:
         print(t)
