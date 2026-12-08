@@ -6,6 +6,15 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench41, 2026-12-08 ([results](bench41/results.md), [state](bench41/state.md))
+
+- ISTA Qwen4 `IQ3_XXS` on Strata selected **3.430 GiB actual GPU expert
+  cache** with the full routed-expert arena pinned in RAM.
+- **FP16 KV passed 16/16 exact recalls**, through 382,959 input tokens.
+  The next allocation was below the projected VRAM floor and was not run.
+  The coding runs used a 380,928-token Pi window.
+- Execution is closed. Guided `high` finished but remains unscored.
+
 ## bench36, 2026-12-04 ([results](bench36/results.md), [state](bench36/state.md))
 
 - Inkling 2 Mini ISTA IQ3_S `q8_0` at 128K scored **93.5 guided** on the second attempt, up from **79.5**. It tested and fixed the async-glob bug before commit. Pi and router defaults changed between attempts.
