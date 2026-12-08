@@ -204,8 +204,21 @@ unit was stopped after success. Evidence is
 Base 0.976 and the passed `xtend` smoke clear the Mendel gates. The verified
 blind base is `5bc3d92151b171a493beea060d3f8c62f768369e`; the guided base is
 `470429fc3c6c0b839ce08a6b9d1f5d625790decd`. `gh auth status` is valid for
-`irae`. Next run blind `xhigh` Mendel, then guided `xhigh`, then the `high`
-rows and `retry-sweep`.
+`irae`.
+
+## 2026-12-08 — blind xhigh Mendel complete
+
+The worker finished with `end_reason=complete` from 13:44:35Z to 14:18:03Z.
+The unit exited 0. The task worktree
+`/home/irae/code/mendel-bench-qwen4-35b-a3b-gsq-iq3xxs-strata-f16-xhigh` is
+clean at `f2bb8ebecfe8`, 18 commits after `5bc3d921`. All 8 library sections
+in `TASKS.md` are checked. `count-tool-calls.mjs` reports 208 tool calls, 149
+assistant messages, and peak context 162012. There were no compactions, no
+turn timeout, and no repetition loop. Model nudges were 2; tooling nudges were
+0. The loop check passed at a worst thinking ratio of 0.32. No score was
+written. Evidence is
+`/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/`. Next is guided
+`xhigh` Mendel.
 
 ## 2026-12-08 — blind xhigh Mendel attempt complete, unscored
 
