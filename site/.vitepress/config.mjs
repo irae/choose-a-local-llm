@@ -88,7 +88,7 @@ export default defineConfig({
         text: 'Studies',
         collapsed: false,
         items: [
-          { text: 'Qwen4 Experts Placement', link: '/studies/qwen4-full-ram-placement' },
+          { text: 'Qwen4 Experts Placement', link: '/studies/qwen4-experts-placement' },
         ],
       },
       {

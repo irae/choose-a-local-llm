@@ -6,7 +6,7 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 
 - **RTX 5060 Ti 16 GB: Strata `UD-Q4_K_M` with `f16` KV leads on guided coding (`94.5/100`, `v3.1`).** With a `6.86 GiB` GPU expert cache and full `11.91 GiB` pinned RAM complement (`0` SSD expert reads), it reached `142k` with exact recall (`1,746 tok/s` prefill, `75.0 tok/s` decode, `1,209 MiB` free VRAM), scored **94.5/100 guided `v3.1`** (64.6 min, 0 code bugs, 2 compactions at `128k`), **77.5/100 blind `v1.2`** (26.2 min, 0 critical), and **0.945 / 0.896 EvalPlus** (40m).
 - **260k `UD-IQ3_S`:** Both engines read the same Unsloth `UD-IQ3_S` files and reached `260k` with exact recall. Strata held about **1,200 tok/s** prefill from `128k` to `260k`, so a `260k` prompt starts answering in **218 s**. llama.cpp read the same prompt at **590 tok/s** and decoded at **24.5 tok/s**.
-- **Experts placement study (unscored, in progress):** See [Qwen4 Experts Placement](/studies/qwen4-full-ram-placement) for pinned-RAM placement and GPU cache-sizing curves (including the separate ISTA `IQ3_XXS` `FP16` KV arm).
+- **Experts placement study (unscored, in progress):** See [Qwen4 Experts Placement](/studies/qwen4-experts-placement) for pinned-RAM placement and GPU cache-sizing curves (including the separate ISTA `IQ3_XXS` `FP16` KV arm).
 - **Where each part lives:** Attention KV stays on GPU; the engram stays on NVMe, read on demand. Original Strata held a `6 GiB` RAM expert pool and mapped the rest from GGUF.
 - **Manual Strata setup:** Release `v0.2.28` omits `UD-IQ3_S`; we built the trunk and pack with its tools from the exact Unsloth files, without re-quantization.
 - **KV:** Strata `int8` read a `16k` prompt **17–20%** faster than `fp8`; both returned exact recall.
