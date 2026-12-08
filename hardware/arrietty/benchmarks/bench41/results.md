@@ -183,11 +183,25 @@ Peak context on the original session is 232679 of 380928. Tool calls are
 counted. Active time is about 51 minutes. No score is claimed. Evidence is
 `/home/irae/bench-evidence/run41/output/mendel-guided-xhigh-resume/`.
 
+## EvalPlus full — high
+
+Same selected server profile and alias, temperature 0, explicit `high`,
+8192 reasoning tokens and 16384 total output tokens. The run covered all
+164 HumanEval+ problems once. Reported pass@1 is **0.951 base** (156/164)
+and **0.896 plus** (147/164). Active generation time is the sum of
+`wall_s` over 164 finish rows: **1718.9 s**. The 12:29–17:06 pause is not
+included. No sample was empty. Every finish reason was `stop`.
+
+Base failures are /32, /93, /97, /108, /110, /118, /145 and /163.
+Plus-only failures are /55, /76, /91, /99, /124, /132, /134, /141 and
+/151. Samples and `finish.jsonl` were not truncated across the resume.
+Evidence:
+`/home/irae/bench-evidence/run41/output/evalplus-high-full/run41-high/`.
+
 ## Pending
 
-EvalPlus `high` is partial: 108 of 164 answers, active `wall_s` 908.9 s,
-and it resumes at HumanEval/108. Then run blind `high` Mendel and guided
-`high` Mendel. Close with `retry-sweep`.
+Blind `high` Mendel is next, then guided `high` Mendel. Close with
+`retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 

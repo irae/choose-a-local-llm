@@ -291,3 +291,13 @@ output tokens over 33.5 min. `TASKS.md` marks every issue-13 item and the
 final suite checkpoint done. This runner does not score the row. Evidence is
 `/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/`. Next is guided
 `xhigh` Mendel on base `470429fc`.
+
+## 2026-12-08 17:55 -03 — evalplus-high complete
+
+`run41-evalplus-high.service` exited after `=== done: run41-high ===`.
+All 164 finish rows remain. Sum of `wall_s` is 1718.9 s. The 12:29–17:06
+stall is excluded. pass@1 is 0.951 base (156/164) and 0.896 plus
+(147/164). No sample was empty; every finish reason was `stop`. HumanEval
+jsonl and `finish.jsonl` were not deleted. Evidence is
+`/home/irae/bench-evidence/run41/output/evalplus-high-full/run41-high/`.
+Next is blind `high` Mendel. The server, guard and port 8888 stay up.
