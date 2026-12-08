@@ -269,16 +269,20 @@ committed measurement, the block that measures it comes first.
    A download never blocks a run (owner rule, 2026-09-14): the runner
    fetches a named file that is missing via plain `hf download` or
    `llama-server -hf` into the machine's default cache and goes on.
-   **Never write custom `--cache-dir`, `--local-dir`, `HF_HOME` overrides,
-   or split-filesystem download paths into a runbook, and never place
-   runs, evidence, derived packs/trunks, runtimes, staging, or Mendel
-   outputs on the model storage volume** (owner rule, 2026-12-08). A
-   dedicated model storage volume holds only canonical model weight caches
+   **Never override official client storage or path defaults unless the
+   owner explicitly instructs it (never inferred), and never place runs,
+   evidence, derived packs/trunks, runtimes, staging, or Mendel outputs on
+   the model storage volume** (owner rules, 2026-12-08). Official clients
+   (`hf`, `llama-server`, `strata`, `mlx_lm`, etc.) must always honor the
+   user's own configuration and default directories. Every Strata runbook's
+   preflight section must evict any other Strata trunks before Strata
+   creates a new trunk in `~/.local/share/strata/`. A dedicated model
+   storage volume holds only canonical model weight caches
    (`~/.cache/huggingface`, `~/.cache/llama.cpp`) so direct-I/O model and
    n-gram reads never compete with benchmark I/O. If preflight shows a
    filesystem lacks space, stop and ask the owner to free space rather
-   than placing weights in a run folder or placing run files on the model
-   volume. Approval before a download is a
+   than overriding client paths or placing run files on the model volume.
+   Approval before a download is a
    rule of the Mac only; a Mac runbook says which downloads the owner
    approved, and a missing file there is stop and ask.
    That exactness covers identity only ("Fixed and derived parameters"

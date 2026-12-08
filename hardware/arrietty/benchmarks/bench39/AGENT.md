@@ -99,9 +99,15 @@ are cached in the default Hugging Face cache; verify size and SHA-256 before use
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
-Shard 2 is the same cached PLE blob as Q4_K_M and IQ3_S. Build the new
-XL trunk/pack/profile with the [official Strata recipe](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
-and use the original PLE shard directly. Do not re-quantize or reuse
+Shard 2 is the same cached PLE blob as Q4_K_M and IQ3_S. **Preflight trunk
+eviction (owner rule, 2026-12-08):** before building or serving `UD-Q4_K_XL`,
+delete any other Strata trunks/packs (e.g. Run 42's `IQ3_XXS` trunk) under
+`~/.local/share/strata/` so only one trunk exists at a time. Build the
+`UD-Q4_K_XL` trunk/pack/profile in Strata's own default location
+(`~/.local/share/strata/`, never passing path overrides and never placing
+derived files on the model storage volume or in `bench-evidence/`) with the
+[official Strata recipe](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
+and use the original PLE shard directly from the default HF cache. Do not re-quantize or reuse
 another quant's trunk. Start from the Run 38
 split: adaptive GPU cache and a pinned complement of the remaining
 experts, not a duplicate full-RAM copy. Use `int8` KV, p2048, one prompt

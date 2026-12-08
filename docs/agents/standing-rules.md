@@ -339,17 +339,20 @@ Benchmark work:
   and takes to the owner only what needs the owner: sudo, a reboot,
   money, a rule change, or a download on the Mac. The coordinator never
   opens a conversation with the runner on its own.
-- **A download never blocks a run** (owner rule, 2026-09-14), **and every
-  download uses the machine's default cache** (owner rule, 2026-12-08).
-  Always fetch models with plain `hf download <repo> <file> --revision <rev>`
-  or `llama-server -hf`. Never pass `--cache-dir` or `--local-dir`, never
-  override `HF_HOME`, `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, or
-  `LLAMA_CACHE`, and never write model weights into a run or evidence
-  directory. The machine owner configures where default caches live outside
-  the repo. If `tools/preflight.sh --disk-only` shows the default cache
-  filesystem lacks space, stop and report to the coordinator or owner;
-  never route a model download to another filesystem to work around low
-  space.
+- **A download never blocks a run** (owner rule, 2026-09-14), **and never
+  override official client storage or path defaults** (owner rule,
+  2026-12-08). Always let official clients (`hf`, `llama-server`, `strata`,
+  `mlx_lm`, etc.) use their own configured default paths so every user's
+  custom machine configuration is honored at all times. Never pass path or
+  cache override flags (`--cache-dir`, `--local-dir`, custom `--pack-path`
+  or `--native` outside client defaults) or override env vars (`HF_HOME`,
+  `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, `LLAMA_CACHE`, `STRATA_HOME`,
+  `STRATA_RUNTIME_DIR`, `STRATA_PROFILE_DIR`, `STRATA_INSTALL_DIR`,
+  `STRATA_STATE_DIR`) unless the owner **explicitly instructs** that exact
+  override — never infer an override from another phrase, another path
+  override, or low disk space. If `tools/preflight.sh --disk-only` shows a
+  client's configured filesystem lacks space, stop and report to the
+  coordinator or owner rather than working around it with override flags.
 - **Model storage volume is models-only — zero run, bench, or Mendel I/O**
   (owner rule, 2026-12-08). When a machine symlinks `~/.cache/huggingface`
   or `~/.cache/llama.cpp` onto a dedicated model SSD, that volume holds
@@ -358,9 +361,18 @@ Benchmark work:
   evidence, logs, derived engine packs/trunks, runtime binaries, staging
   files, or worktrees there: models read n-gram/PLE tables directly from
   that drive (`--ple-io direct`) and no other read or write may share the
-  drive. Keep derived artifacts, runtimes, and worktrees under
-  `~/.cache/choose-a-local-llm/` (or the configured `Worktrees` path) and
-  compact audit evidence under `~/.local/share/choose-a-local-llm/evidence/`.
+  drive. Keep compact audit evidence under
+  `~/.local/share/choose-a-local-llm/evidence/` and disposable scratch
+  (temporary worktrees, smoke fixtures) under
+  `~/.cache/choose-a-local-llm/` (or the configured `Worktrees` path).
+- **Keep at most one Strata trunk — evict other trunks in preflight**
+  (owner rule, 2026-12-08). Strata stores its own runtime, packs, and
+  trunks in its default location (`~/.local/share/strata/`), never inside
+  `choose-a-local-llm`, `bench-evidence/`, or the model storage volume.
+  Every Strata runbook's preflight section must delete any existing Strata
+  trunks/packs other than the model/quant about to run **before** Strata
+  creates a new trunk, so a single active quant stays indefinitely while
+  switching models never accumulates multiple 15–24 GiB trunks.
   The runner fetches a file its block names and goes on, and the
   report names every file the run fetched, with its revision. Approval
   before a download is a rule of the Mac, not of the project: on the Mac

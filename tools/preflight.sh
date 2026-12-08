@@ -90,7 +90,7 @@ Changes nothing. Exit 0 when every line is ok or warn, 1 otherwise.
 
 Checks:
   disk-space     reject filesystems over 95% used; --disk-only also checks supplied paths
-  hf-cache       reject HF_HOME/HF_HUB_CACHE/HUGGINGFACE_HUB_CACHE/LLAMA_CACHE overrides
+  hf-cache       reject HF/llama/Strata cache or storage directory env overrides
   models-volume  warn if non-model entries sit on a dedicated model storage volume
   evidence-bloat warn if any file > 500M or run dir > 500M sits in evidence dirs
   gpu-free       no llama-server, no mlx_lm, no LM Studio app, no Docker
@@ -476,8 +476,15 @@ check_hf_cache() {
         esac
     fi
 
+    for var in STRATA_HOME STRATA_RUNTIME_DIR STRATA_PROFILE_DIR STRATA_INSTALL_DIR STRATA_STATE_DIR; do
+        val="${!var:-}"
+        [ -z "$val" ] && continue
+        report fix hf-cache "$var overrides Strata's default directory; unset it unless the owner explicitly requested that override"
+        bad=1
+    done
+
     if [ "$bad" -eq 0 ]; then
-        report ok hf-cache "no custom HF or llama cache env override"
+        report ok hf-cache "no custom HF, llama, or Strata storage env override"
     fi
 }
 
