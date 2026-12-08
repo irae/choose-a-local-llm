@@ -18,15 +18,29 @@ generated: true
 
 ## Served configurations
 
-Partial study on RTX 5060 Ti 16 GB (not yet ranked). Both xhigh coding smokes passed, the Pi window is 380,928 tokens, and full xhigh EvalPlus scored `0.976` base (`160/164`) and `0.915` plus (`150/164`) with `0` empty and `3` forced (`2,174.4 s` active / `37m 51s` wall). Mendel and `high` rows remain pending. Reproducible weights at the pinned revision pair shard 1 (`15,537,914,144` bytes, SHA-256 `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`) with the BF16 auxiliary shard `ngram/Qwen4-35B-A3B-ngram-BF16.gguf` (`40,960,917,696` bytes, SHA-256 `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`). Using Strata v0.2.29 and engine 0.1.77 with FP16 KV, `3.430 GiB` actual GPU expert cache across 3,115 slots, a full `11.28 GiB` pinned RAM arena, and `p2048`, it passed 16/16 thinking-off exact recall through 382,959 recall input tokens. At allocation 385,024 and 382,965 `xhigh` speed input tokens, it reached `1,696.7` prefill and `85.8` decode tok/s with `407 MiB` minimum free VRAM. The next 393,216 allocation was not run because the KV slope projected `269 MiB` free VRAM, below the `300 MiB` floor. That stop is a headroom limit, not an OOM, recall failure, or model-window limit. See [Qwen4 Experts Placement](/studies/qwen4-experts-placement) for all 16 depth readings, cache sizing, and fixed controls.
+| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | **383k** | <TokCell shallow="98.9" deep="85.8" cap="mem" top-shallow top-deep /> | **15.5 GB** | <ScoreCell value="0.976/0.915" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h38 · Mendel —">0h38†</span> |
 
 ## Serve presets
 
-No served command recorded for this file.
+
+### Direct serve commands
+
+RTX 5060 Ti 16 GB (f16 KV):
+
+```bash
+strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1
+# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):
+#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048
+#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0
+```
 
 ## HumanEval+ runs
 
-No EvalPlus run yet.
+| config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | 8192 | 16384 | <ScoreCell value="0.976/0.915" sub="100% completion" top /> | none | 3/164 | <TokCell shallow="98.9" deep="85.8" /> | 0h38 |
 
 ## Mendel runs
 

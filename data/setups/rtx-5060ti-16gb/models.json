@@ -729,6 +729,37 @@
       "evalplusWall": 40.4
     },
     {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
+      "maxCtx": "383k",
+      "gatedBy": "mem",
+      "tokShallow": "98.9",
+      "tokDeep": "85.8",
+      "memory": "15.5 GB",
+      "evalplus": "0.976/0.915/100%",
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-f16",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "",
+        "kv": "f16",
+        "effort": "xhigh",
+        "offload": "full pinned RAM, 3.43 GiB cache"
+      },
+      "hidden": false,
+      "command": "strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0",
+      "note": "Strata v0.2.29 on ISTA-DASLab GSQ-RCO IQ3_XXS with FP16 KV, 3.430 GiB actual GPU expert cache (3,115 slots), and full 11.28 GiB pinned RAM arena. Exact recall to 382,959 tokens at 1,696.7 prefill / 85.8 decode tok/s (407 MiB min free VRAM). Fast-mode EvalPlus xhigh 0.976/0.915 (0 empty, 3 forced, 37.9m). Mendel pending (local preview).",
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
+        "contextWindow": 380928
+      },
+      "evalplusWall": 37.9
+    },
+    {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
       "maxCtx": "260k",
       "gatedBy": "mem",
@@ -1302,6 +1333,20 @@
       "forced": "3/164",
       "wall": 37.8,
       "row": "qwen4-ud-iq3s-q8-moecache8g"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, f16 KV, 383K)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.976",
+      "plus": "0.915",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "3/164",
+      "wall": 37.9,
+      "row": "qwen4-ista-iq3xxs-strata-f16"
     }
   ],
   "mendelWalls": {
@@ -1838,11 +1883,11 @@
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "IQ3_XXS (ISTA-DASLab, Strata), f16 KV, full pinned RAM, 3.43 GiB cache, xhigh, unscored",
+      "arm": "IQ3_XXS (ISTA-DASLab, Strata), f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
       "server": "strata",
       "c": 385024,
       "cAt": 382965,
-      "served": false,
+      "served": true,
       "points": {
         "4082": 98.9,
         "16380": 104.4,
