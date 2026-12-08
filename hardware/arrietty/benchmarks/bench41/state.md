@@ -220,6 +220,24 @@ written. Evidence is
 `/home/irae/bench-evidence/run41/output/mendel-blind-xhigh/`. Next is guided
 `xhigh` Mendel.
 
+## 2026-12-08 — guided xhigh stopped by the host guard
+
+Guided v3.1 started at base `470429fc` and reached task 7/8 (`tmp`) with a
+197,004-token prompt. At 15:04:24Z guard v6 stopped
+`run41-coding-smokes-server.service` with status 120. Its stop reason was
+`MemAvailable` 227.2 MiB strictly below 2048 MiB for 10.04 s. The guided unit
+peaked at 9.0G RAM beside Strata at 17.1G. The last successful turn was
+`toolUse` at 15:04:09Z, 233 tokens. Pi then got `ECONNREFUSED` until all 10
+tooling nudges were spent. The worker exited 0 at 15:07:32Z with
+`tooling_budget_exhausted`. The GPU was idle and port 8888 was closed. The
+interrupted checkout and branch stay in place. The snapshot is
+`/home/irae/.local/share/choose-a-local-llm/evidence/run41-stall-snapshot-20261208-121100/`.
+
+The watch stayed active after the death because `RUNWATCH_GPU_PROCESS` was
+`python3.12` and `RUNWATCH_OUTPUT` was `worker.log`, which does not grow
+during the run. The retry uses `strata` and the live events file. One retry
+only. A second guard stop moves the run to `evalplus-high`.
+
 ## 2026-12-08 — blind xhigh Mendel attempt complete, unscored
 
 `run-worker.sh qwen4-35b-a3b-gsq-iq3xxs-strata-f16 pi blind xhigh` finished

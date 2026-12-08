@@ -154,15 +154,21 @@ The other base failures are /32 and /108. Plus-only failures are /55, /63,
 The final server log remained matched at effective prefill 2048. Evidence:
 `/home/irae/bench-evidence/run41/output/evalplus-xhigh-full/run41-xhigh/`.
 
+## Mendel guided xhigh — guard stop, unscored
+
+The first guided attempt is not a score. Guard v6 stopped Strata at
+15:04:24Z because host `MemAvailable` stayed under 2048 MiB for 10.04 s.
+The worker then exhausted 10 connection-refused tooling nudges and ended
+`tooling_budget_exhausted` at 15:07:32Z. The checkout, branch, and evidence
+stay at `/home/irae/bench-evidence/run41/output/mendel-guided-xhigh/`. A
+snapshot is
+`/home/irae/.local/share/choose-a-local-llm/evidence/run41-stall-snapshot-20261208-121100/`.
+
 ## Pending
 
-The depth sweep, coding smokes, full `xhigh` EvalPlus, and the blind
-`xhigh` Mendel attempt are complete. Base 0.976 clears the 0.800 Mendel
-gate, and the `xtend` smoke passed. The blind attempt ended `complete`
-with loop verdict `ok`, peak context 162012/380928, and task tip
-`f2bb8ebe`. It is not scored here. Next run guided `xhigh` Mendel. After
-that block, run `high` EvalPlus and both `high` Mendel rows. Do not
-repeat the completed blocks. Close with `retry-sweep`.
+Retry guided `xhigh` once on a fresh `-retry` branch. If guard v6 stops
+that attempt, record it and move to `evalplus-high`. Then run both `high`
+Mendel rows. Do not repeat completed blocks. Close with `retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 
