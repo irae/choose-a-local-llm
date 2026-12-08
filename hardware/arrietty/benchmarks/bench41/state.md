@@ -263,6 +263,20 @@ are checked, the tip is `691243d9636d`, and the tree is clean. Peak
 context is 232679. The loop check passed. The stall is excluded. Next is
 the preserved EvalPlus `high` partial, 108 answers, active wall 908.9 s.
 
+## 2026-12-08 — runner rule
+
+Keep the GPU busy and do not let a job die unnoticed. Report each partial
+or completed block with the standard line from `docs/agents/status-lines.md`.
+Report every completed block or blocker to the coordinator. This comes
+before notes and cleanup.
+
+## 2026-12-08 17:55 -03 — evalplus high complete
+
+164 problems, base 156/164 (0.951), plus 147/164 (0.896), 0 empty, 3
+forced. Active `wall_s` is 1718.9 s. The pause is excluded. Blind `high`
+Mendel was already running when this was checked, so no second copy was
+started.
+
 ## 2026-12-08 — guided xhigh retry stopped by the host guard
 
 The one allowed retry started at 12:13:41-03 on base `470429fc` with a fresh

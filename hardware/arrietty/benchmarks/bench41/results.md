@@ -200,8 +200,8 @@ Evidence:
 
 ## Pending
 
-Blind `high` Mendel is next, then guided `high` Mendel. Close with
-`retry-sweep`.
+Blind `high` Mendel is already running. Do not start a second copy.
+After it, run guided `high` Mendel. Close with `retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 
