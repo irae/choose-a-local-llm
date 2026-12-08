@@ -275,11 +275,17 @@ the block names at the point it is needed.
     server ran the whole window with 60-220 MB free and continuous
     swap-ins, and OOMed ([server lore](./server-lore.md)).
 14. Stop only the run's processes. For every closed Mendel attempt,
-    archive the checklist and run evidence, verify the task branch and final
-    SHA, then remove the disposable worker checkout as part of handoff. Keep
-    the branch. Retain an interrupted checkout only if its session and state
-    may permit a resume, as decided by the coordinator. Follow the Mendel
-    benchmark plan's worktree cleanup procedure.
+    archive canonical evidence via `tools/archive-evidence.sh`
+    ([evidence-retention.md](./evidence-retention.md)), verify the task
+    branch and final SHA, then remove the disposable worker checkout as
+    part of handoff. Keep the branch. Delete unrequired artifacts from
+    astray, failed, or superseded attempts (raw `*-events.jsonl`,
+    `*-session.html`, `pressure.jsonl`, duplicate corpora, temporary
+    worktree/package-manager dirs, and unused derived trunks), keeping
+    only a tiny post-mortem receipt (`<= 1 MB`). Retain an interrupted
+    checkout only if its session and state may permit a resume, as
+    decided by the coordinator. Follow the Mendel benchmark plan's
+    worktree cleanup procedure.
 15. A failure the runner can repeat with no human action (a dead
     benchy cell, a server that died under a request, a row the
     machine killed) is retried at once, inside its block, before the

@@ -1,0 +1,58 @@
+# Evidence retention and cleanup
+
+Evidence directories hold only small, auditable proof behind published
+and candidate measurements: **kilobytes to low megabytes per run, never
+tens of gigabytes**. Store persistent run evidence under
+`~/.local/share/choose-a-local-llm/evidence/<run-slug>/` via
+`tools/archive-evidence.sh`.
+
+## What to keep (canonical allow-list)
+
+Keep only the files needed to reproduce, audit, or defend a number:
+
+- **Simulator(mendel) scored rows (published or candidate):**
+  - `*-session.jsonl.gz` — authoritative agent transcript (`count-tool-calls.mjs` and rubric audits).
+  - `*-meta.json` and `*-worker.json` — run identity, branch, base commit, nudges, timestamps, and end reason.
+  - `*-runner.log.gz`, `*-loop.txt`, `*-TASKS.md`, `*-plan-before.json`, `*-plan-after.json`.
+  - Compact memory trace (`*-mem.log.gz` or `memory.csv.gz`).
+- **EvalPlus scored rows:**
+  - `finish.jsonl.gz` — per-problem completion tokens, reasoning tokens, finish reason, and `wall_s`.
+  - `evaluate.log`, `codegen.log.gz`, and the sanitized/raw `*.jsonl.gz` sample files (for `thinking-budget.py` audits).
+- **Depth sweeps and placement curves:**
+  - Aggregated tables (`depth-sweep.tsv`, `cache-curve.tsv`, validation JSON).
+  - Exact serving `config.json`, `launch-plan.json`, prefill-gate receipts, and `memory.csv.gz`.
+  - Record corpus SHA-256 and generator revision; do not archive multi-MB generated `corpus-*.txt` files after close.
+- **KV calibration / bias files:** small files required to re-serve a published configuration.
+
+## What to drop on run close (or never place in evidence)
+
+- **Raw streaming event dumps (`*-events.jsonl`, 25–45 MB each):** exclude from normal archives. Keep temporarily only when investigating a confirmed parser or streaming bug (pass `--include-events` to `archive-evidence.sh`), and delete once the finding is recorded.
+- **Rendered session HTML (`*-session.html`):** regenerable from `*-session.jsonl`; do not archive.
+- **High-frequency raw guard streams (`pressure.jsonl`, 20+ MB per server):** keep `memory.csv.gz` and `stop-reason.txt` instead.
+- **Model weights (`.gguf`, `.safetensors`, `.bin`):** belong only in the machine's default Hugging Face or llama.cpp cache (`~/.cache/huggingface`, `~/.cache/llama.cpp`).
+- **Derived engine artifacts (`trunk40.gguf`, `pack/`, uniform profiles):** rebuildable from cached weights. Keep in `~/.cache/choose-a-local-llm/` while a run or active serving alias needs them, and delete when no live/paused run or serving alias references them.
+- **Tooling clutter:** Python virtualenvs (`*-venv`), `node_modules`, cloned repo copies (`site-verification/`), downloaded `.tar.gz` tarballs once extracted, and `.incomplete` downloads.
+
+## Runs that go astray or are superseded
+
+When a run fails, stalls, goes invalid, is dropped at a scout gate, or
+is superseded by a clean retry:
+
+1. **Preserve during active debugging only** if a resume or post-mortem is still in progress.
+2. **Once superseded or closed as invalid:** keep at most a tiny post-mortem receipt (`<= 1 MB` total: `stop-reason.txt`, `*-meta.json`, `*-runner.log.gz`, and the tail of the server log or the `state.md` entry).
+3. **Delete all other artifacts from the astray attempt immediately** (raw `*-events.jsonl`, `*-session.html`, `pressure.jsonl`, duplicate corpora, temporary package-manager/worktree dirs, and unused derived trunks). Do not leave failed attempts accumulating across runs.
+
+## Compression
+
+`tools/archive-evidence.sh` compresses archived text, log, JSON, JSONL,
+CSV, and TSV files at or above `16 KiB` with `gzip -6`, and refuses
+single files over `50 MiB`. Across real benchmark evidence in this
+project, gzip shrinks JSONL by ~93%, CSV by ~89%, logs by ~85%, and
+total text evidence by ~90% (over 10× smaller), while staying directly
+readable with `zcat`, `zgrep`, `gzip -dc`, and Python `gzip.open`.
+
+## Verification
+
+Run `tools/preflight.sh --disk-only` before and after cleanup. Its
+`evidence-bloat` check warns whenever any file over `500M` sits inside
+an evidence directory.

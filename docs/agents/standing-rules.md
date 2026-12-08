@@ -35,6 +35,9 @@ Site, method, and process docs:
     and first when a run stalls or a number looks impossible.
   - [status-lines.md](./status-lines.md). Before you report a run's
     progress (short/medium/large templates and context-budget rules).
+  - [evidence-retention.md](./evidence-retention.md). What evidence to
+    keep (gzipped), what to drop, and how to delete unrequired artifacts
+    from astray or superseded runs.
 
 Benchmark work:
 
@@ -148,11 +151,11 @@ Benchmark work:
   one of the two runs at a time: `start` refuses while the other is up.
   Runs use it instead of starting a server
   (`docs/agents/checklist.md`, step 5).
-- `tools/archive-evidence.sh`. Copy a run's session logs to a place
-  where they survive. Run it before a run's worktree is removed.
-  Evidence goes to `~/.local/share/choose-a-local-llm/evidence/`, not
-  a cache directory, because losing it destroys the only proof behind
-  a published number.
+- `tools/archive-evidence.sh`. Copy and gzip-compress a run's canonical
+  audit evidence (skipping `*-events.jsonl`, `*-session.html`,
+  `pressure.jsonl`, and files over `50 MiB`) into
+  `~/.local/share/choose-a-local-llm/evidence/`. Run it before removing a
+  run's worktree; see [evidence-retention.md](./evidence-retention.md).
 - `tools/mem-probe.py`. Measure what the machine will wire for an MLX
   allocation. Investigation only; not part of run preparation. Read
   `Pages wired down`, never the allocation total.

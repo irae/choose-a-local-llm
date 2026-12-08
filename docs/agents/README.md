@@ -19,3 +19,4 @@ Public scientific methodology lives in [site/method/](../../site/method/index.md
 - **Before writing or running a measurement script or recording results:** [common-rules.md](./common-rules.md) — warmup, KV cache policy, drafter policy, and record-everywhere rules.
 - **Before starting a server or when a run stalls/crashes:** [server-lore.md](./server-lore.md) — verified quirks and failure signatures for `llama-server`, `mlx_lm.server`, and LM Studio.
 - **Before posting run progress, updating `state.md`, or drafting `results.md`:** [status-lines.md](./status-lines.md) — short/medium/large update templates and context-budget rules.
+- **Before archiving evidence, cleaning up failed runs, or freeing disk:** [evidence-retention.md](./evidence-retention.md) — canonical keep-list, astray-run deletion rules, and gzip compression policy.
