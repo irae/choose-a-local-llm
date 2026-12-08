@@ -1,5 +1,20 @@
 # Run 39: Qwen4 Q4_K_XL on Strata and llama.cpp
 
+> **2026-12-08 update (Unsloth Dec 7 MTP weights):** On `2026-12-07`, Unsloth
+> updated the `blk.40.*` MTP draft layer in `unsloth/Qwen4-35B-A3B-GGUF`
+> (revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, `UD-Q4_K_XL` shard 1
+> SHA-256 `df7f699db92f...`; main layers `blk.0..39` and shard 2 PLE
+> `419b93856e79` are unchanged). `q4xl-strata` (no drafting) stays on its
+> already-staged files. For `q4xl-llama` MTP comparisons, fetch the Dec 7
+> revision via default HF cache (`hf download unsloth/Qwen4-35B-A3B-GGUF
+> UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --revision
+> 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, or standalone
+> `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`) so `--spec-type draft-mtp
+> --spec-draft-n-max 2/3` measures the updated MTP head (draft 1/2/3
+> acceptance 0.85/0.68/0.54 vs old 0.87/0.49/0.16). Note: if MTP speeds up
+> decode/wall time materially, report to coordinator for wall-time `†`
+> review on earlier rows.
+
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
 heartbeat every 20 minutes from startup. Use bounded detached jobs with
@@ -21,7 +36,7 @@ The coordinator commits this kit on `master` and assigns an isolated
 `run39` worktree based on that commit. Start by verifying the assigned
 checkout (`git branch --show-current` must print `run39`) and reading
 [`state.md`](./state.md). For a manual launch, the coordinator can prepare
-it with `git worktree add -b run39 ../choose-a-local-llm-run39 master`;
+it with `git worktree add -b run39 "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run39" master`;
 a managed launch supplies the worktree instead. Never run from the main
 checkout or use the owner's Mendel worktree.
 
