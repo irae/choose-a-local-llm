@@ -39,9 +39,10 @@
 // `--run-dir <dir> --id <pi id>` writes an isolated `models.json` and
 // `settings.json` under `<dir>` for one model only, for the
 // simulator(mendel) worker and `benchmarks/mendel-smoke.sh`: a run-dir
-// config never reads or writes `~/.pi/agent/*`, except a read-only look at
-// the user's `models.json` to copy an existing entry's shape (thinking
-// map, compat, cost) for the same model family. `--window <N>` overrides
+// config never writes `~/.pi/agent/*`; it reads the user's `models.json`
+// only to copy the selected provider's non-secret connection fields and
+// an existing entry's shape (thinking map, compat, cost) for the same
+// model family. `--window <N>` overrides
 // the row's `contextWindow` (for example a depth-sweep window); the keep
 // curve above then applies to that window. `--keep <N>` forces the keep
 // value instead of the curve (a run's explicit env override). `--as <run
@@ -142,15 +143,14 @@ if (runDir) {
     process.exit(1)
   }
   const provider = found.pi.provider
+  const userTarget = opt('--target', `${homedir()}/.pi/agent/models.json`)
+  const userConfig = existsSync(userTarget) ? JSON.parse(readFileSync(userTarget, 'utf8')) : {}
+  const userEntries = Object.values(userConfig.providers || {}).flatMap((p) => p.models || [])
   const windowOpt = opt('--window', null)
   const contextWindow = windowOpt ? Number(windowOpt) : found.pi.contextWindow
   const asId = opt('--as', null)
   const runId = asId || id
 
-  const userTarget = opt('--target', `${homedir()}/.pi/agent/models.json`)
-  const userEntries = existsSync(userTarget)
-    ? Object.values(JSON.parse(readFileSync(userTarget, 'utf8')).providers || {}).flatMap((p) => p.models || [])
-    : []
   const templateOf = (modelId) => {
     const full = userEntries.filter((m) => m.thinkingLevelMap)
     return full.find((m) => m.id === modelId) || full.find((m) => family(m.id) === family(modelId)) || null
@@ -162,7 +162,17 @@ if (runDir) {
   delete entry.maxTokens
   delete entry.generatedBy
 
-  const providerBlock = { ...(ROUTERS[provider] || {}), models: [entry] }
+  const configuredProvider = userConfig.providers?.[provider] || {}
+  const providerBlock = Object.fromEntries(
+    ['name', 'baseUrl', 'api', 'compat']
+      .filter((field) => configuredProvider[field] != null)
+      .map((field) => [field, configuredProvider[field]]),
+  )
+  Object.assign(providerBlock, ROUTERS[provider] || {})
+  if (provider === 'strata' && providerBlock.baseUrl === 'http://127.0.0.1:8888/v1' && !providerBlock.apiKey) {
+    providerBlock.apiKey = 'no-key'
+  }
+  providerBlock.models = [entry]
   const runModels = { providers: { [provider]: providerBlock } }
 
   const keepOpt = opt('--keep', null)

@@ -276,12 +276,12 @@ fake_choose_repo() {
     local base="$1" repo host
     repo="$base/repo"
     host="$(node -e "console.log(require('os').hostname().split('.')[0].toLowerCase())")"
-    mkdir -p "$repo/benchmarks" "$repo/tools" "$repo/docs/setups/$host"
+    mkdir -p "$repo/benchmarks" "$repo/tools" "$repo/data/setups/$host"
     cp "$SMOKE" "$repo/benchmarks/mendel-smoke.sh"
     cp "$ROOT/tools/gen-pi-models.mjs" "$repo/tools/gen-pi-models.mjs"
     cp "$ROOT/benchmarks/loop-check.py" "$repo/benchmarks/loop-check.py"
-    cat > "$repo/docs/setups/$host/models.json" <<'JSONEOF'
-{"rows":[{"pi":{"provider":"llama","id":"test-model","contextWindow":49152}}]}
+    cat > "$repo/data/setups/$host/models.json" <<JSONEOF
+{"hardwareId":"$host","hardwareSlug":"$host","rows":[{"pi":{"provider":"llama","id":"test-model","contextWindow":49152}}]}
 JSONEOF
     echo "$repo"
 }

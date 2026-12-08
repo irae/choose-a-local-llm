@@ -153,6 +153,8 @@ Benchmark work:
   (`docs/agents/checklist.md`, step 5).
 - `tools/archive-evidence.sh`. Archive compact audit evidence before
   removing a run's worktree. See [evidence retention](./evidence-retention.md).
+- `tools/placement_study_prefill_gate.py`. Check effective prefill from
+  Strata boot and request logs. A missing or downgraded chunk is unmatched.
 - `tools/mem-probe.py`. Measure what the machine will wire for an MLX
   allocation. Investigation only; not part of run preparation. Read
   `Pages wired down`, never the allocation total.
