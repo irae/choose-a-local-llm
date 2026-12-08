@@ -37,8 +37,10 @@ after the kit is committed, then `cd` into it. Read [checklist](../../../../docs
 [status lines](../../../../docs/agents/status-lines.md), [common rules](../../../../docs/agents/common-rules.md),
 [server lore](../../../../docs/agents/server-lore.md) and `CONVENTIONS.md`.
 Run preflight first in the run worktree. Use transient user systemd jobs
-outside T3's scope, with bounds, logged exit status, and a fresh evidence
-directory per attempt under `/home/irae/bench-evidence/run42/`. One RTX
+outside T3's scope, with bounds, logged exit status, and a fresh working
+directory per attempt under `~/.cache/choose-a-local-llm/runs/run42/`
+(archiving canonical evidence to `~/.local/share/choose-a-local-llm/evidence/run42/`
+via `tools/archive-evidence.sh` on close). One RTX
 server on `127.0.0.1:8888`. No Mac, unrelated jobs, router changes, sudo,
 work in the owner's Mendel checkout, or files in `/tmp`. Commit only this
 kit at each block close. Never push a run branch or publish. Report to the
@@ -107,7 +109,7 @@ Hugging Face cache and Strata v0.2.29 in its own default location
 
 Verify GPU release (`nvidia-smi` shows no compute process, port 8888
 closed) and run `tools/preflight.sh --disk-only` on the worktree and
-`/home/irae/bench-evidence/run42` (preflight checks the default HF/llama
+`~/.cache/choose-a-local-llm/runs/run42` (preflight checks the default HF/llama
 caches and client env overrides automatically). Retain the 10 GiB home
 reserve and stop before any projected write crosses 95% utilization.
 **Never pass storage/path override flags or env vars to `hf`, `llama-server`,
@@ -115,16 +117,20 @@ or `strata` unless explicitly instructed by the owner (never inferred), and
 never place runs, derived trunks, runtimes, evidence, or worktrees on the
 models storage volume** (owner rules, 2026-12-08).
 
-**Preflight Strata trunk eviction (mandatory before building/serving):**
-Once Run 41 has closed, delete **all** legacy/other Strata trunks and packs
-that are not this run's target quant — including legacy `~/bench-evidence/run41/prep-v1`,
-`/mnt/models/run41/{derived-v1,runtime,staging}`, `/mnt/models/bench37-20261205`,
-`/mnt/models/bench37-recovery-20261206-095546-uXnb`, `~/bench-evidence/run39-q4xl-strata/derived-corrected2`,
+**Preflight Strata trunk eviction & `~/bench-evidence/` retirement (mandatory before building/serving):**
+Once Run 41 has closed, archive Run 41's canonical logs to
+`~/.local/share/choose-a-local-llm/evidence/run41/` (and Run 39's compact
+checkpoint logs to `~/.local/share/choose-a-local-llm/evidence/run39/`),
+then delete **all** legacy/other Strata trunks and the entire legacy
+`~/bench-evidence/` folder — including `~/bench-evidence/`,
+`/mnt/models/run41`, `/mnt/models/bench37-20261205`,
+`/mnt/models/bench37-recovery-20261206-095546-uXnb`,
 `/mnt/models/run39-q4xl-strata-20261207`, and any non-`IQ3_XXS` trunk under
-`~/.local/share/strata/` — so `/mnt/models` holds only model caches and at
-most one Strata trunk exists. Let Strata prepare/create the `IQ3_XXS` trunk,
-pack, and profile in **Strata's own default location** (`~/.local/share/strata/`)
-without custom path override flags.
+`~/.local/share/strata/` — so `/mnt/models` holds only model caches,
+`~/bench-evidence/` is gone, and at most one Strata trunk exists. Let Strata
+prepare/create the `IQ3_XXS` trunk, pack, and profile in **Strata's own
+default location** (`~/.local/share/strata/`) without custom path override
+flags.
 
 Reuse the pinned weights from the default Hugging Face cache via plain
 `hf download` (never pass `--cache-dir` or `--local-dir`, and never
@@ -153,13 +159,12 @@ Fixed: `--expert-cache 2725` (3,115 actual slots / 3.430 GiB), `--kv int8`,
 full pinned host arena, `p2048`, direct PLE, no drafts. Derived: max clean
 allocation, prompt target, speed/recall table, and Pi `contextWindow`.
 
-Use the pinned Strata tokenizer and real-code corpus builder from Run 41
-(`/home/irae/bench-evidence/run41/output/fp16-depth-sweep-v1/prepare-corpora.py`).
-Preserve the pinned 260,096-token real-code prefix. When a target depth
-exceeds the current stdlib file list length, append deterministic Python
-stdlib modules from `/usr/lib/python3.14` in sorted order and record the
-file list and SHA-256 of each generated corpus under
-`/home/irae/bench-evidence/run42/output/int8-depth-sweep-v1/`.
+Use the pinned Strata tokenizer and real-code corpus builder archived from
+Run 41 (`prepare-corpora.py`). Preserve the pinned 260,096-token real-code
+prefix. When a target depth exceeds the current stdlib file list length,
+append deterministic Python stdlib modules from `/usr/lib/python3.14` in
+sorted order and record the file list and SHA-256 of each generated corpus
+under `~/.cache/choose-a-local-llm/runs/run42/output/int8-depth-sweep-v1/`.
 
 **Rung schedule (owner, 2026-12-08):**
 
@@ -230,7 +235,7 @@ Run `benchmarks/run-humaneval.sh` with `EVALPLUS_MAX_NEW_TOKENS=16384`,
 `EVALPLUS_BASE_URL` set to the loopback `/v1` endpoint, explicit `high`
 in the extra body, and `RESULTS_BASE` pointing to the external evidence
 directory relative to the worktree under
-`/home/irae/bench-evidence/run42/output/evalplus-high/`. Keep one scoped
+`~/.cache/choose-a-local-llm/runs/run42/output/evalplus-high/`. Keep one scoped
 `benchmarks/run-watch.sh` running beside the v6 guard. Verify 164 unique
 problems, run `benchmarks/thinking-budget.py` for forced/empty counts,
 record base/plus scores and active wall time in `results.md` and
@@ -285,7 +290,7 @@ actual expert cache, `int8` K/V, BF16 PLE, allocation, Pi window,
 sampling, budgets, and no-draft policy. Verify the resolved request and
 rendered `xhigh` header. Run the `evalplus-high` procedure with `xhigh`
 in the extra body and a distinct results directory under
-`/home/irae/bench-evidence/run42/output/evalplus-xhigh/`. Do not reuse
+`~/.cache/choose-a-local-llm/runs/run42/output/evalplus-xhigh/`. Do not reuse
 `high` answers or scores. Record in `results.md` and `state.md` and
 commit.
 
