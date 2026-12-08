@@ -77,7 +77,16 @@
 #                          poll reads that process's VRAM; once it held
 #                          RUNWATCH_GPU_MIN_MB, a later reading under it
 #                          (the process left the card) exits 42 at once.
+#                          A wrong name (the Strata control process is
+#                          python, the engine is strata) does not disable
+#                          the check: the first other compute app that
+#                          holds the minimum is adopted, and its leaving
+#                          the card exits 42.
 #   RUNWATCH_GPU_MIN_MB    default 1024. 0 turns the GPU check off.
+#                          If RUNWATCH_OUTPUT is named worker.log, the
+#                          watcher follows a sibling *-events.jsonl
+#                          instead. worker.log is written at the start
+#                          and the end, so it never shows a stall.
 # At least one of RUNWATCH_SERVER_LOG and RUNWATCH_OUTPUT is required.
 #
 # Validated 2026-09-05 against a fake log that grows a death signature
@@ -221,25 +230,57 @@ probe_real_completion() {
 GPU_PROCESS="${RUNWATCH_GPU_PROCESS:-llama-server}"
 GPU_MIN_MB="${RUNWATCH_GPU_MIN_MB:-1024}"
 gpu_held=0
+gpu_adopted=0
 
 # Prints the reason and returns 0 when the server process held its VRAM
-# once and does not hold it now.
+# once and does not hold it now. A configured name that never appears
+# does not keep the check idle: the first other compute app at or above
+# the minimum is adopted.
 gpu_left() {
     if [ "$GPU_MIN_MB" -le 0 ] || ! command -v nvidia-smi > /dev/null 2>&1; then
         return 1
     fi
-    local mb
-    mb=$(nvidia-smi --query-compute-apps=process_name,used_memory --format=csv,noheader,nounits 2>/dev/null \
-        | awk -F', *' -v p="$GPU_PROCESS" 'index($1, p) {s += $2} END {print s + 0}')
-    if [ "$mb" -ge "$GPU_MIN_MB" ]; then
+    local rows named other_name other_mb
+    rows=$(nvidia-smi --query-compute-apps=process_name,used_memory --format=csv,noheader,nounits 2>/dev/null || true)
+    named=$(printf '%s\n' "$rows" | awk -F', *' -v p="$GPU_PROCESS" 'index($1, p) {s += $2} END {print s + 0}')
+    other_name=$(printf '%s\n' "$rows" | awk -F', *' -v p="$GPU_PROCESS" -v m="$GPU_MIN_MB" 'index($1, p)==0 && $2+0 >= m {print $1; exit}')
+    other_mb=$(printf '%s\n' "$rows" | awk -F', *' -v p="$GPU_PROCESS" 'index($1, p)==0 {s += $2} END {print s + 0}')
+    if [ "$named" -ge "$GPU_MIN_MB" ]; then
+        gpu_held=1
+        return 1
+    fi
+    if [ -n "$other_name" ] && [ "$other_mb" -ge "$GPU_MIN_MB" ]; then
+        if [ "$gpu_adopted" = "0" ]; then
+            echo "run-watch: $GPU_PROCESS holds no GPU memory; watching $other_name instead"
+            gpu_adopted=1
+        fi
+        GPU_PROCESS=$other_name
         gpu_held=1
         return 1
     fi
     if [ "$gpu_held" = "1" ]; then
-        echo "SERVER DEAD: $GPU_PROCESS holds ${mb} MiB of VRAM, under ${GPU_MIN_MB} MiB; it left the GPU"
+        echo "SERVER DEAD: $GPU_PROCESS holds ${named} MiB of VRAM, under ${GPU_MIN_MB} MiB; it left the GPU"
         return 0
     fi
     return 1
+}
+
+follow_events_file() {
+    local base dir found
+    base=$(basename "$OUTPUT_FILE")
+    if [ "$base" != "worker.log" ]; then
+        return
+    fi
+    dir=$(dirname "$OUTPUT_FILE")
+    found=$(ls -1t "$dir"/*-events.jsonl 2>/dev/null | head -1 || true)
+    if [ -z "$found" ]; then
+        return
+    fi
+    echo "run-watch: worker.log does not grow during the run; following $found"
+    OUTPUT_FILE=$found
+    output_seen=$(file_size "$OUTPUT_FILE")
+    silent_for=0
+    failed_probes=0
 }
 
 echo "run-watch: log=${SERVER_LOG:-none} output=${OUTPUT_FILE:-none} url=$BASE_URL silence=${SILENCE}s probe_timeout=${PROBE_TIMEOUT}s poll=${POLL}s mem_log=$MEM_LOG mem_interval=${MEM_INTERVAL}s"
@@ -262,6 +303,7 @@ while true; do
     if gpu_left; then
         exit 42
     fi
+    follow_events_file
 
     if [ -n "$SERVER_LOG" ]; then
         log_now=$(file_size "$SERVER_LOG")

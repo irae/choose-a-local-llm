@@ -246,6 +246,16 @@ Final active time is the sum of `wall_s` over all 164 finish rows.
 Resume started at HumanEval/49. Samples and `finish.jsonl` were not
 truncated. `codegen.part1.log` keeps the first segment.
 
+## 2026-12-08 — watcher change needs review
+
+`benchmarks/run-watch.sh` now adopts the compute process that actually
+holds the GPU when the configured name holds none, and it follows a
+sibling `*-events.jsonl` when the output file is `worker.log`. The live
+guided resume watcher was swapped to this script with the old wrong name
+`python3.12`, so the new path is what is running. This change needs a
+later code review by the coordinator or another high-tier model. It is
+not a scored result.
+
 ## 2026-12-08 — guided xhigh retry stopped by the host guard
 
 The one allowed retry started at 12:13:41-03 on base `470429fc` with a fresh

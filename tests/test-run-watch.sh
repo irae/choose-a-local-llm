@@ -65,6 +65,8 @@ start_watch() {
     RUNWATCH_POLL=1 \
     RUNWATCH_MEM_LOG="$MEM_LOG" \
     RUNWATCH_MEM_INTERVAL="${WATCH_MEM_INTERVAL:-0}" \
+    RUNWATCH_GPU_PROCESS="${WATCH_GPU_PROCESS:-llama-server}" \
+    RUNWATCH_GPU_MIN_MB="${WATCH_GPU_MIN_MB:-0}" \
         bash "$WATCH" > "$OUT_LOG" 2>&1 &
     WATCH_PID=$!
 }
@@ -332,6 +334,61 @@ test_two_failed_probes_mean_death
 test_growth_during_a_probe_means_alive
 test_memory_lines_land_at_the_interval
 test_memory_log_off_writes_nothing
+
+test_a_wrong_gpu_name_adopts_the_real_process() {
+    new_case
+    local bin="$CASE_DIR/bin"
+    mkdir -p "$bin"
+    cat > "$bin/nvidia-smi" <<'EOF'
+#!/bin/bash
+case "$*" in
+    *compute-apps*)
+        n=0
+        if [ -f "$FAKE_GPU_COUNT" ]; then n=$(cat "$FAKE_GPU_COUNT"); fi
+        echo $((n + 1)) > "$FAKE_GPU_COUNT"
+        if [ "$n" -lt 2 ]; then echo "strata, 15000"; else echo "strata, 0"; fi
+        ;;
+esac
+EOF
+    chmod +x "$bin/nvidia-smi"
+    export PATH="$bin:$PATH"
+    export FAKE_GPU_COUNT="$CASE_DIR/gpu.count"
+    WATCH_GPU_PROCESS=python3.12
+    WATCH_GPU_MIN_MB=1024
+    WATCH_OUTPUT="$OUTPUT_FILE"
+    echo "still growing" >> "$OUTPUT_FILE"
+    start_watch
+    wait_watch 8
+    export PATH="${PATH#"$bin:"}"
+    assert_contains "it adopts the process that holds the card" "$(cat "$OUT_LOG")" "watching strata instead"
+    assert_contains "and exits when that process leaves" "$(cat "$OUT_LOG")" "left the GPU"
+    assert_equal "a wrong configured name still exits 42" "$RESULT" "42"
+    unset WATCH_GPU_PROCESS WATCH_GPU_MIN_MB WATCH_OUTPUT FAKE_GPU_COUNT
+    rm -rf "$CASE_DIR"
+}
+
+test_worker_log_follows_the_events_file() {
+    new_case
+    local events="$CASE_DIR/run-events.jsonl"
+    echo "start" > "$CASE_DIR/worker.log"
+    echo "event" > "$events"
+    WATCH_OUTPUT="$CASE_DIR/worker.log"
+    WATCH_SILENCE=2
+    WATCH_GPU_MIN_MB=0
+    start_watch
+    sleep 2
+    echo "more" >> "$events"
+    sleep 1
+    assert_contains "worker.log is not the progress file" "$(cat "$OUT_LOG")" "following $events"
+    assert_missing "growth of the events file is not silence" "$(cat "$OUT_LOG")" "SERVER DEAD"
+    kill "$WATCH_PID" 2>/dev/null
+    wait "$WATCH_PID" 2>/dev/null
+    unset WATCH_OUTPUT WATCH_SILENCE WATCH_GPU_MIN_MB
+    rm -rf "$CASE_DIR"
+}
+
+test_a_wrong_gpu_name_adopts_the_real_process
+test_worker_log_follows_the_events_file
 
 echo "run-watch.sh: $PASS passed, $FAIL failed"
 [ "$FAIL" = "0" ]
