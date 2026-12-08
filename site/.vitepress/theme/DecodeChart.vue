@@ -23,12 +23,15 @@ const groupName = (k) => (byModel ? modelTitle.get(k) : machineName.get(k)) || k
 const colorOf = (k) => (byModel ? groupOrder.indexOf(k) % 8 : [0, 2, 3, 4][groupOrder.indexOf(k) % 4])
 
 // A model chart has one legend group per hardware, engine, and uploader.
-// Groups of one engine step through that engine's shades, in hardware-slug
-// then uploader order. Arms of one group differ by dash pattern and marker.
-// A machine chart keeps one colour per model.
+// Groups of one engine step through that engine's shades, in hardware display
+// order then uploader order. Arms of one group differ by dash pattern and
+// marker. A machine chart keeps one colour per model.
 const pairMode = !byModel
+const machineRank = new Map(data.machines.map((m, i) => [m.slug, i]))
 const activePairs = pairMode
-  ? data.pairs.filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
+  ? data.pairs
+      .filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
+      .sort((a, b) => (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99))
   : []
 const pairColorMap = new Map()
 if (pairMode) {
@@ -41,7 +44,12 @@ if (pairMode) {
     else byEngine.set(id, [p])
   }
   for (const [id, pairs] of byEngine) {
-    const ordered = [...pairs].sort((a, b) => cmp(a.machine, b.machine) || cmp(a.publisher || '', b.publisher || '') || cmp(a.key, b.key))
+    const ordered = [...pairs].sort(
+      (a, b) =>
+        (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99) ||
+        cmp(a.publisher || '', b.publisher || '') ||
+        cmp(a.key, b.key),
+    )
     ordered.forEach((p, i) => pairColorMap.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`))
   }
 }

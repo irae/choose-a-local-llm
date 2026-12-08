@@ -46,4 +46,4 @@ Guided test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Inkling-2-Mini" quant="oQ4e" server="omlx" publisher="mlx-community" repo="mlx-community/Inkling-2-Mini-oQ4e-mtp" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-omlx-oq4e" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 56k | **72** | 8/8/done | 131.8 | 10,579k | 54k | 6 | 294 | 16 |  |
+| <ModelSpec base="Inkling-2-Mini" quant="oQ4e" server="omlx" publisher="mlx-community" repo="mlx-community/Inkling-2-Mini-oQ4e-mtp" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-omlx-oq4e" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 60k | **72** | 8/8/done | 131.8 | 10,579k | 54k | 6 | 294 | 16 |  |

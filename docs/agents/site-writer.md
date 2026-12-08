@@ -61,7 +61,7 @@ Each engine has four shades of one hue:
 
 Name the shades `--e-<id>-0`, `--e-<id>-1`, `--e-<id>-2`, and `--e-<id>-3`. `--e-<id>` is shade 0. Shade 0 is the pill colour. Define all four shades for light mode and for dark mode. Keep the four shades easy to tell apart on a thin line. Keep each shade in that engine's hue family.
 
-On a model chart, `DecodeChart` gives one colour to each hardware, engine, and uploader group. The uploader is the curve `publisher`. Groups of one engine use that engine's shades. Sort those groups by hardware slug, then by uploader name (`localeCompare`, `en`, base case). The first group uses shade 0. The next groups use shades 1, 2, and 3. A fifth group uses shade 0 again. The classes are `dc-e-<id>` and `dc-t-<shade>`. Arms of one group keep that shade. A dash pattern and a marker shape separate the arms.
+On a model chart, `DecodeChart` gives one colour to each hardware, engine, and uploader group. The uploader is the curve `publisher`. Groups of one engine use that engine's shades. Sort those groups by hardware display order (`rtx-5060ti-16gb` before `m1-max-32gb`), then by uploader name (`localeCompare`, `en`, base case). The first group uses shade 0. The next groups use shades 1, 2, and 3. A fifth group uses shade 0 again. The classes are `dc-e-<id>` and `dc-t-<shade>`. Arms of one group keep that shade. A dash pattern and a marker shape separate the arms.
 
 A machine chart does not use engine shades. It uses `--dc-0` through `--dc-7`, one colour per model.
 

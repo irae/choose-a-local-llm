@@ -14,7 +14,7 @@ generated: true
 | Hugging Face Repo | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) |
 | File | `Qwen3.8-27B-UD-IQ3_S.gguf` |
 | Pinned Revision | `4ca7207` |
-| Tested On | [M1 Max 32 GB](/setups/m1-max-32gb/), [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| Tested On | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/), [M1 Max 32 GB](/setups/m1-max-32gb/) |
 
 ## Served configurations
 
@@ -125,5 +125,5 @@ Guided test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen38-unsloth-ud-iq3s" model-page="/models/qwen3.8-27b" /> | guided-v3.0 | 64k | **79** | 7/8/partial | 285.9 | 11,327k | 58k | 35 | 332 | 7 |  |
+| <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen38-unsloth-ud-iq3s" model-page="/models/qwen3.8-27b" /> | guided-v3.0 | 60k | **79** | 7/8/partial | 285.9 | 11,327k | 58k | 35 | 332 | 7 |  |
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-unsloth-ud-iq3s" model-page="/models/qwen3.8-27b" /> | guided-v3.0 | 144k | **62.5** | 5/8/partial | 300.0 | 16,902k | 143k | 1 | 243 | 5 |  |

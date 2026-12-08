@@ -2,6 +2,7 @@
   "hardwareId": "arrietty",
   "hardwareSlug": "rtx-5060ti-16gb",
   "hardwareName": "RTX 5060 Ti 16 GB",
+  "order": 1,
   "hardware": "GeForce RTX 5060 Ti 16 GB, 12 CPU threads, 32 GB RAM, Linux",
   "vram": 16311,
   "benchRuns": 9,
@@ -184,7 +185,7 @@
       },
       "hidden": false,
       "command": "llama-server -m \"$(hf download ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf)\" \\\n  --alias qwen3.8-27b-ista-q8 --no-mmproj --parallel 1 \\\n  -ngl 999 --fit off -fa on -c 65536 \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --jinja --port 8888",
-      "note": "Best RTX 5060 Ti agent (91/100 blind, 85/100 guided, 8/8) and daily driver. Served without MTP drafter for 1.2 GB VRAM headroom.",
+      "note": "Top dense 27B on RTX 5060 Ti (91/100 blind, 85/100 guided, 8/8). Served without MTP drafter for 1.2 GB VRAM headroom.",
       "pi": {
         "provider": "llama",
         "id": "qwen3.8-27b-ista-q8",
@@ -720,7 +721,7 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-q4km-fp16.json --port 8888 --parallel 1\n# engine args (trunk view + pack built per Strata docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 147456 --expert-cache 3200 --prefill 2048\n#   --resident-experts --ple-io direct --no-prefill-borrow --conversation-cache-mib 0",
-      "note": "Strata v0.2.28 on Unsloth UD-Q4_K_M with native FP16 KV and full 11.91 GiB pinned RAM complement (0 SSD expert reads). Exact recall to 142k at 1,746 tok/s prefill. EvalPlus 0.945/0.896; Mendel guided v3.1 94.5/100 (0 code bugs, 2 compactions, 64.6m), blind v1.2 77.5/100 (0 critical, 26.2m).",
+      "note": "Strata v0.2.28, FP16 KV, 11.91 GiB pinned RAM (0 SSD expert reads). Exact recall to 142k (1,746 tok/s prefill). EvalPlus 0.945/0.896; Mendel 94.5 guided, 77.5 blind.",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4km-fp16",
@@ -751,7 +752,7 @@
       },
       "hidden": false,
       "command": "strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0",
-      "note": "Strata v0.2.29 on ISTA-DASLab GSQ-RCO IQ3_XXS with FP16 KV, 3.430 GiB actual GPU expert cache (3,115 slots), and full 11.28 GiB pinned RAM arena. Exact recall to 382,959 tokens at 1,696.7 prefill / 85.8 decode tok/s (407 MiB min free VRAM). Fast-mode EvalPlus xhigh 0.976/0.915 (0 empty, 3 forced, 37.9m); Mendel blind v1.2 92/100 (0 code bugs, 8/8, 0 compactions, 33.5m, Neon High). Guided pending (local preview).",
+      "note": "Strata v0.2.29, FP16 KV, 3.43 GiB GPU cache, 11.28 GiB pinned RAM. Exact recall to 383k (407 MiB free). EvalPlus xhigh 0.976/0.915; Mendel blind 92/100 (0 compactions).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
@@ -793,32 +794,44 @@
   ],
   "models": {
     "gemma-4-12b-it": {
-      "rowMatch": "Gemma-4-12B"
+      "rowMatch": "Gemma-4-12B",
+      "lastTested": "2026-09-21T00:28Z"
     },
     "qwen3.8-27b": {
-      "rowMatch": "Qwen3.8-27B"
+      "rowMatch": "Qwen3.8-27B",
+      "lastTested": "2026-09-21T00:28Z"
     },
     "qwen3.6-35b-a3b": {
-      "rowMatch": "Qwen3.6-35B-A3B"
+      "rowMatch": "Qwen3.6-35B-A3B",
+      "archived": true,
+      "lastTested": "2026-09-21T00:28Z"
     },
     "gemma-4-26b-a4b": {
-      "rowMatch": "Gemma-4-26B-A4B"
+      "rowMatch": "Gemma-4-26B-A4B",
+      "lastTested": "2026-09-21T00:28Z"
     },
     "bonsai-2-27b": {
       "rowMatch": "Ternary-Bonsai-2-",
-      "compareWith": "bonsai-27b"
+      "compareWith": "bonsai-27b",
+      "lastTested": "2026-09-21T00:28Z"
     },
     "s5-nano": {
-      "rowMatch": "S5-nano,"
+      "rowMatch": "S5-nano,",
+      "lastTested": "2026-12-04T08:52Z"
     },
     "arete-27b": {
-      "rowMatch": "Arete-27B,"
+      "rowMatch": "Arete-27B,",
+      "lastTested": "2026-12-04T08:35Z"
     },
     "inkling-2-mini": {
-      "rowMatch": "Inkling-2-Mini,"
+      "rowMatch": "Inkling-2-Mini,",
+      "wave": "new",
+      "lastTested": "2026-12-04T17:30Z"
     },
     "qwen4-35b-a3b": {
-      "rowMatch": "Qwen4-35B-A3B,"
+      "rowMatch": "Qwen4-35B-A3B,",
+      "wave": "new",
+      "lastTested": "2026-12-08T15:21Z"
     }
   },
   "evalplusRuns": [

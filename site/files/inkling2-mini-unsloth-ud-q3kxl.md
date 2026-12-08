@@ -67,10 +67,10 @@ Blind test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 56k | **83** | 8/8/done | 56.2 | 8,245k | 46k | 6 | 260 | 18 |  |
+| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 60k | **83** | 8/8/done | 56.2 | 8,245k | 46k | 6 | 260 | 18 |  |
 
 Guided test:
 
 | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 64k | **84.5** | 8/8/done | 212.9 | 21,871k | 58k | 27 | 639 | 11 |  |
+| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 60k | **84.5** | 8/8/done | 212.9 | 21,871k | 58k | 27 | 639 | 11 |  |

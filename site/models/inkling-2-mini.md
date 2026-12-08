@@ -4,12 +4,9 @@ Looped mixture-of-experts model from Thinking Machines (`26.4B` total, `3.4B` ac
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB: use ISTA `IQ3_S` with `q8_0` KV.** It fits `128k` fully on the GPU at **67.84 → 44.95 tok/s**, with **93.5 guided** and **89 blind**. The first guided attempt scored **79.5** after missing the async-glob bug. The second wrote a test that caught it before commit. Pi changed from 1.7.0 to 1.8.0, and the router no longer pinned sampling or host-cache settings; this was not a controlled repeat.
-- **Other RTX configs:** ISTA `f16` fits `96k` and scored **92 guided / 86.5 blind**. Unsloth `UD-Q3_K_XL` `q8_0` fits `64k` and scored **84.5 / 83**. Its guided run needed 27 compactions and 213 minutes, versus two and 49 minutes for the faster ISTA `q8_0` attempt.
-- **EvalPlus:** ISTA `q8_0` at `-c 32768` scored **0.982 / 0.945**. ISTA `f16` scored **0.970 / 0.933** (problems 0–90 at `98304`, the rest at `32768`). Context and KV both changed.
-- **M1 Max 32 GB: oMLX, not `llama.cpp`.** `oQ4e` decodes **40.87 → 29.90 tok/s** at `64k` with no swap growth; llama.cpp Metal stayed below the `8 tok/s` floor. oMLX scored **72 guided** at a **61,440-token Pi window**. It left legacy rimraf references and deleted the debug manifest on exit. It also wrote outside its task worktree. The scorer verified the final task branch separately. No blind run.
-- **Keep loop experts on the GPU:** see the [RTX 5060 Ti quirk](/setups/rtx-5060ti-16gb/#rtx-5060-ti-cuda-quirks).
-- **Thinking cap:** `6` of `492` EvalPlus answers ran to the `16,384` output cap with no answer, past the `8,192` thinking budget.
+- **RTX 5060 Ti 16 GB: use ISTA `IQ3_S` with `q8_0` KV.** It fits `128k` fully on GPU at **67.84 → 44.95 tok/s**, with **0.982 / 0.945** EvalPlus (`-c 32768`), **93.5 guided**, and **89 blind**. The first guided attempt scored **79.5** after missing the async-glob bug; the second caught it with a test before commit, though Pi (`1.7.0 → 1.8.0`) and router defaults changed (not a controlled repeat). ISTA `f16` (`96k`, **92 guided / 86.5 blind**, **0.970 / 0.933** EvalPlus) and Unsloth `UD-Q3_K_XL` `q8_0` (`64k`, **84.5 / 83**, 27 compactions in `213 min` vs 2 in `49 min`) trail it.
+- **M1 Max 32 GB: oMLX, not `llama.cpp`.** `oQ4e` decodes **40.87 → 29.90 tok/s** at `64k` with no swap growth (`llama.cpp` Metal stayed below the `8 tok/s` floor at `7.31 tok/s`). It scored **72 guided** at a `61,440`-token Pi window (left legacy rimraf references, deleted the debug manifest on exit, and wrote outside its task worktree; final branch verified separately; no blind or EvalPlus run yet).
+- **Serve gotchas & EvalPlus budget:** Keep looped-layer (6–17) experts on GPU ([RTX 5060 Ti quirks](/setups/rtx-5060ti-16gb/#rtx-5060-ti-cuda-quirks)). Across the three RTX EvalPlus runs, `6` of `492` answers hit the `16,384` output cap with no final answer past the `8,192` thinking budget (ISTA `f16` ran problems 0–90 at `-c 98304` and the rest at `32768`).
 
 ## Configurations
 

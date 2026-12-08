@@ -2,20 +2,31 @@ import { readFileSync, existsSync, globSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 
 const setupFiles = globSync('data/setups/*/models.json').sort()
-const setups = setupFiles.map((f) => JSON.parse(readFileSync(f, 'utf8')))
+const setups = setupFiles
+  .map((f) => JSON.parse(readFileSync(f, 'utf8')))
+  .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.hardwareSlug.localeCompare(b.hardwareSlug))
 const binaries = JSON.parse(readFileSync('data/binaries.json', 'utf8'))
 
-const modelTitles = new Map()
+const modelMeta = new Map()
 for (const s of setups) {
   for (const [slug, m] of Object.entries(s.models || {})) {
-    if (modelTitles.has(slug)) continue
     const matchRow = (s.rows || []).find((r) => r.config?.startsWith(m.rowMatch) && r.spec?.base)
-    modelTitles.set(slug, matchRow?.spec?.base || slug)
+    const prev = modelMeta.get(slug) || { text: '', wave: 'old', archived: false, lastTested: '' }
+    modelMeta.set(slug, {
+      text: prev.text || matchRow?.spec?.base || slug,
+      wave: prev.wave === 'new' || m.wave === 'new' ? 'new' : 'old',
+      archived: prev.archived || Boolean(m.archived),
+      lastTested: (m.lastTested || '') > prev.lastTested ? m.lastTested : prev.lastTested,
+    })
   }
 }
-const modelEntries = [...modelTitles.entries()]
-  .sort((a, b) => a[1].localeCompare(b[1]))
-  .map(([slug, text]) => ({ text, link: `/models/${slug}` }))
+const byLastTest = (a, b) =>
+  (b[1].lastTested || '').localeCompare(a[1].lastTested || '') || a[1].text.localeCompare(b[1].text)
+const toSidebarItem = ([slug, m]) => ({ text: m.text, link: `/models/${slug}` })
+const allModelEntries = [...modelMeta.entries()].sort(byLastTest)
+const newWaveEntries = allModelEntries.filter(([, m]) => !m.archived && m.wave === 'new').map(toSidebarItem)
+const oldEntries = allModelEntries.filter(([, m]) => !m.archived && m.wave !== 'new').map(toSidebarItem)
+const archivedEntries = allModelEntries.filter(([, m]) => m.archived).map(toSidebarItem)
 
 const setupSidebarItems = setups.map((s) => {
   const slug = s.hardwareSlug
@@ -70,7 +81,9 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: 'All models', link: '/models/' },
-          ...modelEntries,
+          { text: 'New wave', collapsed: false, items: newWaveEntries },
+          { text: 'Old', collapsed: false, items: oldEntries },
+          { text: 'Archived', collapsed: true, items: archivedEntries },
         ],
       },
       {

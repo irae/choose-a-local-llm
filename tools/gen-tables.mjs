@@ -56,18 +56,31 @@ if (!dataFiles.length) {
   process.exit(1)
 }
 
-const RAW_SETUPS = dataFiles.map((file) => {
-  const data = JSON.parse(readFileSync(file, 'utf8'))
-  const hardwareId = data.hardwareId || data.setup
-  if (!hardwareId || !data.hardwareSlug) {
-    throw new Error(`${file}: missing hardwareId or hardwareSlug`)
-  }
-  return { file, hardwareId, data }
-})
+const RAW_SETUPS = dataFiles
+  .map((file) => {
+    const data = JSON.parse(readFileSync(file, 'utf8'))
+    const hardwareId = data.hardwareId || data.setup
+    if (!hardwareId || !data.hardwareSlug) {
+      throw new Error(`${file}: missing hardwareId or hardwareSlug`)
+    }
+    return { file, hardwareId, data }
+  })
+  .sort(
+    (a, b) =>
+      (a.data.order ?? 999) - (b.data.order ?? 999) ||
+      a.data.hardwareSlug.localeCompare(b.data.hardwareSlug),
+  )
 
 const HARDWARE_IDS = RAW_SETUPS.map((s) => s.hardwareId)
 const HARDWARE_SLUG = Object.fromEntries(RAW_SETUPS.map((s) => [s.hardwareId, s.data.hardwareSlug]))
 const HARDWARE_NAME = Object.fromEntries(RAW_SETUPS.map((s) => [s.hardwareId, s.data.hardwareName || s.data.hardwareSlug]))
+const HARDWARE_RANK = new Map(
+  RAW_SETUPS.flatMap((s, i) => [
+    [s.hardwareId, i],
+    [s.data.hardwareSlug, i],
+  ]),
+)
+const hardwareRank = (h) => HARDWARE_RANK.get(h) ?? 999
 const DEFAULT_HARDWARE_ID = HARDWARE_IDS.includes('kamaji') ? 'kamaji' : HARDWARE_IDS[0]
 
 function hardwareOf(r) {
@@ -214,12 +227,29 @@ const binaryMatch = (b) => {
 }
 
 const MODEL_SLUG_BY_BASE = new Map()
+const MODEL_META = new Map()
 for (const { data } of RAW_SETUPS) {
   for (const [slug, m] of Object.entries(data.models || {})) {
     const matchRow = (data.rows || []).find((r) => r.config?.startsWith(m.rowMatch) && r.spec?.base)
     if (matchRow) MODEL_SLUG_BY_BASE.set(matchRow.spec.base, slug)
+    const prev = MODEL_META.get(slug) || { archived: false, wave: 'old', lastTested: '' }
+    MODEL_META.set(slug, {
+      archived: prev.archived || Boolean(m.archived),
+      wave: prev.wave === 'new' || m.wave === 'new' ? 'new' : 'old',
+      lastTested: (m.lastTested || '') > prev.lastTested ? m.lastTested : prev.lastTested,
+    })
   }
 }
+const isArchivedModel = (slug) => Boolean(MODEL_META.get(slug)?.archived)
+const rowModelSlug = (data, r) =>
+  r.modelSlug ||
+  MODEL_SLUG_BY_BASE.get(r.spec?.base) ||
+  Object.entries(data?.models || {}).find(([, m]) => r.config?.startsWith(m.rowMatch))?.[0] ||
+  ''
+const isArchivedRow = (data, r) => isArchivedModel(rowModelSlug(data, r))
+const compareModelByLastTest = (aSlug, bSlug) =>
+  (MODEL_META.get(bSlug)?.lastTested || '').localeCompare(MODEL_META.get(aSlug)?.lastTested || '') ||
+  aSlug.localeCompare(bSlug, 'en')
 
 const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms']
 function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware = '', modelPage = '' } = {}) {
@@ -540,7 +570,7 @@ function mendelTable(rows, { test = false, global = false, linkModel = true } = 
     `|---|${test ? '---|' : ''}--:|--:|--:|--:|--:|---|---|`,
   ]
   const capped = (r) => Math.min(Number(r.score_total), (100 * r.libraries_done) / 8)
-  const ordered = [...rows].sort((a, b) => capped(b) - capped(a))
+  const ordered = [...rows].sort((a, b) => capped(b) - capped(a) || hardwareRank(hardwareOf(a)) - hardwareRank(hardwareOf(b)))
   const top = {
     score: topSet(ordered, mendelCapped),
     wall: topSet(ordered, mendelWall, { lower: true }),
@@ -598,8 +628,10 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
     if (!Number.isFinite(n) || v === '') return '—'
     return `${Math.round(n / 1000).toLocaleString('en-US')}k`
   }
-  const ladder = [26624, 32768, 49152, 57344, 65536, 81920, 98304, 114688, 131072, 147456, 163840, 212992, 262144]
+  const ladder = [26624, 32768, 49152, 53248, 57344, 61440, 65536, 81920, 94208, 98304, 114688, 122880, 126976, 131072, 147456, 163840, 212992, 245760, 262144, 380928, 393216, 524288]
   const winStr = (r) => {
+    const fromJson = MENDEL_JSON_WINDOW.get(`${hardwareOf(r)}:${r.branch}`)
+    if (fromJson) return `${Math.round(fromJson / 1024)}k`
     const peak = Number(r['telemetry.peak_context'])
     const pct = Number(r['telemetry.window_pct'])
     const est = peak > 0 && pct > 0 ? (peak / pct) * 100 : 0
@@ -696,7 +728,9 @@ function sortRows(rows) {
     if (ca !== null && cb !== null && ca !== cb) return cb - ca
     const scoreDiff = parseScore(b.evalplus) - parseScore(a.evalplus)
     if (scoreDiff !== 0) return scoreDiff
-    return parseCtx(b.maxCtx) - parseCtx(a.maxCtx)
+    const ctxDiff = parseCtx(b.maxCtx) - parseCtx(a.maxCtx)
+    if (ctxDiff !== 0) return ctxDiff
+    return hardwareRank(a.hardwareSlug || a.hardwareId) - hardwareRank(b.hardwareSlug || b.hardwareId)
   })
 }
 
@@ -877,7 +911,7 @@ function presetRows(rows) {
 }
 
 function renderSetupPresets(data) {
-  const rows = sortRows(data.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned)).map((r) => ({ ...r, data }))
+  const rows = sortRows(data.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned && !isArchivedRow(data, r))).map((r) => ({ ...r, data }))
   const sections = []
   for (const [server, label] of [
     ['llama-server', 'Official `llama-server` presets'],
@@ -927,7 +961,7 @@ function fastRun(r) {
   return r.think === 8192 || r.mode === 'thinking off'
 }
 
-function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = true, match = null, fast = 'all', linkModel = true } = {}) {
+function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = true, match = null, fast = 'all', linkModel = true, excludeArchived = false } = {}) {
   const header = [
     '| config | think | budget | Scores | empties | forced | tok/s | wall |',
     '|---|--:|--:|--:|--:|--:|--:|--:|',
@@ -947,9 +981,16 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
   const runs = datas
     .flatMap((data) => (data.evalplusRuns || []).map((r) => ({ ...r, data })))
     .filter((r) => !onlySlug || r.slug === onlySlug)
+    .filter((r) => !excludeArchived || !isArchivedModel(r.slug))
     .filter((r) => !match || match(r.spec || r.data.rows.find((x) => x.id === r.row)?.spec))
     .filter((r) => fast !== 'only' || fastRun(r))
-    .sort((a, b) => fastRun(b) - fastRun(a) || parseFloat(b.base) - parseFloat(a.base) || parseFloat(b.plus) - parseFloat(a.plus))
+    .sort(
+      (a, b) =>
+        fastRun(b) - fastRun(a) ||
+        parseFloat(b.base) - parseFloat(a.base) ||
+        parseFloat(b.plus) - parseFloat(a.plus) ||
+        hardwareRank(a.data.hardwareSlug) - hardwareRank(b.data.hardwareSlug),
+    )
   if (!runs.length) return fast === 'only' ? 'No fast-mode run yet.' : 'No EvalPlus run yet.'
   const specOf = (r) => {
     const hardware = showHardware ? r.data.hardwareSlug : ''
@@ -1023,6 +1064,10 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
   }
   const rows = [...binned]
     .sort((a, b) => {
+      if (includeMachine) {
+        const hwDiff = hardwareRank(a.machine) - hardwareRank(b.machine)
+        if (hwDiff !== 0) return hwDiff
+      }
       const ka = groupKeyOf(a)
       const kb = groupKeyOf(b)
       if (ka !== kb) return groupBest.get(kb) - groupBest.get(ka) || ka.localeCompare(kb, 'en')
@@ -1089,6 +1134,7 @@ function renderDecodeSummary(datas) {
   const num = (s) => parseFloat(String(s).replace(/[^\d.]/g, ''))
   const picks = datas.flatMap((data) =>
     Object.entries(data.models || {}).flatMap(([slug, model]) => {
+      if (isArchivedModel(slug)) return []
       const backends = new Map()
       for (const r of modelRows(data, model).filter((r) => !r.abandoned)) {
         const backend = (r.config.split(',')[1] || '').trim().replace(/[^A-Za-z].*$/, '') || 'other'
@@ -1102,7 +1148,11 @@ function renderDecodeSummary(datas) {
       })
     }),
   )
-  const ordered = [...picks].sort((a, b) => (num(b.tokShallow) || -Infinity) - (num(a.tokShallow) || -Infinity))
+  const ordered = [...picks].sort(
+    (a, b) =>
+      (num(b.tokShallow) || -Infinity) - (num(a.tokShallow) || -Infinity) ||
+      hardwareRank(a.hardwareSlug) - hardwareRank(b.hardwareSlug),
+  )
   const top = {
     tokShallow: topSet(ordered, (r) => num(r.tokShallow)),
     tokDeep: topSet(ordered, (r) => num(r.tokDeep)),
@@ -1191,7 +1241,7 @@ function buildSiteStats(datas) {
 
   const localActiveHoursExact = (evalplusNetMin + mendelLocalMin) / 60
   const modelSlugs = new Set(datas.flatMap((d) => Object.keys(d.models || {})))
-  const activeConfigs = datas.reduce((s, d) => s + d.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned).length, 0)
+  const activeConfigs = datas.reduce((s, d) => s + d.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned && !isArchivedRow(d, r)).length, 0)
   const curvesCount = datas.reduce((s, d) => s + (d.curves || []).length, 0)
   const executedBenchRuns = datas.reduce((s, d) => s + (Number(d.benchRuns) || 0), 0)
 
@@ -1307,6 +1357,16 @@ function writeOptionalBlock(target, marker, block) {
   }
 }
 
+const MENDEL_JSON_WINDOW = new Map()
+for (const file of ['benchmarks/mendel/results.json', 'benchmarks/mendel/results-guided.json']) {
+  if (!existsSync(file)) continue
+  for (const r of JSON.parse(readFileSync(file, 'utf8')).runs || []) {
+    if (!r.local) continue
+    const w = mendelWindow({ ...r, telemetry: r.telemetry || {} })
+    if (w) MENDEL_JSON_WINDOW.set(`${hardwareOf(r)}:${r.branch}`, w)
+  }
+}
+
 const HEAD_TIME = Date.parse(execSync('git log -1 --format=%cI').toString().trim())
 const isNew = (r) => Boolean(r.added) && HEAD_TIME - Date.parse(r.added) < 48 * 3600 * 1000
 
@@ -1392,11 +1452,13 @@ for (const d of setupsAll) {
     pairCounts.set(k, (pairCounts.get(k) || 0) + 1)
   }
 }
-const pairKeys = [...pairCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([k]) => k)
+const pairKeys = [...pairCounts]
+  .sort((a, b) => hardwareRank(a[0].split('|')[0]) - hardwareRank(b[0].split('|')[0]) || b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
+  .map(([k]) => k)
 const decodeCurves = {
   models: [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))]
     .map((slug) => ({ slug, title: modelTitleOf(slug) }))
-    .sort((a, b) => a.title.localeCompare(b.title, 'en')),
+    .sort((a, b) => compareModelByLastTest(a.slug, b.slug)),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
   pairs: pairKeys.map((key) => {
     const [machine, server, publisher] = key.split('|')
@@ -1462,11 +1524,12 @@ function generateFilePages(datas) {
     '',
   ]
 
-  for (const [slug, bins] of [...byModel.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (const [slug, bins] of [...byModel.entries()].sort((a, b) => compareModelByLastTest(a[0], b[0]))) {
     const modelName = bins[0].spec.base
     indexSections.push(`## [${modelName}](/models/${slug})`, '', '| File | Quant | Publisher | Server | Tested On |', '|---|---|---|---|---|')
     for (const b of bins) {
-      const machines = b.setups
+      const machines = [...b.setups]
+        .sort((a, c) => hardwareRank(a) - hardwareRank(c))
         .map((id) => {
           const hwSlug = HARDWARE_SLUG[id] || id
           const hwName = HARDWARE_NAME[id] || hwSlug
@@ -1487,7 +1550,8 @@ function generateFilePages(datas) {
     const live = sortRows(rows.filter((r) => !r.retired))
     const retired = rows.filter((r) => r.retired)
 
-    const testedLinks = b.setups
+    const testedLinks = [...b.setups]
+      .sort((a, c) => hardwareRank(a) - hardwareRank(c))
       .map((id) => {
         const hwSlug = HARDWARE_SLUG[id] || id
         const hwName = HARDWARE_NAME[id] || hwSlug
@@ -1597,7 +1661,7 @@ generateFilePages(setupsAll)
 // 3. Setup pages
 for (const data of setupsAll) {
   const target = `site/setups/${data.hardwareSlug}/index.md`
-  const visible = data.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned)
+  const visible = data.rows.filter((r) => !r.hidden && !r.retired && !r.abandoned && !isArchivedRow(data, r))
   const completeRows = visible.filter(isComplete)
   const mainAll = completeRows.length < 2 && visible.length > completeRows.length
   const mainRows = mainAll ? visible : completeRows
@@ -1614,22 +1678,26 @@ for (const data of setupsAll) {
 
   writeBlock(target, 'setup-complete', completeTable)
   writeBlock(target, 'setup-partial', partialTable)
-  writeBlock(target, 'setup-evalplus', renderEvalplusTable([data], { hardware: false, fast: 'only' }))
+  writeBlock(target, 'setup-evalplus', renderEvalplusTable([data], { hardware: false, fast: 'only', excludeArchived: true }))
   writeBlock(target, 'setup-presets', renderSetupPresets(data))
   writePresetFile(data)
 }
 
 // 4. Home page
-const bestPerModel = [...modelsAll].map(([slug, rows]) => {
-  const complete = rows.filter(isComplete)
-  return { ...sortRows(complete.length ? complete : rows)[0], modelSlug: slug }
-})
+const bestPerModel = [...modelsAll]
+  .filter(([slug]) => !isArchivedModel(slug))
+  .map(([slug, rows]) => {
+    const complete = rows.filter(isComplete)
+    return { ...sortRows(complete.length ? complete : rows)[0], modelSlug: slug }
+  })
 writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true }))
 
 // 5. Models index & canonical model pages
-const allModelRows = [...modelsAll.values()].flat()
-writeBlock('site/models/index.md', 'models-complete', renderTable(allModelRows.filter(isComplete), { memory: false, hardware: true }))
-writeBlock('site/models/index.md', 'models-incomplete', renderTable(allModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true }))
+const activeModelRows = [...modelsAll].filter(([slug]) => !isArchivedModel(slug)).flatMap(([, rows]) => rows)
+const archivedModelRows = [...modelsAll].filter(([slug]) => isArchivedModel(slug)).flatMap(([, rows]) => rows)
+writeBlock('site/models/index.md', 'models-complete', renderTable(activeModelRows.filter(isComplete), { memory: false, hardware: true }))
+writeBlock('site/models/index.md', 'models-incomplete', renderTable(activeModelRows.filter((r) => !isComplete(r)), { memory: false, hardware: true }))
+writeBlock('site/models/index.md', 'models-archived', renderTable(archivedModelRows, { memory: false, hardware: true }))
 
 function renderModelAgent(slug) {
   const mine = (rows) => currentPromptVersion(rows).filter((r) => MENDEL_SLUGS[r.model] === slug)
@@ -1678,7 +1746,10 @@ for (const [slug, rows] of modelsAll) {
   writeBlock(target, 'model-evalplus', renderEvalplusTable(setupsAll, { slug, hardware: true, linkModel: false }))
   writeBlock(target, 'model-mendel', renderModelAgent(slug))
   const fileLines = BINARIES.filter((b) => b.model === slug).map((b) => {
-    const machines = b.setups.map((id) => HARDWARE_NAME[id] || HARDWARE_SLUG[id] || id).join(', ')
+    const machines = [...b.setups]
+      .sort((a, c) => hardwareRank(a) - hardwareRank(c))
+      .map((id) => HARDWARE_NAME[id] || HARDWARE_SLUG[id] || id)
+      .join(', ')
     return `- [${b.title}](/files/${b.id}) — ${machines}`
   })
   writeBlock(target, 'model-files', fileLines.join('\n'))

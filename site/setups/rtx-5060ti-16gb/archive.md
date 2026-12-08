@@ -4,6 +4,10 @@
 Entries on this page are **retired or dropped**. Do not use them for current model picks — use [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) instead. Full raw run logs remain in git under `hardware/` on [GitHub](https://github.com/irae/choose-a-local-llm).
 :::
 
+## Archived Models
+
+- **[Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b):** Archived after [Qwen4-35B-A3B](/models/qwen4-35b-a3b) superseded it on speed (`98.9 → 85.8` vs `61.16 → 45.42 tok/s`), context (`383k` vs `97k`), and agent coding (**92 blind / 94.5 guided** vs **48.5 guided** partial).
+
 ## Qwen3.8-27B OBLITERATED (Retired) {#qwen3-8-27b-obliterated}
 
 Retired on 2026-09-20. Both GGUF files of `OBLITERATUS/Qwen3.8-27B-OBLITERATED` (revision `a58c3b5`) were removed after failing usability and agent gates:

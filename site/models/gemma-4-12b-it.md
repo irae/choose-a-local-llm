@@ -87,7 +87,7 @@ Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#
 ## Model Files
 
 <!-- gen:model-files:start -->
-- [Gemma-4-12B UD-Q4_K_XL (unsloth)](/files/gemma12-unsloth-ud-q4kxl) — M1 Max 32 GB, RTX 5060 Ti 16 GB
+- [Gemma-4-12B UD-Q4_K_XL (unsloth)](/files/gemma12-unsloth-ud-q4kxl) — RTX 5060 Ti 16 GB, M1 Max 32 GB
 - [Gemma-4-12B MLX 4-bit (lmstudio-community, LM Studio)](/files/gemma12-lmstudio-mlx-4bit) — M1 Max 32 GB
 - [Gemma-4-12B NVFP4 (FreedomAISVR)](/files/gemma12-freedomaisvr-nvfp4) — RTX 5060 Ti 16 GB
 <!-- gen:model-files:end -->

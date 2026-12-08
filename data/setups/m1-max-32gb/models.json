@@ -2,6 +2,7 @@
   "hardwareId": "kamaji",
   "hardwareSlug": "m1-max-32gb",
   "hardwareName": "M1 Max 32 GB",
+  "order": 2,
   "hardware": "Apple M1 Max, 32 GB unified memory, macOS",
   "wiredLimit": 25000,
   "benchRuns": 21,
@@ -966,10 +967,13 @@
   "models": {
     "bonsai-27b": {
       "rowMatch": "Ternary-Bonsai-27B",
-      "compareWith": "bonsai-2-27b"
+      "compareWith": "bonsai-2-27b",
+      "archived": true,
+      "lastTested": "2026-09-22T23:15Z"
     },
     "gemma-4-12b-it": {
       "rowMatch": "Gemma-4-12B",
+      "lastTested": "2026-09-23T12:31Z",
       "mendelUntrusted": [
         {
           "serving": "lm-studio",
@@ -980,10 +984,13 @@
       ]
     },
     "gemma-4-26b-a4b": {
-      "rowMatch": "Gemma-4-26B-A4B"
+      "rowMatch": "Gemma-4-26B-A4B",
+      "lastTested": "2026-09-23T05:55Z"
     },
     "qwen3.6-35b-a3b": {
       "rowMatch": "Qwen3.6-35B-A3B",
+      "archived": true,
+      "lastTested": "2026-09-23T17:04Z",
       "mendelUntrusted": [
         {
           "serving": "llama-server",
@@ -997,6 +1004,7 @@
     },
     "qwen3.8-27b": {
       "rowMatch": "Qwen3.8-27B",
+      "lastTested": "2026-09-23T14:45Z",
       "mendelUntrusted": [
         {
           "serving": "mlx_lm.server",
@@ -1006,10 +1014,13 @@
     },
     "bonsai-2-27b": {
       "rowMatch": "Ternary-Bonsai-2-",
-      "compareWith": "bonsai-27b"
+      "compareWith": "bonsai-27b",
+      "lastTested": "2026-09-22T06:03Z"
     },
     "inkling-2-mini": {
-      "rowMatch": "Inkling-2-Mini,"
+      "rowMatch": "Inkling-2-Mini,",
+      "wave": "new",
+      "lastTested": "2026-12-04T17:36Z"
     }
   },
   "evalplusRuns": [

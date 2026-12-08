@@ -1,5 +1,9 @@
 # Ternary-Bonsai-27B
 
+::: warning Archived Model
+This model is **archived** and superseded by [Ternary-Bonsai-2-27B](/models/bonsai-2-27b). Its measurements remain here for reference.
+:::
+
 First-generation 27B ternary model (8 GB weights), now superseded for coding-agent work by [Ternary-Bonsai-2-27B](/models/bonsai-2-27b).
 
 ## Verdict

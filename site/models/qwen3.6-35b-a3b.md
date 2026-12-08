@@ -1,11 +1,15 @@
 # Qwen3.6-35B-A3B
 
-Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculative head — the strongest fast MoE coding agent tested.
+::: warning Archived Model
+This model is **archived** and superseded by [Qwen4-35B-A3B](/models/qwen4-35b-a3b). Its measurements remain here for reference.
+:::
+
+Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculative head, superseded for coding-agent work by [Qwen4-35B-A3B](/models/qwen4-35b-a3b).
 
 ## Verdict
 
-- **M1 Max 32 GB (`UD-Q4_K_XL`, `q8_0` KV, `mtp/3`, thinking on):** Best fast MoE agent on Apple Silicon at **83/100 guided** and **63/100 blind** (both 8/8 libraries), **0.976 / 0.939** fast-mode EvalPlus (`17/164` forced), `82k` window at `43.7 → 13.0 tok/s`. Trading down to `f16` KV gives `50.5 → 33.6 tok/s` without drafter (`66k` window, `50/100` blind) or `69.1 → 52.6 tok/s` with `mtp/3` (`41k` window).
-- **RTX 5060 Ti 16 GB (`UD-Q4_K_XL`, `--n-cpu-moe 21`, `mtp/2`, `q8_0` KV, thinking on):** Proves partial CPU-MoE expert offload works cleanly on 16 GB VRAM — holding `61.2 → 45.4 tok/s` across `97k` context with **0.976 / 0.933** fast-mode EvalPlus (`12/164` forced). Guided Mendel scored **48.5/100** (6/8 libraries, ended on a loop at library 7).
+- **RTX 5060 Ti 16 GB (`UD-Q4_K_XL`, `--n-cpu-moe 21`, `mtp/2`, `q8_0` KV, thinking on):** Proved partial CPU-MoE expert offload works cleanly on 16 GB VRAM — holding `61.16 → 45.42 tok/s` across `97k` context with **0.976 / 0.933** fast-mode EvalPlus (`12/164` forced). Guided Mendel scored **48.5/100** (6/8 libraries, ended on a loop at library 7).
+- **M1 Max 32 GB (`UD-Q4_K_XL`, `q8_0` KV, `mtp/3`, thinking on):** Scored **83/100 guided** and **63/100 blind** (both 8/8 libraries), **0.976 / 0.939** fast-mode EvalPlus (`17/164` forced), `82k` window at `43.7 → 13.0 tok/s`. Trading down to `f16` KV gives `50.5 → 33.6 tok/s` without drafter (`66k` window, `50/100` blind) or `69.1 → 52.6 tok/s` with `mtp/3` (`41k` window).
 - **Serve gotchas:** On `llama-server` b10964 (M1 Max), combining MTP `n=3` with `--reasoning-budget` triggered a server crash; a no-drafter diagnostic completed cleanly at **79/100**. On MLX (`37k` window, `54.5 → 39.1 tok/s`), the server ignores thinking budgets and OOMs in the generation thread past `41k`. The community NVFP4 repack failed to load on CUDA (tensor-count defect) and was dropped.
 
 ## Configurations
@@ -30,14 +34,14 @@ Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculati
 
 | arm | 4K | 8K | 16K | 24K | 32K | 40K | 48K | 64K | 80K | 96K |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K | <CurveCell value="43.68" served /> |  |  |  |  |  | <CurveCell value="19.23" served /> |  | <CurveCell value="13.01" served /> |  |
-| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, f16 KV, -c 40K, wired 25000 † | <CurveCell value="69.12" /> | <CurveCell value="71.34" /> | <CurveCell value="65.66" /> | <CurveCell value="61.03" /> | <CurveCell value="56.52" depth="32.0K" /> | <CurveCell value="52.6" depth="40.0K" /> |  |  |  |  |
-| m1-max-32gb, unsloth, UD-Q4_K_XL, f16 KV, no drafter, -c 64K, wired 25000 † | <CurveCell value="50.49" /> | <CurveCell value="48.41" /> | <CurveCell value="46.17" /> | <CurveCell value="43.71" /> | <CurveCell value="41.5" depth="32.0K" /> | <CurveCell value="39.32" depth="40.0K" /> | <CurveCell value="37.2" /> | <CurveCell value="33.64" /> |  |  |
-| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K, wired 25000 † |  | <CurveCell value="44.1" /> | <CurveCell value="31.15" /> | <CurveCell value="24.16" /> | <CurveCell value="19.64" depth="32.0K" /> | <CurveCell value="16.55" depth="40.0K" /> |  | <CurveCell value="11.23" /> |  | <CurveCell value="7.86" depth="96.0K" /> |
 | rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 2, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="61.16" served /> |  |  |  |  |  |  | <CurveCell value="50.04" served /> |  | <CurveCell value="45.42" depth="95.0K" served /> |
 | rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 1, q8_0 KV, `--n-cpu-moe 19`, -c 96K | <CurveCell value="60.6" /> |  |  |  |  |  |  | <CurveCell value="44.12" /> |  | <CurveCell value="37.92" depth="95.0K" /> |
 | rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, `--n-cpu-moe 21`, -c 96K | <CurveCell value="57.85" /> |  |  |  |  |  |  | <CurveCell value="47.25" /> |  | <CurveCell value="46.76" depth="95.0K" /> |
 | rtx-5060ti-16gb, unsloth, UD-Q4_K_XL, q8_0 KV, no drafter, `--n-cpu-moe 17`, -c 96K | <CurveCell value="55.81" /> |  |  |  |  |  |  | <CurveCell value="42.52" /> |  | <CurveCell value="37.8" depth="95.0K" /> |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K | <CurveCell value="43.68" served /> |  |  |  |  |  | <CurveCell value="19.23" served /> |  | <CurveCell value="13.01" served /> |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, f16 KV, -c 40K, wired 25000 † | <CurveCell value="69.12" /> | <CurveCell value="71.34" /> | <CurveCell value="65.66" /> | <CurveCell value="61.03" /> | <CurveCell value="56.52" depth="32.0K" /> | <CurveCell value="52.6" depth="40.0K" /> |  |  |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, f16 KV, no drafter, -c 64K, wired 25000 † | <CurveCell value="50.49" /> | <CurveCell value="48.41" /> | <CurveCell value="46.17" /> | <CurveCell value="43.71" /> | <CurveCell value="41.5" depth="32.0K" /> | <CurveCell value="39.32" depth="40.0K" /> | <CurveCell value="37.2" /> | <CurveCell value="33.64" /> |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP n-max 3, q8_0 KV, -c 96K, wired 25000 † |  | <CurveCell value="44.1" /> | <CurveCell value="31.15" /> | <CurveCell value="24.16" /> | <CurveCell value="19.64" depth="32.0K" /> | <CurveCell value="16.55" depth="40.0K" /> |  | <CurveCell value="11.23" /> |  | <CurveCell value="7.86" depth="96.0K" /> |
 | m1-max-32gb, mlx-community, 4-bit, f16 KV, no drafter, -c 36K, wired 24000 † | <CurveCell value="53.3" served /> |  | <CurveCell value="49.6" served /> |  | <CurveCell value="42.2" depth="33.0K" served /> | <CurveCell value="42.0" depth="37.0K" served /> |  |  |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
@@ -86,7 +90,7 @@ Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#
 ## Model Files
 
 <!-- gen:model-files:start -->
-- [Qwen3.6-35B-A3B UD-Q4_K_XL (unsloth)](/files/qwen36-unsloth-ud-q4kxl) — M1 Max 32 GB, RTX 5060 Ti 16 GB
+- [Qwen3.6-35B-A3B UD-Q4_K_XL (unsloth)](/files/qwen36-unsloth-ud-q4kxl) — RTX 5060 Ti 16 GB, M1 Max 32 GB
 - [Qwen3.6-35B-A3B MLX 4-bit (mlx-community)](/files/qwen36-mlx-4bit) — M1 Max 32 GB
 - [Qwen3.6-35B-A3B NVFP4 (michaelw9999)](/files/qwen36-michaelw9999-nvfp4) — RTX 5060 Ti 16 GB
 <!-- gen:model-files:end -->

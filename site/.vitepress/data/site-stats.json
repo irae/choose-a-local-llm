@@ -21,19 +21,11 @@
     "machines": 2,
     "models": 10,
     "binaries": 33,
-    "activeConfigs": 51,
+    "activeConfigs": 40,
     "curves": 55,
     "executedBenchRuns": 30
   },
   "byMachine": {
-    "m1-max-32gb": {
-      "name": "M1 Max 32 GB",
-      "evalplusNetHours": 139.2,
-      "evalplusRuns": 26,
-      "mendelHours": 89.3,
-      "mendelRuns": 42,
-      "totalHours": 228.5
-    },
     "rtx-5060ti-16gb": {
       "name": "RTX 5060 Ti 16 GB",
       "evalplusNetHours": 87.7,
@@ -41,6 +33,14 @@
       "mendelHours": 32.7,
       "mendelRuns": 28,
       "totalHours": 120.4
+    },
+    "m1-max-32gb": {
+      "name": "M1 Max 32 GB",
+      "evalplusNetHours": 139.2,
+      "evalplusRuns": 26,
+      "mendelHours": 89.3,
+      "mendelRuns": 42,
+      "totalHours": 228.5
     }
   }
 }

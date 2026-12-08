@@ -4,6 +4,11 @@
 Entries on this page are **retired or superseded**. Do not use them for current model picks — use [M1 Max 32 GB](/setups/m1-max-32gb/) instead. Full raw run logs remain in git under `hardware/` on [GitHub](https://github.com/irae/choose-a-local-llm).
 :::
 
+## Archived Models
+
+- **[Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b):** Archived as superseded by the Qwen4 generation (**83/100 guided**, **63/100 blind** at `82k` on M1 Max; full data preserved on its model page).
+- **[Ternary-Bonsai-27B](/models/bonsai-27b):** First-generation 27B ternary model (topped out at **37.5/100 blind** MLX / **31.5/100 guided** PrismML), archived as superseded by [Ternary-Bonsai-2-27B](/models/bonsai-2-27b).
+
 ## LM Studio (Retired) {#lm-studio}
 
 LM Studio (`lms`, `mlx-engine 1.10.1`) entered testing as the only way to run MLX weights with parallel slots on [Gemma-4-12B](/models/gemma-4-12b-it). It was retired on 2026-09-07 for four blocking defects:

@@ -1,13 +1,12 @@
 # Qwen3.8-27B
 
-Dense 27B reasoning model and the top local coding agent on both tested machines.
+Dense 27B reasoning model and the top dense coding agent on both tested machines (still #1 overall blind on M1 Max).
 
 ## Verdict
 
-- **M1 Max 32 GB (`Q4_K_M`, `f16` KV, no drafter, `xhigh`):** Best overall local coding agent at **93/100 blind** (8/8 libraries, 0 critical defects, 1 medium, 3 compactions, 213 min; also confirmed at **91/100** under an 8192 thinking budget with zero budget fires), matching frontier cloud baselines. Fast-mode EvalPlus scores **0.982 / 0.951** (`9/164` forced) across a `72k` window (`12.4 → 9.7 tok/s`).
-- **M1 Max 32 GB 3-bit (`ISTA IQ3_S-mtp` / `unsloth UD-IQ3_S`, `f16` KV, `xhigh`):** Doubles usable context to `147k` (speed-capped near `8 tok/s`), both scoring **0.976 / 0.945** in fast-mode EvalPlus. ISTA scores **80.5/100 blind** (**87/100** under an 8192 thinking budget). Unsloth scored **90.5/100 blind** with an anomaly — it merged `master` mid-run and is not strictly base-comparable (guided scored `62.5` partial at the 300-minute cap).
-- **RTX 5060 Ti 16 GB (`ISTA IQ3_S-mtp`, `q8_0` KV, no drafter, `xhigh`):** Best 16 GB coding agent at **91/100 blind** and **85/100 guided** (both 8/8, `65k` ctx / `61,440` harness window, `29.4 → 21.1 tok/s`, **0.976 / 0.933** EvalPlus). With an adjusted compaction trigger, this configuration is the author's sole daily-driver local model (~6–12 hours/month for personal finance workflows and automation scripts).
-- **Serve gotchas:** Always run at the model's published default **`xhigh`** (effort `medium` is retired after repeated regressions; effort `low` scored `66/100` while using more wall time and context than `xhigh`). Drop the MTP drafter on both machines — it loses speed on M1 Max real text, and on 16 GB CUDA `mtp/2` left only ~440 MiB VRAM free and crashed 3× under desktop contention. `OBLITERATUS/Qwen3.8-27B-OBLITERATED` is retired ([RTX archive](/setups/rtx-5060ti-16gb/archive#qwen3-8-27b-obliterated)).
+- **RTX 5060 Ti 16 GB (`ISTA IQ3_S-mtp`, `q8_0` KV, no drafter, `xhigh`):** Top dense 27B on 16 GB VRAM at **91/100 blind** (tied with [Arete-27B](/models/arete-27b)) and **85/100 guided** (both `8/8`, `65k` ctx / `61,440` harness window, `29.43 → 21.13 tok/s`, **0.976 / 0.933** EvalPlus). Served without MTP drafter for ~1.2 GB VRAM headroom (`mtp/2` crashed 3× under desktop contention).
+- **M1 Max 32 GB (`Q4_K_M` and 3-bit, `f16` KV, no drafter, `xhigh`):** `Q4_K_M` (`bartowski`) leads overall local blind scoring at **93/100** (`8/8`, 0 critical, 1 medium, 3 compactions, `213 min`; **91/100** under an `8192` thinking budget), **0.982 / 0.951** EvalPlus (`9/164` forced), `72k` ctx (`12.4 → 9.7 tok/s`). 3-bit builds (`ISTA IQ3_S-mtp` / `unsloth UD-IQ3_S`) double context to `147k` (~8 tok/s floor, both **0.976 / 0.945** EvalPlus): ISTA scores **80.5 blind** (**87** under `8192` budget); unsloth scored **90.5 blind** *(anomaly: merged `master` mid-run; not strictly base-comparable; guided `62.5` partial at 300m cap)*.
+- **Serve gotchas:** Always run at default **`xhigh`** (`medium` is retired after regressions; `low` scored `66/100` while using more wall time and context than `xhigh`). Drop the MTP drafter on both machines — it loses speed on M1 Max real text and caused 3× crashes on 16 GB CUDA (~440 MiB free VRAM). `OBLITERATUS/Qwen3.8-27B-OBLITERATED` is retired ([RTX archive](/setups/rtx-5060ti-16gb/archive#qwen3-8-27b-obliterated)).
 
 ## Configurations
 
@@ -73,8 +72,8 @@ The served arm of each config is in bold. A pill under a reading shows its exact
 | <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" /> | 30000† | 32048 | <ScoreCell value="0.982/0.951" sub="100% completion" /> | none | 3/164 | <TokCell shallow="12.4" deep="9.7" /> | 7h29 |
 | <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" /> | —† | 8192 | <ScoreCell value="0.982/0.939" sub="100% completion" /> | none | — | <TokCell shallow="17.3" deep="14.8" /> | 3h32 |
 | <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" drafter="mtp/3" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-ista-iq3s-mtp" /> | —† | 8192 | <ScoreCell value="0.976/0.945" sub="99% completion" /> | 1 budget | — | <TokCell shallow="15.1" deep="9.7" /> | 3h12 |
-| <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/qwen38-ista-iq3s-mtp" /> | —† | 8192 | <ScoreCell value="0.976/0.933" sub="99% completion" /> | 1 budget | — | <TokCell shallow="14.1" deep="8.1" /> | 2h27 |
 | <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen38-ista-iq3s-mtp" /> | 30000† | 32048 | <ScoreCell value="0.976/0.933" sub="100% completion" /> | none | 6/164 | <TokCell shallow="29.43" deep="21.13" /> | 4h33 |
+| <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/qwen38-ista-iq3s-mtp" /> | —† | 8192 | <ScoreCell value="0.976/0.933" sub="99% completion" /> | 1 budget | — | <TokCell shallow="14.1" deep="8.1" /> | 2h27 |
 | <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" /> | —† | 30000 | <ScoreCell value="0.957/0.939" sub="96% completion" /> | 6 budget | — | <TokCell shallow="12.4" deep="9.7" /> | 8h30 |
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen38-unsloth-ud-iq3s" /> | —† | 19000 | <ScoreCell value="0.957/0.921" sub="98% completion" /> | † unproven | — | <TokCell shallow="29.36" deep="20.92" /> | 4h50 |
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-unsloth-ud-iq3s" /> | —† | 20000 | <ScoreCell value="0.945/0.927" sub="95% completion" /> | 8 budget | — | <TokCell shallow="13.60" deep="7.97" /> | 13h36 |
@@ -117,8 +116,8 @@ Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#
 
 <!-- gen:model-files:start -->
 - [Qwen3.8-27B Q4_K_M (bartowski)](/files/qwen38-bartowski-q4km) — M1 Max 32 GB
-- [Qwen3.8-27B IQ3_S-mtp (ISTA-DASLab)](/files/qwen38-ista-iq3s-mtp) — M1 Max 32 GB, RTX 5060 Ti 16 GB
-- [Qwen3.8-27B UD-IQ3_S (unsloth)](/files/qwen38-unsloth-ud-iq3s) — M1 Max 32 GB, RTX 5060 Ti 16 GB
+- [Qwen3.8-27B IQ3_S-mtp (ISTA-DASLab)](/files/qwen38-ista-iq3s-mtp) — RTX 5060 Ti 16 GB, M1 Max 32 GB
+- [Qwen3.8-27B UD-IQ3_S (unsloth)](/files/qwen38-unsloth-ud-iq3s) — RTX 5060 Ti 16 GB, M1 Max 32 GB
 - [Qwen3.8-27B AD-IQ3_S (AtomicChat)](/files/qwen38-atomicchat-ad-iq3s) — M1 Max 32 GB
 - [Qwen3.8-27B UD-Q3_K_XL (unsloth)](/files/qwen38-unsloth-ud-q3kxl) — M1 Max 32 GB
 - [Qwen3.8-27B MLX 4-bit (mlx-community)](/files/qwen38-mlx-4bit) — M1 Max 32 GB

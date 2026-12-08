@@ -4,8 +4,8 @@ Sparse Mixture-of-Experts (26B total / 4B active) offering the widest complete a
 
 ## Verdict
 
-- **M1 Max 32 GB (`UD-Q4_K_XL`, `f16` KV, `mtp/2`, thinking on):** Longest usable agent window on M1 Max at `197k` (`-c 212992`), decoding `60.1 → 19.1 tok/s` with **0.988 / 0.957** fast-mode EvalPlus (`19/164` forced). Agent runs complete cleanly at **47.5/100 blind** (8/8) and **57/100 guided** (7/8; confirmed at **56/100** under an 8192 thinking budget). Also supports 2 parallel slots (`2×82k` clean at `66.6 → 33.6 tok/s`).
 - **RTX 5060 Ti 16 GB (`NVFP4Q8`, `--n-cpu-moe 7`, `f16` KV, thinking on):** Partial CPU-MoE offload of 7 expert layers holds `58.8 → 45.6 tok/s` across `97k` context and scores **0.988 / 0.951** fast-mode EvalPlus (`19/164` forced). Guided Mendel scored **37.5/100** (3/8 libraries, stopped on a repetition loop).
+- **M1 Max 32 GB (`UD-Q4_K_XL`, `f16` KV, `mtp/2`, thinking on):** Longest usable agent window on M1 Max at `197k` (`-c 212992`), decoding `60.1 → 19.1 tok/s` with **0.988 / 0.957** fast-mode EvalPlus (`19/164` forced). Agent runs complete cleanly at **47.5/100 blind** (8/8) and **57/100 guided** (7/8; confirmed at **56/100** under an 8192 thinking budget). Also supports 2 parallel slots (`2×82k` clean at `66.6 → 33.6 tok/s`).
 - **Serve gotchas:** Always use `f16` KV on M1 Max — `q8_0` KV collapses speed at depth (`6.3 tok/s` vs `45.9` at 32K). MTP `n=2` is the fastest GGUF drafter arm on M1 Max. The MLX 4-bit build is retired on M1 Max after failing the agent smoke on a truncated tool call ([M1 Max archive](/setups/m1-max-32gb/archive#gemma-4-26b-a4b-mlx)).
 
 ## Configurations
@@ -27,8 +27,8 @@ Sparse Mixture-of-Experts (26B total / 4B active) offering the widest complete a
 
 | arm | 4K | 8K | 16K | 24K | 32K | 48K | 64K | 80K | 96K | 128K | 160K | 192K |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP, f16 KV, -c 208K, wired 24000 † | <CurveCell value="61.25" /> | <CurveCell value="64.95" /> | <CurveCell value="56.65" /> | <CurveCell value="52.72" depth="24.0K" /> | <CurveCell value="46.46" depth="32.0K" /> | <CurveCell value="41.04" depth="48.0K" /> | <CurveCell value="36.22" depth="64.0K" /> | <CurveCell value="33.25" /> | <CurveCell value="28.73" depth="96.0K" /> | <CurveCell value="25.17" /> | <CurveCell value="21.25" /> | <CurveCell value="17.3" /> |
 | rtx-5060ti-16gb, catlilface, NVFP4Q8, f16 KV, `--n-cpu-moe 7`, -c 96K | <CurveCell value="58.77" served /> |  |  |  |  |  | <CurveCell value="49.56" depth="64.0K" served /> |  | <CurveCell value="45.59" depth="95.0K" served /> |  |  |  |
+| m1-max-32gb, unsloth, UD-Q4_K_XL, MTP, f16 KV, -c 208K, wired 24000 † | <CurveCell value="61.25" /> | <CurveCell value="64.95" /> | <CurveCell value="56.65" /> | <CurveCell value="52.72" depth="24.0K" /> | <CurveCell value="46.46" depth="32.0K" /> | <CurveCell value="41.04" depth="48.0K" /> | <CurveCell value="36.22" depth="64.0K" /> | <CurveCell value="33.25" /> | <CurveCell value="28.73" depth="96.0K" /> | <CurveCell value="25.17" /> | <CurveCell value="21.25" /> | <CurveCell value="17.3" /> |
 | m1-max-32gb, mlx-community, 4-bit, f16 KV, no drafter, -c 64K, wired 24000 † | <CurveCell value="51.1" /> |  | <CurveCell value="43.5" /> | <CurveCell value="39.6" depth="24.5K" /> | <CurveCell value="35.6" depth="33.0K" /> | <CurveCell value="28.8" depth="49.0K" /> | <CurveCell value="12.83" depth="70.0K" /> |  |  |  |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
