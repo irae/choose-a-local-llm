@@ -107,18 +107,12 @@ Fixed: `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` weights from the default
 Hugging Face cache and Strata v0.2.29 in its own default location
 (`~/.local/share/strata/`). Derived: disk free space and GPU release state.
 
-**Coordinator handoff gate:** After Run 41 closes, archive its compact
-scored evidence per [Evidence retention](../../../../docs/agents/evidence-retention.md).
-Stage the v6 guard and Run 41's `prepare-corpora.py` in `$RUN_DIR/tools/`.
-Stage the pinned 260,096-token speed corpus and its checksum in
-`$RUN_DIR/output/int8-depth-sweep-v1/` for input, not for archival.
-Verify these inputs and the Run 41 archive before deleting old copies.
-Preserve Run 39's compact checkpoint records and other resume inputs in
-its own run scratch. Record the new paths in its handoff. Rebuild missing
-client artifacts in client defaults on resume. Then retire
-`~/bench-evidence/` and old run artifacts on `/mnt/models`. If any job
-still uses these paths, stop and report it. The runner starts only after
-the coordinator confirms the handoff.
+Check the coordinator's handoff receipt in [state.md](./state.md).
+Verify the v6 guard and Run 41's `prepare-corpora.py` in `$RUN_DIR/tools/`.
+Verify the staged 260,096-token speed corpus against
+`$RUN_DIR/output/int8-depth-sweep-v1/corpus-260096-speed.sha256` from
+that directory. Use this corpus as a live input, not archival evidence.
+Do not rely on the retired `~/bench-evidence/` or `/mnt/models/run41`.
 
 Follow [Run storage](../../../../docs/agents/standing-rules.md#run-storage).
 Run `tools/preflight.sh --disk-only` with the worktree, `$RUN_DIR`, and
@@ -182,22 +176,17 @@ under `OUT_ROOT`.
    1, top-p 0.95, top-k 20, min-p 0). Verify positive effective `p2048`,
    zero draft tokens, zero cached prompt tokens, `int8` K/V, unchanged
    arena bytes, at least 8 decode tok/s, and at least 300 MiB free VRAM.
-4. **Per-rung multi-trial recall check (pass threshold: at least 2 of 3):**
-   Run up to **3 independent cold thinking-off, 64-token exact-sentinel
-   requests** at `alloc - 2048`. Each trial must use a **distinct nonce,
-   distinct sentinel code, and distinct needle depth** (trial 1 near 15%,
-   trial 2 near 50%, trial 3 near 85% of the corpus) with zero prefix
-   reuse (`cached_prompt_tokens == 0`).
-   - Run trial 1 and trial 2 first.
-   - If both pass (`2/2`), the 2/3 threshold is met; mark recall **pass**
-     and skip trial 3.
-   - If both fail (`0/2`), the 2/3 threshold cannot be met; mark recall
-     **fail** and skip trial 3.
-   - If one passes and one fails (`1/2`), run trial 3 to decide `2/3`
-     (**pass**) vs `1/3` (**fail**).
-   - Record every trial's needle position, sentinel, exact response,
-     input tokens, cached tokens, and pass/fail verdict.
-5. **Binary search on first stop:** when a rung fails recall (`0/2` or
+4. **Per-rung recall:** Run **all three** independent cold thinking-off,
+   64-token exact-sentinel requests at each eligible rung (`alloc - 2048`).
+   Use distinct nonces, codes and needle depths (near 15%, 50% and 85%)
+   with zero prefix reuse (`cached_prompt_tokens == 0`). Adapt the scratch
+   corpus builder: replace the old fixed header sentinel with one needle
+   inside the source and calibrate the final templated request, including
+   that needle. Record each position, code, response, actual input, cached
+   tokens and verdict.
+   `2/3` or `3/3` passes; `0/3` or `1/3` fails. An invalid request is not a
+   recall miss. Apply the safety stops even if fewer than three trials ran.
+5. **Binary search on first stop:** when a rung fails recall (`0/3` or
    `1/3`), hits a speed cliff (`<8` decode tok/s), fails VRAM headroom, or
    the next 64K step projects below 300 MiB free VRAM, binary search
    between `last_clean_alloc` and `first_failed_alloc` (or the first
@@ -205,10 +194,13 @@ under `OUT_ROOT`.
    At each midpoint `mid = floor(((lo + hi) / 2) / 8192) * 8192`:
    - If projected free VRAM is below 300 MiB, set `hi = mid` without
      launching.
-   - Otherwise run the full per-rung speed probe and 2/3 recall check.
+   - Otherwise run the per-rung speed probe and all three recall trials.
    - If clean (speed, VRAM ≥300 MiB, recall ≥2/3), set `lo = mid`; else
      set `hi = mid`.
-   - Stop when `hi - lo <= 8,192`.
+   - Stop when `hi - lo <= 8,192`. Report what bounded the search:
+     measured recall or speed failure, projected VRAM floor, or model
+     limit. If the 256K start has no clean result, report the blocker;
+     there is no passing lower bound to search or use for coding.
 
 Record the full sweep table (allocation, prompt target, actual cold input,
 prefill/decode tok/s, recall score `k/n`, min free VRAM, MemAvailable,
