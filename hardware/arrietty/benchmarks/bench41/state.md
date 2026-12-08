@@ -141,8 +141,46 @@ process, 0% utilization, 2 MiB used, and port 8888 is closed. `/home` has
 13 GiB free and `/mnt/models` 14 GiB free at 95% use; the 10 GiB home reserve
 is preserved.
 
-Next, continue the approved sequence without repeating the completed speed
-or depth work: coding smokes, full `xhigh` EvalPlus, blind and guided `xhigh`
-Mendel, then `high` EvalPlus and both `high` Mendel rows, followed by
-`retry-sweep`. Keep the selected cache/FP16 configuration fixed and derive
-the Pi window from the last clean rung per the method before Mendel.
+The coding smokes are complete; their configuration, outcomes and evidence
+are recorded below. Next is full `xhigh` EvalPlus. Do not repeat the
+completed depth sweep or coding smokes.
+
+## Coding-smokes configuration — 2026-12-08
+
+Selected server profile: the verified `ctx385024/config.json` (same 3.430-GiB actual cache, FP16 K/V, full host arena, `p2048`, direct PLE, no drafts). The clean depth is 382976 actual prompt tokens at allocation 385024. Strata preallocates the requested context, so the dynamic-allocation 5% margin does not apply. Round 382976 down to a 4096-token step: Pi `contextWindow=380928`. At this size compaction keep remains Pi's default 20000; do not set `maxTokens` or `reserveTokens`. Run ID/API alias: `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`; use the existing `qwen4-35b-a3b-ud-iq3s-strata-int8` row only as a run-local Strata provider/thinking-map template. No site or data files are changed.
+
+## 2026-12-08 — coding smokes complete
+
+The 32-token xhigh reasoning diagnostic reached the cap; Control logged
+`thinking budget reached (32 tokens): wrapping up the thinking`, and the
+model emitted answer content. Its separate 1024-token total output cap
+ended at `finish_reason=length`; this was not scored. The fixed four-problem
+EvalPlus smoke then used temperature 0, xhigh, an 8192 reasoning budget and
+16384 total output tokens. HumanEval/53, /45, /34 and /129 all passed base
+and plus tests. It produced 2632 completion tokens, zero empty answers, and
+all four responses ended with `stop` (50.5 s total). This subset is a smoke,
+not a score; no paired baseline was run.
+
+The isolated `xtend` Mendel smoke passed at xhigh. It made 7 distinct tool
+calls, had no repeats, compactions or split turns, reached peak context 5019,
+committed one clean change, and ended with the model's stop after 11 s. The
+actual Pi config used the run-local alias, Strata loopback URL, xhigh map,
+and window 380928. The provider route preflight returned `OK`.
+
+The run-local Pi generator first omitted Strata's configured `api` and
+`baseUrl`; Pi also required a key for the keyless local server. Updated
+`tools/gen-pi-models.mjs` to copy only non-secret provider connection fields
+and to add `no-key` for the local loopback Strata route. Fixed the fake
+Mendel test setup path and hardware identity. `bash tests/test-mendel-smoke.sh`
+now passes 79 checks; `node --check tools/gen-pi-models.mjs` passes. The
+final server log still passes the positive effective-p2048 gate.
+
+The v6 guard measured 407 MiB minimum free VRAM and 6916.68 MiB minimum
+host `MemAvailable`; neither safety floor was crossed. Global host `pswpout`
+increased by 1923 pages; scope and per-request memory evidence is retained.
+Run-watch journals, guard traces, configs, requests, responses and smoke
+outputs are under `/home/irae/bench-evidence/run41/output/coding-smokes-v1/`.
+The Run 41 server and guard remain active for the next block; port 8888 is
+listening and the GPU has 407 MiB free. Next run full `xhigh` EvalPlus, then
+blind and guided `xhigh` Mendel, `high` EvalPlus and both `high` Mendel rows,
+then `retry-sweep`.

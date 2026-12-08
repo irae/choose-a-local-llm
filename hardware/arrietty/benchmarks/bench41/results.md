@@ -84,10 +84,59 @@ cache, arena, request, gate, and memory evidence is retained in
 and its per-cell directories. The offline verifier passed all 16 points:
 `depth-sweep-validation.json`.
 
+## Coding smokes — xhigh, selected profile
+
+Used the selected cache, full BF16 PLE arena, FP16 K/V, effective `p2048`,
+no drafts, and allocation 385024. The last clean prompt was 382976; the
+run-local Pi window is 380928 (floor to a 4096-token step). Pi keeps its
+default 20000-token compaction budget and has no `maxTokens` or
+`reserveTokens` override. The final post-smoke gate remained matched at
+positive effective `p2048`.
+
+The reasoning-cap diagnostic used xhigh with a 32-token reasoning budget.
+Control logged `thinking budget reached (32 tokens): wrapping up the
+thinking` and the model emitted answer content. The diagnostic's separate
+1024-token total output limit ended with `finish_reason=length`; it was not a
+score. The four-problem EvalPlus smoke then used temperature 0, xhigh,
+8192 reasoning tokens and 16384 total output tokens. All four problems
+passed both base and plus tests, with no empty outputs and `stop` finishes:
+
+| Problem | Completion tokens | Reasoning tokens | Base / plus |
+|---|---:|---:|---|
+| HumanEval/53 | 610 | 121 | pass / pass |
+| HumanEval/45 | 208 | 23 | pass / pass |
+| HumanEval/34 | 369 | 39 | pass / pass |
+| HumanEval/129 | 1445 | 370 | pass / pass |
+
+The smoke produced 2632 completion tokens in 50.5 s. It is a smoke, not a
+score, and has no paired baseline verdict. Mendel's isolated `xtend` smoke
+passed: 7 distinct tool calls, no repeated call, no compaction or split,
+peak context 5019, one clean commit, and model stop in 11 s. It used the
+run-local alias `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`, xhigh mapping, the
+loopback Strata route, and Pi window 380928.
+
+The run-local generator initially omitted the custom Strata provider's
+`api` and `baseUrl`; Pi then required an API key even though Control reports
+`api_key=false`. `tools/gen-pi-models.mjs` now copies only the provider's
+non-secret connection fields and adds the local `no-key` placeholder for
+this loopback route. The Pi route preflight returned `OK`. The existing
+Mendel smoke test fixture also used the wrong setup path and omitted its
+hardware identity; the fixture now matches the generator. `bash tests/test-mendel-smoke.sh`
+passes all 79 checks, and `node --check tools/gen-pi-models.mjs` passes.
+No site or data files changed.
+
+The v6 guard recorded 407 MiB minimum free VRAM and 6916.68 MiB minimum
+host `MemAvailable`; it did not reach the 300 MiB VRAM or 2048 MiB host
+floor. Global `pswpout` rose by 1923 pages during the server lifetime; this
+is retained in the guard snapshots, not interpreted as zero host paging.
+Evidence is under
+`/home/irae/bench-evidence/run41/output/coding-smokes-v1/`, including
+both smoke logs, Pi config/session, request/response, guard snapshots,
+run-watch journals, and the final prefill-gate receipt.
+
 ## Pending
 
-The FP16 depth sweep is complete. Continue with the two coding smokes, then
-full `xhigh` EvalPlus and blind/guided `xhigh` Mendel; after those blocks,
-run `high` EvalPlus and both `high` Mendel rows. Follow the runbook gates,
-do not repeat the completed smokes or depth sweep, and close with
-`retry-sweep`.
+The depth sweep and both coding smokes are complete. Next run full `xhigh`
+EvalPlus, then blind and guided `xhigh` Mendel. After those blocks, run
+`high` EvalPlus and both `high` Mendel rows. Follow the runbook gates; do
+not repeat the completed smokes or depth sweep. Close with `retry-sweep`.
