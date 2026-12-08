@@ -134,9 +134,30 @@ Evidence is under
 both smoke logs, Pi config/session, request/response, guard snapshots,
 run-watch journals, and the final prefill-gate receipt.
 
+## EvalPlus full — xhigh
+
+Same selected server profile and alias, temperature 0, explicit `xhigh`,
+8192 reasoning tokens and 16384 total output tokens. The run covered all
+164 HumanEval+ problems once. Reported pass@1 is **0.976 base** (160/164)
+and **0.915 plus** (150/164). Active generation time was 2174.4 s; the
+service wall was 37 min 51 s, including evaluation.
+
+No sample was empty. Finish reasons were 163 `stop` and one `length`:
+HumanEval/118 reached the 16384 total-output cap after only 257 reasoning
+tokens, so the answer itself exhausted the cap. It failed the base tests.
+The thinking-budget audit, using the rendered wrap-up sentence, found three
+forced answers: HumanEval/103, /116 and /145. All three stopped after the
+wrap-up. /103 and /116 still passed plus tests; /145 failed base tests.
+The other base failures are /32 and /108. Plus-only failures are /55, /63,
+/76, /91, /99, /124, /132, /134, /141 and /151.
+
+The final server log remained matched at effective prefill 2048. Evidence:
+`/home/irae/bench-evidence/run41/output/evalplus-xhigh-full/run41-xhigh/`.
+
 ## Pending
 
-The depth sweep and both coding smokes are complete. Next run full `xhigh`
-EvalPlus, then blind and guided `xhigh` Mendel. After those blocks, run
-`high` EvalPlus and both `high` Mendel rows. Follow the runbook gates; do
-not repeat the completed smokes or depth sweep. Close with `retry-sweep`.
+The depth sweep, coding smokes and full `xhigh` EvalPlus are complete.
+Base 0.976 clears the 0.800 Mendel gate, and the `xtend` smoke passed.
+Next run blind `xhigh` Mendel, then guided `xhigh` Mendel. After those
+blocks, run `high` EvalPlus and both `high` Mendel rows. Do not repeat
+the completed blocks. Close with `retry-sweep`.

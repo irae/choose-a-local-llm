@@ -181,6 +181,28 @@ increased by 1923 pages; scope and per-request memory evidence is retained.
 Run-watch journals, guard traces, configs, requests, responses and smoke
 outputs are under `/home/irae/bench-evidence/run41/output/coding-smokes-v1/`.
 The Run 41 server and guard remain active for the next block; port 8888 is
-listening and the GPU has 407 MiB free. Next run full `xhigh` EvalPlus, then
-blind and guided `xhigh` Mendel, `high` EvalPlus and both `high` Mendel rows,
-then `retry-sweep`.
+listening and the GPU has 407 MiB free.
+
+## 2026-12-08 — full xhigh EvalPlus complete
+
+Full HumanEval+ at the same profile scored 160/164 base (reported pass@1
+0.976) and 150/164 plus (reported pass@1 0.915). All 164 task IDs are unique.
+No answer was empty. Active request time was 2174.4 s.
+
+HumanEval/118 finished `length` at 16384 completion tokens with 257 reasoning
+tokens: the total output cap cut the answer, not the 8192 reasoning budget.
+It failed base tests. The rendered wrap-up sentence marked HumanEval/103,
+/116 and /145 as forced. /103 and /116 passed plus; /145 failed base. The
+remaining base failures are /32 and /108. Plus-only failures are /55, /63,
+/76, /91, /99, /124, /132, /134, /141 and /151.
+
+`benchmarks/thinking-budget.py count` confirms 164 answers, 3 forced and 0
+empty. The final effective-prefill gate stayed matched at 2048. The run-watch
+unit was stopped after success. Evidence is
+`/home/irae/bench-evidence/run41/output/evalplus-xhigh-full/`.
+
+Base 0.976 and the passed `xtend` smoke clear the Mendel gates. The verified
+blind base is `5bc3d92151b171a493beea060d3f8c62f768369e`; the guided base is
+`470429fc3c6c0b839ce08a6b9d1f5d625790decd`. `gh auth status` is valid for
+`irae`. Next run blind `xhigh` Mendel, then guided `xhigh`, then the `high`
+rows and `retry-sweep`.
