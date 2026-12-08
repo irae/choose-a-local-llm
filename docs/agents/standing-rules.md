@@ -239,34 +239,42 @@ Benchmark work:
   3. Run `git merge run<N>`.
   4. Run `git push origin master`. This push is required. The owner
      asked for it, so the push rule above permits it.
-  5. Remove the run worktree: `git worktree remove
-     ../choose-a-local-llm-run<N>`, then `git worktree prune`.
+  5. Remove the run worktree: `git worktree remove <worktree-path>`
+     (from `git worktree list`), then `git worktree prune`.
   6. Delete the branch: `git branch -d run<N>`. Use `-d`, not `-D`.
      Then `git push origin --delete run<N>`.
      If git refuses, the merge did not land; go back to step 3.
   7. Verify and report: `git branch` lists no run branch, `git
      rev-parse master origin/master` prints the same hash twice,
      `git status` is clean. Quote these outputs.
-- **The main worktree belongs to the coordinator.** A runner never works
-  in the main worktree of this repo or of `../mendel`. The runner
-  creates a fresh sibling worktree for its run branch (for example
-  `git worktree add ../choose-a-local-llm-run<N> -b run<N>`) and works
-  only there.
+- **The main worktree belongs to the coordinator, and worktrees never go in
+  the repo's parent directory** (owner rule, 2026-12-08). A runner never
+  works in the main worktree of this repo or of `../mendel`, and never
+  creates worktrees as siblings under the parent code directory (`../`).
+  Resolve the worktree root from `CHOOSE_WORKTREES_DIR` (or
+  `MENDEL_WORKTREES_DIR` for Mendel workers), else the `Worktrees` row
+  under `## Ports and paths` in `~/.config/choose-a-local-llm/machine.md`,
+  else `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees`
+  (with Mendel worker trees under `.../worktrees/mendel`). Example:
+  `git worktree add "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run<N>" -b run<N>`.
 - **How you enter the worktree depends on the work.**
   - *Research and planning* is interactive; the owner watches. Create
-    the sibling worktree with `git worktree add`, then enter it with
+    the run worktree under the configured worktrees root with
+    `git worktree add`, then enter it with
     the `EnterWorktree` tool and its `path` argument. The owner's HUD
     reads the session working directory, so the tool call is what makes
     the branch visible to them. Leave with `ExitWorktree`,
     `action: "keep"`, never `remove`: the branch must survive to be
     merged. Do not call `EnterWorktree` with `name`: it builds under
-    `.claude/worktrees/` off `origin/master` and breaks the sibling
-    convention.
+    `.claude/worktrees/` off `origin/master` and breaks the configured
+    worktree root convention.
   - *Benchmark runs* are long and unattended. Use `git worktree add`
-    plus `cd` in bash. No tool call, nothing to watch. Mendel runs use
+    under the configured worktrees root plus `cd` in bash. No tool call,
+    nothing to watch. Mendel runs use
     two mendel worktrees: the benchmark branch checkout
     (`../mendel-benchmark`) and the per-model worktrees that
-    `run-worker.sh` creates. When the run closes, the runner removes
+    `run-worker.sh` creates under the configured Mendel worktrees root
+    (never `../`). When the run closes, the runner removes
     its worktrees (`git worktree remove`, then `git worktree prune`)
     and keeps only the branches. Never reuse an old worktree;
     gitignored artifacts stay behind in it. The merge of a run branch
@@ -341,7 +349,19 @@ Benchmark work:
   the repo. If `tools/preflight.sh --disk-only` shows the default cache
   filesystem lacks space, stop and report to the coordinator or owner;
   never route a model download to another filesystem to work around low
-  space. The runner fetches a file its block names and goes on, and the
+  space.
+- **Model storage volume is models-only — zero run, bench, or Mendel I/O**
+  (owner rule, 2026-12-08). When a machine symlinks `~/.cache/huggingface`
+  or `~/.cache/llama.cpp` onto a dedicated model SSD, that volume holds
+  **only** canonical model weight caches (`huggingface`, `llama.cpp`) and
+  nothing else. Never place `bench*`, `run*`, `mendel*`, `strata-*`,
+  evidence, logs, derived engine packs/trunks, runtime binaries, staging
+  files, or worktrees there: models read n-gram/PLE tables directly from
+  that drive (`--ple-io direct`) and no other read or write may share the
+  drive. Keep derived artifacts, runtimes, and worktrees under
+  `~/.cache/choose-a-local-llm/` (or the configured `Worktrees` path) and
+  compact audit evidence under `~/.local/share/choose-a-local-llm/evidence/`.
+  The runner fetches a file its block names and goes on, and the
   report names every file the run fetched, with its revision. Approval
   before a download is a rule of the Mac, not of the project: on the Mac
   every download except a drafter file goes to the owner (owner rule,

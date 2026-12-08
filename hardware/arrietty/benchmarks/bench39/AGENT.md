@@ -77,7 +77,7 @@ handoff service and archive the final state before removing the worktree.
 ## q4xl-strata
 
 Use these exact files under `UD-Q4_K_XL/` of the pinned snapshot. Both
-are already cached on `/mnt/models`; verify size and SHA-256 before use.
+are cached in the default Hugging Face cache; verify size and SHA-256 before use.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
@@ -107,7 +107,7 @@ Autostart only if the owner is away when `q4xl-strata` closes; otherwise
 wait for that decision. Use Run 37's exact `UD-IQ3_S` files at the same
 revision, Strata `int8`, 393216 allocation, fully resident experts and
 SSD PLE. For sizing, use the verified 384K full pinned arena evidence in
-`/mnt/models/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
+`~/.local/share/choose-a-local-llm/evidence/strata-sweeps-20261206/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
 is an anchor, not proof of a faster cache or a different placement. Do
 one matched sweep on the chosen settings, reusing exact matching passes.
 Run `xtend` and both current agent prompts at the established IQ3_S

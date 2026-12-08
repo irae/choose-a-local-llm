@@ -34,9 +34,13 @@ to go looking for them. Everything else a run reads, the runbook or
 the block names at the point it is needed.
 
 1. **Leave the main worktree BEFORE any other action**, in this repo
-   and in `../mendel` when the run touches it:
-   `git worktree add ../choose-a-local-llm-run<N> -b run<N>`, then
-   `cd` into it and verify with `git worktree list` and `pwd`. Every
+   and in `../mendel` when the run touches it. Never create worktrees in
+   the repo's parent directory (`../`); put them under
+   `CHOOSE_WORKTREES_DIR` (or `Worktrees` in
+   `~/.config/choose-a-local-llm/machine.md`, default
+   `${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees`):
+   `git worktree add "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run<N>" -b run<N>`,
+   then `cd` into it and verify with `git worktree list` and `pwd`. Every
    later command of the run happens there. Push the run branch after
    every block commit and report the block to the coordinator, who
    merges it; never merge `master` yourself. Never run a bare

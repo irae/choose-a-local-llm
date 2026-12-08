@@ -30,9 +30,10 @@ starting any Run 42 server. Verify RTX 5060 Ti has no active compute
 process, 0% utilization, and port 8888 is closed. Do not stop or modify
 any Run 39 or Run 41 worktree or evidence.
 
-Verify the assigned clean `run42` worktree. For a manual start, run
-`git worktree add -b run42 ../choose-a-local-llm-run42 master` after the
-kit is committed, then `cd` into it. Read [checklist](../../../../docs/agents/checklist.md),
+Verify the assigned clean `run42` worktree under the configured worktrees
+root (never in `~/code/`). For a manual start, run
+`git worktree add -b run42 "${CHOOSE_WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees}/run42" master`
+after the kit is committed, then `cd` into it. Read [checklist](../../../../docs/agents/checklist.md),
 [status lines](../../../../docs/agents/status-lines.md), [common rules](../../../../docs/agents/common-rules.md),
 [server lore](../../../../docs/agents/server-lore.md) and `CONVENTIONS.md`.
 Run preflight first in the run worktree. Use transient user systemd jobs
@@ -49,7 +50,8 @@ coordinator only at block closes, gates, or stop-and-ask events.
   `57c1c9fe6aeb68330d48cbe970f17e514896ba88` (shard 1 `IQ3_XXS` and BF16
   `ngram` PLE), reused from Run 41's verified staged files.
 - Runtime: Strata v0.2.29 Control 0.1.77 and Linux x86-64 CUDA 13 engine
-  0.1.77, reused from `/mnt/models/run41/runtime/`.
+  0.1.77, staged under `~/.cache/choose-a-local-llm/strata/runtime/` (never
+  on the models storage volume).
 - KV cache: Strata **`int8` K and V in VRAM** (`--kv int8`).
 - GPU expert cache: fixed to Run 41's selected allocation (owner,
   2026-12-08; no cache curve). Pass `--expert-cache 2725` and verify
@@ -86,7 +88,7 @@ each probe, zero expert-file fallback, actual `int8` K/V, effective cache
 bytes, positive effective `p2048` (`tools/placement_study_prefill_gate.py`),
 no active speculation, and direct PLE reads.
 
-Use Linux guard v6 (`/mnt/models/bench37-recovery-20261206-095546-uXnb/observe-pressure-v6.py`,
+Use Linux guard v6 (`~/.cache/choose-a-local-llm/strata/observe-pressure-v6.py`,
 SHA-256 `e663927bfcec03f06c2bd65b134ebb2e6a5e085492e34b21ad7339320813c19a`):
 `MemAvailable` strictly below 2 GiB for 10 continuous seconds. Do not
 inherit an 8 GiB RAM startup reserve. Keep at least 300 MiB measured free
@@ -103,14 +105,21 @@ Fixed: Run 41 staged weights, trunk, pack, profile, and Strata v0.2.29
 runtime. Derived: disk free space and GPU release state.
 
 Verify GPU release (`nvidia-smi` shows no compute process, port 8888
-closed) and run `tools/preflight.sh --disk-only` on the worktree,
-`/home/irae/bench-evidence/run42`, and `/mnt/models`. Retain the 10 GiB
-home reserve and stop before any projected write crosses 95% utilization.
+closed) and run `tools/preflight.sh --disk-only` on the worktree and
+`/home/irae/bench-evidence/run42` (preflight checks the default HF/llama
+caches automatically). Retain the 10 GiB home reserve and stop before any
+projected write crosses 95% utilization. **Never place runtime, derived
+packs, trunks, guard scripts, evidence, or worktrees on the models storage
+volume** (owner rule, 2026-12-08: models storage holds only cached weights
+so direct-I/O PLE reads never share the drive with run I/O).
 
 Reuse the pinned weights from the default Hugging Face cache via plain
 `hf download` (never pass `--cache-dir` or `--local-dir`, and never
-override `HF_HOME` / `HF_HUB_CACHE`). Verify sizes and SHA-256 digests
-match Run 41 receipts before serving:
+override `HF_HOME` / `HF_HUB_CACHE`). Before serving, ensure the Strata
+runtime, derived pack, profile, and `observe-pressure-v6.py` live under
+`~/.cache/choose-a-local-llm/strata/` (moving them once off any legacy Run
+41 / Run 37 path if not yet moved after Run 41 closed). Verify sizes and
+SHA-256 digests match Run 41 receipts before serving:
 
 - Shard 1: `$(HF_HUB_OFFLINE=1 hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --revision 57c1c9fe6aeb68330d48cbe970f17e514896ba88)`
   (`15,537,914,144` bytes,
@@ -118,10 +127,10 @@ match Run 41 receipts before serving:
 - PLE: `$(HF_HUB_OFFLINE=1 hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF ngram/Qwen4-35B-A3B-ngram-BF16.gguf --revision 57c1c9fe6aeb68330d48cbe970f17e514896ba88)`
   (`40,960,917,696` bytes,
   `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`)
-- Trunk: `/home/irae/bench-evidence/run41/prep-v1/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-trunk40.gguf`
-- Pack and profile: `/mnt/models/run41/derived-v1/pack` and
-  `/mnt/models/run41/derived-v1/expert-profile-40x256.bin`
-- Runtime: `/mnt/models/run41/runtime/` (Control 0.1.77, engine 0.1.77)
+- Trunk: `~/.cache/choose-a-local-llm/strata/run41-iq3xxs/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-trunk40.gguf` (or Run 41's `/home/irae/bench-evidence/run41/prep-v1/` if not yet migrated)
+- Pack and profile: `~/.cache/choose-a-local-llm/strata/run41-iq3xxs/pack` and
+  `~/.cache/choose-a-local-llm/strata/run41-iq3xxs/expert-profile-40x256.bin`
+- Runtime: `~/.cache/choose-a-local-llm/strata/runtime/` (Control 0.1.77, engine 0.1.77)
 
 Serve through Control with `drafting: off` and engine flags:
 `--pack $PACK --native $TRUNK --native-dense-gguf $TRUNK --ple-gguf $PLE

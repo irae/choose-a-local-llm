@@ -35,7 +35,7 @@ and the methodology pages the runbook points to.
   pages, runner code, site restructures), not yet decided or scheduled,
   and reviewed by the owner before any agent picks one up. An item is
   not a prompt; the agent that takes it writes its own plan. An
-  approved item is worked in its own sibling worktree and branch,
+  approved item is worked in its own isolated worktree and branch,
   reviewed by the coordinator (or the owner, when the owner asked for
   it), and merged to `master` only when both agree. When it lands, its
   backlog file is deleted in the same commit and its line moves to the
@@ -270,17 +270,23 @@ committed measurement, the block that measures it comes first.
    fetches a named file that is missing via plain `hf download` or
    `llama-server -hf` into the machine's default cache and goes on.
    **Never write custom `--cache-dir`, `--local-dir`, `HF_HOME` overrides,
-   or split-filesystem download paths into a runbook** (owner rule,
-   2026-12-08). If preflight shows the default cache filesystem lacks
-   space, stop and ask the owner to free space rather than placing
-   weights in a run or evidence folder. Approval before a download is a
+   or split-filesystem download paths into a runbook, and never place
+   runs, evidence, derived packs/trunks, runtimes, staging, or Mendel
+   outputs on the model storage volume** (owner rule, 2026-12-08). A
+   dedicated model storage volume holds only canonical model weight caches
+   (`~/.cache/huggingface`, `~/.cache/llama.cpp`) so direct-I/O model and
+   n-gram reads never compete with benchmark I/O. If preflight shows a
+   filesystem lacks space, stop and ask the owner to free space rather
+   than placing weights in a run folder or placing run files on the model
+   volume. Approval before a download is a
    rule of the Mac only; a Mac runbook says which downloads the owner
    approved, and a missing file there is stop and ask.
    That exactness covers identity only ("Fixed and derived parameters"
    above). The serving parameters beside the files are derived, and
    the block says where the run takes them from.
 6. State the execution rules the runner must not relearn: local run
-   branch in a fresh sibling worktree (the main worktree stays with the
+   branch in a fresh worktree under the configured worktrees root (never
+   the repo's parent directory `../`; the main worktree stays with the
    coordinator); no bare `git stash`, named stashes only, applied by
    name (see `docs/agents/standing-rules.md`); scoring in a subagent on the
    best available model, never a smaller one, because scoring is LLM

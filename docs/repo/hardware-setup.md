@@ -6,10 +6,10 @@ Prepare your machine once before running benchmarks so memory readings and ceili
 
 Store machine-specific configuration outside the repository under `~/.config/choose-a-local-llm/`:
 
-- `machine.md` — Apps to quit before runs, thresholds (`iogpu.wired_limit_mb`, free-memory skip threshold), ports, tool paths, and observed baselines. Read by `tools/preflight.sh`.
+- `machine.md` — Apps to quit before runs, thresholds (`iogpu.wired_limit_mb`, free-memory skip threshold), ports, tool paths (including optional `Worktrees` under `## Ports and paths`), and observed baselines. Read by `tools/preflight.sh`.
 - `services-user-agents.conf` / `services-system-daemons.conf` — macOS launchd labels toggled by `tools/mac-services.sh` (see `tools/README-mac-services.md` for how to build your own list safely from BTM and launchctl baselines).
 
-Store persistent run evidence (session logs, generated KV bias files) under `~/.local/share/choose-a-local-llm/`, never `/tmp`.
+Store persistent run evidence (session logs, generated KV bias files) under `~/.local/share/choose-a-local-llm/`, never `/tmp`. Store temporary worktrees, derived engine packs/trunks, and runtimes under `~/.cache/choose-a-local-llm/` (default worktree root `~/.cache/choose-a-local-llm/worktrees/`, overridable via `CHOOSE_WORKTREES_DIR`, `MENDEL_WORKTREES_DIR`, or `Worktrees` in `machine.md`) — never in the repository's parent directory (`../`) and never on the model storage volume.
 
 ## Runtime and Model Files
 
@@ -24,12 +24,16 @@ worktree, cache, and output destinations. Stop if any filesystem is over 95%
 used. Check that projected writes fit before starting. On `ENOSPC`, stop the
 queue and report the failure before attempting recovery.
 
-**Default model caches only:** Always fetch weights with plain
-`hf download <repo> <file> --revision <rev>` or `llama-server -hf` using the
-machine's default cache (`~/.cache/huggingface` and `~/.cache/llama.cpp`).
-Machine owners who store models on a secondary volume configure that outside
-the repository (for example by symlinking those default cache directories).
-Never pass `--cache-dir`, `--local-dir`, or `HF_HOME` / `HF_HUB_CACHE` /
+**Default model caches only — and model volume is models-only:** Always fetch
+weights with plain `hf download <repo> <file> --revision <rev>` or
+`llama-server -hf` using the machine's default cache (`~/.cache/huggingface`
+and `~/.cache/llama.cpp`). Machine owners who store models on a dedicated
+volume configure that outside the repository (by symlinking those default
+cache directories). That volume holds **only** model weight caches: never
+place benchmark runs, evidence, logs, derived packs/trunks, runtime binaries,
+staging files, worktrees, or Mendel outputs on the model storage volume, so
+direct-I/O model and n-gram table reads never compete with other reads or
+writes. Never pass `--cache-dir`, `--local-dir`, or `HF_HOME` / `HF_HUB_CACHE` /
 `LLAMA_CACHE` overrides in runbooks or scripts, and never store model weights
 or multi-GB derived trunks inside evidence directories. Keep evidence
 directories to small audit files (logs, JSONL, receipts, session logs).

@@ -91,6 +91,7 @@ Changes nothing. Exit 0 when every line is ok or warn, 1 otherwise.
 Checks:
   disk-space     reject filesystems over 95% used; --disk-only also checks supplied paths
   hf-cache       reject HF_HOME/HF_HUB_CACHE/HUGGINGFACE_HUB_CACHE/LLAMA_CACHE overrides
+  models-volume  warn if non-model entries sit on a dedicated model storage volume
   evidence-bloat warn if any file > 500M or run dir > 500M sits in evidence dirs
   gpu-free       no llama-server, no mlx_lm, no LM Studio app, no Docker
   apps           every app row of the machine file has a check here
@@ -481,6 +482,36 @@ check_hf_cache() {
 }
 
 
+check_models_volume() {
+    local cache_root real_hf hf_parent
+    cache_root=$(resolve_path "${XDG_CACHE_HOME:-$HOME/.cache}")
+    real_hf=$(resolve_path "${XDG_CACHE_HOME:-$HOME/.cache}/huggingface")
+    hf_parent=$(dirname "$real_hf")
+
+    if [ ! -d "$hf_parent" ] || [ "$hf_parent" = "$cache_root" ] || [ "$hf_parent" = "/" ]; then
+        report ok models-volume "default cache lives on standard filesystem"
+        return 0
+    fi
+
+    local entry name stray="" stray_count=0
+    for entry in "$hf_parent"/*; do
+        [ -e "$entry" ] || [ -L "$entry" ] || continue
+        name=$(basename "$entry")
+        case "$name" in
+            huggingface|llama.cpp|lost+found|.Trash*) continue ;;
+        esac
+        stray="${stray} ${name}"
+        stray_count=$((stray_count + 1))
+    done
+
+    if [ "$stray_count" -gt 0 ]; then
+        report warn models-volume "${stray_count} non-model entry/entries on model storage volume (${hf_parent}):${stray}; only model caches belong there"
+    else
+        report ok models-volume "only model caches on ${hf_parent}"
+    fi
+}
+
+
 check_evidence_bloat() {
     local max_dir_mb="${PREFLIGHT_EVIDENCE_DIR_MAX_MB:-500}"
     local dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/choose-a-local-llm")
@@ -558,6 +589,7 @@ case "${1:-}" in
     --disk-only)
         shift
         check_hf_cache
+        check_models_volume
         check_disk_space "$@"
         check_evidence_bloat
         exit "$exit_code"
@@ -669,6 +701,7 @@ check_pi_version() {
 }
 
 check_hf_cache
+check_models_volume
 check_disk_space
 check_evidence_bloat
 check_gpu_free

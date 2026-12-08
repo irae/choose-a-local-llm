@@ -73,8 +73,10 @@ timings, prompt-cache reuse, the KV type decision) live in
    the machine's default cache — never passing `--cache-dir`, `--local-dir`,
    or cache env overrides — and the report names it, checked as
    [Runtime and Model Files](../repo/hardware-setup.md#runtime-and-model-files)
-   says. If the default cache filesystem lacks space, stop and report
-   rather than routing weights elsewhere. On the Mac a download needs the
+   says. Never place runs, evidence, derived packs/trunks, runtimes, or
+   Mendel files on a dedicated model storage volume (models only, zero
+   competing I/O). If a filesystem lacks space, stop and report
+   rather than routing weights or run files to the wrong volume. On the Mac a download needs the
    owner's approval, written into the runbook (2026-09-14). Exactness
    stops at identity: the files, the backend, the thinking level, the
    prompt version, the KV type once picked. The values measured around

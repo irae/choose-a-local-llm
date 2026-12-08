@@ -34,7 +34,7 @@ and the methodology pages the runbook points to.
   pages, runner code, site restructures), not yet decided or scheduled,
   and reviewed by the owner before any agent picks one up. An item is
   not a prompt; the agent that takes it writes its own plan. An
-  approved item is worked in its own sibling worktree and branch,
+  approved item is worked in its own isolated worktree and branch,
   reviewed by the coordinator (or the owner, when the owner asked for
   it), and merged to `master` only when both agree. When it lands, its
   backlog file is deleted in the same commit and its line moves to the
@@ -256,8 +256,9 @@ committed measurement, the block that measures it comes first.
    above). The serving parameters beside the files are derived, and
    the block says where the run takes them from.
 6. State the execution rules the runner must not relearn: local run
-   branch in a fresh sibling worktree (the main worktree stays with the
-   coordinator); no bare `git stash`, named stashes only, applied by
+   run branch in a fresh worktree under the configured worktrees root
+   (never the repo's parent directory `../`; the main worktree stays with
+   the coordinator); no bare `git stash`, named stashes only, applied by
    name (see `AGENTS.md` standing rules); scoring in a subagent on the
    best available model, never a smaller one, because scoring is LLM
    judgment; bug fixes of run tools during the run on the best model

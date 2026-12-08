@@ -30,7 +30,8 @@ Keep only the files needed to reproduce, audit, or defend a number:
 - **Rendered session HTML (`*-session.html`):** regenerable from `*-session.jsonl`; do not archive.
 - **High-frequency raw guard streams (`pressure.jsonl`, 20+ MB per server):** keep `memory.csv.gz` and `stop-reason.txt` instead.
 - **Model weights (`.gguf`, `.safetensors`, `.bin`):** belong only in the machine's default Hugging Face or llama.cpp cache (`~/.cache/huggingface`, `~/.cache/llama.cpp`).
-- **Derived engine artifacts (`trunk40.gguf`, `pack/`, uniform profiles):** rebuildable from cached weights. Keep in `~/.cache/choose-a-local-llm/` while a run or active serving alias needs them, and delete when no live/paused run or serving alias references them.
+- **Model storage volume is models-only (zero run/bench/Mendel I/O):** when the owner symlinks `~/.cache/huggingface` or `~/.cache/llama.cpp` onto a dedicated model SSD, keep ONLY model weight caches on that volume. Never place `bench*`, `run*`, `mendel*`, `strata-*`, derived packs/trunks, runtime binaries, staging files, logs, evidence, or worktrees there — direct-I/O model/n-gram reads must not share the drive with run I/O.
+- **Derived engine artifacts (`trunk40.gguf`, `pack/`, uniform profiles):** rebuildable from cached weights. Keep in `~/.cache/choose-a-local-llm/` (never on the model storage volume and never in evidence) while a run or active serving alias needs them, and delete when no live/paused run or serving alias references them.
 - **Tooling clutter:** Python virtualenvs (`*-venv`), `node_modules`, cloned repo copies (`site-verification/`), downloaded `.tar.gz` tarballs once extracted, and `.incomplete` downloads.
 
 ## Runs that go astray or are superseded
