@@ -238,6 +238,14 @@ The watch stayed active after the death because `RUNWATCH_GPU_PROCESS` was
 during the run. The retry uses `strata` and the live events file. One retry
 only. A second guard stop moves the run to `evalplus-high`.
 
+## 2026-12-08 17:07 -03 — evalplus-high resumed
+
+Segment 1 stays intact: HumanEval/0 through /48, 49 answers, active
+`wall_s` 424.8 s. The 12:29–17:06 pause is not part of the score time.
+Final active time is the sum of `wall_s` over all 164 finish rows.
+Resume started at HumanEval/49. Samples and `finish.jsonl` were not
+truncated. `codegen.part1.log` keeps the first segment.
+
 ## 2026-12-08 — guided xhigh retry stopped by the host guard
 
 The one allowed retry started at 12:13:41-03 on base `470429fc` with a fresh
