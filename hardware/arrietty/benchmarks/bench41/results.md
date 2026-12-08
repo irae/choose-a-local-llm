@@ -1,6 +1,8 @@
 # Run 41 results
 
-No measurements yet. See the [runbook](./AGENT.md) and [state](./state.md).
+No benchmark measurements yet. The `pinned-inputs` block is staged and
+verified. See [state](./state.md) and evidence under
+`/home/irae/bench-evidence/run41/`.
 
 At close, record the full expert-cache curve and upper-edge zoom, the
 selected cache and FP16 depth ladder, both smoke verdicts, full EvalPlus,
