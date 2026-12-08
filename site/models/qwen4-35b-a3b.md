@@ -1,19 +1,15 @@
 # Qwen4-35B-A3B
 
-Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram embedding table (engram) and a native `1M` context. Thinking effort `high` is its published default. Our runs used `high`.
+Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram embedding table (engram) and a native `1M` context. Published default effort is `high`. Scored runs used `high`; the unscored ISTA depth sweep used `xhigh` for speed and thinking off for exact recall.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB: Strata `UD-Q4_K_M` with `f16` KV leads on guided coding (`94.5/100`, `v3.1`).** With a `6.86 GiB` GPU expert cache and full `11.91 GiB` pinned RAM complement (`0` SSD expert reads), it reached `142k` with exact recall (`1,746 tok/s` prefill, `75.0 tok/s` decode, `1,209 MiB` free VRAM), scored **94.5/100 guided `v3.1`** (64.6 min, 0 code bugs, 2 compactions at `128k`), **77.5/100 blind `v1.2`** (26.2 min, 0 critical), and **0.945 / 0.896 EvalPlus** (40m).
-- **260k `UD-IQ3_S`:** Both engines read the same Unsloth `UD-IQ3_S` files and reached `260k` with exact recall. Strata held about **1,200 tok/s** prefill from `128k` to `260k`, so a `260k` prompt starts answering in **218 s**. llama.cpp read the same prompt at **590 tok/s** and decoded at **24.5 tok/s**.
-- **Experts placement study (unscored, in progress):** See [Qwen4 Experts Placement](/studies/qwen4-experts-placement) for pinned-RAM placement and GPU cache-sizing curves (including the separate ISTA `IQ3_XXS` `FP16` KV arm).
-- **Where each part lives:** Attention KV stays on GPU; the engram stays on NVMe, read on demand. Original Strata held a `6 GiB` RAM expert pool and mapped the rest from GGUF.
-- **Manual Strata setup:** Release `v0.2.28` omits `UD-IQ3_S`; we built the trunk and pack with its tools from the exact Unsloth files, without re-quantization.
-- **KV:** Strata `int8` read a `16k` prompt **17–20%** faster than `fp8`; both returned exact recall.
-- **Speeds are from 128-token probes,** not `llama-benchy`. Treat small decode differences as noise.
-- **EvalPlus (fast mode):** Strata scored **0.976 / 0.927** in 31 minutes; llama.cpp scored **0.970 / 0.909** in 38 minutes. Neither run had empty answers.
-- **Mendel blind:** Strata scored **80.5/100** in 23.5 minutes. llama.cpp scored **75.5/100** in 24.7 minutes. Both completed all eight tasks. Strata left a runtime bug in the async glob migration. llama.cpp missed a legacy dependency and deleted a debug manifest on exit. Strata used a pinned 6 GiB expert pool and two prompt checkpoints for the blind run; its speed sweep used a pageable pool.
-- **Mendel guided:** llama.cpp scored **91/100** in 58.3 minutes; Strata scored **87/100** in 54.1 minutes with one prompt checkpoint. Both completed all eight tasks and added an exit hook that deleted the debug manifest they had just reported.
+- **RTX 5060 Ti 16 GB guided coding leader.** Strata `UD-Q4_K_M` with `f16` KV, `6.86 GiB` GPU expert cache, and `11.91 GiB` pinned RAM (`0` SSD expert reads) reached `142k` with exact recall (`1,746` prefill and `75.0` decode tok/s, `1,209 MiB` free VRAM). It scored **94.5/100 guided `v3.1`** (`65 min`, 1 minor, 2 compactions at `128k`), **77.5/100 blind `v1.2`** (`26 min`, 0 critical), and **0.945 / 0.896 EvalPlus** (`40m`).
+- **ISTA `IQ3_XXS` `FP16` KV depth sweep (unscored, not ranked).** With `3.430 GiB` actual GPU expert cache (`3,115` slots) and `11.28 GiB` pinned RAM on `Strata v0.2.29`, [ISTA IQ3_XXS](/files/qwen4-ista-iq3xxs-strata) passed `16/16` thinking-off exact recall through `382,959` recall tokens (`382,965` `xhigh` speed tokens, `385,024` allocated, `1,696.7` prefill and `85.8` decode tok/s, `407 MiB` min free VRAM). Allocation `393,216` was not run (`269 MiB` projected free, below the `300 MiB` floor), a headroom stop rather than an OOM, recall failure, or `1M` window limit. Smokes, scores, and Pi window remain pending. See [Qwen4 Experts Placement](/studies/qwen4-experts-placement).
+- **260k `UD-IQ3_S`.** Both engines reached `260k` with exact recall on the same Unsloth files. Strata held about **1,200 tok/s** prefill from `128k` to `260k` (`218 s` TTFT); llama.cpp read at **590 tok/s** and decoded at **24.5 tok/s**.
+- **Memory layout and setup.** Attention KV stays on GPU, and the engram stays on NVMe. Original Strata used a `6 GiB` RAM expert pool; release `v0.2.28` omits `UD-IQ3_S`, so we built the trunk and pack from the exact Unsloth files without re-quantization.
+- **KV and speed method.** Strata `int8` read `16k` prompts **17 to 20%** faster than `fp8` with exact recall. Speeds use 128-token probes, not `llama-benchy`; treat small decode gaps as noise.
+- **Unsloth `UD-IQ3_S` coding scores.** Fast-mode EvalPlus reached **0.976 / 0.927** on Strata (`31 min`) and **0.970 / 0.909** on llama.cpp (`38 min`), zero empties. Blind Mendel scored **87.5/100** on Strata (`30 min`, `v1.2`) and **75.5/100** on llama.cpp (`25 min`, `v1.1`). Guided Mendel (`v3.0`) scored **91/100** on llama.cpp (`58 min`) and **87/100** on Strata (`54 min`), both `8/8`.
 
 ## Configurations
 
@@ -30,12 +26,13 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 <!-- gen:model-curves:start -->
 <DecodeChart model="qwen4-35b-a3b" />
 
-| arm | 4K | 16K | 32K | 64K | 96K | 128K | 160K | 192K | 256K |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| rtx-5060ti-16gb, UD-IQ3_S (Strata), int8 KV, full RAM, 8.50 GiB cache, experimental, -c 256K | <CurveCell value="94.4" /> | <CurveCell value="91.0" /> | <CurveCell value="107" /> | <CurveCell value="107" /> |  | <CurveCell value="105" depth="128.0K" /> | <CurveCell value="103" /> | <CurveCell value="102" /> | <CurveCell value="87.8" /> |
-| rtx-5060ti-16gb, UD-IQ3_S, q8_0 KV, 8 GiB MoE cache (llama.cpp), -c 256K | <CurveCell value="69.3" served /> | <CurveCell value="69.72" served /> | <CurveCell value="47.01" served /> | <CurveCell value="48.63" served /> |  | <CurveCell value="37.09" depth="128.0K" served /> |  | <CurveCell value="29.59" served /> | <CurveCell value="24.52" served /> |
-| rtx-5060ti-16gb, UD-Q4_K_M (Strata), f16 KV, full pinned RAM, 6.86 GiB cache, -c 144K | <CurveCell value="64.0" served /> | <CurveCell value="65.4" served /> | <CurveCell value="65.3" served /> | <CurveCell value="71.5" served /> | <CurveCell value="68.4" served /> | <CurveCell value="75.0" depth="138.6K" served /> |  |  |  |
-| rtx-5060ti-16gb, UD-IQ3_S (Strata), int8 KV, 6 GiB RAM pool, -c 256K | <CurveCell value="59.45" served /> | <CurveCell value="75.75" served /> | <CurveCell value="68.1" served /> | <CurveCell value="74.3" served /> |  | <CurveCell value="56.2" depth="128.0K" served /> | <CurveCell value="59.7" served /> | <CurveCell value="73.5" served /> | <CurveCell value="72.5" served /> |
+| arm | 4K | 16K | 32K | 64K | 96K | 128K | 160K | 192K | 224K | 256K | 288K | 320K | 352K | 360K | 368K | 376K |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| rtx-5060ti-16gb, IQ3_XXS (ISTA-DASLab, Strata), f16 KV, full pinned RAM, 3.43 GiB cache, xhigh, unscored, -c 376K | <CurveCell value="98.9" /> | <CurveCell value="104" /> | <CurveCell value="101" /> | <CurveCell value="99.5" /> | <CurveCell value="101" /> | <CurveCell value="97.8" depth="128.0K" /> | <CurveCell value="99.5" /> | <CurveCell value="97.9" /> | <CurveCell value="95.9" /> | <CurveCell value="91.5" /> | <CurveCell value="86.5" /> | <CurveCell value="86.7" /> | <CurveCell value="84.9" /> | <CurveCell value="82.7" /> | <CurveCell value="84.7" /> | <CurveCell value="85.8" /> |
+| rtx-5060ti-16gb, UD-IQ3_S (Strata), int8 KV, full RAM, 8.50 GiB cache, experimental, -c 256K | <CurveCell value="94.4" /> | <CurveCell value="91.0" /> | <CurveCell value="107" /> | <CurveCell value="107" /> |  | <CurveCell value="105" depth="128.0K" /> | <CurveCell value="103" /> | <CurveCell value="102" /> |  | <CurveCell value="87.8" /> |  |  |  |  |  |  |
+| rtx-5060ti-16gb, UD-IQ3_S, q8_0 KV, 8 GiB MoE cache (llama.cpp), -c 256K | <CurveCell value="69.3" served /> | <CurveCell value="69.72" served /> | <CurveCell value="47.01" served /> | <CurveCell value="48.63" served /> |  | <CurveCell value="37.09" depth="128.0K" served /> |  | <CurveCell value="29.59" served /> |  | <CurveCell value="24.52" served /> |  |  |  |  |  |  |
+| rtx-5060ti-16gb, UD-Q4_K_M (Strata), f16 KV, full pinned RAM, 6.86 GiB cache, -c 144K | <CurveCell value="64.0" served /> | <CurveCell value="65.4" served /> | <CurveCell value="65.3" served /> | <CurveCell value="71.5" served /> | <CurveCell value="68.4" served /> | <CurveCell value="75.0" depth="138.6K" served /> |  |  |  |  |  |  |  |  |  |  |
+| rtx-5060ti-16gb, UD-IQ3_S (Strata), int8 KV, 6 GiB RAM pool, -c 256K | <CurveCell value="59.45" served /> | <CurveCell value="75.75" served /> | <CurveCell value="68.1" served /> | <CurveCell value="74.3" served /> |  | <CurveCell value="56.2" depth="128.0K" served /> | <CurveCell value="59.7" served /> | <CurveCell value="73.5" served /> |  | <CurveCell value="72.5" served /> |  |  |  |  |  |  |
 
 The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
 <!-- gen:model-curves:end -->
@@ -78,4 +75,5 @@ Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#
 - [Qwen4-35B-A3B UD-IQ3_S (unsloth)](/files/qwen4-unsloth-ud-iq3s) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B UD-IQ3_S (unsloth, Strata)](/files/qwen4-unsloth-ud-iq3s-strata) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B UD-Q4_K_M (unsloth, Strata)](/files/qwen4-unsloth-ud-q4km-strata) — RTX 5060 Ti 16 GB
+- [Qwen4-35B-A3B IQ3_XXS (ISTA-DASLab, Strata)](/files/qwen4-ista-iq3xxs-strata) — RTX 5060 Ti 16 GB
 <!-- gen:model-files:end -->

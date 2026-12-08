@@ -30,6 +30,8 @@ Charts plot measured cells only. Hover or tab through any point to inspect exact
 
 <IstaCacheSizingChart />
 
+<IstaDepthSweepChart />
+
 ### Measured arms and key boundaries
 
 Both pinned-RAM arms are separate datasets with different weights, KV precision, n-gram files, and reasoning effort. Canonical scored setups live on [Qwen4-35B-A3B](/models/qwen4-35b-a3b).
@@ -39,7 +41,7 @@ Both pinned-RAM arms are separate datasets with different weights, KV precision,
 | Unsloth `UD-IQ3_S`, `int8` KV, pinned RAM | `1.00` to `8.63 GiB` (12 pts) | `8.50 GiB` safe pick | `2,287.6 / 87.8 tok/s` | 361 MiB | `8/8` pass (`4K` to `260K`); peak `2,304.2` at `8.63 GiB` (`231 MiB` free) |
 | Unsloth `UD-IQ3_S`, `int8` KV, `6 GiB` pool | Baseline (`4.87 GiB` cache) | `4.87 GiB` | `1,192.7 / 72.5 tok/s` | 4,107 MiB | `4K`, `16K`, `128K` to `260K` measured; residency and cache both differ vs pinned arm |
 | Unsloth `UD-IQ3_S`, `q8_0` KV, `llama.cpp` | Baseline (`8 GiB` MoE cache) | `8 GiB` | `597.9 / 24.5 tok/s` | 1,017 MiB | Lazy `mmap` n-gram; `4K` and `16K` from earlier scout, no `160K` rung |
-| ISTA `IQ3_XXS`, `FP16` KV, pinned RAM (separate) | `1.144` to `6.011 GiB` (8 pts) | `3.430 GiB` actual (`3 GiB` req) | `1,809.2 / 91.5 tok/s` | 2,989 MiB | Exact `3.0 GiB` untested; BF16 n-gram; mid-coverage adapt defaults from `2.287 GiB` up; depth pending |
+| ISTA `IQ3_XXS`, `FP16` KV, pinned RAM (separate) | `1.144` to `6.011 GiB` (8 pts) | `3.430 GiB` actual (`3 GiB` req) | `1,809.2 / 91.5 tok/s` | 2,989 MiB | `16/16` exact recall to `382,959` tok (`1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free; `393,216` not run); exact `3.0 GiB` untested; BF16 n-gram; mid-coverage adapt defaults from `2.287 GiB` up |
 
 ### Excluded points and recall limits
 
@@ -51,6 +53,7 @@ Both pinned-RAM arms are separate datasets with different weights, KV precision,
 | Unsloth `UD-IQ3_S` (`3.00 GiB`) | `384K` (`391,152` tok) | Passed strict exact recall (`1,891.5 / 72.1 tok/s`, `4,485 MiB` free, no RoPE scaling). |
 | Unsloth `UD-IQ3_S` (`3.00 GiB`) | `512K` (`522,233` tok) | Failed strict recall (`sentinel_ok: false`, wrapped sentinel); `5.56 GiB` `512K` sweep failed outright. Not a working ceiling; excluded from site decode charts. |
 | ISTA `IQ3_XXS` (`FP16` KV) | `6.107 GiB` projected | Not run; projected `248.8 MiB` free VRAM (`< 300 MiB` floor). No cliff or OOM trial observed through `6.011 GiB` (`347 MiB` free). |
+| ISTA `IQ3_XXS` (`FP16` KV, `3.430 GiB`) | `393,216` alloc projected | Not run; projected `269 MiB` free VRAM (`< 300 MiB` floor). Safety stop after `16/16` exact recall through `382,959` recall tokens (`407 MiB` free), not an OOM, recall failure, or `1M` window limit. |
 
 ### Pending runs
 
@@ -59,7 +62,7 @@ No row from either arm enters the ranked tables until scored runs finish and pas
 | Arm and stage | Effort | Status | Measured result |
 |---|---|---|---|
 | ISTA `IQ3_XXS` `FP16`: inputs, pack, and `260K` cache curve | `xhigh` | Complete | `8` matched `p2048` points; `3.430 GiB` actual selected (`94.6%` / `96.5%` of `1,913.4` / `94.8` safe peaks) |
-| ISTA `IQ3_XXS` `FP16`: depth ceiling and Pi window | `xhigh` | Pending | Pending (locked `3.430 GiB` cache, `32K` steps, `8K` refinement, no RoPE scaling) |
+| ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window pending ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Pending | Pending (precondition check; not repeated at `high`) |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Pending | Pending (`>= 0.800` base gate for Mendel) |
 | ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Pending | Pending |
@@ -74,9 +77,9 @@ No row from either arm enters the ranked tables until scored runs finish and pas
 | Hardware and sampling | Compute-only RTX 5060 Ti 16 GB (`32 GB` RAM), `1` slot, zero prompt reuse, no drafting, temperature `1.0`, top-p `0.95`, top-k `20`, min-p `0` |
 | Cold code corpus SHA-256 | `3b0b187829463c9d1f981fa267b371fc730a7bb327f60c695145e15abb1ed07f` |
 | Unsloth arm builds and pin | `Strata v0.2.28` (`engine 0.1.75.1` / `control 0.1.75.2`), `llama.cpp` CUDA `b13007` (`8f50b1db9`), `unsloth/Qwen4-35B-A3B-GGUF` `UD-IQ3_S` @ `85a51187d937d87d799be9a10fa30732ee31432c`, `14.45 GiB` pinned arena, `high` effort |
-| ISTA arm builds and pin | `Strata v0.2.29` (`0.1.77`), `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `IQ3_XXS` @ `57c1c9fe6aeb68330d48cbe970f17e514896ba88` (`15.54 GB` shard 1, `40.96 GB` BF16 n-gram), `11.28 GiB` pinned arena, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`, `xhigh` effort |
+| ISTA arm builds and pin | `Strata v0.2.29` (`0.1.77`), `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `IQ3_XXS` @ `57c1c9fe6aeb68330d48cbe970f17e514896ba88` (`Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf`, `15.54 GB`; `ngram/Qwen4-35B-A3B-ngram-BF16.gguf`, `40.96 GB`; [file record](/files/qwen4-ista-iq3xxs-strata)), `11.28 GiB` pinned arena, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`, `xhigh` speed / `off` recall |
 | Fixed Strata placement flags | `--prefill 2048 --no-prefill-borrow --ple-io direct --prompt-cache 1 --conversation-cache-mib 0`, `STRATA_ARENA_PIN_GIB=0`, `STRATA_ARENA_RELEASE=0`, `STRATA_ARENA_RAM_FALLBACK=0`, `STRATA_ARENA_FALLBACK_RESIDENT=0` |
-| Host memory guard and telemetry | Stop below `2 GiB MemAvailable` for `10 s`. Unsloth `8.50 GiB` sweep: `MemAvailable >= 6,243.8 MiB`, `2.27%` peak full PSI, `18.2 MiB` peak scope swap, `+15,895` / `+59,343` host swap-in/out pages. ISTA sizing: `MemAvailable >= 12,143.3 MiB`, `0.0 MiB` scope swap, `30` to `4,408` swap-in, `0` to `16,806` swap-out, `1.11%` to `37.48%` peak full PSI; `STRATA_ADAPT_FETCH=2`, overlap off; first two cells split from a shared log by exact engine-start markers |
+| Host memory guard and telemetry | Stop below `2 GiB MemAvailable` for `10 s`. Unsloth `8.50 GiB` sweep: `MemAvailable >= 6,243.8 MiB`, `2.27%` peak full PSI, `18.2 MiB` peak scope swap, `+15,895` / `+59,343` host swap-in/out pages. ISTA sizing: `MemAvailable >= 12,143.3 MiB`, `0.0 MiB` scope swap, `30` to `4,408` swap-in, `0` to `16,806` swap-out, `1.11%` to `37.48%` peak full PSI; `STRATA_ADAPT_FETCH=2`, overlap off; first two cells split from a shared log by exact engine-start markers. ISTA depth sweep (`16` pts, `260,096` speed reused from `cache-3g`): `MemAvailable >= 10,134.8 MiB`, `0.0 MiB` scope swap, `0 KiB` engine `VmSwap`, up to `4.58%` peak full PSI, nonzero host paging deltas (max `1,402` paired swap-out pages) |
 | Mendel bases | Blind `v1.2` `5bc3d921`; guided `v3.1` `470429fc` |
 
 </details>

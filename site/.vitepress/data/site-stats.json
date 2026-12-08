@@ -20,9 +20,9 @@
   "counts": {
     "machines": 2,
     "models": 10,
-    "binaries": 32,
+    "binaries": 33,
     "activeConfigs": 50,
-    "curves": 54,
+    "curves": 55,
     "executedBenchRuns": 30
   },
   "byMachine": {
