@@ -1367,10 +1367,8 @@ mendelSiteRows = setupsAll.flatMap((d) => d.rows)
 const stats = buildSiteStats(setupsAll)
 syncFile('site/.vitepress/data/site-stats.json', `${JSON.stringify(stats, null, 2)}\n`)
 
-// 1b. decode-curves.json feeds the DecodeChart component
-// A pair's line takes its engine's pill hue. Tone 1 is the lighter or deeper step of that hue
-// that tells a second hardware apart when one chart shows the same engine on two machines.
-const CURVE_HARDWARE_TONE = { 'rtx-5060ti-16gb': 0, 'm1-max-32gb': 1 }
+// 1b. decode-curves.json feeds the DecodeChart component.
+// Colour is not stored here. DecodeChart maps each (hardware, engine, uploader) pair to an engine shade.
 // "quant · kv · extras": the arm text without engine or publisher parentheses and without "no drafter".
 const curveLabel = (arm) =>
   arm
@@ -1400,7 +1398,7 @@ const decodeCurves = {
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
   pairs: pairKeys.map((key) => {
     const [machine, server, publisher] = key.split('|')
-    return { key, machine, server, publisher, tone: CURVE_HARDWARE_TONE[machine] ?? 0 }
+    return { key, machine, server, publisher }
   }),
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({

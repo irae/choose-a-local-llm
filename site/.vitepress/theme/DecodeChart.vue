@@ -2,7 +2,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import data from '../data/decode-curves.json'
 import EnginePill from './EnginePill.vue'
-import { ENGINES } from './engines.js'
+import { ENGINES, ENGINE_SHADES } from './engines.js'
 
 const props = defineProps({
   model: { type: String, default: '' },
@@ -22,29 +22,30 @@ const groupOrder = byModel ? data.models.map((m) => m.slug) : data.machines.map(
 const groupName = (k) => (byModel ? modelTitle.get(k) : machineName.get(k)) || k
 const colorOf = (k) => (byModel ? groupOrder.indexOf(k) % 8 : [0, 2, 3, 4][groupOrder.indexOf(k) % 4])
 
-// A model chart has one colour and one legend group per hardware, engine,
-// and uploader triple; arms of one group differ by dash pattern and marker.
+// A model chart has one legend group per hardware, engine, and uploader.
+// Groups of one engine step through that engine's shades, in hardware-slug
+// then uploader order. Arms of one group differ by dash pattern and marker.
 // A machine chart keeps one colour per model.
 const pairMode = !byModel
-const EXTRA_COLORS = [0, 3, 2, 6, 7, 1, 4, 5]
 const activePairs = pairMode
   ? data.pairs.filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
   : []
 const pairColorMap = new Map()
 if (pairMode) {
-  const usedEngines = new Set()
-  let extra = 0
+  const cmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })
+  const byEngine = new Map()
   for (const p of activePairs) {
-    const eng = ENGINES[p.server]?.id || 'llama'
-    if (!usedEngines.has(eng)) {
-      usedEngines.add(eng)
-      pairColorMap.set(p.key, `dc-e-${eng}`)
-    } else {
-      pairColorMap.set(p.key, `dc-c-${EXTRA_COLORS[extra++ % EXTRA_COLORS.length]}`)
-    }
+    const id = ENGINES[p.server]?.id || 'llama'
+    const list = byEngine.get(id)
+    if (list) list.push(p)
+    else byEngine.set(id, [p])
+  }
+  for (const [id, pairs] of byEngine) {
+    const ordered = [...pairs].sort((a, b) => cmp(a.machine, b.machine) || cmp(a.publisher || '', b.publisher || '') || cmp(a.key, b.key))
+    ordered.forEach((p, i) => pairColorMap.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`))
   }
 }
-const pairClass = (key) => pairColorMap.get(key) || 'dc-c-0'
+const pairClass = (key) => pairColorMap.get(key) || 'dc-e-llama dc-t-0'
 const DASHES = ['', '8 4', '2 4', '10 3 2 3', '5 3', '14 4 2 4']
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'cross', 'flip']
 const markerPath = (shape, x, y) => {
@@ -242,7 +243,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'hardware, engine, and uploader group' }}, to isolate it.</template>
     </p>
     <figcaption class="dc-key">
-      <template v-if="pairMode">One colour per hardware, engine, and uploader group; dash pattern and marker shape tell arms of one group apart. Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
+      <template v-if="pairMode">Groups that share an engine use four shades of that engine, in hardware then uploader order. Dash pattern and marker shape tell arms of one group apart. Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
       <template v-else>Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; dashed lines are † earlier-method curves</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
     </figcaption>
   </figure>

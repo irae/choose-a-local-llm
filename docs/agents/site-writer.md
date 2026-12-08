@@ -42,6 +42,31 @@ Word caps apply to prose outside generated blocks, tables, and fenced code:
 | `site/method/*.md` | 1,000 each |
 | `data/setups/*/models.json` (`rows[].note`) | 30 per row |
 
+## 6. Engine Colours
+
+Do not put an engine hex value in a Vue file, a chart, or a page. Engine colours live only in `site/.vitepress/theme/custom.css`.
+
+Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, and `lms`.
+
+Each engine has four shades of one hue:
+
+| Engine | Hue family |
+| --- | --- |
+| `llama` | violet |
+| `strata` | copper |
+| `prism` | teal |
+| `mlx` | magenta |
+| `omlx` | olive |
+| `lms` | blue |
+
+Name the shades `--e-<id>-0`, `--e-<id>-1`, `--e-<id>-2`, and `--e-<id>-3`. `--e-<id>` is shade 0. Shade 0 is the pill colour. Define all four shades for light mode and for dark mode. Keep the four shades easy to tell apart on a thin line. Keep each shade in that engine's hue family.
+
+On a model chart, `DecodeChart` gives one colour to each hardware, engine, and uploader group. The uploader is the curve `publisher`. Groups of one engine use that engine's shades. Sort those groups by hardware slug, then by uploader name (`localeCompare`, `en`, base case). The first group uses shade 0. The next groups use shades 1, 2, and 3. A fifth group uses shade 0 again. The classes are `dc-e-<id>` and `dc-t-<shade>`. Arms of one group keep that shade. A dash pattern and a marker shape separate the arms.
+
+A machine chart does not use engine shades. It uses `--dc-0` through `--dc-7`, one colour per model.
+
+To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>-3`, `--e-<id>`, `.eng-<id>`, and `.dc-e-<id>` in `custom.css`. Change `ENGINE_SHADES` only when you also add the matching shade tokens. A new curve does not need a colour edit.
+
 ## Done Criteria
 
 1. `npm run docs:tables` produces zero unexpected diff.

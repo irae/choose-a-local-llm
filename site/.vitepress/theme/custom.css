@@ -53,19 +53,37 @@
   --dc-6: #6c7a1c;
   --dc-7: #23938a;
 
-  --e-llama: #6a43c4;
-  --e-strata: #b2441c;
-  --e-prism: #0e766c;
-  --e-mlx: #9b34b0;
-  --e-omlx: #5d6a08;
-  --e-lms: #0b6f93;
+  --e-llama-0: #603ea7;
+  --e-llama-1: #865bbc;
+  --e-llama-2: #36247b;
+  --e-llama-3: #9f72c5;
+  --e-llama: var(--e-llama-0);
+  --e-strata-0: #9d2700;
+  --e-strata-1: #b95019;
+  --e-strata-2: #6f0003;
+  --e-strata-3: #c66f39;
+  --e-strata: var(--e-strata-0);
+  --e-prism-0: #00675c;
+  --e-prism-1: #078682;
+  --e-prism-2: #004336;
+  --e-prism-3: #0d9c9f;
+  --e-prism: var(--e-prism-0);
+  --e-mlx-0: #882b7f;
+  --e-mlx-1: #ab4b90;
+  --e-mlx-2: #58115f;
+  --e-mlx-3: #c0669a;
+  --e-mlx: var(--e-mlx-0);
+  --e-omlx-0: #565f00;
+  --e-omlx-1: #648103;
+  --e-omlx-2: #3c3a00;
+  --e-omlx-3: #6f983d;
+  --e-omlx: var(--e-omlx-0);
+  --e-lms-0: #005d8f;
+  --e-lms-1: #1577c8;
+  --e-lms-2: #003d59;
+  --e-lms-3: #518ad6;
+  --e-lms: var(--e-lms-0);
   --eng-ink: #ffffff;
-  --e-llama-2: #977be6;
-  --e-strata-2: #e4733f;
-  --e-prism-2: #1fa493;
-  --e-mlx-2: #c66fdb;
-  --e-omlx-2: #96a81a;
-  --e-lms-2: #2b9fd0;
 }
 
 .dark {
@@ -97,19 +115,37 @@
   --dc-6: #b9c66e;
   --dc-7: #6fd6c9;
 
-  --e-llama: #b7a3f7;
-  --e-strata: #f2956d;
-  --e-prism: #45d3c1;
-  --e-mlx: #dc8fea;
-  --e-omlx: #c5d45c;
-  --e-lms: #5cc9ee;
+  --e-llama-0: #beacfd;
+  --e-llama-1: #a980e2;
+  --e-llama-2: #756bc8;
+  --e-llama-3: #ddc4fe;
+  --e-llama: var(--e-llama-0);
+  --e-strata-0: #fd9e84;
+  --e-strata-1: #e07747;
+  --e-strata-2: #bf5449;
+  --e-strata-3: #fec1a5;
+  --e-strata: var(--e-strata-0);
+  --e-prism-0: #4ad3c2;
+  --e-prism-1: #12aea9;
+  --e-prism-2: #098f77;
+  --e-prism-3: #86e4e1;
+  --e-prism: var(--e-prism-0);
+  --e-mlx-0: #e89ddd;
+  --e-mlx-1: #d272b4;
+  --e-mlx-2: #a25aa9;
+  --e-mlx-3: #fbbae2;
+  --e-mlx: var(--e-mlx-0);
+  --e-omlx-0: #b7c466;
+  --e-omlx-1: #86a734;
+  --e-omlx-2: #827f04;
+  --e-omlx-3: #c2dc9c;
+  --e-omlx: var(--e-omlx-0);
+  --e-lms-0: #74c3fd;
+  --e-lms-1: #499dee;
+  --e-lms-2: #0785b6;
+  --e-lms-3: #b1d5fe;
+  --e-lms: var(--e-lms-0);
   --eng-ink: #10151b;
-  --e-llama-2: #7a57e6;
-  --e-strata-2: #e0622e;
-  --e-prism-2: #14a898;
-  --e-mlx-2: #c04fd8;
-  --e-omlx-2: #9aab1a;
-  --e-lms-2: #1fa4dc;
 }
 
 body {
@@ -1164,19 +1200,55 @@ body {
   color: var(--vp-c-text-3);
 }
 
-/* Pair line colour = engine pill hue; tone 1 (second hardware) is a lighter or deeper step. */
-.dc-e-llama { --dc-c: var(--e-llama); }
-.dc-e-llama.dc-t-1 { --dc-c: var(--e-llama-2); }
-.dc-e-strata { --dc-c: var(--e-strata); }
-.dc-e-strata.dc-t-1 { --dc-c: var(--e-strata-2); }
-.dc-e-prism { --dc-c: var(--e-prism); }
-.dc-e-prism.dc-t-1 { --dc-c: var(--e-prism-2); }
-.dc-e-mlx { --dc-c: var(--e-mlx); }
-.dc-e-mlx.dc-t-1 { --dc-c: var(--e-mlx-2); }
-.dc-e-omlx { --dc-c: var(--e-omlx); }
-.dc-e-omlx.dc-t-1 { --dc-c: var(--e-omlx-2); }
-.dc-e-lms { --dc-c: var(--e-lms); }
-.dc-e-lms.dc-t-1 { --dc-c: var(--e-lms-2); }
+/* Pair line colour is one engine shade. Shade 0 matches the pill. */
+.dc-e-llama {
+  --e-s0: var(--e-llama-0);
+  --e-s1: var(--e-llama-1);
+  --e-s2: var(--e-llama-2);
+  --e-s3: var(--e-llama-3);
+}
+.dc-e-strata {
+  --e-s0: var(--e-strata-0);
+  --e-s1: var(--e-strata-1);
+  --e-s2: var(--e-strata-2);
+  --e-s3: var(--e-strata-3);
+}
+.dc-e-prism {
+  --e-s0: var(--e-prism-0);
+  --e-s1: var(--e-prism-1);
+  --e-s2: var(--e-prism-2);
+  --e-s3: var(--e-prism-3);
+}
+.dc-e-mlx {
+  --e-s0: var(--e-mlx-0);
+  --e-s1: var(--e-mlx-1);
+  --e-s2: var(--e-mlx-2);
+  --e-s3: var(--e-mlx-3);
+}
+.dc-e-omlx {
+  --e-s0: var(--e-omlx-0);
+  --e-s1: var(--e-omlx-1);
+  --e-s2: var(--e-omlx-2);
+  --e-s3: var(--e-omlx-3);
+}
+.dc-e-lms {
+  --e-s0: var(--e-lms-0);
+  --e-s1: var(--e-lms-1);
+  --e-s2: var(--e-lms-2);
+  --e-s3: var(--e-lms-3);
+}
+.dc-e-llama,
+.dc-e-strata,
+.dc-e-prism,
+.dc-e-mlx,
+.dc-e-omlx,
+.dc-e-lms {
+  --dc-c: var(--e-s0);
+}
+.dc-t-0 { --dc-c: var(--e-s0); }
+.dc-t-1 { --dc-c: var(--e-s1); }
+.dc-t-2 { --dc-c: var(--e-s2); }
+.dc-t-3 { --dc-c: var(--e-s3); }
 
 .dc-c-0 { --dc-c: var(--dc-0); }
 .dc-c-1 { --dc-c: var(--dc-1); }
