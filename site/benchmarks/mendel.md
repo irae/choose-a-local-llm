@@ -4,6 +4,8 @@ End-to-end multi-file coding agent benchmark: migrating eight real libraries ins
 
 Full interactive run ledgers with per-defect breakdowns: [Blind report](/mendel/report.html) · [Guided report](/mendel/report-guided.html).
 
+> **How scores rank on setup and model tables:** Guided runs receive detailed step instructions and setup that require extra human or stronger-model effort in real-world use. On setup, model, and home tables, guided scores therefore use a **`0.9×` multiplier** before picking the higher of blind or guided, and rankings apply a slight wall-time nudge (**−1.5% per doubling above 1 hour**) to break ties and near-ties. The blind and guided leaderboards below show raw, unadjusted scores.
+
 ## Key Takeaways
 
 - **Top local models match cloud frontiers on blind tasks:** On RTX 5060 Ti, [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` on Strata scores **92/100** (`34 min`, 0 compactions, `372k` window), and [Qwen3.8-27B](/models/qwen3.8-27b) ISTA / [Arete-27B](/models/arete-27b) tie at **91/100**; on M1 Max, [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M leads at **93/100** — alongside frontier cloud models (`kimi-k3` 93.5, `grok-4.6` 92.5, `gpt-5.6-sol` 92, `claude-opus-5` 90.5).

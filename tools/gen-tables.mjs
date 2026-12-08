@@ -344,6 +344,7 @@ function deriveMendel(rows, blind, guided) {
   ].map((x) => ({ ...x, key: mendelKey(mendelSpec(x.r), runSlots(x.r)) }))
   const done = (r) => (r.libraries_done === '' ? 8 : Number(r.libraries_done))
   const capped = (r) => Math.min(Number(r.score_total), (100 * done(r)) / 8)
+  const weighted = (x) => Number((capped(x.r) * (x.test === 'guided' ? 0.9 : 1)).toFixed(2))
   for (const row of rows) {
     if (!row.spec) continue
     if (/^[\d.]/.test(String(row.mendel))) {
@@ -352,11 +353,11 @@ function deriveMendel(rows, blind, guided) {
     const rowKey = mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row))
     const match = runs
       .filter((x) => x.key === rowKey)
-      .sort((a, b) => done(b.r) - done(a.r) || capped(b.r) - capped(a.r))[0]
+      .sort((a, b) => done(b.r) - done(a.r) || weighted(b) - weighted(a))[0]
     if (!match) continue
     const partial = match.r.partial === 'True'
     const dagger = match.r._priorPrompt ? '†' : ''
-    row.mendel = `${capped(match.r)}${dagger}${partial ? ` (partial ${Math.round((100 * done(match.r)) / 8)}%)` : ''}`
+    row.mendel = `${weighted(match)}${dagger}${partial ? ` (partial ${Math.round((100 * done(match.r)) / 8)}%)` : ''}`
     row.mendelTest = match.test
     row.mendelFailed = match.r['telemetry.commits'] === '0'
     if (row.simulatorWall == null) row.simulatorWall = mendelWallOf(match.r)
@@ -718,7 +719,10 @@ function isComplete(r) {
 function composite(r) {
   const e = Math.max(parseScore(r.evalplus), 0)
   const m = parseMendel(r.mendel) ?? 0
-  return (e * 100 + m) / 2
+  const base = (e * 100 + m) / 2
+  if (m <= 0 || r.evalplusWall == null || r.simulatorWall == null) return base
+  const wallMin = Number(r.evalplusWall) + Number(r.simulatorWall)
+  return base * (1 - 0.015 * Math.log2(Math.max(wallMin, 60) / 60))
 }
 
 function sortRows(rows) {
