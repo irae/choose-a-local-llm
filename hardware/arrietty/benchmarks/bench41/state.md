@@ -97,38 +97,52 @@ and `1c0cd76776ec6a10cd89e17db3470f304807de18`.
 
 Evidence: `/home/irae/bench-evidence/run41/output/expert-cache-curve-v1/`.
 
-## FP16 depth sweep — pre-start checkpoint, 2026-12-08 07:46 -03
+## 2026-12-08 09:22 -03 — FP16 depth sweep complete
 
-Lock the selected cache at 3115 actual slots / 3,682,951,168 expert bytes
-(3.430 GiB), requested as 2725 slots. The 1,048,576-token GGUF context
-limit was read from `qwen4exp.context_length`; the pinned Control source
-says CUDA engines at or above 0.1.75 support the 1M context feature, and
-the staged engine is 0.1.77. Cap allocation at 1,048,576; add no RoPE
-settings. Keep every other Run 41 control fixed and change only
-`--max-context` between allocation configurations. The disk-only preflight
-passed; home and `/mnt/models` each show 14 GiB free at 95% use, so retain
-the 10 GiB home reserve and stop before any projected write crosses 95%.
+Kept the selected actual cache fixed at 3115 slots / 3,682,951,168 expert
+bytes (3.430 GiB; 2725 requested slots), FP16 K/V and effective `p2048`.
+Only `--max-context` changed between allocation profiles. The 1,048,576-token
+GGUF/runtime context limit was not reached; the sweep stopped at the measured
+VRAM floor instead.
 
-At allocation 262144, target 260096 reuses the expert-cache curve's speed
-receipt. Test speed and exact recall at 4096, 16384, 32768, 65536, 98304,
-131072, 163840, 196608 and 229376; run the thinking-off, 64-token exact
-sentinel at 260096. Above that, raise allocation in 32768-token steps and
-test speed plus recall at `allocation - 2048`. If safe, refine the first
-headroom stop in 8192-token allocation steps. Keep at least 300 MiB measured
-free VRAM; record the actual cold prompt length, zero reuse, recall verdict,
-process/host memory, paging, PSI, PLE I/O, and whole-arena residency for
-every request.
+Validated 16 depth targets from 4096 through 382976. All 16 thinking-off,
+64-token sentinels returned exact `DUNE-3145-EMBER`; all 31 newly probed
+speed/recall requests plus the reused 260096 speed receipt were matched at
+positive effective prefill 2048. Every request had zero prompt reuse and
+zero draft tokens, FP16 K/V, and unchanged whole-arena live VMA
+12,110,307,328 bytes. Direct speed points used `xhigh` and 128 output tokens;
+the 260096 speed receipt was reused from the matching cache-curve profile,
+not repeated. The final clean point was allocation 385024 / target 382976:
+382965 actual speed-input tokens, 1696.7 prefill / 85.8 decode tok/s,
+382959 sentinel-input tokens, and 407 MiB minimum free VRAM.
 
-The fetched `~/code/local-llm-eval-tools` master is at `204acec`
-(`204acec2eac642de14cbe8f0216dc807906014a4`); it is 14 commits ahead of
-its remote master, and its unrelated untracked `issue-simulator-bench/PLAN.md`
-was preserved. Its `slow-context-creep` runner reads macOS `vm_stat` and
-cannot collect Linux memory, so do not run it here. Use the already pinned
-Run 41 `probe.py` (`8ff19b80f26e978cceec842ce4bc129d862cfd59f80ffa347e6b67eca79436d0`)
-for cold speed and exact recall, the separate v6 guard and per-request Linux
-memory/arena snapshots. Use the Linux 5-second default pause between steps.
-Record both tool hashes beside the sweep results. No depth-sweep server has
-started yet.
+The 8K refinement showed allocation 376832 / target 374784 at 579 MiB free,
+then 385024 / target 382976 at 407 MiB free. The next planned allocation,
+393216, projected 269 MiB free from the measured KV slope, below the 300 MiB
+floor, so it was not started; no failure cell or OOM was attempted. This is
+a headroom stop, not a model window or recall failure. Minimum measured host
+`MemAvailable` was 10134.789 MiB, max full PSI avg10 was 4.58%, and both
+scope swap and engine `VmSwap` stayed at zero. Global host paging deltas were
+nonzero and are retained per request; the largest paired `pswpout` delta was
+1402 pages. See the TSV rather than interpreting this as zero host paging.
 
-Next: run the FP16 depth sweep. The coding smokes, full EvalPlus and both
-high-effort Mendel modes remain.
+The sweep tool repository is pinned at `204acec`; its `slow-context-creep`
+runner reads macOS `vm_stat`, so the Linux sweep used the pinned Run 41 probe,
+v6 guard, and per-request memory/arena snapshots. The failed remote
+`/apply-template` attempt (HTTP 404) is retained; corpus preparation then
+used the pinned local Strata tokenizer and template. Helper-source hashes,
+allocation estimates, raw requests/responses, gate receipts, snapshots and
+logs are retained under `/home/irae/bench-evidence/run41/output/fp16-depth-sweep-v1/`.
+Aggregated results are `depth-sweep.tsv`; the offline verifier is
+`summarize-depth-sweep.py`, with result `depth-sweep-validation.json`.
+
+All depth-sweep server and guard units are stopped; NVIDIA reports no compute
+process, 0% utilization, 2 MiB used, and port 8888 is closed. `/home` has
+13 GiB free and `/mnt/models` 14 GiB free at 95% use; the 10 GiB home reserve
+is preserved.
+
+Next, continue the approved sequence without repeating the completed speed
+or depth work: coding smokes, full `xhigh` EvalPlus, blind and guided `xhigh`
+Mendel, then `high` EvalPlus and both `high` Mendel rows, followed by
+`retry-sweep`. Keep the selected cache/FP16 configuration fixed and derive
+the Pi window from the last clean rung per the method before Mendel.

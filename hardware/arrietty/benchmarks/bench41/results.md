@@ -37,8 +37,57 @@ The first two Control profiles accidentally shared an engine log destination;
 the original combined log and per-cell extraction provenance are retained in
 their evidence directories. All remaining per-cell logs are isolated.
 
+## FP16 depth sweep — selected cache, escalating allocation
+
+Locked the selected 3.430 GiB actual cache (3115 slots / 3,682,951,168
+expert bytes), full host arena, FP16 K/V, direct PLE and `p2048`. Only
+`--max-context` changed across allocations. Speed probes used `xhigh`, 128
+tokens and zero prompt reuse; each depth had a separate thinking-off,
+64-token exact sentinel. The 260096 speed point reuses the matching cache
+curve receipt at allocation 262144. All 16 sentinels returned
+`DUNE-3145-EMBER`; every direct request passed the effective-p2048 gate,
+reported zero cached prompt tokens and zero draft tokens, and kept the arena
+VMA at 12,110,307,328 bytes.
+
+| Allocation / target | Actual speed prompt | Prefill / decode tok/s | Sentinel prompt | Exact | Min free VRAM (MiB) |
+|---:|---:|---:|---:|:---:|---:|
+| 262144 / 4096 | 4082 | 1349.2 / 98.9 | 4086 | yes | 2989 |
+| 262144 / 16384 | 16380 | 2098.8 / 104.4 | 16384 | yes | 2989 |
+| 262144 / 32768 | 32751 | 2075.5 / 100.8 | 32754 | yes | 2989 |
+| 262144 / 65536 | 65529 | 2034.7 / 99.5 | 65533 | yes | 2989 |
+| 262144 / 98304 | 98287 | 1981.2 / 101.1 | 98290 | yes | 2989 |
+| 262144 / 131072 | 131072 | 1942.6 / 97.8 | 131061 | yes | 2989 |
+| 262144 / 163840 | 163840 | 1913.3 / 99.5 | 163827 | yes | 2989 |
+| 262144 / 196608 | 196591 | 1873.0 / 97.9 | 196598 | yes | 2989 |
+| 262144 / 229376 | 229375 | 1849.3 / 95.9 | 229361 | yes | 2989 |
+| 262144 / 260096 | 260082 | 1809.2 / 91.5 | 260087 | yes | 2989 |
+| 294912 / 292864 | 292847 | 1778.7 / 86.5 | 292850 | yes | 2299 |
+| 327680 / 325632 | 325616 | 1748.4 / 86.7 | 325622 | yes | 1611 |
+| 360448 / 358400 | 358396 | 1716.1 / 84.9 | 358388 | yes | 923 |
+| 368640 / 366592 | 366591 | 1710.4 / 82.7 | 366572 | yes | 751 |
+| 376832 / 374784 | 374778 | 1707.3 / 84.7 | 374782 | yes | 579 |
+| 385024 / 382976 | 382965 | 1696.7 / 85.8 | 382959 | yes | 407 |
+
+The final 8K refinement stopped at allocation 385024 / target 382976 with
+407 MiB minimum free VRAM and 85.8 decode tok/s. The next allocation,
+393216, was not started: the pinned FP16 KV slope projected only 269 MiB
+free, below the 300 MiB floor. This is a safety stop, not a measured OOM,
+recall failure, speed cliff, or model-window limit. The 1,048,576-token
+advertised context limit was not reached.
+
+Across the requests, minimum `MemAvailable` was 10134.789 MiB; maximum full
+PSI avg10 was 4.58%. Scope swap and engine `VmSwap` remained zero, while
+host paging deltas were nonzero (largest paired `pswpout`: 1402 pages).
+Per-request host paging, PSI, RSS, PLE I/O, corpus hashes, actual cold input,
+cache, arena, request, gate, and memory evidence is retained in
+`/home/irae/bench-evidence/run41/output/fp16-depth-sweep-v1/depth-sweep.tsv`
+and its per-cell directories. The offline verifier passed all 16 points:
+`depth-sweep-validation.json`.
+
 ## Pending
 
-FP16 depth sweep at the selected cache; the two coding smokes; full EvalPlus;
-and blind plus guided Mendel at `high`. Run the scored `xhigh` blocks first,
-then EvalPlus and both Mendel modes; do not repeat the completed smokes.
+The FP16 depth sweep is complete. Continue with the two coding smokes, then
+full `xhigh` EvalPlus and blind/guided `xhigh` Mendel; after those blocks,
+run `high` EvalPlus and both `high` Mendel rows. Follow the runbook gates,
+do not repeat the completed smokes or depth sweep, and close with
+`retry-sweep`.
