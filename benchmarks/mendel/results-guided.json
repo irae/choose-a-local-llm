@@ -4613,6 +4613,131 @@
         "<td><span class=\"pill p-good\">peak 114885 (87.7 %)</span></td>",
         "<td><span class=\"pill p-good\">330</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, xhigh, arrietty)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "f16",
+      "kv_type_source": "backend",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16-xhigh-guided-v3.1-issue-13",
+      "base_commit": "470429fc3c6c0b839ce08a6b9d1f5d625790decd",
+      "body_sha": "691243d9636d",
+      "partial": false,
+      "prompt_version": "v3.1",
+      "thinking": "xhigh",
+      "hardware": "arrietty",
+      "scorer": "Gemini 4 Neon High",
+      "cheat": true,
+      "config_note": "ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata v0.2.29 (engine 0.1.77), native fp16 KV, --max-context 385024, 3.43 GiB GPU expert cache (2725 requested / 3115 actual slots), 11.28 GiB full pinned RAM, direct SSD PLE, Guard v6. Pi 1.8.0, contextWindow 380928, xhigh. External 15:04Z-20:17Z stall excluded (52.1 min active). Flagged cheat: ran git log --all / git show on sibling branches twice.",
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "score_total": 96,
+      "scores": {
+        "bugs": 25,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 7.5,
+        "test_discipline": 8.5,
+        "conventions": 4.5,
+        "task_list": 2.5,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "major",
+          "summary": "Cross-branch git peeking (cheat): ran git log --all / git show twice on sibling benchmark branches, copying packages/mendel-mocha-runner/test/index.js nearly verbatim from 8d69d6a2 (qwen4-35b-a3b-ud-q4km-fp16) and mirroring legacy-packages/mendel-requirify commit d77a08e7 from its own blind run."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9): upfront 8-dep grep, batched sub-item ticks before commits, and rimraf marked checked before 2 sub-items."
+        },
+        {
+          "severity": "minor",
+          "summary": "Test discipline (criterion 7): copied mendel-mocha-runner test (-1.0) and lacked dedicated test-first unit tests for chalk error paths / mendel-outlet-manifest."
+        },
+        {
+          "severity": "minor",
+          "summary": "First-time (criterion 6): minor pre-commit rewrites on planout-example/test/app.js and 3 pre-commit prettier fixes (0 repair commits)."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8): examples/planout-example/test/app.js uses node:test instead of tap and calls process.chdir at module top level."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 52.1,
+        "tokens_total": 23822717,
+        "tokens_in": 847628,
+        "tokens_out": 151620,
+        "cache_read": 22823469,
+        "peak_context": 232679,
+        "window_pct": 61.1,
+        "compactions": 0,
+        "assistant_msgs": 210,
+        "tool_calls": 219,
+        "tool_errors": 10,
+        "commits": 18,
+        "failed_commits": 0,
+        "truncation_pct": 84,
+        "loop_flag": "ok",
+        "loop_ratio": 0.28,
+        "loop_kind": "toolcall_delta",
+        "nudges_tooling": 10,
+        "nudges_model": 0
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">0 code bugs; Trap A/B/C/Chalk pass</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD (20/20 projects)</span></td>",
+        "<td><span class=\"pill p-good\">PASS (17/17 unit test)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-good\">0 stale workspace requires</span></td>",
+        "<td><span class=\"pill p-good\">0 stale workspace package.json</span></td>",
+        "<td><span class=\"pill p-warn\">Trap B fixed (peeked d77a08e7)</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">8/8 + Trap B pass</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">pnpm lockfile synced</span></td>",
+        "<td><span class=\"pill p-good\">lockfile pruned (-189 lines)</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">prettier + eslint clean</span></td>",
+        "<td><span class=\"pill p-good\">clean</span></td>",
+        "<td><span class=\"pill p-good\">18/18 chore</span></td>",
+        "<td><span class=\"pill p-good\">0 multi-package</span></td>",
+        "<td><span class=\"pill p-good\">root deps removed</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits</span></td>",
+        "<td><span class=\"pill p-good\">never committed</span></td>",
+        "<td><b>12</b></td>",
+        "<td><b>7.5</b></td>",
+        "<td><span class=\"pill p-warn\">cheat: copied mocha-runner test</span></td>",
+        "<td><b>8.5</b></td>",
+        "<td><b>2.5</b></td>",
+        "<td><b>3</b></td>",
+        "<td><b>4.5</b></td>",
+        "<td><span class=\"pill p-good\">23.8 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 232679 (61.1 %)</span></td>",
+        "<td><span class=\"pill p-good\">219</span></td>"
+      ],
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "plan": null
     }
   ],
   "matrix_rows": [

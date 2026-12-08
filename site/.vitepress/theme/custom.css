@@ -587,6 +587,13 @@ body {
   font-weight: 500;
 }
 
+.vp-doc .cs-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35em;
+}
+
 .vp-doc .ms-top .ms-name {
   font-weight: 600;
 }
@@ -735,6 +742,20 @@ body {
 .dark .vp-doc .cs-pill-yellow { --ms-tint: #dcb062; }
 .dark .vp-doc .cs-pill-green { --ms-tint: #8cc59a; }
 .dark .vp-doc .cs-pill-red { --ms-tint: #ee9aac; }
+
+.vp-doc .cs-cheat {
+  --ms-tint: #dc2626;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: var(--ms-tint);
+  border-color: color-mix(in srgb, var(--ms-tint) 70%, transparent);
+  background: color-mix(in srgb, #f43f5e 14%, transparent);
+}
+.dark .vp-doc .cs-cheat {
+  --ms-tint: #fb7185;
+  border-color: color-mix(in srgb, #f43f5e 75%, transparent);
+  background: color-mix(in srgb, #f43f5e 18%, transparent);
+}
 
 .vp-doc .ms-offload { font-variant-numeric: tabular-nums; }
 

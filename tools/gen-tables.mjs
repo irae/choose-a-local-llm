@@ -283,9 +283,9 @@ function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware
   return `<ModelSpec ${attrs.join(' ')} />`
 }
 
-function scoreTag(value, sub = '', top = false, pill = '', note = '') {
+function scoreTag(value, sub = '', top = false, pill = '', note = '', cheat = false) {
   const clean = (v) => String(v).replace(/"/g, '')
-  return `<ScoreCell value="${clean(value)}"${note ? ` note="${clean(note)}"` : ''}${pill ? ` pill="${clean(pill)}"` : ''}${sub ? ` sub="${clean(sub)}"` : ''}${top ? ' top' : ''} />`
+  return `<ScoreCell value="${clean(value)}"${note ? ` note="${clean(note)}"` : ''}${pill ? ` pill="${clean(pill)}"` : ''}${sub ? ` sub="${clean(sub)}"` : ''}${top ? ' top' : ''}${cheat ? ' cheat' : ''} />`
 }
 
 function evalplusCell(text) {
@@ -360,6 +360,7 @@ function deriveMendel(rows, blind, guided) {
     row.mendel = `${weighted(match)}${dagger}${partial ? ` (partial ${Math.round((100 * done(match.r)) / 8)}%)` : ''}`
     row.mendelTest = match.test
     row.mendelFailed = match.r['telemetry.commits'] === '0'
+    row.mendelCheat = match.r.cheat === 'True' || match.r.cheat === true
     if (row.simulatorWall == null) row.simulatorWall = mendelWallOf(match.r)
   }
 }
@@ -517,7 +518,7 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
   const bold = (text, set) => (set?.has(r) ? `**${text}**` : text)
   const done = r.libraries_done
   const cap = mendelCapped(r)
-  const score = scoreTag(cap, '', top.score?.has(r), '', done < 8 ? `${Math.round((100 * done) / 8)}%` : '')
+  const score = scoreTag(cap, '', top.score?.has(r), '', done < 8 ? `${Math.round((100 * done) / 8)}%` : '', Boolean(r.cheat))
   const wall = Number.isNaN(mendelWall(r)) ? '—' : bold(`${Math.round(mendelWall(r))} min`, top.wall)
   const window = mendelWindow(r)
   const site = siteRowFor(r)
@@ -647,7 +648,8 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
     const done = r.libraries_done === '' ? 8 : Number(r.libraries_done)
     const cap = capped(r)
     const raw = Number(r.score_total)
-    const score = cap < raw ? `**${cap}** (raw ${raw})` : `**${cap}**`
+    const cheatTag = r.cheat === 'True' || r.cheat === true ? '<span class="ms-pill cs-cheat">cheat</span> ' : ''
+    const score = `${cheatTag}${cap < raw ? `**${cap}** (raw ${raw})` : `**${cap}**`}`
     const wall = mendelWallOf(r)
     const minutes = wall == null || Number.isNaN(wall) ? '—' : wall.toFixed(1)
     const state = r.invalid === 'True' ? 'invalid' : r['telemetry.commits'] === '0' ? 'model-failed' : r.partial === 'True' ? 'partial' : 'done'
@@ -834,7 +836,7 @@ function renderTable(
     const md = mendelCellParts(r)
     const mdStale = (r.stale || []).includes('mendel')
     if (mdStale) anyStale = true
-    const mdCell = scoreTag(`${md.value}${mdStale ? '†' : ''}`, '', top.mendel.has(r), md.pill, md.note)
+    const mdCell = scoreTag(`${md.value}${mdStale ? '†' : ''}`, '', top.mendel.has(r), md.pill, md.note, Boolean(r.mendelCheat))
     const cells = [
       config,
       cell(r, 'maxCtx'),

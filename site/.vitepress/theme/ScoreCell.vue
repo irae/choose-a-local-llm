@@ -5,6 +5,7 @@ const props = defineProps({
   pill: { type: String, default: '' },
   sub: { type: String, default: '' },
   top: { type: Boolean, default: false },
+  cheat: { type: Boolean, default: false },
 })
 
 if (!props.value) throw new Error('ScoreCell: missing value')
@@ -15,7 +16,7 @@ if (props.pill && !['mendel-blind', 'mendel-guided', 'failed-smoke', 'model-fail
 
 <template>
   <span class="cs" :class="{ 'cs-top': top }">
-    <span class="cs-value"><span v-if="note" class="cs-note">{{ note }} / </span>{{ value }}</span>
+    <span class="cs-value"><span v-if="cheat" class="ms-pill cs-cheat">cheat</span><span v-if="note" class="cs-note">{{ note }} / </span>{{ value }}</span>
     <span v-if="pill || sub" class="cs-sub">
       <template v-if="sub">{{ sub }}</template>
       <span v-if="pill" class="ms-pill cs-pill" :class="`cs-pill-${{ 'mendel-blind': 'yellow', 'mendel-guided': 'green', 'failed-smoke': 'gray', 'model-failed': 'gray' }[pill]}`">{{ pill }}</span>
