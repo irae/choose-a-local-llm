@@ -23,41 +23,42 @@ _LATE_FALLBACKS = (
 )
 
 
-def parse_log(text: str, requested_prefill: int = 2048) -> dict:
-    """Return the effective chunk and all downgrade diagnostics for one engine log.
+def parse_logs(logs: dict[str, str], requested_prefill: int = 2048) -> dict:
+    """Classify one cell from its engine startup and later request logs.
 
-    A startup buffer-allocation line can explicitly report the chunk the engine
-    selected. Otherwise the numeric --prefill value is accepted only if the
-    entire log contains no later allocation/fallback diagnostic. A downgraded
-    or ambiguous cell is unmatched, never a p2048 speed comparison.
+    A startup buffer-allocation line can explicitly report the selected chunk.
+    Otherwise numeric --prefill is accepted only if every supplied log is free
+    of later allocation/fallback diagnostics. A downgraded or ambiguous cell
+    is unmatched, never a p2048 speed comparison.
     """
-    lines = text.splitlines()
     argv_values = []
     diagnostics = []
     startup_effective = []
 
-    for number, line in enumerate(lines, 1):
-        if "engine started:" in line.lower():
-            match = _ARG_PREFILL.search(line)
+    for name, text in logs.items():
+        for number, line in enumerate(text.splitlines(), 1):
+            if "engine started:" in line.lower():
+                match = _ARG_PREFILL.search(line)
+                if match:
+                    argv_values.append(match.group("value"))
+
+            match = _STARTUP_CHUNK.search(line)
             if match:
-                argv_values.append(match.group("value"))
+                value = int(match.group("effective"))
+                startup_effective.append(value)
+                diagnostics.append({
+                    "source": name,
+                    "line": number,
+                    "kind": "startup-prefill-chunk",
+                    "requested_chunk": int(match.group("requested")),
+                    "effective_chunk": value,
+                    "text": line,
+                })
 
-        match = _STARTUP_CHUNK.search(line)
-        if match:
-            value = int(match.group("effective"))
-            startup_effective.append(value)
-            diagnostics.append({
-                "line": number,
-                "kind": "startup-prefill-chunk",
-                "requested_chunk": int(match.group("requested")),
-                "effective_chunk": value,
-                "text": line,
-            })
-
-        for pattern in _LATE_FALLBACKS:
-            if pattern.search(line):
-                diagnostics.append({"line": number, "kind": "late-fallback", "text": line})
-                break
+            for pattern in _LATE_FALLBACKS:
+                if pattern.search(line):
+                    diagnostics.append({"source": name, "line": number, "kind": "late-fallback", "text": line})
+                    break
 
     configured = None
     if argv_values:
@@ -102,12 +103,18 @@ def parse_log(text: str, requested_prefill: int = 2048) -> dict:
     }
 
 
+def parse_log(text: str, requested_prefill: int = 2048) -> dict:
+    """Compatibility wrapper for callers with one combined log."""
+    return parse_logs({"engine.log": text}, requested_prefill)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("engine_log", type=Path)
+    parser.add_argument("logs", nargs="+", type=Path, help="engine log plus any later Control/request logs")
     parser.add_argument("--requested-prefill", type=int, default=2048)
     args = parser.parse_args()
-    result = parse_log(args.engine_log.read_text(encoding="utf-8", errors="replace"), args.requested_prefill)
+    logs = {str(path): path.read_text(encoding="utf-8", errors="replace") for path in args.logs}
+    result = parse_logs(logs, args.requested_prefill)
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "matched" else 2
 

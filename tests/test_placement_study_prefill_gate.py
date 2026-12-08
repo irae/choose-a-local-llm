@@ -32,16 +32,15 @@ class PlacementStudyPrefillGateTests(unittest.TestCase):
                 self.assertEqual(result["effective_source"], "startup-downgrade")
                 self.assertTrue(any(d["kind"] == "startup-prefill-chunk" for d in result["diagnostics"]))
 
-    def test_later_device_buffer_failure_is_unmatched_and_retained(self):
-        text = (
-            "[strata] engine started: strata --prefill 2048\n"
-            "strata generate: device buffers for a chunk of 2048 tokens do not fit"
-        )
-        result = GATE.parse_log(text)
+    def test_later_control_log_device_buffer_failure_is_unmatched_and_retained(self):
+        result = GATE.parse_logs({
+            "engine.log": "[strata] engine started: strata --prefill 2048\nstrata serve: session is up",
+            "control.stderr.log": "strata generate: device buffers for a chunk of 2048 tokens do not fit",
+        })
         self.assertEqual(result["status"], "unmatched")
         self.assertEqual(result["effective_prefill"], 2048)
-        self.assertTrue(any(d["kind"] == "late-fallback" and "device buffers" in d["text"]
-                            for d in result["diagnostics"]))
+        self.assertTrue(any(d["kind"] == "late-fallback" and d["source"] == "control.stderr.log"
+                            and "device buffers" in d["text"] for d in result["diagnostics"]))
 
     def test_expected_p2048_cannot_be_overridden_by_smaller_argv(self):
         result = GATE.parse_log("[strata] engine started: strata --prefill 1536")
