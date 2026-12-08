@@ -488,7 +488,7 @@ check_evidence_bloat() {
         local extra_dirs=()
         IFS=':' read -ra extra_dirs <<< "$PREFLIGHT_EXTRA_EVIDENCE_DIRS"
         local extra
-        for extra in "${extra_dirs[@]}"; do
+        for extra in ${extra_dirs[@]+"${extra_dirs[@]}"}; do
             [ -n "$extra" ] && dirs+=("$extra")
         done
     fi
@@ -500,13 +500,21 @@ check_evidence_bloat() {
         found=$(find "$dir" -type f -size +500M 2>/dev/null | wc -l | tr -d ' ')
         file_count=$((file_count + found))
 
-        local scan_root="$dir"
-        if [ -d "$dir/evidence" ]; then
-            scan_root="$dir/evidence"
-        fi
-        local sub size_kb size_mb
-        for sub in "$scan_root"/*/; do
+        local sub inner size_kb size_mb
+        for sub in "$dir"/*/; do
             [ -d "$sub" ] || continue
+            if [ "$(basename "$sub")" = "evidence" ]; then
+                for inner in "$sub"*/; do
+                    [ -d "$inner" ] || continue
+                    size_kb=$(du -sk "$inner" 2>/dev/null | awk '{print $1}')
+                    [ -n "$size_kb" ] || continue
+                    size_mb=$((size_kb / 1024))
+                    if [ "$size_mb" -gt "$max_dir_mb" ]; then
+                        big_dirs="${big_dirs} $(basename "$inner")(${size_mb}M)"
+                    fi
+                done
+                continue
+            fi
             size_kb=$(du -sk "$sub" 2>/dev/null | awk '{print $1}')
             [ -n "$size_kb" ] || continue
             size_mb=$((size_kb / 1024))
@@ -646,7 +654,7 @@ check_pi_version() {
         return
     fi
 
-    resolved=$(readlink -f "$(command -v pi)" 2>/dev/null)
+    resolved=$(resolve_path "$(command -v pi)")
 
     case "$resolved" in
         *"/mise/"*)

@@ -25,7 +25,7 @@
 #
 # Usage:
 #   archive-evidence.sh [--include-events] [--no-gzip] <source-dir> [run-slug]
-#   archive-evidence.sh --compress <dir>
+#   archive-evidence.sh --compress <dir> [dir ...]
 #   archive-evidence.sh --list
 #
 # Environment variables:
@@ -222,7 +222,7 @@ compress_dir() {
         -name pack -o -name 'pack-*' -o -name engine -o -name control \
         -o -name runtime -o -name 'derived*' -o -name .git \
         -o -name node_modules -o -name '*-venv' -o -name venv \
-        -o -name __pycache__ \
+        -o -name .venv -o -name __pycache__ \
     \) -type d -prune -o -type f \( \
         -name '*.jsonl' -o -name '*.json' -o -name '*.log' \
         -o -name '*.txt' -o -name '*.csv' -o -name '*.tsv' \
@@ -248,8 +248,11 @@ while [ $# -gt 0 ]; do
             exit 0
             ;;
         --compress)
-            [ -n "${2:-}" ] || { echo "usage: $0 --compress <dir>"; exit 1; }
-            compress_dir "$2"
+            shift
+            [ $# -ge 1 ] || { echo "usage: $0 --compress <dir> [dir ...]"; exit 1; }
+            for dir in "$@"; do
+                compress_dir "$dir"
+            done
             exit 0
             ;;
         -h|--help)
