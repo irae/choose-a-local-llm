@@ -55,14 +55,46 @@ The official v0.2.29 split and pack tools completed successfully. Prep
 log and output hashes: `/home/irae/bench-evidence/run41/prep-v1.log` and
 `prep-v1.exit`.
 
-Run 41 has not started a server or GPU probe yet. The v6 guard source
-hash is `e663927bfcec03f06c2bd65b134ebb2e6a5e085492e34b21ad7339320813c19a`;
-its strict `<2048 MiB` for 10 continuous seconds policy was verified.
-The real-code speed corpus is staged from the prior full-arena run and
-matches corpus SHA-256
+## 2026-12-08 07:30 -03 — expert-cache curve complete
+
+The v6 guard source hash is
+`e663927bfcec03f06c2bd65b134ebb2e6a5e085492e34b21ad7339320813c19a`; it
+was armed before each server and enforced `<2048 MiB` MemAvailable for 10
+continuous seconds. The real-code speed corpus is the prior full-arena
+file, SHA-256
 `3b0b187829463c9d1f981fa267b371fc730a7bb327f60c695145e15abb1ed07f`;
 probe source SHA-256 is
 `8ff19b80f26e978cceec842ce4bc129d862cfd59f80ffa347e6b67eca79436d0`,
 tool repository HEAD `204acec2eac642de14cbe8f0216dc807906014a4`.
-Next: start the expert-cache curve at the runbook's 262144 allocation /
-260096 target, after recording a fresh host-memory and paging baseline.
+
+Eight matched points completed at allocation 262144 / prompt target 260096.
+The engine counted 260082 input tokens in each, generated 128 tokens at
+`xhigh`, used zero cached prompt tokens and reported zero draft tokens. The
+rendered Qwen4 header says `Reasoning effort is set to xhigh`; the request
+and model alias were resolved and saved per cell. Actual cache points range
+from 1.144 to 6.011 GiB; the selected point is 3.430 GiB actual
+(3115 slots / 3,682,951,168 expert bytes), the smallest matched point at
+90% or more of both safe peaks. Peak prefill/decode were 1913.4 / 94.8
+tok/s; selected rates were 1809.2 / 91.5 with 2989 MiB minimum free.
+Every cell passed the effective-p2048 gate. No fallback or speed cliff was
+observed. The next ~100 MiB actual step was projected below the runbook's
+300 MiB headroom floor and was not launched; no capacity-failure cell was
+attempted.
+
+Guard traces recorded scope swap peak 0 and engine VmSwap 0 on every point;
+global host paging deltas, PSI, MemAvailable, process RSS and VRAM minima
+are in `cache-curve.tsv`. Do not read this as zero global paging: host
+`pswpin`/`pswpout` changed during some cells. The first two Control
+profiles accidentally shared an engine-log destination; the combined
+original, isolated per-cell logs and extraction provenance are retained.
+
+Added `tools/placement_study_prefill_gate.py` and tests. It recognizes the
+pre-allocation `a 2048-token chunk's prompt buffers need ...: N-token chunks`
+line and checks later engine/Control request logs; downgraded or missing
+positive effective prefill is `unmatched`, with raw diagnostics retained.
+Six unit tests pass. Code commits: `30389eef84cface1afc5fcfe8b3e552714256262`
+and `1c0cd76776ec6a10cd89e17db3470f304807de18`.
+
+Evidence: `/home/irae/bench-evidence/run41/output/expert-cache-curve-v1/`.
+Next: lock the selected actual cache and start the FP16 depth sweep. The
+coding smokes, full EvalPlus and both high-effort Mendel modes remain.
