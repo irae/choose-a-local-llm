@@ -65,7 +65,7 @@ No row from either arm enters the ranked tables until scored runs finish and pas
 | ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears `0.800` Mendel gate. |
-| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Pending | Pending |
+| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Blind scored, guided pending | Blind `v1.2`: **92/100** (`8/8`, `0` code bugs, worst defect `minor`, `0` compactions, `162k/381k` peak ctx, `33.5m`, scored by Neon High). Guided `v3.1` pending. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Pending | Pending (independent run on same locked config) |
 | ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `high` | Pending | Pending (independent run; reuses `xhigh` `xtend` verdict) |
 
