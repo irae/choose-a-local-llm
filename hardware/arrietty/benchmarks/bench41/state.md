@@ -96,5 +96,39 @@ Six unit tests pass. Code commits: `30389eef84cface1afc5fcfe8b3e552714256262`
 and `1c0cd76776ec6a10cd89e17db3470f304807de18`.
 
 Evidence: `/home/irae/bench-evidence/run41/output/expert-cache-curve-v1/`.
-Next: lock the selected actual cache and start the FP16 depth sweep. The
-coding smokes, full EvalPlus and both high-effort Mendel modes remain.
+
+## FP16 depth sweep — pre-start checkpoint, 2026-12-08 07:46 -03
+
+Lock the selected cache at 3115 actual slots / 3,682,951,168 expert bytes
+(3.430 GiB), requested as 2725 slots. The 1,048,576-token GGUF context
+limit was read from `qwen4exp.context_length`; the pinned Control source
+says CUDA engines at or above 0.1.75 support the 1M context feature, and
+the staged engine is 0.1.77. Cap allocation at 1,048,576; add no RoPE
+settings. Keep every other Run 41 control fixed and change only
+`--max-context` between allocation configurations. The disk-only preflight
+passed; home and `/mnt/models` each show 14 GiB free at 95% use, so retain
+the 10 GiB home reserve and stop before any projected write crosses 95%.
+
+At allocation 262144, target 260096 reuses the expert-cache curve's speed
+receipt. Test speed and exact recall at 4096, 16384, 32768, 65536, 98304,
+131072, 163840, 196608 and 229376; run the thinking-off, 64-token exact
+sentinel at 260096. Above that, raise allocation in 32768-token steps and
+test speed plus recall at `allocation - 2048`. If safe, refine the first
+headroom stop in 8192-token allocation steps. Keep at least 300 MiB measured
+free VRAM; record the actual cold prompt length, zero reuse, recall verdict,
+process/host memory, paging, PSI, PLE I/O, and whole-arena residency for
+every request.
+
+The fetched `~/code/local-llm-eval-tools` master is at `204acec`
+(`204acec2eac642de14cbe8f0216dc807906014a4`); it is 14 commits ahead of
+its remote master, and its unrelated untracked `issue-simulator-bench/PLAN.md`
+was preserved. Its `slow-context-creep` runner reads macOS `vm_stat` and
+cannot collect Linux memory, so do not run it here. Use the already pinned
+Run 41 `probe.py` (`8ff19b80f26e978cceec842ce4bc129d862cfd59f80ffa347e6b67eca79436d0`)
+for cold speed and exact recall, the separate v6 guard and per-request Linux
+memory/arena snapshots. Use the Linux 5-second default pause between steps.
+Record both tool hashes beside the sweep results. No depth-sweep server has
+started yet.
+
+Next: run the FP16 depth sweep. The coding smokes, full EvalPlus and both
+high-effort Mendel modes remain.
