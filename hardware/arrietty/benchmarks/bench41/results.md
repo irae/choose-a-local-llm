@@ -198,10 +198,17 @@ Plus-only failures are /55, /76, /91, /99, /124, /132, /134, /141 and
 Evidence:
 `/home/irae/bench-evidence/run41/output/evalplus-high-full/run41-high/`.
 
+## Mendel blind high — unscored
+
+The blind worker ended `complete` at 21:36:40Z from base
+`5bc3d92151b171a493beea060d3f8c62f768369e`, with all eight library items
+checked. The task branch is `qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-blind-v1.2-issue-13`, 18 commits after base. Peak context was 157825/380928, with 198 tool calls and no nudges. The loop check passed (worst ratio 0.42). Active run time was 28 minutes. No score is claimed. Evidence:
+`/home/irae/bench-evidence/run41/output/mendel-blind-high/`.
+
 ## Pending
 
-Blind `high` Mendel is already running. Do not start a second copy.
-After it, run guided `high` Mendel. Close with `retry-sweep`.
+Guided `high` Mendel is running; do not start another copy. Close with
+`retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 

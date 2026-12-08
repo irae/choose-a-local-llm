@@ -315,3 +315,22 @@ stall is excluded. pass@1 is 0.951 base (156/164) and 0.896 plus
 jsonl and `finish.jsonl` were not deleted. Evidence is
 `/home/irae/bench-evidence/run41/output/evalplus-high-full/run41-high/`.
 Next is blind `high` Mendel. The server, guard and port 8888 stay up.
+
+## 2026-12-08 18:36 -03 — blind high Mendel complete, unscored
+
+The blind worker completed from base `5bc3d921` at 21:36:40Z. All 8/8
+library items are checked. Branch
+`qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-blind-v1.2-issue-13` is 18
+commits after base at `99c27aec8f10`; the worktree is clean. The session
+has 198 tool calls, peak context 157825/380928, no compactions or nudges,
+and loop verdict `ok` (worst ratio 0.42 on tool calls). Active time was
+28.1 minutes. This attempt is unscored. Evidence is
+`/home/irae/bench-evidence/run41/output/mendel-blind-high/`.
+
+The worker exited successfully while its scoped watcher remained active.
+The watcher had adopted the events JSONL and answered three real-completion
+probes; no failed probes or death signature occurred. At discovery, Strata
+was still healthy but idle at 0% GPU. The stale blind watcher was stopped,
+and guided `high` was started immediately; its fresh watcher and the v6
+guard are active. Guided worker reached the Pi RPC startup, and the events
+JSONL is growing. No duplicate worker was started.
