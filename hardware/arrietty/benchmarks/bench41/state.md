@@ -256,6 +256,13 @@ guided resume watcher was swapped to this script with the old wrong name
 later code review by the coordinator or another high-tier model. It is
 not a scored result.
 
+## 2026-12-08 17:25 -03 — guided xhigh resume complete
+
+The reopened session ended `complete` at 20:25:59Z. Eight library boxes
+are checked, the tip is `691243d9636d`, and the tree is clean. Peak
+context is 232679. The loop check passed. The stall is excluded. Next is
+the preserved EvalPlus `high` partial, 108 answers, active wall 908.9 s.
+
 ## 2026-12-08 — guided xhigh retry stopped by the host guard
 
 The one allowed retry started at 12:13:41-03 on base `470429fc` with a fresh

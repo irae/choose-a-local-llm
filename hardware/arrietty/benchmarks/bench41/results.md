@@ -173,11 +173,21 @@ host `MemAvailable` 1464.6 MiB under 2048 MiB for 10.04 s. The worker ended
 `470429fc` with no task commits. Evidence is
 `/home/irae/bench-evidence/run41/output/mendel-guided-xhigh-retry/`.
 
+## Mendel guided xhigh — resumed, unscored
+
+The stalled session was reopened on the same checkout. It ended
+`complete` at 20:25:59Z. All 8 library boxes are checked. The branch tip
+is `691243d9636d`, 18 commits after `470429fc`. The worktree is clean.
+Peak context on the original session is 232679 of 380928. Tool calls are
+219. The loop check passed. The stall from 15:04Z to 20:17Z is not
+counted. Active time is about 51 minutes. No score is claimed. Evidence is
+`/home/irae/bench-evidence/run41/output/mendel-guided-xhigh-resume/`.
+
 ## Pending
 
-Guided `xhigh` is closed after the second guard stop. Next is `evalplus-high`
-on the same serving config, then both `high` Mendel rows. Do not repeat
-completed blocks. Close with `retry-sweep`.
+EvalPlus `high` is partial: 108 of 164 answers, active `wall_s` 908.9 s,
+and it resumes at HumanEval/108. Then run blind `high` Mendel and guided
+`high` Mendel. Close with `retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 
