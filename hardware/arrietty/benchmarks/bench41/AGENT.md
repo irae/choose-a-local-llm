@@ -95,15 +95,15 @@ Verify both sizes and SHA-256 hashes before use:
 
 Run `tools/preflight.sh --disk-only` with actual worktree, cache, temporary
 staging, output and dependency-store paths. Budget 56.50 GB for the two
-inputs, 15.05 GB for the trunk, about 1.8 GB for the pack, release assets
-and their extraction, and a 10 GiB home reserve for the worker/evidence.
-The planning snapshot showed 32 GiB free on `/mnt/models` and 66 GiB on
-home. Do not put both inputs on `/mnt/models`. Candidate split: BF16 PLE
-and trunk on the home NVMe; shard 1, runtime and pack on `/mnt/models`.
-Recheck projected utilization (at most 95%) and reserve on each filesystem.
-Use one cached copy per input and budget actual download staging. A
-hash-identical cache hit is reusable. Do not delete prior evidence or
-use a smaller PLE to make this fit. On ENOSPC, stop and report.
+inputs in the default Hugging Face cache, 15.05 GB for the trunk, about
+1.8 GB for the pack, release assets and their extraction, and a 10 GiB
+reserve. Always fetch with plain `hf download <repo> <file> --revision <rev>`
+(never pass `--cache-dir`, `--local-dir`, or `HF_HOME` overrides). Recheck
+projected utilization (at most 95%) and reserve on each filesystem. If the
+default cache filesystem lacks space, stop and report rather than routing
+model downloads elsewhere. A hash-identical cache hit is reusable. Do not
+delete prior evidence or use a smaller PLE to make this fit. On ENOSPC,
+stop and report.
 
 Stage [Strata v0.2.29](https://github.com/Niko1221/Strata/releases/tag/v0.2.29)
 Control 0.1.77 and Linux x86-64 CUDA 13 engine 0.1.77 separately from the

@@ -107,13 +107,15 @@ closed) and run `tools/preflight.sh --disk-only` on the worktree,
 `/home/irae/bench-evidence/run42`, and `/mnt/models`. Retain the 10 GiB
 home reserve and stop before any projected write crosses 95% utilization.
 
-Reuse Run 41's staged inputs directly without copying or re-downloading.
-Verify sizes and SHA-256 digests match Run 41 receipts before serving:
+Reuse the pinned weights from the default Hugging Face cache via plain
+`hf download` (never pass `--cache-dir` or `--local-dir`, and never
+override `HF_HOME` / `HF_HUB_CACHE`). Verify sizes and SHA-256 digests
+match Run 41 receipts before serving:
 
-- Shard 1: `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf`
+- Shard 1: `$(HF_HUB_OFFLINE=1 hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --revision 57c1c9fe6aeb68330d48cbe970f17e514896ba88)`
   (`15,537,914,144` bytes,
   `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`)
-- PLE: `/home/irae/bench-evidence/run41/cache-ple/models--ISTA-DASLab--Qwen4-35B-A3B-GSQ-RCO-GGUF/snapshots/57c1c9fe6aeb68330d48cbe970f17e514896ba88/ngram/Qwen4-35B-A3B-ngram-BF16.gguf`
+- PLE: `$(HF_HUB_OFFLINE=1 hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF ngram/Qwen4-35B-A3B-ngram-BF16.gguf --revision 57c1c9fe6aeb68330d48cbe970f17e514896ba88)`
   (`40,960,917,696` bytes,
   `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`)
 - Trunk: `/home/irae/bench-evidence/run41/prep-v1/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-trunk40.gguf`

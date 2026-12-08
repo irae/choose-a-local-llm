@@ -24,6 +24,16 @@ worktree, cache, and output destinations. Stop if any filesystem is over 95%
 used. Check that projected writes fit before starting. On `ENOSPC`, stop the
 queue and report the failure before attempting recovery.
 
+**Default model caches only:** Always fetch weights with plain
+`hf download <repo> <file> --revision <rev>` or `llama-server -hf` using the
+machine's default cache (`~/.cache/huggingface` and `~/.cache/llama.cpp`).
+Machine owners who store models on a secondary volume configure that outside
+the repository (for example by symlinking those default cache directories).
+Never pass `--cache-dir`, `--local-dir`, or `HF_HOME` / `HF_HUB_CACHE` /
+`LLAMA_CACHE` overrides in runbooks or scripts, and never store model weights
+or multi-GB derived trunks inside evidence directories. Keep evidence
+directories to small audit files (logs, JSONL, receipts, session logs).
+
 For llama.cpp:
 
 - **One llama.cpp build per machine:** the newest official

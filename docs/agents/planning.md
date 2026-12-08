@@ -267,10 +267,15 @@ committed measurement, the block that measures it comes first.
    change.
 5. Name the exact model files, revision and quant each block serves.
    A download never blocks a run (owner rule, 2026-09-14): the runner
-   fetches a named file that is missing and goes on. Approval before a
-   download is a rule of the Mac only; a Mac runbook says which
-   downloads the owner approved, and a missing file there is stop and
-   ask.
+   fetches a named file that is missing via plain `hf download` or
+   `llama-server -hf` into the machine's default cache and goes on.
+   **Never write custom `--cache-dir`, `--local-dir`, `HF_HOME` overrides,
+   or split-filesystem download paths into a runbook** (owner rule,
+   2026-12-08). If preflight shows the default cache filesystem lacks
+   space, stop and ask the owner to free space rather than placing
+   weights in a run or evidence folder. Approval before a download is a
+   rule of the Mac only; a Mac runbook says which downloads the owner
+   approved, and a missing file there is stop and ask.
    That exactness covers identity only ("Fixed and derived parameters"
    above). The serving parameters beside the files are derived, and
    the block says where the run takes them from.

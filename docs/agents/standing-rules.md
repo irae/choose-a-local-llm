@@ -328,11 +328,20 @@ Benchmark work:
   and takes to the owner only what needs the owner: sudo, a reboot,
   money, a rule change, or a download on the Mac. The coordinator never
   opens a conversation with the runner on its own.
-- **A download never blocks a run** (owner rule, 2026-09-14). The
-  runner fetches a file its block names and goes on, and the report
-  names every file the run fetched, with its revision. Approval before
-  a download is a rule of the Mac, not of the project: on the Mac every
-  download except a drafter file goes to the owner (owner rule,
+- **A download never blocks a run** (owner rule, 2026-09-14), **and every
+  download uses the machine's default cache** (owner rule, 2026-12-08).
+  Always fetch models with plain `hf download <repo> <file> --revision <rev>`
+  or `llama-server -hf`. Never pass `--cache-dir` or `--local-dir`, never
+  override `HF_HOME`, `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, or
+  `LLAMA_CACHE`, and never write model weights into a run or evidence
+  directory. The machine owner configures where default caches live outside
+  the repo. If `tools/preflight.sh --disk-only` shows the default cache
+  filesystem lacks space, stop and report to the coordinator or owner;
+  never route a model download to another filesystem to work around low
+  space. The runner fetches a file its block names and goes on, and the
+  report names every file the run fetched, with its revision. Approval
+  before a download is a rule of the Mac, not of the project: on the Mac
+  every download except a drafter file goes to the owner (owner rule,
   2026-09-08). A drafter the run fetched is always named in the report,
   because a drafter that arrives silently makes every speed number of
   that block unreadable: the reader cannot tell a build that ships a
@@ -403,10 +412,16 @@ Benchmark work:
 - **Do not write code comments** unless the owner asks for them.
 - **Three places for machine state, and they are not interchangeable.**
   `~/.config/choose-a-local-llm/` holds configuration the owner edits.
-  `~/.local/share/choose-a-local-llm/` holds evidence that must
-  survive: a cache is by definition safe to delete, and a session log
-  behind a published measurement is not. `~/.cache/choose-a-local-llm/`
-  is for things that can be rebuilt. When in doubt, it is not a cache.
+  `~/.local/share/choose-a-local-llm/` holds small audit evidence that
+  must survive (session logs, receipts, summaries, small memory traces,
+  KV bias files — KB to low MB per run, never tens of GB): a cache is by
+  definition safe to delete, and a session log behind a published
+  measurement is not. `~/.cache/choose-a-local-llm/` is for rebuildable
+  derived artifacts (split trunks, packed experts, runtime tarballs),
+  which are removed after a run closes. Model weights belong only in the
+  machine's default Hugging Face or llama.cpp cache, never inside an
+  evidence directory. When in doubt, do not store multi-GB binaries in an
+  evidence directory.
   **Nothing a run makes or needs goes under `/tmp`** (owner rule,
   2026-09-13): not a log, not a generated file a serving command
   points at, not a scratch directory. A bias file kept there was lost

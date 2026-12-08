@@ -85,6 +85,8 @@ Changes nothing. Exit 0 when every line is ok or warn, 1 otherwise.
 
 Checks:
   disk-space     reject filesystems over 95% used; --disk-only also checks supplied paths
+  hf-cache       reject HF_HOME/HF_HUB_CACHE/HUGGINGFACE_HUB_CACHE/LLAMA_CACHE overrides
+  evidence-bloat warn if any file over 500M sits inside an evidence directory
   gpu-free       no llama-server, no mlx_lm, no LM Studio app, no Docker
   apps           every app row of the machine file has a check here
   login-items    mac-services.sh status: the listed items are off already
@@ -431,9 +433,61 @@ check_reboot() {
 }
 
 
+check_hf_cache() {
+    local default_hf default_llama var val real_val
+    default_hf=$(readlink -f "${XDG_CACHE_HOME:-$HOME/.cache}/huggingface" 2>/dev/null || echo "${XDG_CACHE_HOME:-$HOME/.cache}/huggingface")
+    default_llama=$(readlink -f "${XDG_CACHE_HOME:-$HOME/.cache}/llama.cpp" 2>/dev/null || echo "${XDG_CACHE_HOME:-$HOME/.cache}/llama.cpp")
+    local bad=0
+
+    for var in HF_HOME HF_HUB_CACHE HUGGINGFACE_HUB_CACHE; do
+        val=$(eval "printf '%s' \"\${$var:-}\"")
+        [ -z "$val" ] && continue
+        real_val=$(readlink -f "$val" 2>/dev/null || echo "$val")
+        case "$real_val" in
+            "$default_hf"|"$default_hf"/*) ;;
+            *)
+                report fix hf-cache "$var overrides the default cache; unset it so hf download uses the machine's default cache"
+                bad=1
+                ;;
+        esac
+    done
+
+    if [ -n "${LLAMA_CACHE:-}" ]; then
+        real_val=$(readlink -f "$LLAMA_CACHE" 2>/dev/null || echo "$LLAMA_CACHE")
+        case "$real_val" in
+            "$default_llama"|"$default_llama"/*) ;;
+            *)
+                report fix hf-cache "LLAMA_CACHE overrides the default cache; unset it so llama-server uses the machine's default cache"
+                bad=1
+                ;;
+        esac
+    fi
+
+    if [ "$bad" -eq 0 ]; then
+        report ok hf-cache "no custom HF or llama cache env override"
+    fi
+}
+
+
+check_evidence_bloat() {
+    local dir count=0
+    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/choose-a-local-llm" "$HOME/bench-evidence"; do
+        [ -d "$dir" ] || continue
+        local found
+        found=$(find "$dir" -maxdepth 5 -type f -size +500M 2>/dev/null | wc -l | tr -d ' ')
+        count=$((count + found))
+    done
+    if [ "$count" -gt 0 ]; then
+        report warn evidence-bloat "$count file(s) over 500M inside evidence dirs; weights belong in default HF cache and derived files in ~/.cache/choose-a-local-llm/"
+    else
+        report ok evidence-bloat "no files over 500M in evidence dirs"
+    fi
+}
+
+
 check_disk_space() {
     local target path percent
-    for target in "$HOME" "$PWD" "${HF_HUB_CACHE:-${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}/hub}" "$@"; do
+    for target in "$HOME" "$PWD" "${XDG_CACHE_HOME:-$HOME/.cache}/huggingface/hub" "${XDG_CACHE_HOME:-$HOME/.cache}/llama.cpp" "$@"; do
         path="$target"
         case "$path" in /*) ;; *) path="$PWD/$path" ;; esac
         while [ ! -e "$path" ] && [ "$path" != / ]; do
@@ -456,7 +510,9 @@ check_disk_space() {
 case "${1:-}" in
     --disk-only)
         shift
+        check_hf_cache
         check_disk_space "$@"
+        check_evidence_bloat
         exit "$exit_code"
         ;;
     --help|-h)
@@ -565,7 +621,9 @@ check_pi_version() {
     report fix pi-version "$installed -> $newest: $upgrade_cmd"
 }
 
+check_hf_cache
 check_disk_space
+check_evidence_bloat
 check_gpu_free
 check_apps
 check_login_items

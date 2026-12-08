@@ -68,13 +68,17 @@ timings, prompt-cache reuse, the KV type decision) live in
    under `hardware/<hardware-id>/`).
 8. **Run the exact files the runbook names**, at the revision and quant
    it names. A different file is stop-and-ask, never a substitute. A
-   missing file does not block the run: the runner fetches it and the
-   report names it, fetched and checked as
+   missing file does not block the run: the runner fetches it via plain
+   `hf download <repo> <file> --revision <rev>` or `llama-server -hf` into
+   the machine's default cache — never passing `--cache-dir`, `--local-dir`,
+   or cache env overrides — and the report names it, checked as
    [Runtime and Model Files](../repo/hardware-setup.md#runtime-and-model-files)
-   says. On the Mac a download needs the owner's approval,
-   written into the runbook (2026-09-14). Exactness stops at identity: the files,
-   the backend, the thinking level, the prompt version, the KV type
-   once picked. The values measured around them are rule 10.
+   says. If the default cache filesystem lacks space, stop and report
+   rather than routing weights elsewhere. On the Mac a download needs the
+   owner's approval, written into the runbook (2026-09-14). Exactness
+   stops at identity: the files, the backend, the thinking level, the
+   prompt version, the KV type once picked. The values measured around
+   them are rule 10.
 10. **Measured parameters come from the newest measurement, never from
    a planning snapshot.** The serving `-c`, the harness window, the
    output budget, the drafter depth and every gate input are
