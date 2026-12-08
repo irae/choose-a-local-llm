@@ -238,6 +238,21 @@ The watch stayed active after the death because `RUNWATCH_GPU_PROCESS` was
 during the run. The retry uses `strata` and the live events file. One retry
 only. A second guard stop moves the run to `evalplus-high`.
 
+## 2026-12-08 — guided xhigh retry stopped by the host guard
+
+The one allowed retry started at 12:13:41-03 on base `470429fc` with a fresh
+`-retry` checkout. Guard v6 stopped `run41-coding-smokes-server.service`
+with status 120 at 12:14:26-03. A restart at 12:14:37-03 was stopped again
+at 12:15:23-03, status 120. `stop-reason.txt` (mtime 12:15:22-03) reads
+`MemAvailable` 1464.6 MiB strictly below 2048 MiB for 10.04 s. Run-watch
+exited 42 at 12:14:31-03 because Strata held 0 MiB of VRAM. The events file
+froze at 1,392,546 bytes and 3794 lines at 12:18:16-03. The worker then
+exited after `tooling_budget_exhausted` (`ECONNREFUSED`, loop verdict ok,
+worst text ratio 1.00). The task checkout is still `470429fc` with no
+commits. GPU idle, port 8888 closed. Evidence stays at
+`/home/irae/bench-evidence/run41/output/mendel-guided-xhigh-retry/`. Next is
+`evalplus-high` on the same serving config.
+
 ## 2026-12-08 — blind xhigh Mendel attempt complete, unscored
 
 `run-worker.sh qwen4-35b-a3b-gsq-iq3xxs-strata-f16 pi blind xhigh` finished

@@ -164,11 +164,20 @@ stay at `/home/irae/bench-evidence/run41/output/mendel-guided-xhigh/`. A
 snapshot is
 `/home/irae/.local/share/choose-a-local-llm/evidence/run41-stall-snapshot-20261208-121100/`.
 
+## Mendel guided xhigh retry — second guard stop, unscored
+
+The single retry is not a score. Guard v6 stopped Strata twice during it
+(12:14:26-03 and 12:15:23-03, both status 120). The recorded stop reason is
+host `MemAvailable` 1464.6 MiB under 2048 MiB for 10.04 s. The worker ended
+`tooling_budget_exhausted` at 12:18:16-03. The checkout stayed at
+`470429fc` with no task commits. Evidence is
+`/home/irae/bench-evidence/run41/output/mendel-guided-xhigh-retry/`.
+
 ## Pending
 
-Retry guided `xhigh` once on a fresh `-retry` branch. If guard v6 stops
-that attempt, record it and move to `evalplus-high`. Then run both `high`
-Mendel rows. Do not repeat completed blocks. Close with `retry-sweep`.
+Guided `xhigh` is closed after the second guard stop. Next is `evalplus-high`
+on the same serving config, then both `high` Mendel rows. Do not repeat
+completed blocks. Close with `retry-sweep`.
 
 ## Mendel blind xhigh, unscored
 
