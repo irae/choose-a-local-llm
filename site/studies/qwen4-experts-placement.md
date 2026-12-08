@@ -62,8 +62,8 @@ No row from either arm enters the ranked tables until scored runs finish and pas
 | Arm and stage | Effort | Status | Measured result |
 |---|---|---|---|
 | ISTA `IQ3_XXS` `FP16`: inputs, pack, and `260K` cache curve | `xhigh` | Complete | `8` matched `p2048` points; `3.430 GiB` actual selected (`94.6%` / `96.5%` of `1,913.4` / `94.8` safe peaks) |
-| ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window pending ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
-| ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Pending | Pending (precondition check; not repeated at `high`) |
+| ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
+| ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Pending | Pending (`>= 0.800` base gate for Mendel) |
 | ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Pending | Pending |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Pending | Pending (independent run on same locked config) |
