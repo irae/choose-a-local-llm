@@ -28,6 +28,15 @@ timings, prompt-cache reuse, the KV type decision) live in
    pick existed are hidden until re-measured.
 5. **API-or-nothing.** A config qualifies only if it serves an HTTP API
    a harness can use. CLI-only inference paths are disqualified.
+   **Disable speed settings that can lower model quality on every backend.**
+   On Strata, pin `STRATA_ROUTE_TAIL_SKIP=0` in the run config. This is
+   **Skip rarely used parts of the model** in the app. Verify the child's
+   effective environment before scoring; a missing config key does not
+   prove the option is off on older builds. For other backend switches,
+   check the installed build's effective flags, environment and defaults.
+   If a quality-reducing setting cannot be disabled or its state cannot be
+   verified, report the blocker before scoring. This rule does not replace
+   the separate weight and KV qualification gates.
 6. **Keep thinking-on AND thinking-off data, both labeled — never
    replace one with the other.** The target setup is mixed: main agent
    thinks, sub-agents run thinking-off. Report tables show thinking-on;
