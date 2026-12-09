@@ -30,6 +30,67 @@ Shallow 4K benchmarks hide how fast a local model actually runs once an agent lo
 | <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" model-page="/models/qwen3.8-27b" /> | <TokCell shallow="12.4" deep="9.7" cap="mem" /> | 72k |
 <!-- gen:decode-summary:end -->
 
+## Drafters on Qwen4-35B-A3B
+
+MTP is the fastest Qwen4 drafter on Strata, about `1.4x` over no drafter at K=4 and K=5 on 4K and 32K prompts. DFlash2 is close behind. Prompt lookup gives no gain. Host paging makes every rate provisional. No drafter has an output-parity, recall or coding check, so every Qwen4 row here runs without one.
+
+| setting | Strata | llama.cpp |
+|---|---|---|
+| build | Strata `0.2.29`, CUDA engine `0.1.77` | `llama-server` b13007 |
+| allocation | `-c 131072`, one slot, `p2048`, route tail skip off | `-c 262144`, one slot |
+| experts | same 3,738-slot GPU cache (7,443 MiB) for every arm, rest pinned in 12.65 GiB RAM, zero expert reads from disk | `--n-cpu-moe 40`, about 21 GB of weights in shared host memory, file reads and swap-ins on every probe |
+| K | draft window | proposal cap |
+| probes | 4K and 32K prompts of real code and of an agent edit (4,081 to 32,788 tokens), 512 output tokens, zero prompt reuse, not `llama-benchy` | same prompts |
+| speedup | geometric mean of the four prompt ratios against the drafting-off control | same, against a separate off control per K |
+| runs | 12 for off, 3 for MTP K=2–5 and DFlash2 K=4–5, 1 for the rest | 1 to 3, 2 of 22 cells missing |
+
+### Strata
+
+<ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="12.65 GiB pinned RAM, 7,443 MiB cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" model-page="/models/qwen4-35b-a3b" />
+
+An earlier scout measured `1.42x` at MTP K=6 and `1.27x` at K=7 and K=8. Later sweeps stop at K=5.
+
+| drafter | 4K code | 4K edit | 32K code | 32K edit | speedup | runs |
+|---|--:|--:|--:|--:|--:|--:|
+| off | 67.3 | 75.0 | 74.2 | 70.4 | 1.00 | 12 |
+| MTP K=2 | 81.5 | 94.6 | 100.5 | 86.1 | 1.26 | 3 |
+| MTP K=3 | 88.2 | 103.7 | 105.9 | 90.0 | 1.35 | 3 |
+| MTP K=4 | 92.2 | 102.3 | 104.4 | 96.9 | 1.38 | 3 |
+| **MTP K=5** | 93.8 | 104.6 | 114.8 | 91.0 | **1.40** | 3 |
+| DFlash2 K=2 | 79.0 | 93.4 | 88.1 | 81.8 | 1.18 | 1 |
+| DFlash2 K=3 | 82.5 | 104.3 | 98.4 | 96.1 | 1.31 | 1 |
+| DFlash2 K=4 | 85.8 | 98.3 | 108.0 | 92.9 | 1.33 | 3 |
+| DFlash2 K=5 | 84.9 | 106.6 | 102.9 | 90.2 | 1.35 | 3 |
+| lookup cap 3 | 68.4 | 75.7 | 75.6 | 70.8 | 1.00 | 1 |
+| lookup cap 4 | 67.4 | 70.6 | 71.4 | 73.5 | 0.99 | 1 |
+| lookup cap 5 | 69.2 | 75.9 | 72.7 | 72.3 | 1.01 | 1 |
+
+### Strata at 64K and 128K
+
+One run per arm at 65,527 and 129,085 tokens, each against its own off run. The order flips with depth, so no width is settled.
+
+| drafter | 64K tok/s (speedup) | 128K tok/s (speedup) |
+|---|--:|--:|
+| MTP K=3 | 93.6 (1.36x) | 88.4 (1.17x) |
+| MTP K=4 | 81.4 (1.24x) | 102.1 (1.36x) |
+| MTP K=5 | 79.9 (1.16x) | 107.3 (1.43x) |
+| DFlash2 K=4 | 90.0 (1.36x) | 104.8 (1.45x) |
+| DFlash2 K=5 | 93.6 (1.39x) | 99.5 (1.36x) |
+
+### llama.cpp
+
+<ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="n-cpu-moe 40" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" model-page="/models/qwen4-35b-a3b" />
+
+Partial and provisional. This sweep failed its residency gate, so its rates do not compare with Strata. Cells show MTP / off tok/s.
+
+| K | runs | 4K code | 4K edit | 32K code | 32K edit | speedup | draft acceptance |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 1 | 36.6 / 31.4 | 34.6 / 31.4 | 34.2 / 27.3 | 30.2 / 28.4 | 1.14 | 0.81 |
+| **2** | 3 | 39.4 / 31.0 | 35.8 / 30.6 | 39.7 / 28.6 | 33.8 / 28.6 | **1.25** | 0.71 |
+| 3 | 3 | 35.0 / 31.3 | 31.9 / 31.5 | 40.1 / 28.8 | 32.3 / 29.0 | 1.15 | 0.59 |
+| 4 | 2 | 29.6 / 31.9 | 29.3 / 31.4 | 45.6 / 28.9 | 31.2 / 25.9 | 1.13 | 0.53 |
+| 5 | 1 | 28.9 / 31.7 | 25.2 / 30.6 | 41.0 / 27.4 | 31.1 / 27.8 | 1.06 | 0.47 |
+
 ## Full Depth Curves by Machine
 
 Every curve recorded in `data/setups/*/models.json`, generated automatically.

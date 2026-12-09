@@ -24,7 +24,7 @@ Local Mendel telemetry across 72 JSON runs: **702.7M** total tokens (**5.12M** o
 
 ## Explore the Benchmarks
 
-- [Decode Speed vs Context Depth](/benchmarks/decode-speed) — Real-text decode curves and usable context limits per machine.
+- [Decode Speed vs Context Depth](/benchmarks/decode-speed) — Real-text decode curves, usable context limits per machine, and a Qwen4 drafter sweep.
 - [HumanEval+ (Fast Mode)](/benchmarks/evalplus) — Single-turn coding quality gate under an `8192` thinking budget.
 - [Mendel (Agent Coding)](/benchmarks/mendel) — End-to-end multi-file repository task scored against local configs and cloud baselines.
 - [Model Files](/files/) — Auto-generated catalog of all 33 tested model files, pinned revisions, and serve presets.
