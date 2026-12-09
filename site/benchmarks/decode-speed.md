@@ -32,23 +32,24 @@ Shallow 4K benchmarks hide how fast a local model actually runs once an agent lo
 
 ## Drafters on Qwen4-35B-A3B
 
-MTP is the fastest Qwen4 drafter on Strata, about `1.4x` over no drafter at K=4 and K=5 on 4K and 32K prompts. DFlash2 is close behind. Prompt lookup gives no gain. Host paging makes every rate provisional. No drafter has an output-parity, recall or coding check, so every Qwen4 row here runs without one.
+On Strata at 4K and 32K, MTP K=4 and K=5 reach about `1.4x` over no drafter, with DFlash2 close behind. The fastest width is not settled. Prompt lookup gives no gain. Host paging makes every rate provisional. These drafter configurations have no output-parity, recall or coding check.
 
 | setting | Strata | llama.cpp |
 |---|---|---|
 | build | Strata `0.2.29`, CUDA engine `0.1.77` | `llama-server` b13007 |
 | allocation | `-c 131072`, one slot, `p2048`, route tail skip off | `-c 262144`, one slot |
 | experts | same 3,738-slot GPU cache (7,443 MiB) for every arm, rest pinned in 12.65 GiB RAM, zero expert reads from disk | `--n-cpu-moe 40`, about 21 GB of weights in shared host memory, file reads and swap-ins on every probe |
+| drafters | MTP from Qwen's Dec 7 weights; DFlash2 `RadixArk/Qwen4-35B-A3B-Dflash2` | embedded Dec 7 MTP |
 | K | draft window | proposal cap |
 | probes | 4K and 32K prompts of real code and of an agent edit (4,081 to 32,788 tokens), 512 output tokens, zero prompt reuse, not `llama-benchy` | same prompts |
-| speedup | geometric mean of the four prompt ratios against the drafting-off control | same, against a separate off control per K |
+| speedup | geometric mean of the four prompt ratios against drafting-off runs on the same cache | same, against a separate off control per K |
 | runs | 12 for off, 3 for MTP K=2–5 and DFlash2 K=4–5, 1 for the rest | 1 to 3, 2 of 22 cells missing |
 
 ### Strata
 
 <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="12.65 GiB pinned RAM, 7,443 MiB cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" model-page="/models/qwen4-35b-a3b" />
 
-An earlier scout measured `1.42x` at MTP K=6 and `1.27x` at K=7 and K=8. Later sweeps stop at K=5.
+An earlier scout, against matched controls, measured `1.42x` at MTP K=6 (3 runs) and `1.27x` at K=7 and K=8 (1 run). Later sweeps stop at K=5.
 
 | drafter | 4K code | 4K edit | 32K code | 32K edit | speedup | runs |
 |---|--:|--:|--:|--:|--:|--:|
