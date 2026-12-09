@@ -78,12 +78,13 @@ handoff service and archive the final state before removing the worktree.
 ### Verify target and draft inputs
 
 Use the exact `UD-Q4_K_XL/` files from Unsloth revision
-`85a51187d937d87d799be9a10fa30732ee31432c` for the target trunk and PLE.
-Use plain `hf download` with the configured cache. Verify size and SHA-256.
+`252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c` for the target trunk and PLE.
+The coordinator stages and verifies them with `hf download` in the configured
+cache before the runner starts timing. Do not fetch another copy.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
-| `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
+| `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6` |
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
 The [Dec 7 MTP update](https://huggingface.co/Qwen/Qwen4-35B-A3B/commit/e45bb9529f2e6c3f4c2c91984926a3e1619f296d)
@@ -92,9 +93,10 @@ grafted the update into `blk.40.*`. [Its script fix](https://huggingface.co/unsl
 fixes HTTP range fetching; it is not a Strata trunk conversion. The
 [official splitter](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
 drops `blk.40` before packing, and shard 2 has the same SHA-256 at both
-revisions. Do not fetch another 24.72 GB shard just to make this trunk.
-Rebuild the retired XL trunk and pack from the cached target in Strata's
-default data directory after [Strata preflight](../../../../docs/agents/standing-rules.md#run-storage).
+revisions. Reuse a trunk and pack made from the old revision only if the
+coordinator verifies that every non-MTP tensor is byte-identical. Otherwise
+rebuild from the updated shard in Strata's default data directory after
+[Strata preflight](../../../../docs/agents/standing-rules.md#run-storage).
 Keep one trunk. Do not graft into a cached GGUF, re-quantize the target,
 or reuse another quant's pack.
 
