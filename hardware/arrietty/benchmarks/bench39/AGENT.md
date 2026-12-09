@@ -2,9 +2,9 @@
 
 > **Resume update (owner, 2026-12-09):** Run 42 owns the RTX until
 > handback. After release, restart `q4xl-strata` at the speculative speed
-> scout below, **not** the old EvalPlus smoke checkpoint. Then keep the
-> remaining queue in order. The old ladder is historical, not a result
-> for a new drafter or runtime. Keep Run 42's active inputs intact.
+> scout below. Then keep the remaining queue in order. The old ladder
+> is historical, not a result for a new drafter or runtime. Keep Run 42's
+> active inputs intact.
 
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
@@ -71,9 +71,15 @@ handoff service and archive the final state before removing the worktree.
   top-k 20, min-p 0 and preserved thinking for matched speed probes; use
   128 output tokens, zero prefix reuse and a separate thinking-off exact
   sentinel. Record actual input depth, not only allocated context.
+- **No coding smokes for Qwen4** (owner, 2026-12-09). Skip four-problem
+  EvalPlus and `xtend` in all blocks. Keep server health, the discarded
+  warmup, and speed/recall qualification. On the first full EvalPlus
+  request, confirm the effective effort, temperature 0, and the
+  reasoning/output caps. Keep the full EvalPlus 0.800 base gate and the
+  verified Pi window of at least 46K for Mendel.
 - Derive the Pi window from the newest clean speed/recall rung with
-  output/template headroom. Run isolated `xtend` before the agent rows.
-  Use the assigned Mendel kit, with a worktree per row under the resolved
+  output/template headroom. Use the assigned Mendel kit, with a worktree
+  per row under the resolved
   Mendel root. Put Mendel output and Pi config under the run scratch path.
   Use a scoped watcher. Verify
   blind `v1.2` base `5bc3d921` and guided `v3.1` base `470429fc`. Enforce
@@ -166,9 +172,9 @@ for cross-run ordering review; do not overwrite historical speed rows.
 Qualify the coordinator's locked config
 with a fresh exact-recall and speed ladder (4K through near 260K), reusing
 only fully matched passing cells. Derive the Pi window from the last clean
-rung. Then run four-problem EvalPlus smoke, full fast-mode EvalPlus
-(8,192 reasoning / 16,384 total), `xtend`, blind v1.2 and guided v3.1 as
-eligible. Do not proceed to coding on the old checkpoint alone.
+rung. Then run full fast-mode EvalPlus (8,192 reasoning / 16,384 total)
+followed by blind v1.2 and guided v3.1 when the gates pass. Do not proceed
+on the old checkpoint alone.
 
 ## iq3s-strata-384k
 
@@ -180,10 +186,10 @@ For sizing, use the verified 384K full pinned arena evidence in
 `~/.local/share/choose-a-local-llm/evidence/strata-sweeps-20261206/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
 is an anchor, not proof of a faster cache or a different placement. Do
 one matched sweep on the chosen settings, reusing exact matching passes.
-Run `xtend` and both current agent prompts at the established IQ3_S
-`high` baseline. The earlier EvalPlus 0.976 / 0.927 stays attached to
-its original configuration; it is not a new 384K score. Do not rerun it
-solely for this block.
+Run both current agent prompts at the established IQ3_S `high` baseline
+when the gates pass. The earlier EvalPlus 0.976 / 0.927 is the existing
+quality prerequisite and stays attached to its original configuration;
+it is not a new 384K score. Do not rerun it solely for this block.
 
 ## q4xl-llama
 
@@ -204,7 +210,7 @@ MTP depths with matched cold prompts; record actual accepted drafts
 and select only a stable measured speed win. If it requires a new
 sidecar or a different build, ask before substituting; the no-draft
 baseline is still usable if it qualifies. Then run the same full speed
-and recall ladder, EvalPlus smoke/full, `xtend`, blind v1.2, and guided
-v3.1. Call out draft and placement differences in comparisons. Restore
+and recall ladder, full EvalPlus, blind v1.2, and guided v3.1 as eligible.
+Call out draft and placement differences in comparisons. Restore
 the coordinator-confirmed known-good service after the last block, or
 leave it stopped if a device fault makes restart unsafe.

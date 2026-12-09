@@ -91,6 +91,11 @@ combinations. Never spend a night on one combination before its
 competitors have a reading. Run 35 lost a night on llama.cpp at
 7 tok/s while oMLX, untested, read 41.
 
+**Coding smokes are for models this project has not tested** (owner,
+2026-12-09). Do not repeat the EvalPlus subset or `xtend` for a tested
+model, including Qwen4 on any run. This does not waive server warmup,
+configuration and depth qualification, or the full benchmark gates.
+
 ## A runner measures, a coordinator decides
 
 **No block asks a runner for a pick, a verdict, or a recommendation.**
