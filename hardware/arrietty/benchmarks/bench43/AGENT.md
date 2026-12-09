@@ -60,7 +60,8 @@ close.
   lookup as shipped (owner, 2026-12-09): do not pass `--suffix-draft`.
   Its documented default (3) fills a verify window from an earlier repeat
   in the context and stacks with the MTP or DFlash2 drafter; that stacked
-  default is what this run measures. Record the start log's lookup
+  default is what this run measures; no lookup-off arms (owner: one
+  dimension fewer). Record the start log's lookup
   setting and, per request, `timings.decode_windows` and
   `decode_window_tokens`, and say whether lookup windows occurred,
   including on the `--spec 0` control.
