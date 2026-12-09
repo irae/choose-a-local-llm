@@ -1,12 +1,13 @@
 # Run 39: Qwen4 Q4_K_XL on Strata and llama.cpp
 
-> **Resume update (owner, 2026-12-09):** Run 42 owns the RTX until
-> handback. After release, restart `q4xl-strata` at the speculative speed
-> scout below. Then keep the remaining queue in order. The old ladder
-> is historical, not a result for a new drafter or runtime. Do not touch
-> Run 42's inputs while it is active. After handback and archive checks,
-> retire its derived trunk and pack before preparing XL; keep its weights
-> and evidence.
+> **Scope correction (owner, 2026-12-09):** Use only official prebuilt
+> Strata and upstream llama.cpp, including published nightlies. Keep the
+> owner pause until told to resume and Run 42 has handed back the RTX.
+> Resume `q4xl-strata` at the width scout, not the earlier MTP-only depth
+> checkpoint. Keep the remaining queue in order and preserve the old
+> results. Do not touch Run 42's inputs while it is active. After handback
+> and archive checks, retire its derived trunk and pack before preparing
+> XL; keep its weights and evidence.
 
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
@@ -50,7 +51,8 @@ handoff service and archive the final state before removing the worktree.
   Coding](../../../../site/method/agent-coding.md). Before launch, verify
   a free RTX/port, disk for the new trunk/pack and evidence, and the
   detached worker's actual `node`/`pnpm`/Pi PATH and `gh` authentication.
-  Use official released binaries. Record builds and effective arguments.
+  Use official prebuilt binaries, including published nightlies. Do not
+  build from source. Record builds and effective arguments.
 - Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF`, with the target
   and drafter pins in each block; no vision, one slot. Keep only
   PLE/n-gram SSD-backed (direct on Strata,
@@ -166,19 +168,20 @@ eligible control work moving. An old cell is reusable only with identical
 active inputs and settings and a passing receipt. The old page-out-affected
 ladder on 0.1.75.1 does not meet that rule.
 
-### Scout MTP and DSpark before coding
+### Scout MTP and DFlash2 before coding
 
-Start with `int8` KV, effective `p2048`, one prompt checkpoint, direct
-SSD PLE, one slot and 262144 allocation. Use
+Start at the verified 131072 scout fit, with `int8` KV, effective `p2048`,
+one prompt checkpoint, direct SSD PLE and one slot. Recheck the existing
+`--expert-cache 3391` (3,738 actual slots / 7,443 MiB) with both drafters.
+The 262144 MTP auto-fit read experts from disk and is not a valid start. Use
 `--pack $PACK --native $TRUNK --native-dense-gguf $TRUNK --ple-gguf $PLE
 --ple-io direct --no-prefill-borrow --conversation-cache-mib 0
 --expert-profile $PROFILE --resident-experts --prompt-cache 1
 --vram-reserve-mib 512`, plus the depth and KV flags. `$PLE` is the
 verified original shard 2. The v6 guard is in Run 39 scratch under
-`checkpoint/observe-pressure-v6.py`. Size with `--expert-cache auto` on
-the heaviest eligible arm (MTP K=8 if DSpark is blocked). Verify 300 MiB
-VRAM free at peak and no expert-file fallback; back off if needed. Convert
-that fit into a single explicit `--expert-cache N` for **all** timed arms,
+`checkpoint/observe-pressure-v6.py`. If the existing fit fails, size on
+the most demanding eligible arm at K=8. Verify 300 MiB VRAM free at peak
+and no expert-file fallback. Use one explicit `--expert-cache N` for **all** timed arms,
 including control. Pin the remaining experts in RAM. Check actual slots,
 bytes and resident placement at startup and after each probe; a mismatch
 is invalid. If needed, reduce the common cache or allocation and remeasure
@@ -200,19 +203,28 @@ from the worker environment, and pass
   invalidate a cell; record net zero acceptance from actual proposals as
   an observed result, not a silent no-draft fallback. Compare threshold
   `0` around the promising widths, one change at a time.
-- **DSpark — blocked at planning:** no matching public Qwen4-35B-A3B
-  checkpoint found, and released Strata 0.1.77 CUDA does not expose DSpark
-  for this model. Recheck both at resume. If both are present, pin their
-  hashes, confirm effective DSpark and real drafts, then sweep its
-  supported widths up to 8 with other drafters off. Otherwise log the
-  blocker and continue. Do not substitute the RadixArk Qwen4 DFlash2
-  checkpoint or a patch for a different engine.
+- **DFlash2:** after disk preflight, use the bundled `strata drafting fetch
+  --config "$OFF_CONFIG" --mode dflash2` with the existing Run 39 off
+  config. Use the release-pinned RadixArk Qwen4 checkpoint at
+  `e2d573467f835d61d460885e34eb2b0fdd52f187`. Verify the `selq4` pack's
+  SHA-256 `5998c27230a728413d0011a3f9522ea9f856b1ccd8d7f078c4a3335b62ff008b`.
+  Set `drafting: manual` and remove inherited `qwen4_mtp*` keys and `mtp`.
+  Pass `--draft dflash2 --draft-model $DF2_PACK --draft-tap block-input
+  --draft-fallback none --mtp-draft-vocab $CONTROL/data/draft_vocab.bin
+  --spec K --draft-cap K --draft-conf 0.35`. Do not load MTP. Sweep
+  **K=2,3,4,5,6,7,8**. Verify the effective width and real proposals.
+  Log rejected or clamped widths; do not count fallbacks as results.
+- **Lookup only:** keep MTP and DFlash2 unloaded. Test suffix matching
+  with `--spec 2 --suffix-draft 3 --lookup-max-t K --lookup-sizes K
+  --lookup-chain 0` at caps 3–8. Use the edit warmup to prove activation.
 
 At every supported width, compare matched 4K and 32K prompts (real code
 and agent/edit continuation; zero reused tokens, `xhigh`, fixed seed and
-sampler, 512 output tokens). Repeat the control and promising widths in
-alternating order; use three samples for any setting advancing to a final
-comparison. Test the best two widths per eligible drafter and adjacent
+sampler, 512 output tokens). Require three alternating repeats for MTP
+K=2, 3 and 4 and their off controls. Keep the old MTP scout provisional;
+repeat any page-out-affected cells before using them to select a config.
+Finish the shallow matrix before choosing deep candidates. Use three
+samples for any setting advancing to a final comparison. Test the best two widths per eligible drafter and adjacent
 supported widths at 64K, 128K, 192K and near 260K (`alloc - 2048`). If
 rank changes at depth, fill in remaining safe widths there before locking
 a configuration. Keep exact input/output counts, TTFT, prefill/decode
@@ -262,13 +274,19 @@ and RAM residency first; keep PLE on SSD. If residency or native cache
 settings cannot be shown, report blocked rather than accepting file
 streaming or a fallback quant.
 
-Qualify a no-draft baseline, then check official support for MTP with
-these files. If available, compare off against a small set of supported
-MTP depths with matched cold prompts; record actual accepted drafts
-and select only a stable measured speed win. If it requires a new
-sidecar or a different build, ask before substituting; the no-draft
-baseline is still usable if it qualifies. Then run the same full speed
-and recall ladder, full EvalPlus, blind v1.2, and guided v3.1 as eligible.
+Pin one official upstream CUDA prebuilt at preflight. Start with the
+newest compatible published nightly; b13104 is the planning reference.
+Compare `--spec-type none` with embedded `--spec-type draft-mtp
+--spec-draft-n-max K` at **K=1,2,3,4,5,6,7,8** on the same 4K and 32K
+prompts as Strata. K here is the proposal cap, not the Strata window size.
+Require three alternating repeats for K=2, 3 and 4 and their off controls.
+Record actual proposals, rejections and clamps. Test lookup separately
+with `ngram-simple` at caps 2–8 and no MTP. **No DFlash on llama.cpp.**
+If embedded MTP is unavailable, record the blocker and keep eligible off
+and lookup work moving; no substitute drafter or build. Compare the
+leaders and adjacent widths at 64K and near 128K before selection. Then
+run the same full speed and recall ladder, full EvalPlus, blind v1.2,
+and guided v3.1 as eligible.
 Call out draft and placement differences in comparisons. Restore
 the coordinator-confirmed known-good service after the last block, or
 leave it stopped if a device fault makes restart unsafe.
