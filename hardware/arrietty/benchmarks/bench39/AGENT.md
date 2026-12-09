@@ -1,8 +1,9 @@
 # Run 39: Qwen4 Q4_K_XL on Strata and llama.cpp
 
-> **Scope correction (owner, 2026-12-09):** Use only official prebuilt
-> Strata and upstream llama.cpp, including published nightlies. Keep the
-> owner pause until told to resume and Run 42 has handed back the RTX.
+> **Scope correction (owner, 2026-12-09):** Use the installed official
+> Strata and llama.cpp binaries. Cap every new draft or lookup sweep at
+> K=5. Keep the owner pause until told to resume and Run 42 has handed
+> back the RTX.
 > Resume `q4xl-strata` at the width scout, not the earlier MTP-only depth
 > checkpoint. Keep the remaining queue in order and preserve the old
 > results. Do not touch Run 42's inputs while it is active. After handback
@@ -51,8 +52,8 @@ handoff service and archive the final state before removing the worktree.
   Coding](../../../../site/method/agent-coding.md). Before launch, verify
   a free RTX/port, disk for the new trunk/pack and evidence, and the
   detached worker's actual `node`/`pnpm`/Pi PATH and `gh` authentication.
-  Use official prebuilt binaries, including published nightlies. Do not
-  build from source. Record builds and effective arguments.
+  Use the installed official prebuilt binaries. Do not install, upgrade
+  or build an engine. Record builds and effective arguments.
 - Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF`, with the target
   and drafter pins in each block; no vision, one slot. Keep only
   PLE/n-gram SSD-backed (direct on Strata,
@@ -180,7 +181,7 @@ The 262144 MTP auto-fit read experts from disk and is not a valid start. Use
 --vram-reserve-mib 512`, plus the depth and KV flags. `$PLE` is the
 verified original shard 2. The v6 guard is in Run 39 scratch under
 `checkpoint/observe-pressure-v6.py`. If the existing fit fails, size on
-the most demanding eligible arm at K=8. Verify 300 MiB VRAM free at peak
+the most demanding eligible arm at K=5. Verify 300 MiB VRAM free at peak
 and no expert-file fallback. Use one explicit `--expert-cache N` for **all** timed arms,
 including control. Pin the remaining experts in RAM. Check actual slots,
 bytes and resident placement at startup and after each probe; a mismatch
@@ -194,7 +195,7 @@ from the worker environment, and pass
 - **Control:** Control `drafting: off`, `--spec 2`, no `--mtp` or
   `--draft`. `/metrics` must report `drafting: off` with zero proposals.
 - **MTP:** explicitly set Control `drafting: mtp` (not `auto`); verify effective
-  `--mtp $MTP_RT --spec K --spec-min-p 0.5 --mtp-max-t 0`. Sweep K=2–8,
+  `--mtp $MTP_RT --spec K --spec-min-p 0.5 --mtp-max-t 0`. Sweep K=2–5,
   including released Control default K=3. K is the engine window size,
   not the number of proposals. Record `spec`, `mtp_max`, `lookup`,
   `spec_min_p`, expert slots/bytes, free VRAM, and actual proposals per
@@ -212,11 +213,11 @@ from the worker environment, and pass
   Pass `--draft dflash2 --draft-model $DF2_PACK --draft-tap block-input
   --draft-fallback none --mtp-draft-vocab $CONTROL/data/draft_vocab.bin
   --spec K --draft-cap K --draft-conf 0.35`. Do not load MTP. Sweep
-  **K=2,3,4,5,6,7,8**. Verify the effective width and real proposals.
+  **K=2,3,4,5**. Verify the effective width and real proposals.
   Log rejected or clamped widths; do not count fallbacks as results.
 - **Lookup only:** keep MTP and DFlash2 unloaded. Test suffix matching
   with `--spec 2 --suffix-draft 3 --lookup-max-t K --lookup-sizes K
-  --lookup-chain 0` at caps 3–8. Use the edit warmup to prove activation.
+  --lookup-chain 0` at caps 3–5. Use the edit warmup to prove activation.
 
 At every supported width, compare matched 4K and 32K prompts (real code
 and agent/edit continuation; zero reused tokens, `xhigh`, fixed seed and
@@ -224,8 +225,9 @@ sampler, 512 output tokens). Require three alternating repeats for MTP
 K=2, 3 and 4 and their off controls. Keep the old MTP scout provisional;
 repeat any page-out-affected cells before using them to select a config.
 Finish the shallow matrix before choosing deep candidates. Use three
-samples for any setting advancing to a final comparison. Test the best two widths per eligible drafter and adjacent
-supported widths at 64K, 128K, 192K and near 260K (`alloc - 2048`). If
+samples for any setting advancing to a final comparison. Test the best two
+widths per eligible drafter and adjacent widths within the K=5 cap at 64K,
+128K, 192K and near 260K (`alloc - 2048`). If
 rank changes at depth, fill in remaining safe widths there before locking
 a configuration. Keep exact input/output counts, TTFT, prefill/decode
 rate, end-to-end wall, proposals and acceptance by position, memory,
@@ -250,7 +252,8 @@ on the old checkpoint alone.
 Autostart only if the owner is away when `q4xl-strata` closes; otherwise
 wait for that decision. Use Run 37's exact `UD-IQ3_S` files at the same
 revision, Strata `int8`, 393216 allocation, fully resident experts and
-SSD PLE. Repeat Strata preflight for `UD-IQ3_S` before this switch.
+SSD PLE. Keep drafting off for this baseline: no MTP, DFlash2 or lookup.
+Repeat Strata preflight for `UD-IQ3_S` before this switch.
 For sizing, use the verified 384K full pinned arena evidence in
 `~/.local/share/choose-a-local-llm/evidence/strata-sweeps-20261206/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
 is an anchor, not proof of a faster cache or a different placement. Do
@@ -274,14 +277,15 @@ and RAM residency first; keep PLE on SSD. If residency or native cache
 settings cannot be shown, report blocked rather than accepting file
 streaming or a fallback quant.
 
-Pin one official upstream CUDA prebuilt at preflight. Start with the
-newest compatible published nightly; b13104 is the planning reference.
+Use the installed official CUDA `llama-server`, b13007 (`8f50b1db9`).
+Resolve and record its path and version at preflight. If it is unavailable
+or the build differs, report the mismatch without changing the install.
 Compare `--spec-type none` with embedded `--spec-type draft-mtp
---spec-draft-n-max K` at **K=1,2,3,4,5,6,7,8** on the same 4K and 32K
+--spec-draft-n-max K` at **K=1,2,3,4,5** on the same 4K and 32K
 prompts as Strata. K here is the proposal cap, not the Strata window size.
 Require three alternating repeats for K=2, 3 and 4 and their off controls.
 Record actual proposals, rejections and clamps. Test lookup separately
-with `ngram-simple` at caps 2–8 and no MTP. **No DFlash on llama.cpp.**
+with `ngram-simple` at caps 2–5 and no MTP. **No DFlash on llama.cpp.**
 If embedded MTP is unavailable, record the blocker and keep eligible off
 and lookup work moving; no substitute drafter or build. Compare the
 leaders and adjacent widths at 64K and near 128K before selection. Then
