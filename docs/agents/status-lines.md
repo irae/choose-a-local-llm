@@ -560,9 +560,11 @@ before/after/comments columns." (`3f1b158c`, 2026-08-31).
 
 A run consumes the runner's context. These four rules keep it small.
 
-1. **The wakeup comes every 20 minutes, never less and never skipped**
-   ([checklist](./checklist.md), step 7). Do not shorten it to watch a
-   step land. Do not stretch it or drop it because a block is long,
+1. **The reporting heartbeat comes every 20 minutes**
+   ([checklist](./checklist.md), step 7). The separate RAM recovery check
+   wakes every 10 minutes only while a memory-heavy task is queued.
+   Do not shorten the heartbeat to watch a step land, stretch it or
+   drop it because a block is long,
    quiet, or watched by a background task: the majority of runners
    that did so stalled their runs, and the owner reads the run through
    these lines.

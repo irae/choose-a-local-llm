@@ -225,6 +225,7 @@ the block names at the point it is needed.
    chat stays a single-line status (owner rule, 2026-12-08). Never less
    than 20 minutes, and never shortened to watch a step land
    ([status lines](./status-lines.md), "Context budget", rule 1).
+   The 10-minute RAM recovery check below is separate.
    At every wakeup verify REAL output growth
    (result-file line count, not process liveness), because a server
    can die or hang while the process lives and `/health` returns 200.
@@ -245,10 +246,11 @@ the block names at the point it is needed.
    and workload when known), plus available RAM, swap deltas and PSI.
    Compare with earlier samples before attributing a sudden increase.
    Requeue the interrupted task; run only approved work that fits the
-   remaining RAM. Recheck headroom after about 10 minutes using a detached
-   wakeup, then continue monitoring if it is still unsafe. When memory is
-   stable and the GPU is free, resume the first unfinished task under its
-   original gates. Do not stop unrelated workloads or relax the guard.
+   remaining RAM. Schedule a detached wakeup every 10 minutes while a
+   task waits for RAM. At each wakeup check available RAM, swap and PSI.
+   When headroom is stable and the GPU is free, resume the first unfinished
+   memory-heavy task under its original gates and stop the 10-minute checks.
+   Do not stop unrelated workloads or relax the guard.
 9. Report in the three sizes of [status lines](./status-lines.md),
    which you read once per session with this page. No template is
    repeated here: that page owns them, and a second copy goes stale.
