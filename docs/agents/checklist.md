@@ -238,6 +238,17 @@ the block names at the point it is needed.
    wakeup. A block simply being scored, long, or run at night is not a
    stop-and-ask condition on its own — only the block's own text saying
    so, or the owner asking to pause, is.
+   **Host RAM contention is a queue pause, not a run close** (owner,
+   2026-12-09). Keep the memory guard active. On a RAM-pressure stop,
+   preserve completed cells and the interrupted attempt. Capture the
+   largest competing processes near the stop (name, PID, resident memory
+   and workload when known), plus available RAM, swap deltas and PSI.
+   Compare with earlier samples before attributing a sudden increase.
+   Requeue the interrupted task; run only approved work that fits the
+   remaining RAM. Recheck headroom after about 10 minutes using a detached
+   wakeup, then continue monitoring if it is still unsafe. When memory is
+   stable and the GPU is free, resume the first unfinished task under its
+   original gates. Do not stop unrelated workloads or relax the guard.
 9. Report in the three sizes of [status lines](./status-lines.md),
    which you read once per session with this page. No template is
    repeated here: that page owns them, and a second copy goes stale.

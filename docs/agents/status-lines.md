@@ -44,6 +44,14 @@ So the frame of every short line is:
 
 `<task> <model short id> <variant> <n>/<N>: <the numbers>. <state or next check>.`
 
+For a host-memory backoff, name the observed competing processes first
+(owner, 2026-12-09), then the run action and next check. Example:
+“Mendel Daemon and rethinkdb competing for RAM; Run 42 backed off and is
+queued to resume.” If attribution is uncertain, name the top observed
+consumers and say what is unknown. Put guard thresholds and samples in
+`state.md`; “memory limit triggered” alone is not a diagnosis. Follow the
+[queue pause rule](./checklist.md#during-the-run).
+
 ## The naming rules
 
 ### Blocks
