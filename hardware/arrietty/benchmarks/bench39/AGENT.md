@@ -1,19 +1,10 @@
 # Run 39: Qwen4 Q4_K_XL on Strata and llama.cpp
 
-> **2026-12-08 update (Unsloth Dec 7 MTP weights):** On `2026-12-07`, Unsloth
-> updated the `blk.40.*` MTP draft layer in `unsloth/Qwen4-35B-A3B-GGUF`
-> (revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, `UD-Q4_K_XL` shard 1
-> SHA-256 `df7f699db92f...`; main layers `blk.0..39` and shard 2 PLE
-> `419b93856e79` are unchanged). `q4xl-strata` (no drafting) stays on its
-> pinned revision in the default Hugging Face cache. For `q4xl-llama` MTP
-> comparisons, fetch the Dec 7 revision via default HF cache (`hf download unsloth/Qwen4-35B-A3B-GGUF
-> UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --revision
-> 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, or standalone
-> `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`) so `--spec-type draft-mtp
-> --spec-draft-n-max 2/3` measures the updated MTP head (draft 1/2/3
-> acceptance 0.85/0.68/0.54 vs old 0.87/0.49/0.16). Note: if MTP speeds up
-> decode/wall time materially, report to coordinator for wall-time `†`
-> review on earlier rows.
+> **Resume update (owner, 2026-12-09):** Run 42 owns the RTX until
+> handback. After release, restart `q4xl-strata` at the speculative speed
+> scout below, **not** the old EvalPlus smoke checkpoint. Then keep the
+> remaining queue in order. The old ladder is historical, not a result
+> for a new drafter or runtime. Keep Run 42's active inputs intact.
 
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
@@ -26,11 +17,9 @@ checkpointed evidence; a disconnected coordinator does not restart work.
 
 ## Start and commit flow
 
-Start only after the current Qwen3.8 ISTA guided retry finishes or reaches
-its 300-minute hard wall, and both its worker and GPU server release the
-machine. Preserve its evidence. Do not start another ISTA retry. Run 39
-uses one fresh Luna High worker, one server at a time, the RTX only and
-loopback port 8888. The Mac queue is independent.
+On resume, verify Run 42 closed and released the RTX and port 8888. Use
+one Luna High runner, one RTX server at a time on loopback port 8888.
+The Mac queue is independent.
 
 The coordinator commits this kit on `master` and assigns an isolated
 `run39` worktree based on that commit. Start by verifying the assigned
@@ -60,9 +49,9 @@ handoff service and archive the final state before removing the worktree.
   a free RTX/port, disk for the new trunk/pack and evidence, and the
   detached worker's actual `node`/`pnpm`/Pi PATH and `gh` authentication.
   Use official released binaries. Record builds and effective arguments.
-- Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF` at
-  `85a51187d937d87d799be9a10fa30732ee31432c`; no vision, one slot. Use
-  exact weights and keep only PLE/n-gram SSD-backed (direct on Strata,
+- Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF`, with the target
+  and drafter pins in each block; no vision, one slot. Keep only
+  PLE/n-gram SSD-backed (direct on Strata,
   verified lazy read on llama.cpp). All other weights must stay resident
   across VRAM and RAM. Distinguish expert-weight file reads from PLE and
   from boot I/O. On llama.cpp, a CPU-MoE flag or mmap alone does not
@@ -94,32 +83,92 @@ handoff service and archive the final state before removing the worktree.
 
 ## q4xl-strata
 
-Use these exact files under `UD-Q4_K_XL/` of the pinned snapshot. Use
-Hugging Face's default cache. Fetch if missing. Verify size and SHA-256.
+### Verify target and draft inputs
+
+Use the exact `UD-Q4_K_XL/` files from Unsloth revision
+`85a51187d937d87d799be9a10fa30732ee31432c` for the target trunk and PLE.
+Use plain `hf download` with the configured cache. Verify size and SHA-256.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8` |
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
-Shard 2 is the same cached PLE blob as Q4_K_M and IQ3_S. Follow
-[Strata preflight](../../../../docs/agents/standing-rules.md#run-storage).
-Evict non-target trunks and packs before preparing `UD-Q4_K_XL`.
-Use the [official Strata recipe](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
-in Strata's own data directory. Use the original PLE shard directly from
-Hugging Face's default cache. Do not re-quantize or reuse another quant's trunk. Start from the Run 38
-split: adaptive GPU cache and a pinned complement of the remaining
-experts, not a duplicate full-RAM copy. Use `int8` KV, p2048, one prompt
-checkpoint, and direct SSD PLE. Keep drafting off for the baseline;
-`--spec 2` alone is not proof MTP ran. Planning allocation is 262144.
-Derive actual cache bytes from this quant's layout, not old slot counts.
+The [Dec 7 MTP update](https://huggingface.co/Qwen/Qwen4-35B-A3B/commit/e45bb9529f2e6c3f4c2c91984926a3e1619f296d)
+changed the draft weights. Unsloth grafted the update into `blk.40.*`.
+[Its script fix](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/commit/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c)
+fixes HTTP range fetching; it is not a Strata trunk conversion. The
+[official splitter](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
+drops `blk.40` before packing, and shard 2 has the same SHA-256 at both
+revisions. Do not fetch another 24.72 GB shard just to make this trunk.
+Rebuild the retired XL trunk and pack from the cached target in Strata's
+default data directory after [Strata preflight](../../../../docs/agents/standing-rules.md#run-storage).
+Keep one trunk. Do not graft into a cached GGUF, re-quantize the target,
+or reuse another quant's pack.
 
-Do one or two cold near-260K sizing probes, then one full cold speed and
-exact-recall ladder on a safe setting (4K through near-260K). Use the
-largest verified useful context, not an untested allocation. Run EvalPlus
-4-problem smoke, then full fast-mode EvalPlus (8,192 reasoning / 16,384
-total), then `xtend`, blind v1.2 and guided v3.1. Keep the same selected
-configuration and report each completed score without blocking the GPU.
+Use released Strata v0.2.29, Control and CUDA engine 0.1.77, for all
+scout arms. Its Unsloth path builds `mtp-rt` from Qwen's **BF16 MTP**
+tensors, separately from the GGUF. Verify the source stamp equals
+`qwen4-bf16:e45bb9529f2e6c3f4c2c91984926a3e1619f296d`, the runtime's
+files match that build, and the engine actually loads `--mtp`. Refresh
+through the release's drafter preparation if missing or stale; never
+benchmark an unverified old runtime as the new head. Record hashes for
+engine, Control, splitter/packer, target GGUFs, trunk/pack, template and
+active draft artifact. An old result can replace a cell only if all
+inputs and effective settings were identical, the original cell passed
+all gates, and the changed upstream bytes are absent from its active path.
+The old page-out-affected ladder on 0.1.75.1 does not meet that rule.
+
+### Scout MTP and DSpark before coding
+
+Start with `int8` KV, effective `p2048`, one prompt checkpoint, direct
+SSD PLE, one slot, 262144 allocation and the adaptive GPU cache with the
+rest of the expert arena pinned in RAM. Verify 300 MiB free at peak and
+no expert-file fallback. For matched comparisons, hold actual expert
+bytes/placement fixed; if a drafter needs more room, back off the cache
+or allocation to a common safe setting and remeasure its control there.
+Record any separate best-fit tuning as such, not a drafter-only gain.
+
+- **Control:** no active drafts, including suffix and lookup; confirm
+  zero proposed tokens. `--spec 2` alone is not an MTP result.
+- **MTP:** verify the updated runtime and actual draft/accept counters.
+  Sweep each release-supported `--spec K` from 1 through 8, with the
+  released confidence threshold fixed (`--spec-min-p 0.5`). Record the
+  requested width and actual proposal count separately. Around each
+  promising width also compare the documented unfiltered/default choice
+  if it differs from 0.5. Change one setting at a time.
+- **DSpark:** require both a matching, hash-pinned Qwen4-35B-A3B DSpark
+  checkpoint and released support for it on this Strata CUDA path. Verify
+  the loaded drafter type and nonzero proposed/accepted tokens. If both
+  prerequisites pass, sweep supported proposal widths 1 through 8 (or
+  the smaller checkpoint limit) with other drafters off. Otherwise record
+  which prerequisite is missing and continue MTP/control. A generic flag,
+  another model's DSpark, or RadixArk Qwen4 **DFlash2** is not DSpark.
+
+At every supported width, compare matched 4K and 32K prompts (real code
+and agent/edit continuation; zero reused tokens, `xhigh`, fixed seed and
+sampler, 512 output tokens). Repeat the control and promising widths in
+alternating order; use three samples for any setting advancing to a final
+comparison. Test the best two widths per eligible drafter and adjacent
+supported widths at 64K, 128K, 192K and near 260K (`alloc - 2048`). If
+rank changes at depth, fill in remaining safe widths there before locking
+a configuration. Keep exact input/output counts, TTFT, prefill/decode
+rate, end-to-end wall, proposals and acceptance by position, memory,
+PSI/paging and the effective flags. A startup downgrade or a change in
+resident placement invalidates a matched cell. Before selecting a mode,
+verify greedy output parity on matched short and deep prompts. Keep
+`xhigh` production-sampler timing separate from the greedy check.
+
+Send the speed matrix to the coordinator to select the serving config.
+A drafter needs a repeatable end-to-end gain on shallow and deep coding
+prompts, safe memory and exact recall. Record material wall-time changes
+for cross-run ordering review; do not overwrite historical speed rows.
+Qualify the coordinator's locked config
+with a fresh exact-recall and speed ladder (4K through near 260K), reusing
+only fully matched passing cells. Derive the Pi window from the last clean
+rung. Then run four-problem EvalPlus smoke, full fast-mode EvalPlus
+(8,192 reasoning / 16,384 total), `xtend`, blind v1.2 and guided v3.1 as
+eligible. Do not proceed to coding on the old checkpoint alone.
 
 ## iq3s-strata-384k
 
@@ -138,8 +187,12 @@ solely for this block.
 
 ## q4xl-llama
 
-Same XL files, `xhigh` verification, target 262144 allocation, one slot,
-text-only config and workload order as `q4xl-strata`. Use `q8_0` K and V
+Use the updated Unsloth XL shard 1 at revision
+`252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c` (24,719,106,144 bytes,
+SHA-256 `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6`)
+so embedded `draft-mtp` uses the Dec 7 weights. Use the same unchanged
+PLE shard. Verify `xhigh`, target 262144 allocation, one slot, text only.
+Use `q8_0` K and V
 and the official CUDA backend. Qualify effective CPU/GPU expert cache
 and RAM residency first; keep PLE on SSD. If residency or native cache
 settings cannot be shown, report blocked rather than accepting file
