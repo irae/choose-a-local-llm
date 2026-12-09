@@ -3,8 +3,10 @@
 > **Resume update (owner, 2026-12-09):** Run 42 owns the RTX until
 > handback. After release, restart `q4xl-strata` at the speculative speed
 > scout below. Then keep the remaining queue in order. The old ladder
-> is historical, not a result for a new drafter or runtime. Keep Run 42's
-> active inputs intact.
+> is historical, not a result for a new drafter or runtime. Do not touch
+> Run 42's inputs while it is active. After handback and archive checks,
+> retire its derived trunk and pack before preparing XL; keep its weights
+> and evidence.
 
 Use the [runner checklist](../../../../docs/agents/checklist.md) and
 [status lines](../../../../docs/agents/status-lines.md). Record a short
@@ -69,8 +71,9 @@ handoff service and archive the final state before removing the worktree.
   Reject a silent mapping to `high`; report it rather than score and
   label a different effort as `xhigh`. Keep temperature 1, top-p 0.95,
   top-k 20, min-p 0 and preserved thinking for matched speed probes; use
-  128 output tokens, zero prefix reuse and a separate thinking-off exact
-  sentinel. Record actual input depth, not only allocated context.
+  128 output tokens for the final ladder, 512 for the drafter scout,
+  zero prefix reuse, and a separate thinking-off exact sentinel. Record
+  actual input depth, not only allocated context.
 - **No coding smokes for Qwen4** (owner, 2026-12-09). Skip four-problem
   EvalPlus and `xtend` in all blocks. Keep server health, the discarded
   warmup, and speed/recall qualification. On the first full EvalPlus
@@ -101,8 +104,8 @@ Use plain `hf download` with the configured cache. Verify size and SHA-256.
 | `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 
 The [Dec 7 MTP update](https://huggingface.co/Qwen/Qwen4-35B-A3B/commit/e45bb9529f2e6c3f4c2c91984926a3e1619f296d)
-changed the draft weights. Unsloth grafted the update into `blk.40.*`.
-[Its script fix](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/commit/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c)
+changed the draft weights. [Unsloth's XL weight commit](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/commit/9bf175881f7277a5721b020e78d42b0983b07cb1)
+grafted the update into `blk.40.*`. [Its script fix](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/commit/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c)
 fixes HTTP range fetching; it is not a Strata trunk conversion. The
 [official splitter](https://github.com/Niko1221/Strata/blob/ecd2427a19c254c3d8a15184c368dc3c2af7bb2c/docs/QWEN4_35B.md#2-the-trunk-view-and-the-pack)
 drops `blk.40` before packing, and shard 2 has the same SHA-256 at both
@@ -113,43 +116,97 @@ Keep one trunk. Do not graft into a cached GGUF, re-quantize the target,
 or reuse another quant's pack.
 
 Use released Strata v0.2.29, Control and CUDA engine 0.1.77, for all
-scout arms. Its Unsloth path builds `mtp-rt` from Qwen's **BF16 MTP**
-tensors, separately from the GGUF. Verify the source stamp equals
-`qwen4-bf16:e45bb9529f2e6c3f4c2c91984926a3e1619f296d`, the runtime's
-files match that build, and the engine actually loads `--mtp`. Refresh
-through the release's drafter preparation if missing or stale; never
-benchmark an unverified old runtime as the new head. Record hashes for
-engine, Control, splitter/packer, target GGUFs, trunk/pack, template and
-active draft artifact. An old result can replace a cell only if all
-inputs and effective settings were identical, the original cell passed
-all gates, and the changed upstream bytes are absent from its active path.
-The old page-out-affected ladder on 0.1.75.1 does not meet that rule.
+scout arms. Set `BASE` to the verified cached XL shard 1. Use the bundled
+Control tools ([source `c6957016`](https://github.com/Niko1221/Strata/tree/c6957016d3345de2c4e1c8121cbf5f11dc6e0250/terminal))
+with the default Strata data location. The `--out` arguments belong to
+standalone converters; they do not override any client cache setting.
+After preflight and with the old trunk and pack retired, run as a
+bounded detached job. Preserve exit status and logs under Run 39 scratch.
+
+```bash
+set -euo pipefail
+STRATA="$HOME/.local/share/strata"
+CONTROL="$STRATA/releases/0.1.77/control"
+PY="$CONTROL/python/bin/python3"
+TOOLS="$CONTROL/tools"
+TRUNK="$STRATA/trunks/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf"
+PACK="$STRATA/packs/qwen4-ud-q4-k-xl"
+PROFILE="$STRATA/profiles/qwen4-ud-q4-k-xl-40x256.bin"
+mkdir -p "$STRATA"/{trunks,packs,profiles}
+"$PY" "$TOOLS/qwen4_split_gguf.py" --gguf "$BASE" --out "$TRUNK"
+"$PY" "$TOOLS/iq_pack.py" --gguf "$TRUNK" --out "$PACK" --compat-bf16
+PYTHONPATH="$CONTROL" "$PY" -c 'import sys; from strata_control.qwen4_family import write_uniform_profile; write_uniform_profile(sys.argv[1])' "$PROFILE"
+```
+
+Build MTP separately from Qwen's Dec 7 **BF16 MTP** tensors, not from
+`$BASE`. Use a fresh work directory under Strata's default model location
+and retain the logs under Run 39 scratch. Run these commands in order;
+stop this arm on any nonzero exit:
+
+```bash
+set -euo pipefail
+MTP_DIR="$STRATA/models/qwen4-35b-a3b/ud-q4-k-xl-dec7"
+MTP_WORK="$MTP_DIR/prepare"
+MTP_RT="$MTP_DIR/mtp-rt"
+MTP_SOURCE="https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/"
+mkdir -p "$MTP_WORK"
+"$PY" "$TOOLS/mtp_fetch.py" fetch --repo "$MTP_SOURCE" --out "$MTP_WORK"
+"$PY" "$TOOLS/mtp_fetch.py" verify --repo "$MTP_SOURCE" --out "$MTP_WORK"
+"$PY" "$TOOLS/mtp_pack.py" --src "$MTP_WORK" --experts q8_0 --out "$MTP_WORK/mtp-q8_0.gguf"
+"$PY" "$TOOLS/mtp_rt.py" --gguf "$MTP_WORK/mtp-q8_0.gguf" --out "$MTP_RT"
+cp "$CONTROL/data/draft_vocab.bin" "$MTP_RT/draft_vocab.bin"
+```
+
+Require the pinned SHA-256 check for all 31 MTP tensors and hash the
+runtime, including the shipped `cjk` vocabulary. Pass the verified runtime
+explicitly; a manual build has no setup-generated source stamp. Record
+hashes of engine, Control, converters, target files, trunk/pack/profile,
+template and active drafter. If prep fails, record the blocker and keep
+eligible control work moving. An old cell is reusable only with identical
+active inputs and settings and a passing receipt. The old page-out-affected
+ladder on 0.1.75.1 does not meet that rule.
 
 ### Scout MTP and DSpark before coding
 
 Start with `int8` KV, effective `p2048`, one prompt checkpoint, direct
-SSD PLE, one slot, 262144 allocation and the adaptive GPU cache with the
-rest of the expert arena pinned in RAM. Verify 300 MiB free at peak and
-no expert-file fallback. For matched comparisons, hold actual expert
-bytes/placement fixed; if a drafter needs more room, back off the cache
-or allocation to a common safe setting and remeasure its control there.
-Record any separate best-fit tuning as such, not a drafter-only gain.
+SSD PLE, one slot and 262144 allocation. Use
+`--pack $PACK --native $TRUNK --native-dense-gguf $TRUNK --ple-gguf $PLE
+--ple-io direct --no-prefill-borrow --conversation-cache-mib 0
+--expert-profile $PROFILE --resident-experts --prompt-cache 1
+--vram-reserve-mib 512`, plus the depth and KV flags. `$PLE` is the
+verified original shard 2. The v6 guard is in Run 39 scratch under
+`checkpoint/observe-pressure-v6.py`. Size with `--expert-cache auto` on
+the heaviest eligible arm (MTP K=8 if DSpark is blocked). Verify 300 MiB
+VRAM free at peak and no expert-file fallback; back off if needed. Convert
+that fit into a single explicit `--expert-cache N` for **all** timed arms,
+including control. Pin the remaining experts in RAM. Check actual slots,
+bytes and resident placement at startup and after each probe; a mismatch
+is invalid. If needed, reduce the common cache or allocation and remeasure
+the control. Keep any separate best-fit results out of the matched matrix.
 
-- **Control:** no active drafts, including suffix and lookup; confirm
-  zero proposed tokens. `--spec 2` alone is not an MTP result.
-- **MTP:** verify the updated runtime and actual draft/accept counters.
-  Sweep each release-supported `--spec K` from 1 through 8, with the
-  released confidence threshold fixed (`--spec-min-p 0.5`). Record the
-  requested width and actual proposal count separately. Around each
-  promising width also compare the documented unfiltered/default choice
-  if it differs from 0.5. Change one setting at a time.
-- **DSpark:** require both a matching, hash-pinned Qwen4-35B-A3B DSpark
-  checkpoint and released support for it on this Strata CUDA path. Verify
-  the loaded drafter type and nonzero proposed/accepted tokens. If both
-  prerequisites pass, sweep supported proposal widths 1 through 8 (or
-  the smaller checkpoint limit) with other drafters off. Otherwise record
-  which prerequisite is missing and continue MTP/control. A generic flag,
-  another model's DSpark, or RadixArk Qwen4 **DFlash2** is not DSpark.
+Across arms, turn Loop off, omit `STRATA_SPEC_COST` and `STRATA_BATCH_MTP`
+from the worker environment, and pass
+`--suffix-draft 0 --lookup-max-t 0 --lookup-chain 0`.
+
+- **Control:** Control `drafting: off`, `--spec 2`, no `--mtp` or
+  `--draft`. `/metrics` must report `drafting: off` with zero proposals.
+- **MTP:** explicitly set Control `drafting: mtp` (not `auto`); verify effective
+  `--mtp $MTP_RT --spec K --spec-min-p 0.5 --mtp-max-t 0`. Sweep K=2–8,
+  including released Control default K=3. K is the engine window size,
+  not the number of proposals. Record `spec`, `mtp_max`, `lookup`,
+  `spec_min_p`, expert slots/bytes, free VRAM, and actual proposals per
+  round. `/metrics` must report `drafting: mtp`, and warmup or probe
+  logs must prove nonzero proposals and acceptance. Missing mode/counters
+  invalidate a cell; record net zero acceptance from actual proposals as
+  an observed result, not a silent no-draft fallback. Compare threshold
+  `0` around the promising widths, one change at a time.
+- **DSpark — blocked at planning:** no matching public Qwen4-35B-A3B
+  checkpoint found, and released Strata 0.1.77 CUDA does not expose DSpark
+  for this model. Recheck both at resume. If both are present, pin their
+  hashes, confirm effective DSpark and real drafts, then sweep its
+  supported widths up to 8 with other drafters off. Otherwise log the
+  blocker and continue. Do not substitute the RadixArk Qwen4 DFlash2
+  checkpoint or a patch for a different engine.
 
 At every supported width, compare matched 4K and 32K prompts (real code
 and agent/edit continuation; zero reused tokens, `xhigh`, fixed seed and
@@ -196,6 +253,7 @@ it is not a new 384K score. Do not rerun it solely for this block.
 Use the updated Unsloth XL shard 1 at revision
 `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c` (24,719,106,144 bytes,
 SHA-256 `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6`)
+from [weight commit `9bf1758`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/commit/9bf175881f7277a5721b020e78d42b0983b07cb1),
 so embedded `draft-mtp` uses the Dec 7 weights. Use the same unchanged
 PLE shard. Verify `xhigh`, target 262144 allocation, one slot, text only.
 Use `q8_0` K and V
