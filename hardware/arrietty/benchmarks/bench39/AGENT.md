@@ -2,8 +2,7 @@
 
 > **Scope correction (owner, 2026-12-09):** Use the installed official
 > Strata and llama.cpp binaries. Cap every new draft or lookup sweep at
-> K=5. Keep the owner pause until told to resume and Run 42 has handed
-> back the RTX.
+> K=5. After Run 42 hands back the RTX, run only the Q4 XL drafter sweeps.
 > Resume `q4xl-strata` at the width scout, not the earlier MTP-only depth
 > checkpoint. Keep the remaining queue in order and preserve the old
 > results. Do not touch Run 42's inputs while it is active. After handback
@@ -16,7 +15,6 @@ heartbeat every 20 minutes from startup. Use bounded detached jobs with
 checkpointed evidence; a disconnected coordinator does not restart work.
 
 - q4xl-strata
-- iq3s-strata-384k
 - q4xl-llama
 
 ## Start and commit flow
@@ -47,13 +45,10 @@ handoff service and archive the final state before removing the worktree.
 
 ## Fixed controls and gates
 
-- Follow [Speed & Memory](../../../../site/method/speed-and-memory.md),
-  [Quality](../../../../site/method/quality.md) and [Agent
-  Coding](../../../../site/method/agent-coding.md). Before launch, verify
-  a free RTX/port, disk for the new trunk/pack and evidence, and the
-  detached worker's actual `node`/`pnpm`/Pi PATH and `gh` authentication.
-  Use the installed official prebuilt binaries. Do not install, upgrade
-  or build an engine. Record builds and effective arguments.
+- Follow [Speed & Memory](../../../../site/method/speed-and-memory.md).
+  Before launch, verify a free RTX/port and disk for the new trunk, pack
+  and evidence. Use the installed official prebuilt binaries. Do not
+  install, upgrade or build an engine. Record builds and effective arguments.
 - Use Qwen4-35B-A3B from `unsloth/Qwen4-35B-A3B-GGUF`, with the target
   and drafter pins in each block; no vision, one slot. Keep only
   PLE/n-gram SSD-backed (direct on Strata,
@@ -69,29 +64,14 @@ handoff service and archive the final state before removing the worktree.
   for 10 continuous seconds, no inherited manual 8 GiB cutoff. OOM and
   GPU faults are separate stops. Record host swap/PSI, and stop if expert
   residency is lost or the engine silently changes effective settings.
-- For XL scoring, verify `xhigh` from the harness mapping, resolved
-  request and official runtime behavior, before starting scored runs.
-  Reject a silent mapping to `high`; report it rather than score and
-  label a different effort as `xhigh`. Keep temperature 1, top-p 0.95,
-  top-k 20, min-p 0 and preserved thinking for matched speed probes; use
-  128 output tokens for the final ladder, 512 for the drafter scout,
-  zero prefix reuse, and a separate thinking-off exact sentinel. Record
-  actual input depth, not only allocated context.
-- **No coding smokes for Qwen4** (owner, 2026-12-09). Skip four-problem
-  EvalPlus and `xtend` in all blocks. Keep server health, the discarded
-  warmup, and speed/recall qualification. On the first full EvalPlus
-  request, confirm the effective effort, temperature 0, and the
-  reasoning/output caps. Keep the full EvalPlus 0.800 base gate and the
-  verified Pi window of at least 46K for Mendel.
-- Derive the Pi window from the newest clean speed/recall rung with
-  output/template headroom. Use the assigned Mendel kit, with a worktree
-  per row under the resolved
-  Mendel root. Put Mendel output and Pi config under the run scratch path.
-  Use a scoped watcher. Verify
-  blind `v1.2` base `5bc3d921` and guided `v3.1` base `470429fc`. Enforce
-  the 300-minute wall **per attempt**, apply evidence retention rules,
-  and do not retry model timeouts. Report each completed row for
-  independent Neon High scoring; do not overwrite an existing valid row.
+- Verify `xhigh` on the resolved request and runtime. Reject silent
+  effort changes. Keep temperature 1, top-p 0.95, top-k 20, min-p 0 and
+  preserved thinking for matched speed probes. Use 512 output tokens
+  for the scout and 128 for the final ladder. Require zero prefix reuse
+  and a separate thinking-off exact sentinel. Record actual input depth.
+- **Drafter testing only.** Keep warmup, speed, greedy parity and exact
+  recall checks. Do not run EvalPlus, Mendel or `xtend`, and do not change
+  the owner's Pi config.
 
 ## q4xl-strata
 
@@ -169,7 +149,7 @@ eligible control work moving. An old cell is reusable only with identical
 active inputs and settings and a passing receipt. The old page-out-affected
 ladder on 0.1.75.1 does not meet that rule.
 
-### Scout MTP and DFlash2 before coding
+### Scout MTP and DFlash2
 
 Start at the verified 131072 scout fit, with `int8` KV, effective `p2048`,
 one prompt checkpoint, direct SSD PLE and one slot. Recheck the existing
@@ -242,26 +222,8 @@ prompts, safe memory and exact recall. Record material wall-time changes
 for cross-run ordering review; do not overwrite historical speed rows.
 Qualify the coordinator's locked config
 with a fresh exact-recall and speed ladder (4K through near 260K), reusing
-only fully matched passing cells. Derive the Pi window from the last clean
-rung. Then run full fast-mode EvalPlus (8,192 reasoning / 16,384 total)
-followed by blind v1.2 and guided v3.1 when the gates pass. Do not proceed
-on the old checkpoint alone.
-
-## iq3s-strata-384k
-
-Autostart only if the owner is away when `q4xl-strata` closes; otherwise
-wait for that decision. Use Run 37's exact `UD-IQ3_S` files at the same
-revision, Strata `int8`, 393216 allocation, fully resident experts and
-SSD PLE. Keep drafting off for this baseline: no MTP, DFlash2 or lookup.
-Repeat Strata preflight for `UD-IQ3_S` before this switch.
-For sizing, use the verified 384K full pinned arena evidence in
-`~/.local/share/choose-a-local-llm/evidence/strata-sweeps-20261206/strata-context-climb-20261206-203043-M7CI/`; the 3 GiB cache
-is an anchor, not proof of a faster cache or a different placement. Do
-one matched sweep on the chosen settings, reusing exact matching passes.
-Run both current agent prompts at the established IQ3_S `high` baseline
-when the gates pass. The earlier EvalPlus 0.976 / 0.927 is the existing
-quality prerequisite and stays attached to its original configuration;
-it is not a new 384K score. Do not rerun it solely for this block.
+only fully matched passing cells. Record the deepest verified rung for
+this mode. Do not proceed on the old checkpoint alone.
 
 ## q4xl-llama
 
@@ -289,8 +251,7 @@ with `ngram-simple` at caps 2–5 and no MTP. **No DFlash on llama.cpp.**
 If embedded MTP is unavailable, record the blocker and keep eligible off
 and lookup work moving; no substitute drafter or build. Compare the
 leaders and adjacent widths at 64K and near 128K before selection. Then
-run the same full speed and recall ladder, full EvalPlus, blind v1.2,
-and guided v3.1 as eligible.
+run the same speed and recall ladder on the selected mode.
 Call out draft and placement differences in comparisons. Restore
 the coordinator-confirmed known-good service after the last block, or
 leave it stopped if a device fault makes restart unsafe.
