@@ -56,10 +56,14 @@ close.
   `--ple-io direct` (n-gram rows from SSD), `--expert-cache auto` and
   every other memory setting as shipped (`--ram-reserve-mib`,
   `--vram-reserve-mib`, `--mtp-window`, `--prompt-cache` defaults),
-  `--host 127.0.0.1 --port 8888`, no vision. `--suffix-draft 0` on every
-  arm so prompt lookup does not mix into drafter results (Run 39 did the
-  same); if the engine rejects or ignores it for Qwen4, record the
-  start-log line and whether `timings` shows lookup windows, then go on.
+  `--host 127.0.0.1 --port 8888`, no vision. Drafting and prompt
+  lookup as shipped (owner, 2026-12-09): do not pass `--suffix-draft`.
+  Its documented default (3) fills a verify window from an earlier repeat
+  in the context and stacks with the MTP or DFlash2 drafter; that stacked
+  default is what this run measures. Record the start log's lookup
+  setting and, per request, `timings.decode_windows` and
+  `decode_window_tokens`, and say whether lookup windows occurred,
+  including on the `--spec 0` control.
 - **Quality-reducing settings off** ([common rules](../../../../docs/agents/common-rules.md),
   rule 5): never pass `--route-tail-skip`, `--route-prior` or
   `--relaxed-drafting`, and never set them in a config file. Record the
@@ -103,12 +107,16 @@ Fixed: archive and pack pins above. Derived: disk free space.
    `BASALT=~/.local/share/basalt/releases/0.7.2/` (coordinator choice:
    Basalt has no install default). Create the archive's `.venv` with
    Python 3.12 (`uv venv --python 3.12 "$BASALT/.venv"`) and install
-   `requirements.txt` into it. The host has no system CUDA 13 runtime:
-   install NVIDIA's runtime wheels into the same venv
-   (`nvidia-cuda-runtime>=13.0,<13.1` and `nvidia-cublas>=13.0,<13.1`)
-   and put their `lib` directories on `LD_LIBRARY_PATH` in the serve
-   wrapper only. No `sudo`, no system packages. Driver 620.73.04 and
-   glibc 2.44 meet the release's needs.
+   `requirements.txt` into it. **CUDA runtime comes from the system**
+   (owner, 2026-12-09): the Arch `cuda` package in `/opt/cuda`, installed
+   by the owner and updated with Omarchy system updates. Verify it is
+   installed (`pacman -Q cuda`, CUDA 13.x) and that `ldd bin/basalt`
+   resolves `libcudart.so.13` and `libcublas.so.13` from it; only if
+   they do not resolve, set `LD_LIBRARY_PATH=/opt/cuda/lib64` in the
+   serve wrapper. If `cuda` is missing or not 13.x, stop and report; never
+   install packages, use `sudo`, or substitute pip CUDA wheels or another
+   engine's bundled libraries. Driver 620.73.04 and glibc 2.44 meet the
+   release's needs.
 4. Run `bin/basalt --version` (or the start banner) and one plan-only or
    short start at `--max-context 131072` with defaults; record the
    engine commit, CUDA libraries loaded, expert cache slots, RAM tier
