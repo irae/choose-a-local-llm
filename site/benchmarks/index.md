@@ -13,7 +13,7 @@ The ledger counts local EvalPlus and Mendel runs from structured data. The sideb
 | **Verified JSON local subtotal (non-overlapping)** | **128.1h** | **228.5h** | **356.6h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 79 JSON runs: **813.7M** total tokens (**5.92M** output), **15,825** tool calls, **860** commits. Dataset catalog: **10** models, **35** model files, **47** active configs, **59** decode curves.
+Local Mendel telemetry across 79 JSON runs: **813.7M** total tokens (**5.92M** output), **15,825** tool calls, **860** commits. Dataset catalog: **10** models, **35** model files, **48** active configs, **60** decode curves.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules

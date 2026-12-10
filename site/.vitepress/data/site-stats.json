@@ -21,8 +21,8 @@
     "machines": 2,
     "models": 10,
     "binaries": 35,
-    "activeConfigs": 47,
-    "curves": 59,
+    "activeConfigs": 48,
+    "curves": 60,
     "executedBenchRuns": 30
   },
   "byMachine": {

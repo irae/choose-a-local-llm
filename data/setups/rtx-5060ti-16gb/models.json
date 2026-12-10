@@ -851,6 +851,37 @@
       }
     },
     {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
+      "maxCtx": "659k",
+      "gatedBy": "mem",
+      "tokShallow": "123.9",
+      "tokDeep": "104.8",
+      "memory": "15.6 GB",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-int8-df2-s4",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "dflash2/4",
+        "kv": "int8",
+        "effort": "xhigh",
+        "offload": "2725 requested cache slots"
+      },
+      "hidden": false,
+      "added": "2026-12-11",
+      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8-df2.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md; config \"drafting\": \"manual\"):\n#   --kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048\n#   --draft dflash2 --draft-model ~/.local/share/strata/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack\n#   --draft-tap block-input --draft-fallback none --mtp-draft-vocab <strata control>/data/draft_vocab.bin\n#   --spec 4 --draft-cap 4 --draft-conf 0.35 --suffix-draft 0 --lookup-max-t 0\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Strata v0.2.29, int8 KV. Strict recall passed at 663,552 allocated (315 MiB free). Decode varies run to run at every depth (128K repeats: 152.0, 115.8); cause unknown.",
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2",
+        "contextWindow": 655360
+      }
+    },
+    {
       "config": "Qwen4-35B-A3B, GGUF, UD-Q4_K_XL, Strata, int8 KV, MTP K5, 3391 requested cache slots, xhigh",
       "maxCtx": "193k",
       "gatedBy": "mem",
@@ -2296,6 +2327,34 @@
         "702418": 60.8
       },
       "run": "bench42+bench44",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
+      "server": "strata",
+      "publisher": "ISTA-DASLab",
+      "c": 663552,
+      "cAt": 659396,
+      "served": true,
+      "points": {
+        "1992": 123.9,
+        "22493": 153.5,
+        "30672": 130.3,
+        "63448": 144.3,
+        "96220": 133.3,
+        "128972": 152.6,
+        "194534": 142.6,
+        "260082": 121.2,
+        "325593": 151.2,
+        "391121": 139.2,
+        "456656": 106.8,
+        "522174": 111.5,
+        "587753": 106.8,
+        "653247": 106.2,
+        "659396": 104.8
+      },
+      "run": "bench46",
       "method": "probe"
     },
     {

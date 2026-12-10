@@ -20,10 +20,11 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="2725 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | **702k** | <TokCell shallow="84.8" deep="60.8" cap="mem" top-shallow top-deep /> | **15.6 GB** | <ScoreCell value="0.963/0.902" sub="100% completion" top /> | <ScoreCell value="94" pill="mendel-blind" top /> | <span title="EvalPlus 0h32 · Mendel 0h31">1h02</span> |
-| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | **383k** | <TokCell shallow="98.9" deep="85.8" cap="mem" top-shallow top-deep /> | **15.5 GB** | <ScoreCell value="0.976/0.915" sub="100% completion" top /> | <ScoreCell value="92" pill="mendel-blind" top /> | <span title="EvalPlus 0h38 · Mendel 0h34">1h11</span> |
-| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | **383k** | <TokCell shallow="98.9" deep="85.8" cap="mem" top-shallow top-deep /> | **15.5 GB** | <ScoreCell value="0.951/0.896" sub="100% completion" /> | <ScoreCell value="90.5" pill="mendel-blind" top cheat /> | <span title="EvalPlus 0h29 · Mendel 0h28"><b>0h57</b></span> |
-| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="2725 requested cache slots" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | **702k** | <TokCell shallow="84.8" deep="60.8" cap="mem" top-shallow top-deep /> | **15.6 GB** | <ScoreCell value="0.957/0.909" sub="100% completion" /> | <ScoreCell value="51" pill="mendel-blind" /> | <span title="EvalPlus 0h29 · Mendel 0h10"><b>0h40</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="2725 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | **702k** | <TokCell shallow="84.8" deep="60.8" cap="mem" /> | **15.6 GB** | <ScoreCell value="0.963/0.902" sub="100% completion" top /> | <ScoreCell value="94" pill="mendel-blind" top /> | <span title="EvalPlus 0h32 · Mendel 0h31">1h02</span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | 383k | <TokCell shallow="98.9" deep="85.8" cap="mem" top-shallow top-deep /> | **15.5 GB** | <ScoreCell value="0.976/0.915" sub="100% completion" top /> | <ScoreCell value="92" pill="mendel-blind" top /> | <span title="EvalPlus 0h38 · Mendel 0h34">1h11</span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" top /> | 383k | <TokCell shallow="98.9" deep="85.8" cap="mem" top-shallow top-deep /> | **15.5 GB** | <ScoreCell value="0.951/0.896" sub="100% completion" /> | <ScoreCell value="90.5" pill="mendel-blind" top cheat /> | <span title="EvalPlus 0h29 · Mendel 0h28"><b>0h57</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="2725 requested cache slots" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | **702k** | <TokCell shallow="84.8" deep="60.8" cap="mem" /> | **15.6 GB** | <ScoreCell value="0.957/0.909" sub="100% completion" /> | <ScoreCell value="51" pill="mendel-blind" /> | <span title="EvalPlus 0h29 · Mendel 0h10"><b>0h40</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" drafter="dflash2/4" offload="2725 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | **659k** | <TokCell shallow="123.9" deep="104.8" cap="mem" top-shallow top-deep /> | **15.6 GB** | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
 
 At the pinned revision, pair shard 1 (`15,537,914,144` bytes, SHA-256 `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`) with the BF16 auxiliary shard `ngram/Qwen4-35B-A3B-ngram-BF16.gguf` (`40,960,917,696` bytes, SHA-256 `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`). See the [placement study](/studies/qwen4-experts-placement) for the f16 and int8 recall limits and [the model page](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) for the curves.
 
@@ -51,6 +52,20 @@ strata serve --config qwen4-ista-iq3xxs-fp16.json --port 8888 --parallel 1
 # engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):
 #   --kv fp16 --max-context 385024 --expert-cache 2725 --prefill 2048
 #   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0
+```
+
+RTX 5060 Ti 16 GB (int8 KV, dflash2/4):
+
+```bash
+STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8-df2.json --port 8888 --parallel 1
+# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md; config "drafting": "manual"):
+#   --kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048
+#   --draft dflash2 --draft-model ~/.local/share/strata/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack
+#   --draft-tap block-input --draft-fallback none --mtp-draft-vocab <strata control>/data/draft_vocab.bin
+#   --spec 4 --draft-cap 4 --draft-conf 0.35 --suffix-draft 0 --lookup-max-t 0
+#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0
+#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0
+#   STRATA_ROUTE_TAIL_SKIP=0
 ```
 
 ## HumanEval+ runs

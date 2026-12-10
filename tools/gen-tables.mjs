@@ -1037,7 +1037,7 @@ const CURVE_BUCKETS = [
   4096, 8192, 16384, 24576, 32768, 40960, 49152, 65536, 81920, 98304,
   131072, 163840, 196608, 212992, 229376, 245760, 262144, 294912, 327680,
   360448, 368640, 376832, 385024, 393216, 458752, 475136, 483328, 524288,
-  589824, 655360, 704512,
+  589824, 655360, 659456, 704512,
 ]
 
 function curveBucket(depth) {
@@ -1048,7 +1048,7 @@ const CURVE_CELL = /^<CurveCell value="\d+(\.\d+)?"( depth="\d+(\.\d+)?K")?( ser
 
 function curveCell(value, { depth = '', served = false } = {}) {
   const n = Number(value)
-  const shown = Number.isFinite(n) ? String(n.toFixed(n >= 100 ? 0 : 2).replace(/0$/, '')) : String(value)
+  const shown = Number.isFinite(n) ? n >= 100 ? n.toFixed(0) : n.toFixed(2).replace(/0$/, '') : String(value)
   const cell = `<CurveCell value="${shown}"${depth ? ` depth="${depth}"` : ''}${served ? ' served' : ''} />`
   if (!CURVE_CELL.test(cell)) throw new Error(`curve cell "${cell}" does not match allowed shape`)
   return cell
