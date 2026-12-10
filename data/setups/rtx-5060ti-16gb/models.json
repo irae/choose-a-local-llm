@@ -842,7 +842,7 @@
       "hidden": false,
       "added": "2026-12-10",
       "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0\n#   STRATA_ROUTE_TAIL_SKIP=0",
-      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 at 704,512 allocated (357 MiB free). Speed probes ran at xhigh. EvalPlus high 0.957/0.909; Mendel high pending.",
+      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 at 704,512 allocated (357 MiB free). Speed probes ran at xhigh. EvalPlus high 0.957/0.909; Mendel blind 51.",
       "evalplusWall": 29.45,
       "pi": {
         "provider": "strata",
@@ -944,7 +944,39 @@
         "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
         "contextWindow": 479232
       },
-      "note": "Basalt v0.7.2. Strict recall 2/3 at 483,328 allocated; 491,520 grew host swap. EvalPlus xhigh 0.957/0.890. Mendel pending because Basalt's RAM tier plus Mendel's tests overflow host RAM."
+      "note": "Basalt v0.7.2. Strict recall 2/3 at 483,328 allocated; 491,520 grew host swap. Mendel blind ran in a separate sandbox; the task committed on its master branch."
+    },
+    {
+      "config": "Qwen4-35B-A3B, Basalt, NVFP4, int8 KV, DFlash2 width 6, auto expert cache, high",
+      "maxCtx": "482k",
+      "gatedBy": "mem",
+      "tokShallow": "178.0",
+      "tokDeep": "91.2",
+      "memory": "15.2 GB",
+      "evalplus": "0.957/0.896/100%",
+      "evalplusWall": 9.81,
+      "mendel": "pending",
+      "id": "qwen4-basalt-nvfp4-df2-s6-high",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "NVFP4",
+        "server": "basalt",
+        "publisher": "jesdga",
+        "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "drafter": "dflash2/6",
+        "kv": "int8",
+        "effort": "high",
+        "offload": "auto expert cache"
+      },
+      "hidden": false,
+      "added": "2026-12-10",
+      "command": "# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv\n./bin/basalt serve \"$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)\" \\\n  --python .venv/bin/python --max-context 483328 --kv int8 --ple-io direct \\\n  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888",
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
+        "contextWindow": 479232
+      },
+      "note": "Mendel blind ran in a separate sandbox. Its 35-minute session included a 10-minute install timeout. EvalPlus resumed once after a host RAM stop."
     },
     {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
@@ -1629,6 +1661,20 @@
       "forced": "5/164",
       "wall": 13.55,
       "row": "qwen4-basalt-nvfp4-df2-s6"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (NVFP4, jesdga, Basalt, int8 KV, DFlash2 width 6, 483,328 allocated)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.957",
+      "plus": "0.896",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "0/164",
+      "wall": 9.81,
+      "row": "qwen4-basalt-nvfp4-df2-s6-high"
     }
   ],
   "mendelWalls": {

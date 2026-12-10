@@ -20,7 +20,8 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h14 · Mendel —">0h14†</span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.896" sub="100% completion" top /> | <ScoreCell value="95" pill="mendel-blind" top /> | <span title="EvalPlus 0h10 · Mendel 0h35"><b>0h45</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | <ScoreCell value="89.5" pill="mendel-blind" top /> | <span title="EvalPlus 0h14 · Mendel 0h27"><b>0h40</b></span> |
 
 This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `482k` row has EvalPlus but no Mendel score yet. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the recall limit, capped thinking, and output-parity check.
 
@@ -42,8 +43,14 @@ RTX 5060 Ti 16 GB (int8 KV, dflash2/6):
 
 | config | think | budget | Scores | empties | forced | tok/s | wall |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" /> | 8192 | 16384 | <ScoreCell value="0.957/0.896" sub="100% completion" top /> | none | 0/164 | <TokCell shallow="178.0" deep="91.2" /> | 0h10 |
 | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" /> | 8192 | 16384 | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | none | 5/164 | <TokCell shallow="178.0" deep="91.2" /> | 0h14 |
 
 ## Mendel runs
 
-No Mendel run yet.
+Blind test:
+
+| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 468k | **95** | 8/8/done | 35.4 | 18,401k | 175k | 0 | 246 | 18 |  |
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 468k | **89.5** | 8/8/done | 26.7 | 17,250k | 191k | 0 | 218 | 18 |  |
