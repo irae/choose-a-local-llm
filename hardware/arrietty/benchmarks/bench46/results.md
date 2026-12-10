@@ -48,3 +48,29 @@ Config: DFlash2 width 4 on the ISTA int8 base. Predicted start 663,552 allocated
 Ceiling search: started 663,552 (predicted). It passed on the first rung, so the search went up in 8,192 steps. One failing rung ends it. No step-down was needed. Swap growth 0 on both rungs.
 
 The limit rung's free VRAM was 315 MiB, close to the 300 MiB floor. Its recall was 1 of 3 (trial 1 passed, so no further trials were needed).
+
+## Block 3: curve (DFlash2 width 4, allocation 663,552)
+
+Speed probes: cold, 128 output tokens, zero reuse, zero expert file reads, min free VRAM 315 MiB on every point, swap growth 0 on every point. Limit point (663,552, input 659,396) is the ceiling speed probe, not measured again.
+
+| depth | input | prefill tok/s | decode tok/s | drafts offered / accepted | status |
+|--:|--:|--:|--:|--:|---|
+| 4K | 1,992 | 1341.1 | 123.9 | 108 / 78 | clean |
+| 24K | 22,493 | 2899.4 | 153.5 | 105 / 80 | clean |
+| 32K | 30,672 | 2822.3 | 130.3 | 115 / 71 | clean |
+| 64K | 63,448 | 2810.0 | 144.3 | 105 / 72 | clean |
+| 96K | 96,220 | 2739.3 | 133.3 | 124 / 73 | clean |
+| 128K | 128,972 | 2670.0 | 152.6 | 106 / 81 | clean |
+| 192K | 194,534 | 2568.7 | 142.6 | 109 / 75 | clean |
+| 256K | 260,082 | 2453.7 | 121.2 | 124 / 72 | clean |
+| 320K | 325,593 | 2342.4 | 151.2 | 102 / 84 | clean |
+| 384K | 391,121 | 2246.5 | 139.2 | 107 / 80 | clean |
+| 448K | 456,656 | 2152.8 | 106.8 | 115 / 71 | clean |
+| 512K | 522,174 | 2072.0 | 111.5 | 103 / 73 | clean |
+| 576K | 587,753 | 1997.3 | 106.8 | 122 / 69 | clean |
+| 640K | 653,247 | 1931.8 | 106.2 | 119 / 76 | clean |
+| 663,552 (limit) | 659,396 | 1873.6 | 104.8 | 103 / 75 | clean |
+
+Decode runs 104.8 to 153.5 tok/s across the curve. The decode spread is large at every depth, and the two DFlash2 width 4 repeats at 128K (152.0 and 115.8) showed the same spread earlier. Cause not found; the cache-hit spread is an open note.
+
+Raw: `results/curve.tsv`. Per-probe JSON: `output/curve/a663552/probe-*.json`.

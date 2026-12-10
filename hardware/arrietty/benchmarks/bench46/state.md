@@ -68,9 +68,12 @@ Limit **663,552 allocated** (input 659,396 at the limit; decode 104.8 tok/s; fre
 
 Deviation: none. Ceiling probes used the runbook's allocation minus 4,096 prompt. Recall used one trial per rung, and two more only on failure (not needed on either rung).
 
-### Block 3: curve, running
+### Block 3: curve, closed
 
-Driver `tools/curve.py`. Allocation 663,552. Points: 4K, 24K, 32K, 64K, 96K, 128K, 192K (Run 44 ISTA gap request files), then 256K to 640K (Run 42 corpus, target K x 1024 - 2048). The limit point is the ceiling's speed probe (not re-measured). Rows: `results/curve.tsv`.
+14 depths clean, from 4K to 640K, plus the limit point 663,552 (the ceiling probe, not re-measured). Table in `results.md`. Rows: `results/curve.tsv`. Per-probe JSON: `output/curve/a663552/`.
 
-Running clean so far: 4K 123.9 tok/s, 24K 153.5 tok/s.
+Deviation: none. Decode spread across the curve (104.8 to 153.5 tok/s) is the same spread as the width-4 repeats; cause open.
 
+### Block 4: evalplus-xhigh, running
+
+Chain `tools/evalplus_chain.py xhigh`: server at 663,552, DFlash2 width 4, guard v6, one watcher, `run-humaneval.sh` with temperature 0, xhigh, reasoning budget 8192, 16384 total output. Output: `output/evalplus-xhigh/`.
