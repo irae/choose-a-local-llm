@@ -40,4 +40,4 @@ The best model available at scoring time grades every finished or partial run on
 
 ## How tables rank scores
 
-Guided hints cost effort from a person or a stronger model in real use. So setup, model and home tables multiply guided scores by **0.9** and then take the higher of blind or guided. Rankings also take **1.5% off per doubling of wall time above 1 hour** to break near-ties. The blind and guided leaderboards show raw scores. A **`cheat`** tag marks a run whose transcript read sibling benchmark branches through git history, before sandboxed isolation was in place.
+Guided hints cost effort from a person or a stronger model in real use. So setup, model and home tables multiply guided scores by **0.9** and then take the higher of blind or guided. Rankings also take **1.5% off per doubling of wall time above 1 hour** to break near-ties. The blind and guided leaderboards show raw scores. A **`cheat`** tag marks a run whose transcript read sibling benchmark branches through git history, before sandboxed isolation was in place. Setup, model and home tables use a clean run of a config before a flagged one.

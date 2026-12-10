@@ -8,7 +8,7 @@ The blind prompt tests model autonomy. The model gets a normal issue and plans t
 
 ## Versions and reruns
 
-My hardware is for my own work, not only for benchmarks, so I do not rerun every model when a tool or the prompt changes.
+My hardware is for my own work, so I do not rerun every model when a tool or the prompt changes.
 
 - **Pi version.** The Pi coding agent changes version between runs. I accept that drift.
 - **Prompt revisions.** Each revision was a small change that lifted only a few models. The current prompts are blind v1.2 and guided v3.1. Scores from blind v1.1 and guided v3.0 stay in these leaderboards, and other pages mark them with `†`. Older ones are under [older prompt versions](#older-prompt-versions).

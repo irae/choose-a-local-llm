@@ -68,10 +68,10 @@ With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/
 | ISTA `IQ3_XXS` `FP16`: inputs, pack, and `260K` cache curve | `xhigh` | Complete | `8` matched `p2048` points; `3.430 GiB` actual selected (`94.6%` / `96.5%` of `1,913.4` / `94.8` safe peaks) |
 | ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
-| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears the 80% base gate for agent coding. |
+| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | **94.5%**: `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears the 80% base gate for agent coding. |
 | ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92%** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **87%** in a sandboxed rerun. The first guided run scored 96% and was flagged as a cheat. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **92.4%** (`0.951` base, `0.896` plus), `0` empty, `3` forced. |
-| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5%**, flagged as a cheat. Guided **86%** (`8/8`, `0` compactions, `53.2m`). |
+| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **75%** in a sandboxed rerun (`8/8`, `0` compactions, `34.1m`). The first blind run scored 90.5% and was flagged as a cheat. Guided **86%** (`8/8`, `0` compactions, `53.2m`). |
 
 <details>
 <summary>Builds, hashes, and fixed settings</summary>
