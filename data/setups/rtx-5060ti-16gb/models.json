@@ -857,7 +857,8 @@
       "tokShallow": "123.9",
       "tokDeep": "104.8",
       "memory": "15.6 GB",
-      "evalplus": "pending",
+      "evalplus": "0.951/0.890/100%",
+      "evalplusWall": 18.91,
       "mendel": "pending",
       "id": "qwen4-ista-iq3xxs-strata-int8-df2-s4",
       "spec": {
@@ -1650,6 +1651,20 @@
       "forced": "2/164",
       "wall": 31.72,
       "row": "qwen4-ista-iq3xxs-strata-int8-xhigh"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.951",
+      "plus": "0.890",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "0/164",
+      "wall": 18.91,
+      "row": "qwen4-ista-iq3xxs-strata-int8-df2-s4"
     },
     {
       "slug": "qwen4-35b-a3b",
