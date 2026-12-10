@@ -62,7 +62,15 @@ Full table and numbers: `results.md`. Raw TSV: `$RUN_DIR/results/drafter-scout.t
 
 `start-spec-lines.txt` and `child-env.txt` are in each arm folder under `output/drafter-scout/`.
 
-### Block 2: ceiling, running
+### Block 2: ceiling, closed
 
-Driver `tools/ceiling.py` (Run 42 probe copy with allocation minus 4096). Start 663,552 (predicted). Log: `logs/ceiling.unit.log`, rows: `results/ceiling.tsv`.
+Limit **663,552 allocated** (input 659,396 at the limit; decode 104.8 tok/s; free VRAM 315 MiB; swap growth 0). Bracket: **671,744 fails** on free VRAM (219 MiB under the 300 MiB floor), with recall 1/3 and clean speed. Rows: `results/ceiling.tsv`. Log: `logs/ceiling.unit.log`. Full table: `results.md`.
+
+Deviation: none. Ceiling probes used the runbook's allocation minus 4,096 prompt. Recall used one trial per rung, and two more only on failure (not needed on either rung).
+
+### Block 3: curve, running
+
+Driver `tools/curve.py`. Allocation 663,552. Points: 4K, 24K, 32K, 64K, 96K, 128K, 192K (Run 44 ISTA gap request files), then 256K to 640K (Run 42 corpus, target K x 1024 - 2048). The limit point is the ceiling's speed probe (not re-measured). Rows: `results/curve.tsv`.
+
+Running clean so far: 4K 123.9 tok/s, 24K 153.5 tok/s.
 

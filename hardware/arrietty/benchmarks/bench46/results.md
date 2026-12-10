@@ -30,6 +30,21 @@ DFlash2 width 6 and 7 were not run: width 5 was not faster than width 4 at 128K 
 
 **Variance flag.** The two runs of one width differ by about 35%: width 4 152.0 and 115.8; width 5 151.1 and 110.5. The second pair ran after a server collision (see state.md). Expert-cache hit rate was 0.91 in the first run and 0.85 in the second, and PCIe share was 0.059 and 0.112. Swap growth was 0 in every probe. Cause not found.
 
-## Block 2: ceiling (running)
+## Block 2: ceiling
 
-Config: DFlash2 width 4 on the ISTA int8 base. Predicted start 663,552 allocated, from the min free VRAM at 262,144 (4951 MiB) and the Run 44 slope (about 0.0116 MiB per token). Result pending.
+Config: DFlash2 width 4 on the ISTA int8 base. Predicted start 663,552 allocated, from the min free VRAM at 262,144 (4951 MiB) and the Run 44 slope (about 0.0116 MiB per token).
+
+| allocation | phase | input | prefill tok/s | decode tok/s | recall | min free VRAM MiB | swap growth KiB | verdict |
+|--:|---|--:|--:|--:|---|--:|--:|---|
+| 663,552 | speed | 659,396 | 1873.6 | 104.8 | - | 315 | 0 | - |
+| 663,552 | recall | 659,394 | - | - | 1/3 (trial 1) | - | - | - |
+| 663,552 | rung | - | - | - | 1/3 | 315 | 0 | **pass** |
+| 671,744 | speed | 667,573 | 1870.4 | 93.2 | - | 219 | 0 | - |
+| 671,744 | recall | 667,576 | - | - | 1/3 (trial 1) | - | - | - |
+| 671,744 | rung | - | - | - | 1/3 | 219 | 0 | fail: free VRAM 219 MiB under 300 |
+
+**Limit: 663,552 allocated. Bracket: 671,744 fails (free VRAM floor, 8,192 above the limit).** Input at the limit: 659,396 (allocation minus 4,096). Prefill at the limit about 1870 tok/s. Decode at the limit 104.8 tok/s.
+
+Ceiling search: started 663,552 (predicted). It passed on the first rung, so the search went up in 8,192 steps. One failing rung ends it. No step-down was needed. Swap growth 0 on both rungs.
+
+The limit rung's free VRAM was 315 MiB, close to the 300 MiB floor. Its recall was 1 of 3 (trial 1 passed, so no further trials were needed).
