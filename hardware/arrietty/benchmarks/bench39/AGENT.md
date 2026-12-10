@@ -218,6 +218,8 @@ resident placement invalidates a matched cell. Before selecting a mode,
 verify greedy output parity on matched short and deep prompts. Keep
 `xhigh` production-sampler timing separate from the greedy check.
 
+> **Replaced (owner, 2026-12-09):** do not copy this. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12 (one no-drafter run per engine, config and depth; repeats only for the top two within noise; no every-width coverage).
+
 Send the speed matrix to the coordinator to select the serving config.
 A drafter needs a repeatable end-to-end gain on shallow and deep coding
 prompts, safe memory and exact recall. Record material wall-time changes
@@ -248,6 +250,7 @@ Compare `--spec-type none` with embedded `--spec-type draft-mtp
 --spec-draft-n-max K` at **K=1,2,3,4,5** on the same 4K and 32K
 prompts as Strata. K here is the proposal cap, not the Strata window size.
 Require three alternating repeats for K=2, 3 and 4 and their off controls.
+> **Replaced (owner, 2026-12-09):** do not copy this. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
 Record actual proposals, rejections and clamps. Test lookup separately
 with `ngram-simple` at caps 2–5 and no MTP. **No DFlash on llama.cpp.**
 If embedded MTP is unavailable, record the blocker and keep eligible off

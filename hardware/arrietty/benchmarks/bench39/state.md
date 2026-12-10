@@ -648,3 +648,115 @@ The refit needs fewer CPU expert layers to use the idle VRAM, and a residency ch
 **Teardown:** the retry unit stopped at rc 18 and the `run39-llama-*` units are in failed
 state. At 20:16: GPU 2 MiB and 0%, port 8888 closed, no llama or engine process, MemAvailable
 25.6 GB. Strata units and the llama driver have no active unit. Heartbeat disabled after commit.
+
+## 2026-12-09 23:34 -0300 — heartbeat tick, llama-depth(scout-c262144-n40) — running (job not in this file)
+
+Job: `run39-best-depth-chain2.service` (MainPID 2608541, `llama-depth.py`), active since 23:32:33. It runs after `strata-creep.py` exited. Its llama-server is `run39-llama-scout-c262144-n40.service` (PID 2608583): `-c 262144 -np 1 -ncmoe 40 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --reasoning-effort xhigh --spec-type draft-mtp --spec-draft-n-max 2`. Guard `observe-pressure-v6.py` (PID 2608586) is active. Outputs: `deep/deep.log`, `deep/llama-depth.jsonl`, `deep/cells/llama-scout-c262144-n40/llama-server.log`.
+
+This job is not recorded in `state.md` before this tick, not in the 20:20 close decision, and not in git. The close decision paused llama depth and this config. This tick did not start it or stop it. The filesystem does not show who launched it. Deviation from the 20:20 decision: an unrecorded depth job is running at the paused config. Owner or coordinator decision needed: keep it or stop it.
+
+Earlier today (from the filesystem): Strata creep at 196608 (N3391) stopped at 23:26:02 with `recall <= 1/3`. The second creep boot ended at 23:32:35 with `unit exited before ready`. Llama rung near-128K, attempt 1 (23:26–23:30), was `clean: false`, `stage error: recall-50 HTTP 500`. Attempt 2 started at 23:32:59 and has no `deep.log` row yet. The rung plan is near-128K (target 129,024) then near-260K (target 260,096).
+
+Output growth (real, not liveness): `llama-server.log` 1,257,128 B / 10,120 lines (23:33:41) → 1,294,274 B / 10,586 lines (23:34:41), so +37,146 B / +466 lines. `deep.log` 3,716 B / 13 lines, unchanged since 23:32:59. That is expected while a rung runs and has no row yet.
+
+Gates at tick (23:33–23:34): GPU 9,138 / 16,311 MiB used, 99–100% util, 6,773 MiB free at the last sample. Port 8888 is listened on by PID 2608583 only. MemAvailable 3.43 GB (23:33) → 3.16 GB (23:34). The v6 threshold is 2,048 MiB; not breached. Tree RSS 22.4 GB, cgroup MemoryCurrent 24.76 GB. SwapFree 5.37 GB (about 2.9 GiB used). PSI memory some avg10/60/300 1.07/0.81/0.58, full 1.07/0.81/0.55. Earlier ticks had about 25 GB available; the 262144 / ncmoe 40 server now holds about 22 GB RSS, the residency issue the 20:20 decision recorded.
+
+Progress: depth rungs 0/2 clean. Attempt 2 of near-128K is running. Near-260K not started. Scout arms unchanged at 20/22 (`results.md`).
+
+Naming: task `llama-depth(scout-c262144-n40)`, model `qwen-4-35b-a3b`, variant `q4xl/q8/xhigh`, n/N 0/2 rungs.
+
+Coordinator: no completed task or block receipt. Nothing sent. Run 42 not touched. No process started or stopped.
+
+Working tree: this tick is appended uncommitted, as earlier ticks were. No commit, no push, no edit to `results.md`.
+
+Next check: 23:54 -03:00. Observation only.
+
+## 2026-12-09 23:36 -0300 — follow-on blocks WITHDRAWN (not authorized)
+
+Coordinator retraction: the owner did not authorize `strata-0228-ab` or
+`strata-dflash2-unbounded`. Both are cancelled.
+- `strata-0228-ab` (Strata 0.2.28 vs 0.2.29 MTP K5): NOT RUN. The GitHub release
+  asset download was started into a staging directory and stopped before any use.
+  The staging files were removed. Nothing was installed under
+  `~/.local/share/strata/releases/` (0.1.77 is the only release present). No
+  0.2.28 engine or control was run.
+- `strata-dflash2-unbounded` (DFlash2 K=6,7,8): NOT RUN. No cell, server or request exists.
+
+Only `best-depth-creep` continues.
+
+## 2026-12-09 23:50 -0300 — best-depth-creep, llama.cpp MTP K=2 (scout config), guard facts
+
+Config (unchanged): `-c 262144 -np 1 -ncmoe 40 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --load-mode none
+--reasoning-effort xhigh`, `--spec-type draft-mtp --spec-draft-n-max 2`, b13007, snapshot 252c8a4e.
+
+**Guard status (verified in the cell, not assumed):** guard v6 was armed on this server
+(`llama-scout-c262144-n40/guard-ready` written 23:32; guard banner in `guard.stdout.log`).
+The guard recorded its own stop in `stop-reason.txt`: "MemAvailable 1053.4 MiB strictly below
+2048 MiB for 10.01 s". The stop happened during the 128K rung's recall trials. The 260K rung
+never started, because the depth driver breaks after a non-clean rung.
+
+**Rung results (llama):**
+- near-128K (prompt 127,132 tokens, speed cold 128 out): prefill 518.1 tok/s, decode 29.9 tok/s,
+  read bytes 2,591 MiB in the probe, min VRAM 6,759 MiB. Speed-clean.
+- near-128K recall: the 50% strict trial FAILED, so the 15% trial started, and the server
+  returned HTTP 503 when the guard stopped it. The 50% response was not persisted (the exception
+  path dropped the trials list), so recall is incomplete.
+- Recorded clean rung: none verified. The 128K ceiling cannot be recorded as clean from this data.
+- near-260K: not run (rung not reached).
+- Bound: host RAM (guard v6 stop at MemAvailable 1053 MiB).
+
+**Harness fixes made during the block:** the recall request sends `reasoning_effort: "off"`
+with `enable_thinking: false`. The earlier attempt returned HTTP 500 ("Conflicting thinking
+settings"), so the server config is unchanged.
+
+**Strata creep restart:** the 23:42 attempt failed at start. The reused cell carried a stale
+`guard-ready` file and the serve template refused to start. The cell was moved aside. The
+restart (`run39-creep-strata-r2`) booted with guard v6 running (pid 2616572) and the child env
+pinned. `--expert-cache 3391` only, per the owner.
+
+**Strata recall (earlier attempt, strict):** the 196608 rung probe used 185,117 tokens (target
+194,560). All three recall trials contained the code (3/3) but the strict exact match failed
+(0/3), because the model wrapped the code in prose. This is recorded, and the criterion is unchanged.
+
+## 2026-12-09 23:53 -0300 — heartbeat tick, best-depth — stopped (no job active)
+
+Job: none active. The depth chain (`run39-best-depth-chain2.service`, after-llama and creep units) has exited. No Strata creep, llama-server, `observe-pressure-v6.py`, or `run39-*` unit process is running. `run39-deep-creep-262144-N3391.service`, `run39-llama-ngram-driver.service`, `run39-llama-retry-k4-r3.service`, `run39-llama-mtp-k4-r3-srv.service` and `run39-llama-driver.service` are all in the failed state. No replacement was started. Run 42 units and processes: none found; not touched.
+
+Output growth: `deep/deep.log` 3,716 B / 13 lines at the 23:34 tick → 6,507 B / 23 lines now. Last write 23:51:40. Flat since then. The 262144 engine and client logs stopped at 23:51:38 and 23:51:39.
+
+Results from the filesystem (`deep/creep-strata.jsonl`, `deep/llama-depth.jsonl`):
+- Strata MTP K=5, 196608 alloc, 3,738 slots / 7,443 MiB, int8, p2048, xhigh, one slot. The second attempt (`creep-196608-N3391`, booted 23:48:13) warmup 11 offered / 9 accepted. Speed-cold 128: prompt 193,431 tokens, 0 reused, 0 file blobs, 51.5 tok/s decode, 88.4 s prefill. Recall at 0.5 depth 1/1 (contains code 1/1). Recorded `clean: true`, ceiling 196608. The earlier attempt-1 strict recall was 0/3 at 185,117 tokens (state entry 23:50) and is kept as is.
+- Strata 262144 alloc: `creep-262144-N3391` failed before ready. Engine exited with `EngineDied`, exit 6, at startup. The prefill buffer for 2048 tokens did not fit (374 MiB free of 15,909 MiB); the verify arena (57 MiB) did not fit either. This is a memory-fit stage error, not a recall or speed result. Ceiling stays at 196608.
+- llama.cpp `scout-c262144-n40` MTP K=2: near-128K (127,132 tokens) speed clean, 29.9 tok/s decode, 518.1 tok/s prefill, 2,591 MiB read-bytes delta, min VRAM 6,759 MiB. Recall was not clean: the 50% trial returned HTTP 500 on the attempt-1 run, and on attempt 2 the 15% trial returned HTTP 503 when guard v6 stopped the server (`stop-reason.txt`: MemAvailable 1053.4 MiB strictly below 2048 MiB for 10.01 s). No clean llama rung. The 260K rung was never reached (the depth driver stops after a non-clean rung).
+
+Gates at tick (23:53): GPU 2 MiB used / 15,909 MiB free, 0%, no compute processes. Port 8888: no listener. MemAvailable 25,854,592 kB (about 24.7 GiB). SwapFree 5,308,524 kB of 8,388,604 kB (about 3.0 GiB used). PSI memory some avg10/avg60/avg300 0.00/0.89/1.03, full 0.00/0.50/0.62. The v6 guard source hash prefix is `e663927b`, which matches. No guard process is active.
+
+Unrecorded job, resolved: the 23:34 tick flagged `best-depth-chain2` as unrecorded at the paused llama config. The filesystem now shows its ordering: the Strata creep ran first, then the llama depth. Both have exited. The 20:20 pause decision still stands for the llama `-c 262144 -ncmoe 40` config, which hit the guard again. Coordinator notes: the chain ran at 131072 and 196608 scout settings; any further depth needs a fresh authorization.
+
+Coordinator: no receipt sent this tick. The depth block did not complete. It ended with a 262144 engine startup failure and a llama guard stop. No completed task or block receipt exists to send, and the 262144/llama blockers stay in this file. Owner or coordinator decision needed on the next step (fit for 262144, or close the depth block).
+
+Naming: task `creep`, model `qwen-4-35b-a3b`, variant `q4xl/int8/xhigh`, n/N 1/2 rungs (196608 clean; 262144 startup failed; llama near-128K not clean).
+
+Working tree: this tick is appended uncommitted, as earlier ticks were. No commit, no push, no edit to `results.md`.
+
+Next check: 00:13 -03:00. Observation only. Do not restart any depth job without a new decision.
+
+## 2026-12-10 00:13 -03:00 — heartbeat tick, creep(qwen-4-35b-a3b) — stopped (no job active)
+
+Job: none active. `run39-best-depth-chain2.service` and its creep and llama units exited before the 23:53 tick. No Strata, llama-server, `observe-pressure-v6.py` or `run39-*` process is running. Units left `failed`: `run39-deep-creep-262144-N3391`, `run39-llama-mtp-k4-r3-srv`, `run39-llama-ngram-driver`, `run39-llama-retry-k4-r3`. No replacement was started. Run 42 was not touched.
+
+Output growth: `deep/deep.log` 6,507 B / 23 lines, unchanged since 23:51:40 (the 23:53 baseline). Zero growth for about 21 minutes. `deep/creep-strata.jsonl` 2,154 B, same mtime. `deep/llama-depth.jsonl` 921 B, last write 23:42:10.
+
+Results: unchanged from the 23:53 tick. Strata 196608 clean (ceiling 196608). Strata 262144 startup failed (`EngineDied`, exit 6, memory fit). Llama near-128K speed clean at 29.9 tok/s decode, recall not clean. Llama near-260K not reached.
+
+Gates at tick (00:13:15): GPU 2 MiB used, 15,909 MiB free, 0%, no compute apps. Port 8888 has no listener. MemAvailable 25,791,260 kB (about 24.6 GiB). SwapFree 5,423,672 kB of 8,388,604 kB (about 2.8 GiB used). PSI memory some and full avg10/avg60/avg300 all 0.00. Guard: no process. The checkpoint copy `checkpoint/observe-pressure-v6.py` hashes `e663927b…`, matching the verified prefix. The `/mnt/models/bench37-recovery-20261206-095546-uXnb/observe-pressure-v6.py` path cited in earlier entries is now absent; the checkpoint copy is the verified source. Deviation: none to the run's settings.
+
+Coordinator: no completed task or block receipt. The depth block did not complete (262144 fit failed, llama not clean), so nothing was sent.
+
+Naming: task `creep`, model `qwen-4-35b-a3b`, variant `q4xl/int8/xhigh`, n/N 1/2 rungs (same as 23:53).
+
+Decision still open from 23:53: keep or close the depth block. A 262144 or llama depth run needs a new authorization.
+
+Working tree: this tick is appended uncommitted. No commit, no push, no edit to `results.md`.
+
+Next check: 00:33 -03:00. Observation only.
