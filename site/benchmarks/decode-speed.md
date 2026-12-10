@@ -110,7 +110,7 @@ Scout: 262,144 allocation, 128-token probes. Decode tok/s:
 | 663,552 | 659,396 | 1,873.6 / 104.8 | Strict recall passed, 315 MiB free. Limit. |
 | 671,744 | 667,573 | 1,870.4 / 93.2 | Failed: 219 MiB free, under the 300 MiB floor. |
 
-Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 without a drafter. The limit falls from 702k to 659k input tokens; prefill is about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth (cause unknown). The owner's view: most coding tasks stay under 128K, so losing 43K of context is worth the decode gain. Quality runs are pending; picks do not change yet.
+Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 without a drafter. The limit falls from 702k to 659k input tokens; prefill is about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth (cause unknown). Most coding tasks stay under 128K in our use, so losing 43K of context is worth the decode gain. Quality runs are pending; picks do not change yet.
 
 ### llama.cpp
 
