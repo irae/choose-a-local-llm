@@ -59,7 +59,7 @@ Both pinned-RAM arms are separate datasets with different weights, KV precision,
 
 With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/3 at each rung from 262,144 to 704,512 allocated tokens. The last speed probe used 702,418 input tokens, about 686 Ki tokens at the 688 Ki allocation. Cold prefill reached 1,824.1 tok/s and decode reached 60.8 tok/s, with 357 MiB of VRAM free. The next allocation was not tried because it would cross the 300 MiB floor. The loader requested the same cache setting as f16 (`--expert-cache 2725`), but the engine did not confirm the cache size or RAM residency.
 
-[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) is partial. It starts at the 256 Ki allocation. EvalPlus `high` scored **0.957 / 0.909** with zero empty replies and one output-cap hit. The forced-answer count is unknown. Mendel is pending.
+[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) runs from 4K to the limit. Seven points from 4K to 192K ran later at the 262,144 allocation and decoded 84.8 to 99.6 tok/s. At `xhigh`, EvalPlus scored **0.963 / 0.902** and blind Mendel **94/100**. At `high`, EvalPlus scored **0.957 / 0.909** with one output-cap hit and an unknown forced-answer count. Mendel at `high` is pending.
 
 ### ISTA f16 results
 

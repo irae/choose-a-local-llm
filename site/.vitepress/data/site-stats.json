@@ -1,11 +1,11 @@
 {
   "generatedFrom": "data + benchmarks/mendel",
-  "localActiveHours": 353.3,
-  "displayHours": "353h+",
+  "localActiveHours": 354.6,
+  "displayHours": "354h+",
   "breakdown": {
-    "evalplusNetHours": 227.9,
-    "evalplusGrossHours": 244.1,
-    "evalplusRuns": 65,
+    "evalplusNetHours": 229.1,
+    "evalplusGrossHours": 245.3,
+    "evalplusRuns": 68,
     "mendelLocalHours": 125.5,
     "mendelLocalRuns": 75,
     "mendelCloudHours": 17.5,
@@ -21,18 +21,18 @@
     "machines": 2,
     "models": 10,
     "binaries": 35,
-    "activeConfigs": 44,
-    "curves": 58,
+    "activeConfigs": 45,
+    "curves": 59,
     "executedBenchRuns": 30
   },
   "byMachine": {
     "rtx-5060ti-16gb": {
       "name": "RTX 5060 Ti 16 GB",
-      "evalplusNetHours": 88.7,
-      "evalplusRuns": 39,
+      "evalplusNetHours": 89.9,
+      "evalplusRuns": 42,
       "mendelHours": 36.1,
       "mendelRuns": 33,
-      "totalHours": 124.8
+      "totalHours": 126
     },
     "m1-max-32gb": {
       "name": "M1 Max 32 GB",

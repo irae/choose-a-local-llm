@@ -591,6 +591,6 @@
     "setups": [
       "arrietty"
     ],
-    "statusNote": "This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `475k` row is speed only. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the admission limit, capped thinking, and output-parity check."
+    "statusNote": "This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `482k` row has EvalPlus but no Mendel score yet. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the recall limit, capped thinking, and output-parity check."
   }
 ]

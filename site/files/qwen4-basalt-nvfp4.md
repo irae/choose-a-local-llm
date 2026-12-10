@@ -20,9 +20,9 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **475k** | <TokCell shallow="pending" deep="97.8" cap="admission" top-deep /> | — | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="EvalPlus 0h14 · Mendel —">0h14†</span> |
 
-This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `475k` row is speed only. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the admission limit, capped thinking, and output-parity check.
+This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `482k` row has EvalPlus but no Mendel score yet. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the recall limit, capped thinking, and output-parity check.
 
 ## Serve presets
 
@@ -34,13 +34,15 @@ RTX 5060 Ti 16 GB (int8 KV, dflash2/6):
 ```bash
 # run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv
 ./bin/basalt serve "$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)" \
-  --python .venv/bin/python --max-context 475136 --kv int8 --ple-io direct \
+  --python .venv/bin/python --max-context 483328 --kv int8 --ple-io direct \
   --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888
 ```
 
 ## HumanEval+ runs
 
-No EvalPlus run yet.
+| config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" /> | 8192 | 16384 | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | none | 5/164 | <TokCell shallow="178.0" deep="91.2" /> | 0h14 |
 
 ## Mendel runs
 

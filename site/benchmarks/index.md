@@ -7,13 +7,13 @@ The ledger counts local EvalPlus and Mendel runs from structured data. The sideb
 <!-- gen:compute-ledger:start -->
 | Category | RTX 5060 Ti 16 GB | M1 Max 32 GB | Total |
 |---|--:|--:|--:|
-| **EvalPlus — net active GPU time** (65 runs) | 88.7h (39) | 139.2h (26) | **227.9h** |
-| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *244.1h* |
+| **EvalPlus — net active GPU time** (68 runs) | 89.9h (42) | 139.2h (26) | **229.1h** |
+| *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *245.3h* |
 | **Mendel local — structured JSON** (75 runs) | 36.1h (33) | 89.3h (42) | **125.5h** |
-| **Verified JSON local subtotal (non-overlapping)** | **124.8h** | **228.5h** | **353.3h** |
+| **Verified JSON local subtotal (non-overlapping)** | **126.0h** | **228.5h** | **354.6h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 75 JSON runs: **764.3M** total tokens (**5.61M** output), **14,981** tool calls, **796** commits. Dataset catalog: **10** models, **35** model files, **44** active configs, **58** decode curves.
+Local Mendel telemetry across 75 JSON runs: **764.3M** total tokens (**5.61M** output), **14,981** tool calls, **796** commits. Dataset catalog: **10** models, **35** model files, **45** active configs, **59** decode curves.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules

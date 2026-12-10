@@ -787,12 +787,44 @@
       "evalplusWall": 28.6
     },
     {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, 2725 requested cache slots, xhigh",
+      "maxCtx": "702k",
+      "gatedBy": "mem",
+      "tokShallow": "84.8",
+      "tokDeep": "60.8",
+      "memory": "15.6 GB",
+      "evalplus": "0.963/0.902/100%",
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-int8-xhigh",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "",
+        "kv": "int8",
+        "effort": "xhigh",
+        "offload": "2725 requested cache slots"
+      },
+      "hidden": false,
+      "added": "2026-12-10",
+      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 at 704,512 allocated (357 MiB free). EvalPlus xhigh 0.963/0.902; Mendel xhigh blind 94 (0 compactions).",
+      "evalplusWall": 31.72,
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8",
+        "contextWindow": 704512
+      }
+    },
+    {
       "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, 2725 requested cache slots, high",
       "maxCtx": "702k",
       "gatedBy": "mem",
-      "tokShallow": "pending",
+      "tokShallow": "84.8",
       "tokDeep": "60.8",
-      "memory": "—",
+      "memory": "15.6 GB",
       "evalplus": "0.957/0.909/100%",
       "mendel": "pending",
       "id": "qwen4-ista-iq3xxs-strata-int8-high",
@@ -809,8 +841,8 @@
       },
       "hidden": false,
       "added": "2026-12-10",
-      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0",
-      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 on the 704,512-token rung. Peak cache bytes unverified. Missing shallow probes; Mendel pending.",
+      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 at 704,512 allocated (357 MiB free). Speed probes ran at xhigh. EvalPlus high 0.957/0.909; Mendel high pending.",
       "evalplusWall": 29.45,
       "pi": {
         "provider": "strata",
@@ -822,10 +854,11 @@
       "config": "Qwen4-35B-A3B, GGUF, UD-Q4_K_XL, Strata, int8 KV, MTP K5, 3391 requested cache slots, xhigh",
       "maxCtx": "193k",
       "gatedBy": "mem",
-      "tokShallow": "pending",
+      "tokShallow": "93.8",
       "tokDeep": "51.5",
       "memory": "—",
-      "evalplus": "pending",
+      "evalplus": "0.970/0.909/100%",
+      "evalplusWall": 29,
       "mendel": "pending",
       "id": "qwen4-ud-q4xl-strata-int8-mtp5",
       "spec": {
@@ -842,7 +875,7 @@
       "hidden": false,
       "added": "2026-12-10",
       "command": "strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 MTP runtime> --spec 5 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --ple-io direct --resident-experts\n#   STRATA_ROUTE_TAIL_SKIP=0",
-      "note": "Run 39/44 curve, 196,608 allocation limit. EvalPlus and Mendel from Run 45.",
+      "note": "Strata v0.2.29, 196,608-token allocation limit; 262,144 did not start. EvalPlus xhigh 0.970/0.909; Mendel xhigh blind 92.5 (1 compaction at the 192,512 window).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4xl-strata-mtp5",
@@ -851,12 +884,13 @@
     },
     {
       "config": "Qwen4-35B-A3B, Basalt, NVFP4, int8 KV, DFlash2 width 6, auto expert cache, xhigh",
-      "maxCtx": "475k",
-      "gatedBy": "admission",
-      "tokShallow": "pending",
-      "tokDeep": "97.8",
-      "memory": "—",
-      "evalplus": "pending",
+      "maxCtx": "482k",
+      "gatedBy": "mem",
+      "tokShallow": "178.0",
+      "tokDeep": "91.2",
+      "memory": "15.2 GB",
+      "evalplus": "0.957/0.890/100%",
+      "evalplusWall": 13.55,
       "mendel": "pending",
       "id": "qwen4-basalt-nvfp4-df2-s6",
       "spec": {
@@ -872,13 +906,13 @@
       },
       "hidden": false,
       "added": "2026-12-10",
-      "command": "# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv\n./bin/basalt serve \"$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)\" \\\n  --python .venv/bin/python --max-context 475136 --kv int8 --ple-io direct \\\n  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888",
+      "command": "# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv\n./bin/basalt serve \"$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)\" \\\n  --python .venv/bin/python --max-context 483328 --kv int8 --ple-io direct \\\n  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
         "contextWindow": 479232
       },
-      "note": "Basalt v0.7.2, speed only. The 475,136-token rung passed 2/3 strict. Admission, not VRAM, stopped the next rung. EvalPlus and Mendel pending."
+      "note": "Basalt v0.7.2. Strict recall 2/3 at 483,328 allocated; 491,520 grew host swap. EvalPlus xhigh 0.957/0.890. Mendel pending because Basalt's RAM tier plus Mendel's tests overflow host RAM."
     },
     {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
@@ -1507,6 +1541,48 @@
       "emptyCause": "none",
       "wall": 29.45,
       "row": "qwen4-ista-iq3xxs-strata-int8-high"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.963",
+      "plus": "0.902",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "2/164",
+      "wall": 31.72,
+      "row": "qwen4-ista-iq3xxs-strata-int8-xhigh"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF UD-Q4_K_XL, unsloth, Strata, int8 KV, MTP K5, 196,608 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.970",
+      "plus": "0.909",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "3/164",
+      "wall": 29,
+      "row": "qwen4-ud-q4xl-strata-int8-mtp5"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (NVFP4, jesdga, Basalt, int8 KV, DFlash2 width 6, 483,328 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.957",
+      "plus": "0.890",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "5/164",
+      "wall": 13.55,
+      "row": "qwen4-basalt-nvfp4-df2-s6"
     }
   ],
   "mendelWalls": {
@@ -2104,13 +2180,20 @@
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, 2725 requested cache slots, drafting off, partial: 256K allocation and up",
+      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, 2725 requested cache slots, drafting off",
       "server": "strata",
       "publisher": "ISTA-DASLab",
       "c": 704512,
       "cAt": 702418,
       "served": true,
       "points": {
+        "1992": 84.8,
+        "22493": 99.6,
+        "30672": 93.3,
+        "63448": 96.2,
+        "96220": 99.5,
+        "128972": 94.7,
+        "194534": 95.5,
         "260082": 80.0,
         "325593": 76.1,
         "391122": 77.4,
@@ -2120,40 +2203,71 @@
         "653249": 74.1,
         "702418": 60.8
       },
-      "run": "bench42",
+      "run": "bench42+bench44",
       "method": "probe"
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "NVFP4 (Basalt), DFlash2 width 6 + lookup, int8 KV, auto expert cache, xhigh, scout/depth only",
+      "arm": "NVFP4 (Basalt), DFlash2 width 6 + lookup, int8 KV, auto expert cache, xhigh",
       "server": "basalt",
       "publisher": "jesdga",
-      "c": 131072,
-      "served": false,
-      "points": {
-        "4081": 178.0,
-        "32750": 202.1,
-        "65527": 167.0,
-        "129085": 182.3
-      },
-      "run": "bench43",
-      "method": "probe"
-    },
-    {
-      "model": "qwen4-35b-a3b",
-      "arm": "NVFP4 (Basalt), DFlash2 width 6 + lookup, int8 KV, auto expert cache, xhigh, partial ceiling ladder",
-      "server": "basalt",
-      "publisher": "jesdga",
-      "c": 475136,
-      "cAt": 474993,
+      "c": 483328,
+      "cAt": 481814,
       "served": true,
       "points": {
+        "4081": 178.0,
+        "23478": 193.5,
+        "32750": 202.1,
+        "64483": 158.8,
+        "97118": 176.7,
+        "129085": 182.3,
+        "191034": 91.7,
         "259853": 123.8,
+        "322780": 107.9,
         "389053": 101.4,
         "457358": 92.0,
-        "474993": 97.8
+        "474993": 97.8,
+        "481814": 91.2
       },
-      "run": "bench43",
+      "run": "bench43+bench44",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "UD-Q4_K_XL (Strata), int8 KV, MTP K5, 3391 requested cache slots, xhigh",
+      "server": "strata",
+      "publisher": "unsloth",
+      "c": 196608,
+      "cAt": 193431,
+      "served": true,
+      "points": {
+        "4081": 93.8,
+        "22283": 92.7,
+        "32750": 114.8,
+        "65527": 79.9,
+        "95740": 85.1,
+        "129085": 107.3,
+        "193431": 51.5
+      },
+      "run": "bench39+bench44",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "UD-Q4_K_XL, q8_0 KV, MTP K2, `--n-cpu-moe 40` (llama.cpp)",
+      "server": "llama-server",
+      "publisher": "unsloth",
+      "c": 81920,
+      "cAt": 79915,
+      "served": false,
+      "points": {
+        "4081": 39.4,
+        "22033": 40.83,
+        "32750": 39.7,
+        "64558": 37.6,
+        "79915": 35.8
+      },
+      "run": "bench39+bench44",
       "method": "probe"
     }
   ]
