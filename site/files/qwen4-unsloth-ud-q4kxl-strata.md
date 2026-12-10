@@ -20,7 +20,7 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" top /> | **193k** | <TokCell shallow="pending" deep="51.5" cap="mem" top-deep /> | — | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" top /> | **193k** | <TokCell shallow="pending" deep="51.5" cap="mem" top-deep /> | — | <ScoreCell value="pending" /> | <ScoreCell value="92.5" pill="mendel-blind" top /> | <span title="EvalPlus — · Mendel 0h43">0h43†</span> |
 
 ## Serve presets
 
@@ -44,4 +44,8 @@ No EvalPlus run yet.
 
 ## Mendel runs
 
-No Mendel run yet.
+Blind test:
+
+| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 188k | **92.5** | 8/8/done | 43.2 | 17,250k | 176k | 1 | 245 | 17 |  |
