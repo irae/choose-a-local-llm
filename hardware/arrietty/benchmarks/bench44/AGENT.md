@@ -11,7 +11,8 @@ itself.
 
 The run has two phases:
 1. **Choose the best config.** Only Strata is open (`strata-dflash2-wide`).
-   Basalt (DFlash2, width 6) and llama.cpp (MTP K=2) are already chosen.
+   Basalt (DFlash2, width 6), llama.cpp (MTP K=2) and ISTA IQ3_XXS on
+   Strata (int8 KV, no drafter, Run 42) are already chosen.
 2. **Fill every missing point for the chosen configs** (the `*-gaps`
    blocks). Each block lists what already exists; measure only the rest.
    Never re-run a cell that already has a result
@@ -36,6 +37,7 @@ the heartbeat at close.
 - basalt-gaps
 - llama-gaps
 - strata-gaps
+- ista-int8-gaps
 - retry-sweep
 
 ## Start, storage and commits
@@ -219,6 +221,37 @@ limit with the depth search starting at **196,608**, bounded above by the
 first allocation that does not start.
 
 Done: all points and `strata_limit` in `state.md` and `results.md`.
+
+## ista-int8-gaps
+
+Added by the owner on 2026-12-10. Run 42's ISTA curve starts at 256K, so
+its shallow points are missing.
+
+Fixed, exactly Run 42's config (no drafter): `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`
+at revision `57c1c9fe6aeb68330d48cbe970f17e514896ba88` (shard 1 `IQ3_XXS`,
+BF16 n-gram PLE), Strata trunk `qwen4-35b-a3b-gsq-rco-iq3xxs-trunk40.gguf`,
+pack `qwen4-35b-a3b-gsq-rco-iq3xxs`, profile `expert-profile-40x256.bin`,
+`--expert-cache 2725` (3,115 slots / 3.430 GiB), `--kv int8`,
+`--prefill 2048`, `--no-prefill-borrow`, `--prompt-cache 1`,
+`--conversation-cache-mib 0`, `--ple-io direct`, `--spec 2
+--suffix-draft 0 --lookup-max-t 0`, `drafting: off`, `STRATA_ARENA_*=0`
+and `STRATA_ARENA_PIN_GIB=0`, `STRATA_ROUTE_TAIL_SKIP=0` verified in the
+engine child environment. Use Run 42's run config
+`~/.cache/choose-a-local-llm/runs/run42/config/ctx262144/config.json` and
+its `scratch/rung_probe.py` (copies; change only the prompt sizes and
+output paths).
+
+Allocation: 262,144 for every point (Run 42's first rung), so one server
+start covers them all. Speed probes as Run 42: `xhigh`, 128 output tokens,
+cold, zero reuse, drafts must stay 0. Build prompts from the Run 42
+corpus.
+
+Have (Run 42, do not repeat): 256K, 320K, 384K, 448K, 512K, 576K, 640K and
+the 688K limit (704,512 allocated). Measure the fill points 4K, 24K, 32K,
+64K, 96K, 128K and 192K, one speed probe each. No recall; the limit is
+known.
+
+Done: the seven points in `state.md` and `results.md`.
 
 ## retry-sweep
 

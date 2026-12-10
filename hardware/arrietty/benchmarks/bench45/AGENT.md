@@ -1,7 +1,8 @@
-# Run 45: EvalPlus and Mendel blind on the best Basalt and Strata configs
+# Run 45: EvalPlus and Mendel blind on the best Qwen4 configs
 
 Owner approved Run 45 on 2026-12-10. It scores the two fastest Qwen4
-configurations from Run 44 for the site rows: EvalPlus, then Mendel
+configurations from Run 44, plus ISTA IQ3_XXS on Strata at 704K (owner,
+2026-12-10), for the site rows: EvalPlus, then Mendel
 blind, at `xhigh` first and `high` second. No Mendel guided. llama.cpp is
 out of this run (owner: re-test it when its drafters land). The order is
 tuned so the `xhigh` rows finish first and can be published while `high`
@@ -22,10 +23,13 @@ publishing can run while you continue. Disable the heartbeat at close.
 - basalt-mendel-blind-xhigh
 - strata-evalplus-xhigh
 - strata-mendel-blind-xhigh
+- ista-evalplus-xhigh
+- ista-mendel-blind-xhigh
 - basalt-evalplus-high
 - basalt-mendel-blind-high
 - strata-evalplus-high
 - strata-mendel-blind-high
+- ista-mendel-blind-high
 - retry-sweep
 
 ## Start, storage and commits
@@ -64,6 +68,15 @@ master. Do not change any setting; the rows must match the curves.
   `STRATA_ROUTE_TAIL_SKIP=0` verified in the engine child environment.
   Allocation = Run 44's `strata_limit` allocation (196,608 for MTP K5).
   Alias `qwen4-35b-a3b-ud-q4xl-strata-<mtp5|df2kN>`.
+- **ISTA (Strata, no drafter):** exactly Run 42's config, also used by
+  Run 44's `ista-int8-gaps` (`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`
+  `IQ3_XXS` at `57c1c9fe…`, `--expert-cache 2725`, `--kv int8`, p2048,
+  no drafter, tail skip 0 verified), at allocation 704,512 (Run 42's
+  limit). Pi `contextWindow` 704,512 (owner's dated override, Run 42).
+  Alias `qwen4-35b-a3b-gsq-iq3xxs-strata-int8`. Its EvalPlus `high` is
+  done (Run 42: 0.957 base / 0.909 plus); reuse it as the gate for
+  `ista-mendel-blind-high` and do not run it again. Two Strata trunks
+  exist (ISTA and UD-Q4_K_XL); use each one's own trunk and pack.
 - Engines: use the installed versions; record them. Do not install,
   upgrade or downgrade.
 - **Pi `contextWindow`** per config: `floor(last_clean_prompt / 4096) *
@@ -100,8 +113,9 @@ forced and empty counts, record base/plus scores and active wall time.
   first. Pass: continue. Fail for a model or engine reason: stop the
   Basalt blocks, record why, and go on with the Strata blocks.
 - **basalt-evalplus-xhigh**, **strata-evalplus-xhigh**,
-  **basalt-evalplus-high**, **strata-evalplus-high:** the full run above.
-  No smoke for Strata (Qwen4 tested).
+  **ista-evalplus-xhigh**, **basalt-evalplus-high**,
+  **strata-evalplus-high:** the full run above. No smoke for Strata or
+  ISTA (Qwen4 tested).
 
 Gate: a Mendel blind block runs only if the matching EvalPlus base score
 is at least 0.800.
@@ -109,7 +123,8 @@ is at least 0.800.
 ## Mendel blind blocks
 
 `basalt-mendel-blind-xhigh`, `strata-mendel-blind-xhigh`,
-`basalt-mendel-blind-high`, `strata-mendel-blind-high`.
+`ista-mendel-blind-xhigh`, `basalt-mendel-blind-high`,
+`strata-mendel-blind-high`, `ista-mendel-blind-high`.
 
 Use [Agent Coding](../../../../site/method/agent-coding.md) and the
 Mendel kit's `benchmark/run-worker.sh` and `PLAN.md` (Mendel worktrees
