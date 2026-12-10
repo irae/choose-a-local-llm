@@ -837,6 +837,11 @@
       "hidden": false,
       "added": "2026-12-10",
       "command": "# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv\n./bin/basalt serve \"$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)\" \\\n  --python .venv/bin/python --max-context 475136 --kv int8 --ple-io direct \\\n  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888",
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
+        "contextWindow": 479232
+      },
       "note": "Basalt v0.7.2, speed only. The 475,136-token rung passed 2/3 strict. Admission, not VRAM, stopped the next rung. EvalPlus and Mendel pending."
     },
     {
