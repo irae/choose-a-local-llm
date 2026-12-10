@@ -5,20 +5,21 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 ## Hardware & Standing Limits
 
 - **GPU & Host:** NVIDIA GeForce RTX 5060 Ti 16 GB (`16,311 MiB`), 12 CPU threads, 32 GB RAM, Linux.
-- **Compute-only card:** Since Run 37 a separate Radeon drives the desktop; earlier rows kept ~1–1.2 GB VRAM free for the shared display.
+- **Compute-only card:** A separate Radeon now drives the desktop; older rows kept ~1–1.2 GB VRAM free for the shared display.
 - **Explicit placement:** Every `llama-server` row runs `-ngl 999 --fit off -fa on` so offload never shifts silently.
 
 ## Top Picks
 
-- **Best coding agent and longest context:** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` on Strata with `int8` KV (`xhigh`, no drafter) leads blind at **94/100** with **0.963 / 0.902** EvalPlus. It reaches `702k` at `84.8 → 60.8 tok/s` ([recall limit](/studies/qwen4-experts-placement#ista-int8-depth-and-quality)). Unsloth `UD-Q4_K_M` (`f16` KV, `high`) leads unflagged guided runs at **94.5/100** (`142k`, `64.0 → 75.0 tok/s`).
-- **Best all-GPU MoE:** [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV, `high`, b12909) fits `128k` fully in VRAM at `67.84 → 44.95 tok/s`, scoring **93.5 guided / 89 blind** and **0.982 / 0.945** EvalPlus (`-c 32768`; see model page for the repeat caveat).
-- **Best dense 27B:** [Qwen3.8-27B](/models/qwen3.8-27b) ISTA `IQ3_S-mtp` (`q8_0` KV, no drafter, `xhigh`) ties [Arete-27B](/models/arete-27b) at **91/100 blind** (`65k`, `29.43 → 21.13 tok/s`, **85 guided**; Arete's blind run used a **53,248-token Pi window**). For long-context dense 27B, [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (`prism-ml` fork `prism-b10685-7dffb15`, `xhigh`) scores **82/100 blind** on `PTQ1_0` `f16` (`135k`) and **73.5/100** at `240k` `q8_0` (0 compactions).
+- **Best coding agent, one machine:** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` on Strata (`int8` KV, no drafter, `xhigh`) scores **94/100** blind and **0.963 / 0.902** EvalPlus. It reaches `702k` at `84.8 → 60.8 tok/s` ([recall limit](/studies/qwen4-experts-placement#ista-int8-depth-and-quality)). Keep `xhigh`: `high` scored **51** blind.
+- **Best coding agent, two machines:** Qwen4-35B-A3B jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100** blind, the site's top blind score, and **0.957 / 0.896** EvalPlus (resumed once after a host RAM stop). It decodes fastest: `178.0 → 91.2 tok/s` to `482k` (short probes under the default thinking cap). Basalt's expert tier leaves too little of the 32 GB host RAM for the task's own tests; two same-host attempts stopped. Both scored runs put the agent (Pi 1.9.0; other Qwen4 rows 1.8.0) on another machine. `xhigh` scored **89.5**.
+- **Best all-GPU MoE:** [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV, `high`, b12909) fits `128k` in VRAM at `67.84 → 44.95 tok/s`, with **93.5 guided / 89 blind** and **0.982 / 0.945** EvalPlus (`-c 32768`; repeat caveat on the model page).
+- **Best dense 27B:** [Qwen3.8-27B](/models/qwen3.8-27b) ISTA `IQ3_S-mtp` (`q8_0` KV, no drafter, `xhigh`) ties [Arete-27B](/models/arete-27b) at **91/100 blind** (`65k`, `29.43 → 21.13 tok/s`; Arete's blind run used a **53,248-token Pi window**). For long context, [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` (`prism-ml` fork `prism-b10685-7dffb15`, `f16` KV, `xhigh`) scores **82/100 blind** at `135k`.
 
 ## RTX 5060 Ti CUDA Quirks
 
-- **`q8_0` KV works cleanly on CUDA:** Unlike Metal, `q8_0` KV expands 27B windows at modest speed cost (`65k` vs `53k` on Qwen3.8; `240k` vs `135k` on Bonsai-2 `PTQ1_0`), though `f16` KV led `q8_0` on Bonsai-2 blind Mendel on both packings (`82 vs 73.5`, `77 vs 60.5`, 1 run each).
-- **MTP speed vs stability:** On 27B models, `mtp/2` boosts decode (`45.9 → 26.2 tok/s` on Qwen3.8 ISTA) but cut free VRAM to ~440 MiB and crashed 3× under desktop contention. Dropping the drafter leaves ~1.2 GB free and runs clean.
-- **MoE vs dense offload:** Partial or pinned-RAM MoE expert offload holds `45–85+ tok/s` deep, whereas dense layer offload (`-ngl 45/64`) collapsed to `5.1 → 2.3 tok/s`, and Inkling 2 Mini fails to load if any looped-layer (6–17) expert sits in host RAM.
+- **`q8_0` KV works on CUDA:** Unlike Metal, it widens 27B windows cheaply (`65k` vs `53k` on Qwen3.8; `240k` vs `135k` on Bonsai-2 `PTQ1_0`). `f16` still led `q8_0` on Bonsai-2 blind Mendel (`82 vs 73.5`, `77 vs 60.5`, one run each).
+- **MTP speed vs stability:** On 27B models, `mtp/2` lifts decode (`45.9 → 26.2 tok/s` on Qwen3.8 ISTA) but left ~440 MiB VRAM free and crashed 3× under desktop contention.
+- **MoE vs dense offload:** MoE expert offload holds `45–85+ tok/s` deep; dense layer offload (`-ngl 45/64`) fell to `5.1 → 2.3 tok/s`. Inkling 2 Mini fails to load if any looped-layer (6–17) expert sits in host RAM.
 
 ## Complete Configurations
 

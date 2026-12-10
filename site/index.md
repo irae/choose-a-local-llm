@@ -4,12 +4,12 @@ pageClass: page-home
 
 # Choosing a Local Coding LLM
 
-Measured decode speed, usable context, HumanEval+, and end-to-end agent scores on consumer hardware. **355h+** of non-overlapping local compute covers **145** recorded runs across **10** models and **2** machines. The [compute ledger](/benchmarks/) separates those runs from diagnostics and cloud baselines.
+Measured decode speed, usable context, HumanEval+, and end-to-end agent scores on consumer hardware. **356h+** of non-overlapping local compute covers **149** recorded runs across **10** models and **2** machines. The [compute ledger](/benchmarks/) separates those runs from diagnostics and cloud baselines.
 
 ## Winners by Machine
 
-- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) on Strata leads both unflagged rankings: ISTA `IQ3_XXS` (`int8` KV, `xhigh`) scores **94/100 blind** (`702k`, `84.8 → 60.8 tok/s`, `31 min`), and `UD-Q4_K_M` (`f16` KV, `high`) scores **94.5/100 guided** (`142k`). [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU (`67.84 → 44.95 tok/s`, **93.5 guided / 89 blind**). [Qwen3.8-27B](/models/qwen3.8-27b) and [Arete-27B](/models/arete-27b) tie at **91 blind**.
-- **[Apple M1 Max 32 GB](/setups/m1-max-32gb/):** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`f16` KV, no drafter, `xhigh`) leads overall blind at **93/100** (`8/8`, 0 critical, `72k`, `12.4 → 9.7 tok/s`), matching cloud frontiers. 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) reaches `147k` (`80.5` blind); [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX holds `40.87 → 29.90 tok/s` at `64k` (`72` guided).
+- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** On one machine, [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` on Strata (`int8` KV, `xhigh`) scores **94/100 blind** (`702k`, `84.8 → 60.8 tok/s`). Qwen4 jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95 blind** with the coding agent (Pi 1.9.0) on a second machine; on one 32 GB host, Basalt leaves too little RAM for the task's tests. [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU (**93.5 guided / 89 blind**). [Qwen3.8-27B](/models/qwen3.8-27b) and [Arete-27B](/models/arete-27b) tie at **91 blind**.
+- **[Apple M1 Max 32 GB](/setups/m1-max-32gb/):** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`f16` KV, no drafter, `xhigh`) leads blind at **93/100** (`72k`, `12.4 → 9.7 tok/s`). 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) reaches `147k` (`80.5` blind); [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX holds `40.87 → 29.90 tok/s` at `64k` (`72` guided).
 
 ## Best Configuration per Model
 
@@ -31,7 +31,7 @@ Measured decode speed, usable context, HumanEval+, and end-to-end agent scores o
 1. **An 8192 thinking budget fixes single-turn benchmarks without hurting agents.** Under fast mode (`8192` think / `16384` output), thinking-on beats thinking-off on every pair with zero empties. Across 12 re-runs of forced failures, zero passed with more thinking; normal Mendel turns peak near ~1,400 thinking tokens.
 2. **HumanEval+ is a gate, not an agent predictor.** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL (thinking on) leads HumanEval+ (**0.988 / 0.963**) yet scores **0/100** on Mendel (zero commits).
 3. **Hardware flips optimal configs — never copy flags across machines.** On CUDA, `q8_0` KV doubles 27B context cleanly, MTP accelerates decode where VRAM fits, and `PQ2_0` decodes faster. On Metal, `f16` KV beats `q8_0`, MTP hurts dense 27Bs, and `PTQ1_0` beats `PQ2_0` by 4× context.
-4. **Shallow speed hides deep collapse.** Dense layer offload (`-ngl 45/64`) collapses to `5.1 → 2.3 tok/s`; MoE expert offload (`--n-cpu-moe` or pinned RAM) holds `45–85+ tok/s` deep.
+4. **Shallow speed hides deep collapse.** Dense layer offload (`-ngl 45/64`) collapses to `5.1 → 2.3 tok/s`; MoE expert offload holds `45–85+ tok/s` deep.
 
 ## Run This on Your Hardware
 

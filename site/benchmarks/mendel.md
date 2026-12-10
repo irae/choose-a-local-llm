@@ -2,13 +2,13 @@
 
 End-to-end multi-file coding agent benchmark: migrating eight real libraries inside a monorepo with build checks, tests, pre-commit hooks, and embedded regression traps, scored on a 100-point rubric. Two prompt modes run independently: **blind** (standard issue description) and **guided** (adds explicit step hints). See [Agent Coding Method](/method/agent-coding).
 
-Full interactive run ledgers with per-defect breakdowns: [Blind report](/mendel/report.html) · [Guided report](/mendel/report-guided.html).
+Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/mendel/report-guided.html).
 
-> **How scores rank on setup and model tables:** Guided runs receive detailed step instructions and setup that require extra human or stronger-model effort in real-world use. On setup, model, and home tables, guided scores therefore use a **`0.9×` multiplier** before picking the higher of blind or guided, and rankings apply a slight wall-time nudge (**−1.5% per doubling above 1 hour**) to break ties and near-ties. The blind and guided leaderboards below show raw, unadjusted scores. A **`cheat`** tag marks a run whose transcript inspected sibling benchmark branches via git history before sandboxed isolation landed.
+> **How scores rank on setup and model tables:** Guided step hints cost extra human or stronger-model effort in real use. On setup, model, and home tables, guided scores therefore use a **`0.9×` multiplier** before picking the higher of blind or guided, and rankings apply a slight wall-time nudge (**−1.5% per doubling above 1 hour**) to break near-ties. The blind and guided leaderboards below show raw, unadjusted scores. A **`cheat`** tag marks a run whose transcript inspected sibling benchmark branches via git history before sandboxed isolation landed.
 
 ## Key Takeaways
 
-- **Local models match or beat cloud frontiers on blind tasks:** On RTX 5060 Ti, [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` (Strata, `int8` KV) scores **94/100** (`31 min`, 0 compactions, `688k` window), the top current-prompt blind score. Unsloth `UD-Q4_K_XL` (MTP K5) scores **92.5** at `xhigh`, **86.5** at `high`. On M1 Max, [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M leads at **93/100**. Cloud: `kimi-k3` 93.5, `grok-4.6` 92.5, `gpt-5.6-sol` 92, `claude-opus-5` 90.5.
+- **Local models match or beat cloud frontiers on blind tasks:** On RTX 5060 Ti, [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100**, the top current-prompt blind score. The coding agent (Pi 1.9.0) ran on a second machine: Basalt leaves too little host RAM for the task's tests. On one machine, ISTA `IQ3_XXS` (Strata, `int8` KV, `xhigh`) scores **94** (**51** at `high`). On M1 Max, [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M leads at **93/100**. Cloud: `kimi-k3` 93.5, `grok-4.6` 92.5, `gpt-5.6-sol` 92, `claude-opus-5` 90.5.
 - **Context depth changes behavior, not just completion:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (PrismML fork) `PTQ1_0` `q8_0` KV peaked at `225,161` tokens with zero compactions (`73.5/100`), while `PTQ1_0` `f16` KV (`135k`, 1 compaction) scored higher at **82/100** — suggesting `f16` KV precision mattered more than avoiding one compaction.
 - **Thinking budgets are safe for agents:** Across six diagnostic runs with `--reasoning-budget 8192`, the budget fired only once (capping a runaway loop on Gemma-4-12B); normal agent turns peaked near ~1,400 thinking tokens.
 
@@ -123,7 +123,7 @@ Full interactive run ledgers with per-defect breakdowns: [Blind report](/mendel/
 
 ## Older Prompt Versions {#older-prompt-versions}
 
-Rows from earlier prompt revisions cannot be compared directly against current prompt scores and are kept here for completeness.
+Rows from earlier prompt revisions are not comparable with current-prompt scores.
 
 <!-- gen:mendel-stale:start -->
 | Model / Config | Test | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
