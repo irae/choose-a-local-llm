@@ -55,9 +55,13 @@ Both pinned-RAM arms are separate datasets with different weights, KV precision,
 | ISTA `IQ3_XXS` (`FP16` KV) | `6.107 GiB` projected | Not run; projected `248.8 MiB` free VRAM (`< 300 MiB` floor). No cliff or OOM trial observed through `6.011 GiB` (`347 MiB` free). |
 | ISTA `IQ3_XXS` (`FP16` KV, `3.430 GiB`) | `393,216` alloc projected | Not run; projected `269 MiB` free VRAM (`< 300 MiB` floor). Safety stop after `16/16` exact recall through `382,959` recall tokens (`407 MiB` free), not an OOM, recall failure, or `1M` window limit. |
 
-### Pending runs
+### ISTA int8 depth and quality
 
-No row from either arm enters the ranked tables until scored runs finish and pass review.
+With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/3 at each rung from 262,144 to 704,512 allocated tokens. The last speed probe used 702,418 input tokens, about 686 Ki tokens at the 688 Ki allocation. Cold prefill reached 1,824.1 tok/s and decode reached 60.8 tok/s, with 357 MiB of VRAM free. The next allocation was not tried because it would cross the 300 MiB floor. The loader requested the same cache setting as f16 (`--expert-cache 2725`), but the engine did not confirm the cache size or RAM residency.
+
+[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) is partial. It starts at the 256 Ki allocation. EvalPlus `high` scored **0.957 / 0.909** with zero empty replies and one output-cap hit. The forced-answer count is unknown. Mendel is pending.
+
+### ISTA f16 results
 
 | Arm and stage | Effort | Status | Measured result |
 |---|---|---|---|
@@ -65,9 +69,9 @@ No row from either arm enters the ranked tables until scored runs finish and pas
 | ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears `0.800` Mendel gate. |
-| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Blind scored, guided pending | Blind `v1.2`: **92/100** (`8/8`, `0` code bugs, worst defect `minor`, `0` compactions, `162k/381k` peak ctx, `33.5m`, scored by Neon High). Guided `v3.1` pending. |
-| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Pending | Pending (independent run on same locked config) |
-| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `high` | Pending | Pending (independent run; reuses `xhigh` `xtend` verdict) |
+| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92/100** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **96/100**, flagged as a cheat. |
+| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **0.951 / 0.896**, `0` empty, `3` forced. |
+| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5/100**, flagged as a cheat. Guided **86/100**, scored by Claude Opus 5.5 High (`8/8`, `0` compactions, `53.2m`). |
 
 <details>
 <summary>Builds, hashes, and fixed settings</summary>

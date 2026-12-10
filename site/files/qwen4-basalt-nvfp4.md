@@ -1,0 +1,47 @@
+---
+editLink: false
+generated: true
+---
+
+# Qwen4-35B-A3B NVFP4 (jesdga, Basalt)
+
+| Field | Value |
+|---|---|
+| Model | [Qwen4-35B-A3B](/models/qwen4-35b-a3b) |
+| Quant | `NVFP4` |
+| Publisher | jesdga |
+| Server | `basalt` |
+| Hugging Face Repo | [jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt) |
+| File | `Qwen4-35B-A3B-NVFP4.basalt` |
+| Pinned Revision | `4fb875b2d5464e9e0db9071a43d78f9786720b03` |
+| Tested On | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+
+## Served configurations
+
+| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **475k** | <TokCell shallow="pending" deep="97.8" cap="admission" top-deep /> | — | <ScoreCell value="pending" /> | <ScoreCell value="pending" /> | — |
+
+This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `475k` row is speed only. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the admission limit, capped thinking, and output-parity check.
+
+## Serve presets
+
+
+### Direct serve commands
+
+RTX 5060 Ti 16 GB (int8 KV, dflash2/6):
+
+```bash
+# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv
+./bin/basalt serve "$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)" \
+  --python .venv/bin/python --max-context 475136 --kv int8 --ple-io direct \
+  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888
+```
+
+## HumanEval+ runs
+
+No EvalPlus run yet.
+
+## Mendel runs
+
+No Mendel run yet.

@@ -40,8 +40,8 @@ if (show('publisher') && !props.repo) throw new Error(`${name}: a publisher need
 if (props.repo && !/^[\w.-]+\/[\w.-]+$/.test(props.repo)) throw new Error(`${name}: repo "${props.repo}" is not owner/name`)
 if (props.kv && !KVS.includes(props.kv)) throw new Error(`${name}: kv "${props.kv}" is not one of ${KVS.join(', ')}`)
 if (props.effort && !EFFORTS.includes(props.effort)) throw new Error(`${name}: effort "${props.effort}" is not one of ${EFFORTS.join(', ')}`)
-if (props.drafter && !/^[a-z]+(\/\d+)?$/.test(props.drafter)) {
-  throw new Error(`${name}: drafter "${props.drafter}" must look like mtp/3 or dspark`)
+if (props.drafter && !/^[a-z][a-z0-9]*(\/\d+)?$/.test(props.drafter)) {
+  throw new Error(`${name}: drafter "${props.drafter}" must look like mtp/3, dflash2/6, or dspark`)
 }
 
 const card = props.repo ? `https://huggingface.co/${props.repo}` : ''

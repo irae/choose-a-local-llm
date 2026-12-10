@@ -151,7 +151,7 @@ const describe = (s) => {
   const who = byModel ? modelTitle.get(s.model) : `${machineName.get(s.machine)} · ${s.server} · ${s.publisher}`
   return {
     who,
-    arm: `${pairMode ? s.label : s.arm}${s.c ? `, -c ${kLabel(s.c)}` : ''}${s.creep ? ' †' : ''}`,
+    arm: `${pairMode ? s.label : s.arm}${s.c ? `, alloc ${kLabel(s.c)}` : ''}${s.creep ? ' †' : ''}`,
     run: `${first[1]} tok/s at ${kLabel(first[0])} → ${last[1]} tok/s at ${kLabel(last[0])}`,
     served: s.served,
   }

@@ -787,6 +787,59 @@
       "evalplusWall": 28.6
     },
     {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, 2725 requested cache slots, high",
+      "maxCtx": "702k",
+      "gatedBy": "mem",
+      "tokShallow": "pending",
+      "tokDeep": "60.8",
+      "memory": "—",
+      "evalplus": "0.957/0.909/100%",
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-int8-high",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "",
+        "kv": "int8",
+        "effort": "high",
+        "offload": "2725 requested cache slots"
+      },
+      "hidden": false,
+      "added": "2026-12-10",
+      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0",
+      "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 on the 704,512-token rung. Peak cache bytes unverified. Missing shallow probes; Mendel pending.",
+      "evalplusWall": 29.45
+    },
+    {
+      "config": "Qwen4-35B-A3B, Basalt, NVFP4, int8 KV, DFlash2 width 6, auto expert cache, xhigh",
+      "maxCtx": "475k",
+      "gatedBy": "admission",
+      "tokShallow": "pending",
+      "tokDeep": "97.8",
+      "memory": "—",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "id": "qwen4-basalt-nvfp4-df2-s6",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "NVFP4",
+        "server": "basalt",
+        "publisher": "jesdga",
+        "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "drafter": "dflash2/6",
+        "kv": "int8",
+        "effort": "xhigh",
+        "offload": "auto expert cache"
+      },
+      "hidden": false,
+      "added": "2026-12-10",
+      "command": "# run from the Basalt v0.7.2 release folder, with its Python 3.12 .venv\n./bin/basalt serve \"$(hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --revision 4fb875b2d5464e9e0db9071a43d78f9786720b03)\" \\\n  --python .venv/bin/python --max-context 475136 --kv int8 --ple-io direct \\\n  --expert-cache auto --drafter dflash2 --spec 6 --max-running 1 --host 127.0.0.1 --port 8888",
+      "note": "Basalt v0.7.2, speed only. The 475,136-token rung passed 2/3 strict. Admission, not VRAM, stopped the next rung. EvalPlus and Mendel pending."
+    },
+    {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",
       "maxCtx": "260k",
       "gatedBy": "mem",
@@ -857,7 +910,7 @@
     "qwen4-35b-a3b": {
       "rowMatch": "Qwen4-35B-A3B,",
       "wave": "new",
-      "lastTested": "2026-12-08T15:21Z"
+      "lastTested": "2026-12-10T01:58Z"
     }
   },
   "evalplusRuns": [
@@ -1400,6 +1453,19 @@
       "forced": "3/164",
       "wall": 28.6,
       "row": "qwen4-ista-iq3xxs-strata-f16-high"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.957",
+      "plus": "0.909",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "wall": 29.45,
+      "row": "qwen4-ista-iq3xxs-strata-int8-high"
     }
   ],
   "mendelWalls": {
@@ -1993,6 +2059,60 @@
         "382965": 85.8
       },
       "run": "bench41",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, 2725 requested cache slots, drafting off, partial: 256K allocation and up",
+      "server": "strata",
+      "publisher": "ISTA-DASLab",
+      "c": 704512,
+      "cAt": 702418,
+      "served": true,
+      "points": {
+        "260082": 80.0,
+        "325593": 76.1,
+        "391122": 77.4,
+        "456657": 72.8,
+        "522174": 72.0,
+        "587753": 71.8,
+        "653249": 74.1,
+        "702418": 60.8
+      },
+      "run": "bench42",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "NVFP4 (Basalt), DFlash2 width 6 + lookup, int8 KV, auto expert cache, xhigh, scout/depth only",
+      "server": "basalt",
+      "publisher": "jesdga",
+      "c": 131072,
+      "served": false,
+      "points": {
+        "4081": 178.0,
+        "32750": 202.1,
+        "65527": 167.0,
+        "129085": 182.3
+      },
+      "run": "bench43",
+      "method": "probe"
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "arm": "NVFP4 (Basalt), DFlash2 width 6 + lookup, int8 KV, auto expert cache, xhigh, partial ceiling ladder",
+      "server": "basalt",
+      "publisher": "jesdga",
+      "c": 475136,
+      "cAt": 474993,
+      "served": true,
+      "points": {
+        "259853": 123.8,
+        "389053": 101.4,
+        "457358": 92.0,
+        "474993": 97.8
+      },
+      "run": "bench43",
       "method": "probe"
     }
   ]

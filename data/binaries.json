@@ -556,6 +556,24 @@
     "setups": [
       "arrietty"
     ],
-    "statusNote": "Partial study on RTX 5060 Ti 16 GB. Both xhigh coding smokes passed, the Pi window is 380,928 tokens, full xhigh EvalPlus scored `0.976` base (`160/164`) and `0.915` plus (`150/164`) with `0` empty and `3` forced (`2,174.4 s` active / `37m 51s` wall), and blind Mendel `v1.2` (`xhigh`) scored `92/100` (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided and `high` rows remain pending. Reproducible weights at the pinned revision pair shard 1 (`15,537,914,144` bytes, SHA-256 `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`) with the BF16 auxiliary shard `ngram/Qwen4-35B-A3B-ngram-BF16.gguf` (`40,960,917,696` bytes, SHA-256 `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`). Using Strata v0.2.29 and engine 0.1.77 with FP16 KV, `3.430 GiB` actual GPU expert cache across 3,115 slots, a full `11.28 GiB` pinned RAM arena, and `p2048`, it passed 16/16 thinking-off exact recall through 382,959 recall input tokens. At allocation 385,024 and 382,965 `xhigh` speed input tokens, it reached `1,696.7` prefill and `85.8` decode tok/s with `407 MiB` minimum free VRAM. The next 393,216 allocation was not run because the KV slope projected `269 MiB` free VRAM, below the `300 MiB` floor. That stop is a headroom limit, not an OOM, recall failure, or model-window limit. See [Qwen4 Experts Placement](/studies/qwen4-experts-placement) for all 16 depth readings, cache sizing, and fixed controls."
+    "statusNote": "At the pinned revision, pair shard 1 (`15,537,914,144` bytes, SHA-256 `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`) with the BF16 auxiliary shard `ngram/Qwen4-35B-A3B-ngram-BF16.gguf` (`40,960,917,696` bytes, SHA-256 `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49`). See the [placement study](/studies/qwen4-experts-placement) for the f16 and int8 recall limits and [the model page](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) for the curves."
+  },
+  {
+    "id": "qwen4-basalt-nvfp4",
+    "model": "qwen4-35b-a3b",
+    "title": "Qwen4-35B-A3B NVFP4 (jesdga, Basalt)",
+    "spec": {
+      "base": "Qwen4-35B-A3B",
+      "quant": "NVFP4",
+      "publisher": "jesdga",
+      "server": "basalt"
+    },
+    "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+    "file": "Qwen4-35B-A3B-NVFP4.basalt",
+    "revision": "4fb875b2d5464e9e0db9071a43d78f9786720b03",
+    "setups": [
+      "arrietty"
+    ],
+    "statusNote": "This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). The `475k` row is speed only. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the admission limit, capped thinking, and output-parity check."
   }
 ]

@@ -8,4 +8,5 @@ export const ENGINES = {
   'mlx_lm.server': { id: 'mlx', mark: 'mx' },
   omlx: { id: 'omlx', mark: 'om' },
   lms: { id: 'lms', mark: 'lm' },
+  basalt: { id: 'basalt', mark: 'Ba' },
 }

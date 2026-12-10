@@ -23,9 +23,9 @@ Dense 27B reasoning model (`NousResearch_Arete-27B`, `bartowski Q3_K_M`) measure
 
 | arm | 4K | 24K | 32K | 64K |
 |---|--:|--:|--:|--:|
-| rtx-5060ti-16gb, bartowski, Q3_K_M, q8_0 KV, no drafter, -c 64K | <CurveCell value="27.6" served /> | <CurveCell value="24.49" served /> | <CurveCell value="23.4" served /> | <CurveCell value="20.07" served /> |
+| rtx-5060ti-16gb, bartowski, Q3_K_M, q8_0 KV, no drafter, alloc 64K | <CurveCell value="27.6" served /> | <CurveCell value="24.49" served /> | <CurveCell value="23.4" served /> | <CurveCell value="20.07" served /> |
 
-The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.
+The served arm of each config is in bold. `alloc` is the server setting or the last passing ladder rung. A pill gives the measured input depth when it differs from the column or between arms.
 <!-- gen:model-curves:end -->
 
 ## HumanEval+

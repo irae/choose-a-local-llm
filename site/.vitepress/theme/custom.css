@@ -83,6 +83,11 @@
   --e-lms-2: #007bae;
   --e-lms-3: #0091ef;
   --e-lms: var(--e-lms-0);
+  --e-basalt-0: #4f6475;
+  --e-basalt-1: #75889a;
+  --e-basalt-2: #3d4a56;
+  --e-basalt-3: #5f7d94;
+  --e-basalt: var(--e-basalt-0);
   --eng-ink: #ffffff;
 }
 
@@ -145,6 +150,11 @@
   --e-lms-2: #59c3fe;
   --e-lms-3: #4babfe;
   --e-lms: var(--e-lms-0);
+  --e-basalt-0: #a9b8c6;
+  --e-basalt-1: #8299ad;
+  --e-basalt-2: #cbd5de;
+  --e-basalt-3: #93aec4;
+  --e-basalt: var(--e-basalt-0);
   --eng-ink: #10151b;
 }
 
@@ -669,6 +679,7 @@ body {
 .eng-mlx { --t: var(--e-mlx); }
 .eng-omlx { --t: var(--e-omlx); }
 .eng-lms { --t: var(--e-lms); }
+.eng-basalt { --t: var(--e-basalt); }
 
 .vp-doc .cs-sub {
   display: inline-flex;
@@ -1258,12 +1269,19 @@ body {
   --e-s2: var(--e-lms-2);
   --e-s3: var(--e-lms-3);
 }
+.dc-e-basalt {
+  --e-s0: var(--e-basalt-0);
+  --e-s1: var(--e-basalt-1);
+  --e-s2: var(--e-basalt-2);
+  --e-s3: var(--e-basalt-3);
+}
 .dc-e-llama,
 .dc-e-strata,
 .dc-e-prism,
 .dc-e-mlx,
 .dc-e-omlx,
-.dc-e-lms {
+.dc-e-lms,
+.dc-e-basalt {
   --dc-c: var(--e-s0);
 }
 .dc-t-0 { --dc-c: var(--e-s0); }

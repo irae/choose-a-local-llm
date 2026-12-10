@@ -253,7 +253,7 @@ const compareModelByLastTest = (aSlug, bSlug) =>
   (MODEL_META.get(bSlug)?.lastTested || '').localeCompare(MODEL_META.get(aSlug)?.lastTested || '') ||
   aSlug.localeCompare(bSlug, 'en')
 
-const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms']
+const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms', 'basalt']
 function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware = '', modelPage = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
@@ -742,7 +742,7 @@ function sortRows(rows) {
   })
 }
 
-const GATED_BY = new Set(['mem', 'speed', 'pending'])
+const GATED_BY = new Set(['mem', 'speed', 'admission', 'pending'])
 
 function checkRows(rows, slug) {
   for (const r of rows) {
@@ -1024,7 +1024,8 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
 const CURVE_BUCKETS = [
   4096, 8192, 16384, 24576, 32768, 40960, 49152, 65536, 81920, 98304,
   131072, 163840, 196608, 212992, 229376, 245760, 262144, 294912, 327680,
-  360448, 368640, 376832, 385024, 393216, 524288,
+  360448, 368640, 376832, 385024, 393216, 458752, 475136, 524288,
+  589824, 655360, 704512,
 ]
 
 function curveBucket(depth) {
@@ -1094,19 +1095,19 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
         parts.push(a.publisher)
       }
       parts.push(a.arm)
-      if (a.c) parts.push(`-c ${label(a.c)}`)
+      if (a.c) parts.push(`alloc ${label(a.c)}`)
       if (creep && a.wired) parts.push(`wired ${a.wired}`)
       const name = `${parts.join(', ')}${creep ? ' †' : ''}`
       const cells = buckets.map((b) => {
         const hit = a.bins.get(b)
         if (!hit) return ''
-        return curveCell(hit.value, { depth: mixed.has(b) ? pillDepth(hit.depth) : '', served: a.served })
+        return curveCell(hit.value, { depth: mixed.has(b) || Math.abs(b - hit.depth) > 2048 ? pillDepth(hit.depth) : '', served: a.served })
       })
       return `| ${name} | ${cells.join(' | ')} |`
     })
   const legend = [
     '',
-    'The served arm of each config is in bold. A pill under a reading shows its exact depth when arms in that column differed.',
+    'The served arm of each config is in bold. `alloc` is the server setting or the last passing ladder rung. A pill gives the measured input depth when it differs from the column or between arms.',
   ]
   const chart = !buckets.length
     ? []
@@ -1311,7 +1312,7 @@ function renderComputeLedger(stats) {
   const cloud = `| Cloud Mendel baselines (${stats.breakdown.mendelCloudRuns} runs) | ${machines.map(() => '—').join(' | ')} | ${stats.breakdown.mendelCloudHours.toFixed(1)}h |`
   const summary = [
     '',
-    `Local Mendel telemetry across ${stats.breakdown.mendelLocalRuns} JSON runs: **${(stats.telemetry.totalTokens / 1e6).toFixed(1)}M** total tokens (**${(stats.telemetry.outputTokens / 1e6).toFixed(2)}M** output), **${stats.telemetry.toolCalls.toLocaleString('en-US')}** tool calls, **${stats.telemetry.commits}** commits. Dataset catalog: **${stats.counts.models}** models, **${stats.counts.binaries}** model files, **${stats.counts.activeConfigs}** active configs, **${stats.counts.curves}** decode curves, **${stats.counts.executedBenchRuns}** executed benchmark runs.`,
+    `Local Mendel telemetry across ${stats.breakdown.mendelLocalRuns} JSON runs: **${(stats.telemetry.totalTokens / 1e6).toFixed(1)}M** total tokens (**${(stats.telemetry.outputTokens / 1e6).toFixed(2)}M** output), **${stats.telemetry.toolCalls.toLocaleString('en-US')}** tool calls, **${stats.telemetry.commits}** commits. Dataset catalog: **${stats.counts.models}** models, **${stats.counts.binaries}** model files, **${stats.counts.activeConfigs}** active configs, **${stats.counts.curves}** decode curves.`,
   ]
   return [...header, epNet, epGross, mdLocal, subtotal, cloud, ...summary].join('\n')
 }
@@ -1570,11 +1571,10 @@ function generateFilePages(datas) {
     const configParts = []
     if (live.length) {
       configParts.push(renderTable(live, { footnotes: false, sort: false, hardware: true, linkModel: false }))
-    } else if (b.statusNote) {
-      configParts.push(b.statusNote)
-    } else if (!retired.length) {
+    } else if (!b.statusNote && !retired.length) {
       configParts.push('No active configuration row.')
     }
+    if (b.statusNote) configParts.push(...(live.length ? [''] : []), b.statusNote)
     for (const r of retired) {
       configParts.push('', `Retired (${r.data.hardwareName}): ${r.config} — ${r.retired.reason} ([archive](${r.retired.details})).`)
     }

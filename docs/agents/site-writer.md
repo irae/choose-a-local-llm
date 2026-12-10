@@ -46,7 +46,7 @@ Word caps apply to prose outside generated blocks, tables, and fenced code:
 
 Do not put an engine hex value in a Vue file, a chart, or a page. Engine colours live only in `site/.vitepress/theme/custom.css`.
 
-Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, and `lms`.
+Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
 
 Each engine has four shades of one hue:
 
@@ -58,6 +58,7 @@ Each engine has four shades of one hue:
 | `mlx` | magenta |
 | `omlx` | olive |
 | `lms` | blue |
+| `basalt` | slate |
 
 Name the shades `--e-<id>-0`, `--e-<id>-1`, `--e-<id>-2`, and `--e-<id>-3`. `--e-<id>` is shade 0. Shade 0 is the pill colour. Define all four shades for light mode and for dark mode. Keep the four shades easy to tell apart on a thin line. Keep each shade in that engine's hue family.
 

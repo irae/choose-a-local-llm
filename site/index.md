@@ -4,11 +4,11 @@ pageClass: page-home
 
 # Choosing a Local Coding LLM
 
-Measured decode speed at depth, real-memory context limits, HumanEval+ coding quality, and end-to-end agent scores on real consumer hardware. **348h+** of non-overlapping local compute (**133** scored runs, **10** models, **2** machines, **13,822** tool calls, **706** commits; **363.4h** with documented diagnostic runs — see [Benchmarks](/benchmarks/)).
+Measured decode speed, usable context, HumanEval+, and end-to-end agent scores on consumer hardware. **352h+** of non-overlapping local compute covers **138** recorded runs across **10** models and **2** machines. The [compute ledger](/benchmarks/) separates those runs from diagnostics and cloud baselines.
 
 ## Winners by Machine
 
-- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) on Strata (`f16` KV) leads both modes: ISTA `IQ3_XXS` (`xhigh`) scores **92/100 blind** (`383k`, `98.9 → 85.8 tok/s`, `34 min`), and `UD-Q4_K_M` (`high`) scores **94.5/100 guided** (`142k`). [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU (`67.84 → 44.95 tok/s`, **93.5 guided / 89 blind**). [Qwen3.8-27B](/models/qwen3.8-27b) and [Arete-27B](/models/arete-27b) tie at **91 blind**.
+- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) on Strata (`f16` KV) leads both unflagged rankings: ISTA `IQ3_XXS` (`xhigh`) scores **92/100 blind** (`383k`, `98.9 → 85.8 tok/s`, `34 min`), and `UD-Q4_K_M` (`high`) scores **94.5/100 guided** (`142k`). [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU (`67.84 → 44.95 tok/s`, **93.5 guided / 89 blind**). [Qwen3.8-27B](/models/qwen3.8-27b) and [Arete-27B](/models/arete-27b) tie at **91 blind**.
 - **[Apple M1 Max 32 GB](/setups/m1-max-32gb/):** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`f16` KV, no drafter, `xhigh`) leads overall blind at **93/100** (`8/8`, 0 critical, `72k`, `12.4 → 9.7 tok/s`), matching cloud frontiers. 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) reaches `147k` (`80.5` blind); [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX holds `40.87 → 29.90 tok/s` at `64k` (`72` guided).
 
 ## Best Configuration per Model
