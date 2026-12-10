@@ -67,3 +67,15 @@ Deviation: none to the config. This is a start failure, recorded here.
 Start 3, on a GPU with 2 MiB used (port 8888 closed), kept the fixed setting: `prefill_cap 2048`, no downgrade line in the engine log. Engine child `STRATA_ROUTE_TAIL_SKIP=0`. Auth: `/v1/models` 401 without the key, 200 with it, 401 on LAN without it. Discarded warmup answered. `vram_free_mib 464`. The two earlier rejections came from leftover GPU memory, not from the config.
 
 Units: server `run48-srv-blind-high-r3`, guard v6 beside it, watcher `run48-watch-blind-high`, suspend monitor `run48-suspend-blind-high`, worker `run48-worker-blind-high` (300-minute cap), chain `run48-chain-blind-high`. Tarball `mendel-blind-v1.2-5bc3d921` (sha256 checked). Pi window 380928.
+
+## 2026-12-10 23:00 UTC: block 2 closed, Run 48 closed
+
+Block 2 `mendel-blind-high` for `qwen4-ista-iq3xxs-strata-f16` ended `complete` at 22:43:47Z, from 22:09:43Z. Branch `qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-blind-v1.2-issue-13-run48` at `8b7469af`, bundle verified, 24 of 24 TASKS checked. Tool calls 199 (13 failed), peak context 163445, nudges 0 tool and 0 model, compactions 0, loop `ok` (worst 0.38). Not scored. Evidence: `~/.local/share/choose-a-local-llm/evidence/run48/mendel-blind-high/` (archived 10 files, 208 KB, plus bundle and run files, 300 KB total). The uncommitted patch (1131 bytes) is archived.
+
+Close steps: sandbox reset with the coordinator's command, host key refreshed, strict SSH and clean home checked (dotfiles only). Server stopped, GPU at 15909 MiB free, port 8888 closed. No Run 48 unit or process remains. API key files deleted in both attempt folders. Scratch test folder removed. Heartbeat disabled at close.
+
+Run 48 close summary:
+- Block 1 `mendel-guided-xhigh`: complete, unscored.
+- Block 2 `mendel-blind-high`: complete, unscored. Two starts were rejected on the prefill gate (1536 fallback) on a GPU still holding memory. The third start on a clean GPU kept 2048.
+- Suspend monitor: 0 suspends in either block. Guard v6: 0 stops.
+- Sandbox: reset and clean at close.
