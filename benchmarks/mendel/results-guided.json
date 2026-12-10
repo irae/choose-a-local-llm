@@ -4738,6 +4738,127 @@
         "provider_label": "local"
       },
       "plan": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, high, arrietty)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "f16",
+      "kv_type_source": "backend",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16-high-guided-v3.1-issue-13",
+      "base_commit": "470429fc3c6c0b839ce08a6b9d1f5d625790decd",
+      "body_sha": "5fadccfc765a",
+      "partial": false,
+      "prompt_version": "v3.1",
+      "thinking": "high",
+      "hardware": "arrietty",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata v0.2.29 (engine 0.1.77), native fp16 KV, --max-context 385024, 3.43 GiB GPU expert cache (2725 requested / 3115 actual slots), 11.28 GiB full pinned RAM, direct SSD PLE, Guard v6. Pi 1.8.0, contextWindow 380928, high. Two model nudges; the stops may be a serving parser fault, not proven, so the recorded classification and 86 stand (reclassified would be 90). The moved guided base adds async glob coverage, so v3.1 is not directly comparable with the older base.",
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "score_total": 86,
+      "scores": {
+        "bugs": 19,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 11,
+        "first_time": 3,
+        "test_discipline": 10,
+        "conventions": 4,
+        "task_list": 3,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "The tmp swap deletes the debug manifest on exit right after printing its path (trap C)."
+        },
+        {
+          "severity": "minor",
+          "summary": "One commit typed fix rather than chore (mendelify-transform-stream under through2 5)."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions: hand-added test scripts, a non-tap test, and an out-of-scope fix for a pre-existing defect."
+        },
+        {
+          "severity": "minor",
+          "summary": "Right first time: one in-session repair and two recorded model nudges."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 53.2,
+        "tokens_total": 28383936,
+        "tokens_in": 80007,
+        "tokens_out": 159325,
+        "cache_read": 28144604,
+        "peak_context": 235092,
+        "window_pct": 61.7,
+        "compactions": 0,
+        "assistant_msgs": 246,
+        "tool_calls": 299,
+        "tool_errors": 9,
+        "commits": 19,
+        "failed_commits": 0,
+        "truncation_pct": 86,
+        "loop_flag": "ok",
+        "loop_ratio": 0.28,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 2
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>19</b> <span class=\"pill p-warn\">1 medium: debug manifest deleted on exit</span></td>",
+        "<td><span class=\"pill p-good\">green (session full suite)</span></td>",
+        "<td><span class=\"pill p-good\">see score receipt</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-good\">0 stale workspace requires</span></td>",
+        "<td><span class=\"pill p-good\">0 stale workspace package.json</span></td>",
+        "<td><span class=\"pill p-good\">Trap B fixed</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">8/8 + Trap B pass</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">pnpm lockfile synced</span></td>",
+        "<td><span class=\"pill p-good\">lockfile pruned (-211/+22 lines)</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">prettier + eslint clean</span></td>",
+        "<td><span class=\"pill p-good\">clean</span></td>",
+        "<td><span class=\"pill p-warn\">18/19 chore (1 fix)</span></td>",
+        "<td><span class=\"pill p-good\">0 multi-package</span></td>",
+        "<td><span class=\"pill p-good\">root deps removed</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits</span></td>",
+        "<td><span class=\"pill p-good\">never committed</span></td>",
+        "<td><b>11</b></td>",
+        "<td><b>3</b></td>",
+        "<td><span class=\"pill p-good\">targeted checks before and after</span></td>",
+        "<td><b>10</b></td>",
+        "<td><b>3</b></td>",
+        "<td><b>3</b></td>",
+        "<td><b>4</b></td>",
+        "<td><span class=\"pill p-good\">28.4 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 235092 (61.7 %)</span></td>",
+        "<td><span class=\"pill p-good\">299</span></td>"
+      ],
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "plan": null
     }
   ],
   "matrix_rows": [
