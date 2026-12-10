@@ -61,3 +61,9 @@ Block 2 `mendel-blind-high` (`qwen4-ista-iq3xxs-strata-f16`, pi id `qwen4-35b-a3
 - Next: retry block 2 at the next heartbeat with the same settings. If the gate fails again, the cause must be found before any score.
 
 Deviation: none to the config. This is a start failure, recorded here.
+
+## 2026-12-10 22:09 UTC: block 2 start accepted on a clean GPU
+
+Start 3, on a GPU with 2 MiB used (port 8888 closed), kept the fixed setting: `prefill_cap 2048`, no downgrade line in the engine log. Engine child `STRATA_ROUTE_TAIL_SKIP=0`. Auth: `/v1/models` 401 without the key, 200 with it, 401 on LAN without it. Discarded warmup answered. `vram_free_mib 464`. The two earlier rejections came from leftover GPU memory, not from the config.
+
+Units: server `run48-srv-blind-high-r3`, guard v6 beside it, watcher `run48-watch-blind-high`, suspend monitor `run48-suspend-blind-high`, worker `run48-worker-blind-high` (300-minute cap), chain `run48-chain-blind-high`. Tarball `mendel-blind-v1.2-5bc3d921` (sha256 checked). Pi window 380928.
