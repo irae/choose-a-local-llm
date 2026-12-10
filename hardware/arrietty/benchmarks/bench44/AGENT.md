@@ -1,12 +1,28 @@
-# Run 44: fill the speed-and-depth gaps on the three engines
+# Run 44: complete curves on each engine's best config
 
-Owner approved Run 44 on 2026-12-10. Goal: one complete line per engine,
-on its best tested configuration: prefill and decode at 128K and at its
-verified depth limit. Fill only the gaps. Do not re-run any cell that
-already has a result ([never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09),
-[common rules](../../../../docs/agents/common-rules.md), rule 12). No
-no-drafter runs, no repeats, no config changes inside a curve, no
-EvalPlus or Mendel.
+Owner approved Run 44 on 2026-12-10 and amended it the same night.
+
+**Your goal: every data point of one curve per engine, on that engine's
+best configuration.** The site draws one curve per configuration, so a
+curve with a missing depth, or with points from another configuration,
+cannot be drawn. The depths are 4K, 24K, 32K, 64K, 96K, 128K, then 64K
+steps (192K, 256K, 320K, ...) up to the verified limit, plus the limit
+itself.
+
+The run has two phases:
+1. **Choose the best config.** Only Strata is open (`strata-dflash2-wide`).
+   Basalt (DFlash2, width 6) and llama.cpp (MTP K=2) are already chosen.
+2. **Fill every missing point for the chosen configs** (the `*-gaps`
+   blocks). Each block lists what already exists; measure only the rest.
+   Never re-run a cell that already has a result
+   ([never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09),
+   [common rules](../../../../docs/agents/common-rules.md), rule 12).
+   Never change a config inside a curve.
+
+No no-drafter runs, no repeats, no EvalPlus or Mendel. **When you close,
+the coordinator checks every curve. Any gap comes back to you to fill
+before any other run starts**, so close only when every listed point has
+a result or a recorded bound.
 
 From the first action, arm a 20-minute heartbeat bound to your own T3
 thread. **Launch every GPU job as a detached transient systemd user unit**
@@ -16,9 +32,10 @@ check real output growth and post **one short line** in your own thread
 coordinator only completed block receipts or blocking questions. Disable
 the heartbeat at close.
 
-- basalt-fit
-- llama-fill
 - strata-dflash2-wide
+- basalt-gaps
+- llama-gaps
+- strata-gaps
 - retry-sweep
 
 ## Start, storage and commits
@@ -58,9 +75,20 @@ receipt. Never push or publish.
   ([common rules](../../../../docs/agents/common-rules.md), rule 5).
 - Requests: `xhigh`, temperature 1, top-p 0.95, top-k 20, min-p 0,
   preserved thinking, zero prefix reuse (verify cached tokens = 0). Speed
-  probes: 128 output tokens, cold. Recall: thinking-off exact sentinel,
+  probes: cold, output length as in Fill points. Recall: thinking-off exact sentinel,
   64 output tokens. Strict means the reply equals the code; also record
   whether the code appears in the reply.
+
+### Fill points
+
+A fill point is one cold speed probe at the target depth, on the curve's
+existing allocation rule (given per block). Match the curve's existing
+output length: 512 tokens at 128K and below, 128 above 128K. No
+recall at fill points. Build each prompt from the Run 42 real-code corpus
+(`~/.cache/choose-a-local-llm/runs/run42/output/int8-depth-sweep-v1/`,
+verify `.sha256`), as Run 43 did, at the target depth minus the output
+and reserve room the engine needs. Record actual input tokens, prefill
+and decode tok/s, min free VRAM, file reads and MemAvailable minimum.
 
 ### Depth search (owner, 2026-12-10)
 
@@ -75,33 +103,41 @@ below 300 MiB, an expert file read or a refused start also fails the rung.
 3. If three steps pass without a flip, switch to halving the remaining
    gap to the block's bound, down to 8K.
 
-## basalt-fit
+## basalt-gaps
 
 Fixed, as Run 43's best config: the installed Basalt under
-`~/.local/share/basalt/releases/` (system CUDA from `/opt/cuda`), pack `jesdga/Qwen4-35B-A3B-Basalt`
-`Qwen4-35B-A3B-NVFP4.basalt` at revision `4fb875b2d5464e9e0db9071a43d78f9786720b03`
-(path in `~/.cache/choose-a-local-llm/runs/run43/pack-path.txt`; SHA-256
+`~/.local/share/basalt/releases/` (system CUDA from `/opt/cuda`), pack
+`jesdga/Qwen4-35B-A3B-Basalt` `Qwen4-35B-A3B-NVFP4.basalt` at revision
+`4fb875b2d5464e9e0db9071a43d78f9786720b03` (path in
+`~/.cache/choose-a-local-llm/runs/run43/pack-path.txt`; SHA-256
 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`),
 `--drafter dflash2 --spec 6`, `--kv int8`, `--max-running 1`,
-`--ple-io direct`, expert cache `auto` and every memory setting as shipped,
-no vision. The only addition is **`--fit-max-tokens`**: Basalt then trims
-the output cap to the remaining context instead of refusing with HTTP 400.
-It changes admission, not compute, so the curve continues.
+`--ple-io direct`, expert cache `auto` and every memory setting as
+shipped, no vision. **No `--fit-max-tokens`**: the first attempt showed it
+does not avoid the refusal (483,328 and 491,520 still returned HTTP 400),
+and it is not part of the curve's config. Reuse Run 43's `serve-basalt.sh`
+and `ceiling.py` (copies).
 
-Known (Run 43, do not repeat): 475,136 allocated clean (2/3 strict);
-483,328 and 491,520 refused by admission (prompt + output cap + thinking
-reserve over the context); 524,288 admitted but recall 1/3 strict (3/3
-contained the code). Speed at 128K and 475K is already measured.
+Allocation rule (Run 43): `--max-context 131072` for points up to 128K;
+above 128K the allocation equals the rung (for example 196,608 for 192K).
+Prompt target: allocation minus 4,096 (output cap plus Basalt's thinking
+reserve; the old `alloc - 2048` target was refused near the limit).
 
-Reuse Run 43's `serve-basalt.sh` and `ceiling.py` (copies). The allocation
-equals the rung; prompt target `alloc - 2048`. Search between 475,136
-(pass) and 524,288 (fail): start at **491,520**, then the 8K rule. Record
-per rung: allocation, actual input, prefill and decode tok/s, recall
-`k/n`, min free VRAM, tier-3 count (must be 0), MemAvailable minimum.
+Have (Run 43, do not repeat): 4K, 32K, 64K, 128K at 131072; 256K, 384K,
+448K and 464K (475,136 allocated, the current limit, 2/3 strict); 524,288
+failed recall (1/3 strict).
 
-Done: `basalt_limit` and its prefill and decode in `state.md`.
+Measure:
+1. Fill points 24K, 96K (at 131072), 192K (196,608) and 320K (327,680).
+2. A second 64K prompt from the Run 42 corpus at 131072. Run 43's 64K
+   prefill (3,640 tok/s on every run) is far below its 128K prefill
+   (9,650). Record both; the coordinator decides which the graph uses.
+3. The limit: depth search between 475,136 (pass) and 524,288 (fail),
+   starting at **491,520**, with the prompt target above.
 
-## llama-fill
+Done: all points and `basalt_limit` in `state.md` and `results.md`.
+
+## llama-gaps
 
 Fixed, exactly Run 39's llama.cpp config (no change, the curve continues):
 the installed official `llama-server` (mise `latest`). Weights `unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` at
@@ -128,7 +164,11 @@ bounded by 32K and 128K. The server stays at `-c 262144`; only the prompt
 size changes per rung. If the guard stops the server, restart it with the
 guard before the next rung.
 
-Done: `llama_limit` and its prefill and decode in `state.md`.
+Also measure fill points 24K and 64K (and 96K if the limit search did
+not already pass it), on the same server (`-c 262144`). Have (do not
+repeat): 4K and 32K (Run 39 scout, MTP K2 cells) and the 128K speed.
+
+Done: all points and `llama_limit` in `state.md` and `results.md`.
 
 ## strata-dflash2-wide
 
@@ -157,7 +197,28 @@ decode, DFlash2 K4 104.8, DFlash2 K5 99.5; prefill about 2,345 tok/s.
 Strata's line stays on MTP K5 (most tested; limit 196,608 verified,
 2,189 prefill / 51.5 decode; 262,144 does not start with this cache).
 
-Done: K6 and K8 decode and prefill next to those numbers in `results.md`.
+Decision (record it in `state.md`): if K6 or K8 decodes **more than 5%
+faster than 107.3 tok/s** at 128K, the faster one becomes
+`strata_config` and gets a full curve in `strata-gaps`. Otherwise
+`strata_config` stays MTP K5 and DFlash2 K6/K8 stay single comparison
+points.
+
+## strata-gaps
+
+Fixed: `strata_config` from `state.md`, with everything else as in
+`strata-dflash2-wide` (cache 3391). Allocation rule (Run 39): `-c 131072`
+for points up to 128K; above 128K the allocation equals the rung.
+
+If `strata_config` is MTP K5: have 4K, 32K, 64K, 128K (131072) and the
+limit 192K (196,608 clean; 262,144 does not start). Measure only the fill
+points 24K and 96K.
+
+If `strata_config` is DFlash2 K6 or K8: have its 128K point. Measure 4K,
+24K, 32K, 64K and 96K (131072, the Run 39 probes for 4K/32K/64K), then the
+limit with the depth search starting at **196,608**, bounded above by the
+first allocation that does not start.
+
+Done: all points and `strata_limit` in `state.md` and `results.md`.
 
 ## retry-sweep
 
@@ -167,10 +228,7 @@ inside its block.
 ## Close
 
 Release the GPU and port, disable the heartbeat, commit, and send one
-receipt with three lines in this exact form, filling the measured values:
-
-`**<Engine> (<quant>, <drafter>=<K>):** prefill X tok/s at 128K and Y at <limit>; decoding X tok/s at 128K and Y at <limit>`
-
-Use Strata MTP K5 (128K: 2,346 / 107.3; limit 192K: 2,189 / 51.5),
-Basalt DFlash2 6 and llama.cpp MTP 2. Add the DFlash2 K6/K8 result as one
-extra line.
+receipt: per engine, the chosen config, a table of every depth point
+(input, prefill, decode) and the limit with what bounded it. Mark any
+missing point and why. The coordinator verifies the curves; gaps come
+back to this run.
