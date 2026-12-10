@@ -21,6 +21,7 @@ generated: true
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" top /> | **193k** | <TokCell shallow="93.8" deep="51.5" cap="mem" top-shallow top-deep /> | — | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="92.5" pill="mendel-blind" top /> | <span title="EvalPlus 0h29 · Mendel 0h43"><b>1h12</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" top /> | **193k** | <TokCell shallow="93.8" deep="51.5" cap="mem" top-shallow top-deep /> | — | <ScoreCell value="0.982/0.921" sub="100% completion" top /> | <ScoreCell value="86.5" pill="mendel-blind" top /> | <span title="EvalPlus 0h23 · Mendel 0h17"><b>0h40</b></span> |
 
 ## Serve presets
 
@@ -42,6 +43,7 @@ strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1
 
 | config | think | budget | Scores | empties | forced | tok/s | wall |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" /> | 8192 | 16384 | <ScoreCell value="0.982/0.921" sub="100% completion" top /> | none | 0/164 | <TokCell shallow="93.8" deep="51.5" /> | 0h23 |
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4kxl-strata" /> | 8192 | 16384 | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | none | 3/164 | <TokCell shallow="93.8" deep="51.5" /> | 0h29 |
 
 ## Mendel runs

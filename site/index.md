@@ -4,7 +4,7 @@ pageClass: page-home
 
 # Choosing a Local Coding LLM
 
-Measured decode speed, usable context, HumanEval+, and end-to-end agent scores on consumer hardware. **354h+** of non-overlapping local compute covers **143** recorded runs across **10** models and **2** machines. The [compute ledger](/benchmarks/) separates those runs from diagnostics and cloud baselines.
+Measured decode speed, usable context, HumanEval+, and end-to-end agent scores on consumer hardware. **355h+** of non-overlapping local compute covers **145** recorded runs across **10** models and **2** machines. The [compute ledger](/benchmarks/) separates those runs from diagnostics and cloud baselines.
 
 ## Winners by Machine
 
