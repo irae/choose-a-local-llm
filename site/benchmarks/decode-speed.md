@@ -110,7 +110,7 @@ Scout: 262,144 allocation, 128-token probes. Decode tok/s:
 | 663,552 | 659,396 | 1,873.6 / 104.8 | Strict recall passed, 315 MiB free. Limit. |
 | 671,744 | 667,573 | 1,870.4 / 93.2 | Failed: 219 MiB free, under the 300 MiB floor. |
 
-Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 without a drafter. The limit falls from 702k to 659k input tokens; prefill is about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth (cause unknown). Most coding tasks stay under 128K in our use, so losing 43K of context is worth the decode gain. At `xhigh` it scores 92.5 blind and 0.951 / 0.890 EvalPlus; at `high`, 89.5 and 0.963 / 0.902. Picks do not change yet.
+Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 without a drafter. The limit falls from 702k to 659k input tokens; prefill is about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth (cause unknown). Most coding tasks stay under 128K in our use, so losing 43K of context is worth the decode gain. At `xhigh` it scores 92.5 blind and 0.951 / 0.890 EvalPlus; at `high`, 89.5 and 0.963 / 0.902. At `xhigh` it is the one-machine pick on the [RTX 5060 Ti page](/setups/rtx-5060ti-16gb/).
 
 ### llama.cpp
 
