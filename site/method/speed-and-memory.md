@@ -8,6 +8,7 @@ Every candidate configuration is swept across increasing prompt depths (`4K`, `2
 
 - **Real code text, not synthetic filler:** Modern speculative heads and attention kernels behave differently on repetitive synthetic tokens than on real source code. Current measurements use `llama-benchy` on real code prompts at the server's own sampling settings; earlier sweeps using the context-creep tool are marked with `†` and never mixed silently with `llama-benchy` numbers.
 - **No silent prompt-cache reuse:** Each depth step forces a real prefill and decode pass so throughput reflects actual KV bandwidth at that depth.
+- **One configuration per curve:** Every point on a curve uses the same configuration. New depths extend an existing curve. A changed configuration starts a new curve.
 - **Usability floor (8 tok/s):** Below **8 tokens/second**, multi-turn agent sessions become too slow to iterate interactively and routinely hit turn caps during long reasoning phases. The last clean step at or above `8 tok/s` defines a speed-gated window.
 
 ## Memory Ceilings: Unified Memory vs Discrete VRAM
@@ -43,7 +44,9 @@ Some sparse architectures split weights across three tiers: a GPU expert cache, 
 
 ## Speculative Decoding (MTP Drafters)
 
-Multi-token prediction (MTP) drafters never change greedy output quality, only speed and memory footprint. Test `n-max` values `1`, `2`, `3` against no drafter on real code text:
+Multi-token prediction (MTP) drafters never change greedy output quality, only speed and memory footprint. Test `n-max` values `1`, `2`, `3` on real code text. Compare each width with one no-drafter reference on the same engine, configuration and depth:
+
+- A width the engine caps repeats a lower width. It is not a result.
 
 - Keep a drafter only when it wins at both shallow and deep context **and** preserves enough memory headroom to complete long agent runs without crashes.
 - Never extrapolate drafter gains across architectures or hardware backends.

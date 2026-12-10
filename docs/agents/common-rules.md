@@ -117,11 +117,25 @@ timings, prompt-cache reuse, the KV type decision) live in
    Decide it from a [depth sweep](../../site/method/speed-and-memory.md) and a sweep, per build.
    The head ships inside the build, so its acceptance rate belongs to
    that build and never carries over from another build of the same
-   model. **The sweep runs in both directions and includes no drafter
-   at all.** A larger `n-max` can only buy speed; a smaller one, and
+   model. **The sweep runs in both directions and includes one
+   no-drafter reference per engine, configuration and depth** (rule
+   12). A larger `n-max` can only buy speed; a smaller one, and
    dropping the drafter, buys memory and therefore window. Sweeping
    upward alone answers half the question, which this project did once
    and had to redo.
    **A creep's window is only valid for the drafter setting it ran
    with.** Record that setting beside the depth, and serve the same
    setting in every block that uses the window.
+12. **Never measure the same cell twice** (owner rule, 2026-12-09).
+   Before you run a cell, look for a matching result: the same model
+   files, engine, configuration, depth and probe. Look in this run's
+   `state.md` and `results.md`, then in the committed results under
+   `hardware/<hardware-id>/`. When a match exists, reuse it, write its
+   source in `state.md`, and go to the next cell. A new engine version
+   is new work, unless the runbook notes that the version change does
+   not affect the measurement. A drafter sweep has one no-drafter cell
+   per engine, configuration and depth; every width and every repeat
+   compares with that cell. When the start log shows that the engine
+   capped a width, record the cap and do not run that width or a wider
+   one. Never change the configuration partway through a curve
+   ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).

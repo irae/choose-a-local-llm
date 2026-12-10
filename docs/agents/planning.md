@@ -96,6 +96,39 @@ competitors have a reading. Run 35 lost a night on llama.cpp at
 model, including Qwen4 on any run. This does not waive server warmup,
 configuration and depth qualification, or the full benchmark gates.
 
+## Never plan repeated work (owner rule, 2026-12-09)
+
+**Before a block goes into a runbook, check that none of its steps
+re-does work.** Why: Run 39 booted the Strata drafting-off config
+about 30 times (Basalt 21, llama.cpp 11) at a flat speed.
+
+- **Check each step against the results that exist**: this run's,
+  the committed results under `hardware/<hardware-id>/`, and
+  `data/setups/`. A step with a matching result
+  ([common rules](./common-rules.md), rule 12) is not planned again.
+  The block names the result it reuses. A new engine version is new
+  work. When a version change does not affect the measurement, the
+  block says so, and the old result counts.
+- **One no-drafter run per engine, configuration and depth.** Every
+  drafter width and every repeat compares with that run. Do not pair
+  each width or each repeat with its own off control.
+- **Repeat only the top two candidates**, and only when they are
+  within noise of each other. A clear leader gets no repeat.
+- **Do not plan widths the engine caps.** A capped width duplicates a
+  lower one
+  ([Speed & Memory](../../site/method/speed-and-memory.md#speculative-decoding-mtp-drafters)).
+- **Stop each sweep once the decision is clear.** Plan the smallest
+  set of cells that answers the decision, and write the stop as an
+  executable condition ("How to write `bench<N>/AGENT.md`", step 8).
+  The owner: "This is not a bingo card we want to mark all cells as
+  done."
+- **A quick depth check uses only the best config per engine.** It
+  creeps in depth, with one speed probe and one recall per rung. A
+  rung gets three recalls only after its first recall fails.
+- **New depth points extend an existing curve with the same
+  config**, so the site graphs stay complete
+  ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
+
 ## A runner measures, a coordinator decides
 
 **No block asks a runner for a pick, a verdict, or a recommendation.**
@@ -368,6 +401,7 @@ committed measurement, the block that measures it comes first.
    and ask of every number: is this identity, or a measurement
    that this run can outdate? Every measurement gets a source and a
    "newest wins" path, or the block that measures it moves earlier.
+   Then check every step against "Never plan repeated work".
 
 The operational docs carry the "how to not make mistakes":
 `docs/agents/checklist.md` is the run loop, `docs/agents/common-rules.md` the

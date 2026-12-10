@@ -127,6 +127,9 @@ the block names at the point it is needed.
    type ([common rules](./common-rules.md), rule 10). Write the value
    you serve and where it came from in `state.md` before the server
    starts, and in the row's config note.
+   Before each cell, look for a matching result and reuse it
+   ([common rules](./common-rules.md), rule 12). Never run a cell that
+   already has a result.
 5. Serve ONE config. On a machine with a router service
    (`tools/llama-router.sh`; Linux today), the server is already up:
    `tools/llama-router.sh start` starts it when it is down, reuses it
