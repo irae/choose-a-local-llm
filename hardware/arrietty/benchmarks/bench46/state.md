@@ -84,6 +84,25 @@ Deviations:
 3. HumanEval/83 ended on the length cap with 1,475 completion tokens and 426 reasoning tokens. Logged, not forced.
 4. Coordinator note (FYI): the site row for this config now has Pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360. The Mendel blocks use that id. The contextWindow equals floor(659,396 / 4,096) x 4,096.
 
-### Block 5: evalplus-high, running
+### Block 5: evalplus-high, closed
 
-Chain `tools/evalplus_chain.py high`. Mendel blind xhigh needs the private sandbox reset command from the coordinator, which is requested. Mendel does not start until it arrives. The GPU runs evalplus-high in the meantime.
+base 0.963, plus 0.902, 164/164, 0 empty, 4 forced (reasoning at or over the 8,192 budget; max 8,209). Gate passed. Table in `results.md`.
+
+Deviation: the high chain's watcher used the same doubled-path fix as xhigh (`RUNWATCH_OUTPUT` at the real `codegen.log`).
+
+### Block 6: mendel-blind-xhigh, running
+
+Pre-run checks (host, no reset):
+- Sandbox `node@sheeta:2204`, strict SSH (`StrictHostKeyChecking=yes`) succeeded. Home holds only dotfiles. pi 1.9.0, node 26.15.0, pnpm 11.11.0, zstd 1.5.7. Recorded in `output/mendel-blind-xhigh/sandbox-check.txt`.
+- Tarball `mendel-blind-v1.2-5bc3d921.tar.zst` matches its `.sha256` (`261fa279…`).
+- Coordinator's sandbox reset command received; not used yet (the sandbox was clean at the last close). It stays out of git and receipts.
+
+Setup:
+- Served alias = pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360 (site row on master, floor of 659,396 to 4,096). Allocation 663,552, DFlash2 width 4, int8 KV, expert cache 2725.
+- Server on `0.0.0.0:8888`, key from `STRATA_API_KEY` (key file `output/mendel-blind-xhigh/api-key`, mode 600). Key checks: local 401 without the key, 200 with it; LAN 401 without it (`auth-check.txt`).
+- Guard v6 beside the server (`e663927b…c19a`). Engine child env `STRATA_ROUTE_TAIL_SKIP=0` checked.
+- Run-local worker copy `tools/run-worker-run46.sh`: kit's `run-worker.sh` with BENCH_DIR fixed to the kit, `-run46` branch suffix only if the name exists, and the key written into the run-local pinned config's `strata` provider. Kit files untouched.
+- Run-local watcher copy `tools/run-watch-run46.sh`: the keyed probe, otherwise the kit's `run-watch.sh`.
+- Chain: `tools/mendel_chain.py`. First attempt failed at the first health call (`/health` and `/metrics` also need the key; 401). Fixed, relaunched at 16:17 (GPU idle about 4 minutes between attempts).
+
+Reset policy: reset only after the attempt's evidence is verified on the host. Next: verify, then reset, then refresh the host key and check a clean home.

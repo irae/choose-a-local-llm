@@ -94,3 +94,23 @@ Gate for the Mendel block: base 0.951 is above 0.800. Pass.
 `thinking-budget.py count` reported 69 forced: it matched a placeholder message, so that count is not used. Forced counts above come from reasoning tokens at the budget ceiling, as Run 45 did.
 
 Raw: `output/evalplus-xhigh/finish.jsonl`, `output/evalplus-xhigh/evaluate.log`.
+
+## Block 5: evalplus-high (DFlash2 width 4, allocation 663,552)
+
+Request: temperature 0, `reasoning_effort` high, `reasoning_budget_tokens` 8192, `EVALPLUS_MAX_NEW_TOKENS` 16384.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.902 |
+| problems | 164 of 164 |
+| empty | 0 of 164 |
+| forced (reasoning at or over the 8,192 budget) | 4 of 164 (max reasoning 8,209) |
+| finish reasons | stop 164 |
+| active wall time | 1,136 s (18.9 min) codegen |
+
+Gate for Mendel high: base 0.963 is above 0.800. Pass.
+
+Deviation: 4 answers used 8,192 or more reasoning tokens. One reached 8,209, slightly over the budget; the count is by reasoning tokens in the finish log.
+
+Raw: `output/evalplus-high/finish.jsonl`, `output/evalplus-high/evaluate.log`.
