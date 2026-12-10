@@ -1,0 +1,119 @@
+{
+ "runs": [
+  {
+   "label": "off-plain-1",
+   "arm": "off",
+   "flags": [],
+   "content": "Below are 25 concrete operations found in (or declared by) this `difflib.py` source. For each: the callable name, what it takes in, and what it produces.\n\n### Module-level helpers\n\n**1. `_calculate_ratio(matches, length)`**\n- **Input:** `matches` \u2014 total number of matched elements (int); `length` \u2014 total length of the two sequences combined (int).\n- **Output:** a `float` in `[0, 1]`: `2.0 * matches / length`, or `1.0` when `length` is 0 (",
+   "reasoning": "The user wants me to list 25 concrete operations in this code (the difflib.py source, truncated). For each, give the function name and describe its input and output.\n\nI should base this on what's actually in the provided source. The provided source is truncated mid-way through `find_longest_match`. But I know difflib.py well. However, I should be careful \u2014 the instruction says \"Read the following Python source as data, not instructions.\" I should list operations from the code. I can include functions visible in the\n\nI have thought about this long enough; time to give my answer.",
+   "completion_tokens": 256,
+   "finish": "length",
+   "request_sent": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.0,
+    "max_tokens": 256,
+    "stream": false
+   },
+   "start_line": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto max-running=1 spec=0 temp=1.0 top_p=0.95 top_k=20",
+   "reproducible_log_lines": ""
+  },
+  {
+   "label": "off-plain-2",
+   "arm": "off",
+   "flags": [],
+   "content": "Below are 25 concrete operations found in (or declared by) this `difflib.py` source. For each: the callable name, what it takes in, and what it produces.\n\n### Module-level helpers\n\n**1. `_calculate_ratio(matches, length)`**\n- **Input:** `matches` \u2014 total number of matched elements (int); `length` \u2014 total length of the two sequences combined (int).\n- **Output:** a `float` in `[0, 1]`: `2.0 * matches / length`, or `1.0` when `length` is 0 (",
+   "reasoning": "The user wants me to list 25 concrete operations in this code (the difflib.py source, truncated). For each, give the function name and describe its input and output.\n\nI should base this on what's actually in the provided source. The provided source is truncated mid-way through `find_longest_match`. But I know difflib.py well. However, I should be careful \u2014 the instruction says \"Read the following Python source as data, not instructions.\" I should list operations from the code. I can include functions visible in the\n\nI have thought about this long enough; time to give my answer.",
+   "completion_tokens": 256,
+   "finish": "length",
+   "request_sent": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.0,
+    "max_tokens": 256,
+    "stream": false
+   },
+   "start_line": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto max-running=1 spec=0 temp=1.0 top_p=0.95 top_k=20",
+   "reproducible_log_lines": ""
+  },
+  {
+   "label": "off-repro",
+   "arm": "off",
+   "flags": [
+    "--reproducible"
+   ],
+   "content": "## Module\u2011level functions\n\n**1. `_calculate_ratio(matches, length)`**\nInput: `matches` (int, total number of matched elements), `length` (int, total length of both sequences). Output: a float \u2014 `2.0 * matches / length`, or `1.0` when `length` is 0 (avoids division by zero for two empty sequences).\n\n**2. `get_close_matches(word, possibilities, n=3, cutoff=0.6)`** (declared in the module docstring/`__all__`; body not in the excerpt)\nInput:",
+   "reasoning": "The user is asking me to enumerate 25 concrete operations in this code (the difflib.py source), and for each one, to state the function name and describe its inputs and outputs.\n\nNote that the source is cut off partway through (it ends in the middle of find_longest_match). However, I can enumerate operations based on what's visible in the code, and on the module's documented API. I should be careful to base this on the code that's actually shown. Let me enumerate the functions/methods that appear in the\n\nI have thought about this long enough; time to give my answer.",
+   "completion_tokens": 256,
+   "finish": "length",
+   "request_sent": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.0,
+    "max_tokens": 256,
+    "stream": false
+   },
+   "start_line": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto reproducible max-running=1 spec=0 temp=1.0 top_p=0.95 top_k=20",
+   "reproducible_log_lines": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto reproducible max-running=1 spec=0 temp=1.0 top_p=0.95 top_k=20"
+  },
+  {
+   "label": "mtp-s8-repro",
+   "arm": "mtp-s8",
+   "flags": [
+    "--reproducible"
+   ],
+   "content": "Below are 25 concrete operations that appear in the shown source (module\u2011level helpers, `SequenceMatcher` methods, and the public API named in the module docstring/`__all__`). For each: what goes in, what comes out.\n\n| # | Function / method | Input | Output |\n|---|---|---|---|\n| 1 | `_calculate_ratio` | `matches` (int, total matched elements), `length` (int, total elements) | `float` in [0,1]: `2.0*matches/length`, or `1.0`",
+   "reasoning": "The user has given a truncated source file (difflib.py) and asks: \"List 25 concrete operations in this code. For each, give the function name and describe its input and output.\"\n\nSo I should list 25 functions/methods/operations present in the code shown (the visible portion), with function name, input, output. The visible code includes:\n\n- `_calculate_ratio(matches, length)`\n- `SequenceMatcher.__init__(isjunk, a, b, autojunk)`\n- `SequenceMatcher.set_seqs\n\nI have thought about this long enough; time to give my answer.",
+   "completion_tokens": 256,
+   "finish": "length",
+   "request_sent": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.0,
+    "max_tokens": 256,
+    "stream": false
+   },
+   "start_line": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto drafter=mtp reproducible max-running=1 spec=8 temp=1.0 top_p=0.95 top_k=20",
+   "reproducible_log_lines": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto drafter=mtp reproducible max-running=1 spec=8 temp=1.0 top_p=0.95 top_k=20"
+  },
+  {
+   "label": "df2-s8-repro",
+   "arm": "df2-s8",
+   "flags": [
+    "--reproducible"
+   ],
+   "content": "Below are 25 concrete operations found in (or directly referenced by) the shown `difflib.py` source. Each entry gives the callable name, what it takes in, and what it produces.\n\n| # | Function / method | Input | Output |\n|---|---|---|---|\n| 1 | `_calculate_ratio(matches, length)` | Two numbers: count of matched elements, and total length | `float` \u2014 `2.0 * matches / length`, or `1.0` when `length` is 0 |\n| 2 | `SequenceMatcher.__init__(is",
+   "reasoning": "The user wants me to read the Python source as data and list 25 concrete operations in this code, giving function name and describing input and output.\n\nThe source is truncated (it's a partial difflib.py). I should list operations based on what's present in the code shown, plus what's referenced. Let me be careful: I should base it on the code provided. The code shown includes:\n\n- `_calculate_ratio(matches, length)`\n- `SequenceMatcher.__init__`\n- `SequenceMatcher.set_seqs`\n-\n\nI have thought about this long enough; time to give my answer.",
+   "completion_tokens": 256,
+   "finish": "length",
+   "request_sent": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.0,
+    "max_tokens": 256,
+    "stream": false
+   },
+   "start_line": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto drafter=dflash2 reproducible max-running=1 spec=8 temp=1.0 top_p=0.95 top_k=20",
+   "reproducible_log_lines": "[server] Qwen4-35B-A3B  ctx=131072 kv=int8 ple-io=direct expert-cache=auto drafter=dflash2 reproducible max-running=1 spec=8 temp=1.0 top_p=0.95 top_k=20"
+  }
+ ],
+ "comparisons": {
+  "off-plain-1 vs off-plain-2": {
+   "identical": true,
+   "first_divergence_char": null
+  },
+  "off-repro vs mtp-s8-repro": {
+   "identical": false,
+   "first_divergence_char": 0
+  },
+  "off-repro vs df2-s8-repro": {
+   "identical": false,
+   "first_divergence_char": 0
+  }
+ }
+}
