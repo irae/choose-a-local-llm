@@ -6,7 +6,7 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 
 ## 1. Same-Page Parity (Prose ↔ Generated Table)
 
-- [ ] Every score, context ceiling, tok/s, forced count, compaction count, wall time, and date in prose matches the generated table on that same page (or is explicitly marked `†` with its legacy era/source).
+- [ ] Every score, context ceiling, tok/s, forced count, compaction count, wall time, and date in prose matches the generated table on that same page (or is explicitly marked `†` with its legacy era/source). Prose scores are percentages ([site-writer.md](./site-writer.md) §7): the agent coding score as `N%`, HumanEval+ as the mean of base and plus from counts out of 164.
 - [ ] No pre-fast-mode EvalPlus score, legacy context-creep ceiling, or superseded prompt result is stated as current fact.
 
 ## 2. Cross-Page Parity & Single-Home Check
@@ -18,8 +18,14 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
   - `Ternary-Bonsai-2-27B`: requires PrismML `llama.cpp` fork (`prism-b10685-7dffb15`); stock `llama-server` rejects `PQ2_0`/`PTQ1_0`.
   - `S5-nano`: `Q8_0` passed the repeat tool smoke; no full Mendel score. `BF16` has no passing smoke.
   - `Arete-27B`: the scored blind window is 53,248 tokens, not the earlier 61,440-token speed-run window.
-  - `Inkling 2 Mini`: keep the two RTX `q8_0` guided scores and the changed Pi/router defaults together when discussing the repeat.
+  - `Qwen3.8-27B bartowski Q4_K_M` (M1 Max blind `93`): the scored run served an `mtp/3` drafter; the speed row has none.
+  - Prompt revisions: blind v1.1 and guided v3.0 scores carry `†`. Only `site/benchmarks/mendel.md` explains the revisions; a missing comparability caveat elsewhere is not a defect. Pi version drift is accepted and is not a caveat.
   - `Qwen3.8-27B ISTA` (RTX 5060 Ti): served without drafter (`mtp/2` crashed 3× under desktop VRAM contention).
+
+## 2b. Owner Rules
+
+- [ ] The owner-locked intro in `site/index.md` and the first two paragraphs of `README.md` are unchanged unless the owner approved the change. Report problems in them to the owner; do not fix them.
+- [ ] Prose follows [site-writer.md](./site-writer.md) §7: first person, "agent coding" instead of "Mendel", percentages, `†` for previous prompt revisions, no Pi version caveats, llama-benchy credit.
 
 ## 3. Compute Ledger Consistency
 

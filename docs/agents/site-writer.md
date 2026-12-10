@@ -68,6 +68,21 @@ A machine chart does not use engine shades. It uses `--dc-0` through `--dc-7`, o
 
 To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>-3`, `--e-<id>`, `.eng-<id>`, and `.dc-e-<id>` in `custom.css`. Change `ENGINE_SHADES` only when you also add the matching shade tokens. A new curve does not need a colour edit.
 
+## 7. Owner Rules (set by the owner, 2026-12-11)
+
+These rules come from the owner. They win over older guidance in this file.
+
+- **Owner-locked intro.** The two paragraphs under the H1 of `site/index.md` (also the first two paragraphs of `README.md`) are the owner's text. Do not edit them. Flag an inconsistency in them to the owner instead.
+- **First person.** Editorial prose speaks as the owner: "I", "my". Do not write "we" or "our".
+- **Naming.** Editorial prose says "agent coding" (score, task, challenge, run). "Mendel" is the internal name of the task, its runs and the runner and coordinator work. Use it sparingly in public prose. Call the codebase "an open source codebase of mine" and link it. The `/benchmarks/mendel` URL stays.
+- **Percentages in prose.** Agent coding scores read `95%`. HumanEval+ reads as one percentage: the mean of base and plus pass@1, computed from the counts out of 164 (`(round(base × 164) + round(plus × 164)) / 328`), to one decimal. Generated tables keep `base/plus` and the raw score.
+- **Timing.** When prose compares models, give the agent coding score, the HumanEval+ percentage and the combined test wall time. When prose compares code quality only, leave out the timing.
+- **Prompt revisions.** Mark agent coding scores from the previous prompt revision (blind v1.1, guided v3.0) with `†`. Only the agent coding benchmark page (`site/benchmarks/mendel.md`) explains the revisions. Do not add comparability caveats on other pages.
+- **Version drift.** The Pi version changes between runs. The owner accepts that drift. Do not cite Pi versions in prose.
+- **Agent machine.** From now on, the coding agent and the task's tests run on a second machine. Do not present that as a defect of a model or engine.
+- **Tool credit.** Where prose names the depth-sweep tool, name and link [llama-benchy](https://github.com/eugr/llama-benchy) by eugr. Qwen4 curves use short real-code probes instead; say so where it matters.
+- **Unslop.** Follow the unslop rules: sentence case headings, no dashes or arrows as punctuation in prose (write "178.0 tok/s shallow and 91.2 tok/s at `482k`"), one idea per sentence, active voice, plain words.
+
 ## Done Criteria
 
 1. `npm run docs:tables` produces zero unexpected diff.
