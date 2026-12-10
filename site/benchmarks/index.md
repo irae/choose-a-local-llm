@@ -9,11 +9,11 @@ The ledger counts local EvalPlus and Mendel runs from structured data. The sideb
 |---|--:|--:|--:|
 | **EvalPlus — net active GPU time** (72 runs) | 91.1h (46) | 139.2h (26) | **230.3h** |
 | *EvalPlus — gross effective wall (incl. spliced carry-over)* | — | — | *246.5h* |
-| **Mendel local — structured JSON** (81 runs) | 38.7h (39) | 89.3h (42) | **128.0h** |
-| **Verified JSON local subtotal (non-overlapping)** | **129.8h** | **228.5h** | **358.3h** |
+| **Mendel local — structured JSON** (82 runs) | 40.0h (40) | 89.3h (42) | **129.4h** |
+| **Verified JSON local subtotal (non-overlapping)** | **131.1h** | **228.5h** | **359.6h** |
 | Cloud Mendel baselines (25 runs) | — | — | 17.5h |
 
-Local Mendel telemetry across 81 JSON runs: **844.8M** total tokens (**6.13M** output), **16,287** tool calls, **895** commits. Dataset catalog: **10** models, **35** model files, **49** active configs, **60** decode curves.
+Local Mendel telemetry across 82 JSON runs: **882.3M** total tokens (**6.32M** output), **16,595** tool calls, **912** commits. Dataset catalog: **10** models, **35** model files, **49** active configs, **60** decode curves.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting Rules

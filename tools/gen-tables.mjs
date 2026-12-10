@@ -361,6 +361,7 @@ function deriveMendel(rows, blind, guided) {
     ...guided.filter((r) => r.local === 'True').map((r) => ({ r, test: 'guided' })),
   ].map((x) => ({ ...x, key: mendelKey(mendelSpec(x.r), runSlots(x.r)) }))
   const done = (r) => (r.libraries_done === '' ? 8 : Number(r.libraries_done))
+  const cheated = (r) => Number(r.cheat === 'True' || r.cheat === true)
   const capped = (r) => Math.min(Number(r.score_total), (100 * done(r)) / 8)
   const weighted = (x) => Number((capped(x.r) * (x.test === 'guided' ? 0.9 : 1)).toFixed(2))
   for (const row of rows) {
@@ -371,7 +372,7 @@ function deriveMendel(rows, blind, guided) {
     const rowKey = mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row))
     const match = runs
       .filter((x) => x.key === rowKey)
-      .sort((a, b) => done(b.r) - done(a.r) || weighted(b) - weighted(a))[0]
+      .sort((a, b) => cheated(a.r) - cheated(b.r) || done(b.r) - done(a.r) || weighted(b) - weighted(a))[0]
     if (!match) continue
     const partial = match.r.partial === 'True'
     const dagger = match.r._priorPrompt ? '†' : ''
