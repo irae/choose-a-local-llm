@@ -333,8 +333,10 @@ and report the path.
 - **Scoring runs on the best tier.** Scoring a benchmark run is LLM
   judgment (rubric calls, defect severity, cost-basis decisions). Do
   it in a subagent on the best available model, never on a smaller
-  one. Mechanical steps (recompute, mirror, regenerate tables) may use
-  any tier.
+  one. No specific model is required: when the best model is out of
+  quota, score on the highest tier still available and record the
+  scorer; never wait for one model (owner rule, 2026-12-09). Mechanical
+  steps (recompute, mirror, regenerate tables) may use any tier.
 - **Bug fixes during a run use the best tier.** When a run tool
   breaks while the run is going and the owner is away, the runner
   dispatches a subagent on the best available model to fix it and
