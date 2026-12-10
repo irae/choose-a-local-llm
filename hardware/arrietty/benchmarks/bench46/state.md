@@ -17,4 +17,52 @@
 
 ## Runner record
 
-(empty)
+### Start (2026-12-10, runner)
+
+- Branch `run46`, worktree `run46-5193921ab64426b6`. Heartbeat: 20 min, bound to this thread (scheduled task `f8a3a6b7`).
+- Host: Linux, RTX 5060 Ti 16 GB (15909 MiB free, 0% util, no GPU process, port 8888 free).
+- Starting numbers (`free -m`): MemAvailable 24120 MiB, swap used 3158 of 8191 MiB (zram). Judge swap by its growth.
+- `tools/preflight.sh` macOS checks (login items, wired limit, Little Snitch, LM Studio, Docker, reboot): not applicable on this host. No machine file created, no sysctl touched. `--disk-only` on the run paths: all ok.
+- Engines: Strata control 0.1.77 (install path `releases/0.1.77`), engine `0.1.77/engine/strata` (Strata 0.2.29). Host Pi 1.8.0. Not installed, upgraded or built.
+- Guard v6: `observe-pressure-v6.py`, SHA-256 `e663927b…c19a` verified, copy at `runs/run46/tools/`.
+- Scratch: `$HOME/.cache/choose-a-local-llm/runs/run46/` (driver `tools/driver.py`, output under `output/drafter-scout/`, TSV `results/drafter-scout.tsv`).
+- Base config: `runs/run44/tools/ista/config.json` (Run 44 `ista-int8` gaps config): ISTA trunk `qwen4-35b-a3b-gsq-rco-iq3xxs-trunk40.gguf`, pack `qwen4-35b-a3b-gsq-rco-iq3xxs`, `--expert-cache 2725`, `--kv int8`, allocation 262144, `STRATA_ROUTE_TAIL_SKIP=0` set in the config env and checked in each engine child.
+- Prompts: the Run 44 ISTA gap cells `ista-int8/cells/32k/request.json` (30,672 tokens) and `cells/128k/request.json` (128,972 tokens). These use the ISTA model id. The `requests/` files carry the UD model id, so they are not the ones Run 44 measured with.
+- No-drafter baseline (Run 44, not re-run): 32K 93.3, 128K 94.7 tok/s.
+
+### Finding: the ISTA GGUF carries the MTP layer
+
+- Shard 1 of `GSQ-RCO-IQ3_XXS` has `qwen4exp.nextn_predict_layers 1` and `blk.40.nextn.*` (eh_proj, enorm, hnorm, hc_head_*), with block 40 holding Q4_K experts (`ffn_*_exps`, type 12).
+- The Strata tool text (`gsq_mtp_patch.py`, `mtp_fetch.py`) says that GSQ-RCO ships no MTP head. That text predates the 2026-12-07 `blk.40` replacement. It does not match this file.
+- `docs/QWEN4_35B.md` is not on this host, so the MTP prep follows `tools/qwen4_mtp_rt.py` (`--gguf` shard 1, `--experts native`). The UD runtime used Q8_0 experts. The ISTA source is Q4_K, so `native` keeps the source bytes. Fallback if the engine rejects it: `--experts q8_0`. Both choices are recorded in the config note.
+- MTP prep waits until the DFlash2 sweep ends. It reads `/mnt/models`, and the model volume stays clear during measurements.
+
+### drafter-scout: closed, winner DFlash2 width 4
+
+Full table and numbers: `results.md`. Raw TSV: `$RUN_DIR/results/drafter-scout.tsv`.
+
+- DFlash2 sweep: width 4 (128K 152.0 run 1), width 5 (128K 151.1 run 1), width 5 not faster, stop.
+- Top two within 3%: repeats (128K only, `POINTS=128k`). Width 4 run 2 115.8, width 5 run 2 110.5. Means: width 4 133.9, width 5 130.8. Decided on the mean: **width 4**.
+- MTP sweep (ISTA MTP runtime from `blk.40.nextn.*`): width 3 128K 114.2, width 4 120.2, width 5 117.1 (stop). Not in the top two, so no repeats.
+- Chosen config (fixed for the run): `qwen4-ista-iq3xxs-strata-int8` + DFlash2 width 4: `--draft dflash2 --draft-model ~/.local/share/strata/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-tap block-input --draft-fallback none --mtp-draft-vocab draft_vocab.bin --spec 4 --draft-cap 4 --draft-conf 0.35`, `drafting: manual`, `--suffix-draft 0 --lookup-max-t 0`, `STRATA_ROUTE_TAIL_SKIP=0` checked in the engine child.
+- Variance flag: width 4 128K 152.0 and 115.8. Expert-cache hit 0.91 and 0.85, PCIe share 0.059 and 0.112. Swap growth 0 in all probes. Cause not found.
+
+### Deviations and incidents (block 1)
+
+1. **Collision, my error.** I launched two repeat drivers in one command. The K=5 repeat started a second server while the K=4 repeat was starting. Both stopped within about 1 minute. Their partial folders (`df-k4-r2`, `df-k5-r2`) were removed. No rows from the collision are in the TSV. Both repeats were then rerun serially.
+2. **Gate pause shortened.** After the collision, the memory gate waited on full PSI 9.7 (teardown spike). PSI fell to 0. I restarted the repeat chain early, before the 10-minute backoff, with no GPU work pending.
+3. **MTP did not load from profile keys alone.** Keys `drafting`, `qwen4_mtp`, `qwen4_mtp_mode`, `qwen4_mtp_spec` were ignored for this build (metrics `drafting: off`). Two failed attempts (no rows). Fix: explicit `--spec K --mtp <runtime dir>` in the arm args, plus the profile keys. Gate `mtp_max == 0` as in Run 39.
+4. **Native IQ pack needs `--spec T`, T >= 2.** The first MTP attempt without it refused to start.
+5. **Driver plan check.** The MTP `--plan` output does not show the `--mtp` argument, so the plan check uses the plan notes and the runtime metrics.
+6. **Strata note conflict.** `gsq_mtp_patch.py` and `mtp_fetch.py` say GSQ-RCO ships no MTP head. This file has `blk.40.nextn.*` (`nextn_predict_layers 1`). Recorded here; the file was used as is.
+7. **MTP runtime expert format.** `--experts native` keeps the source Q4_K blocks. The UD runtime used Q8_0. Not compared; the MTP sweep is the only use.
+8. **Engine note.** The engine prints "DFlash2 is for Qwen3.8-Flash-Next only" on MTP start. DFlash2 ran on Qwen4 with `engine.drafting` active; the note is not treated as a fault.
+9. **Repeat scope.** Extra probes were 128K only (`POINTS=128k`), so no 32K cell was measured twice.
+10. **Push.** The runbook says never push. Block 1 commit is on local branch `run46` only. Not pushed.
+
+`start-spec-lines.txt` and `child-env.txt` are in each arm folder under `output/drafter-scout/`.
+
+### Block 2: ceiling, running
+
+Driver `tools/ceiling.py` (Run 42 probe copy with allocation minus 4096). Start 663,552 (predicted). Log: `logs/ceiling.unit.log`, rows: `results/ceiling.tsv`.
+
