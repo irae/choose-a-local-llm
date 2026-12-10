@@ -164,3 +164,5 @@ Two critical defects: a `chalk` shim built on `util.styleText` that returns an e
 
 The site has no field yet for an agent row served under a thinking budget; the coordinator holds the publish decision.
 Files: `hardware/kamaji/benchmarks/bench22/results/bonsai-fork-budget-mendel-guided/`.
+
+> **Owner decision (2026-12-10):** the thinking-budget experiment rows in this run stay out of the published Mendel results files. Do not publish them or propose publishing them.

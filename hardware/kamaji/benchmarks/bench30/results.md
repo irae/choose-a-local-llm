@@ -218,3 +218,5 @@ options.js` still calls `.then()` on `fs.promises.glob()`, which
 returns an AsyncIterator, a critical defect. Other notes: model never
 ran prettier/eslint itself (clean only on re-run), 5 of 8 commits mix
 multiple packages, one husky reject fixed before commit.
+
+> **Owner decision (2026-12-10):** the thinking-budget experiment rows in this run stay out of the published Mendel results files. Do not publish them or propose publishing them.
