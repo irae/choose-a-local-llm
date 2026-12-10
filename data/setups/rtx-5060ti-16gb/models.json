@@ -839,10 +839,10 @@
         "effort": "xhigh",
         "offload": "3391 requested cache slots"
       },
-      "hidden": true,
+      "hidden": false,
       "added": "2026-12-10",
       "command": "strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 MTP runtime> --spec 5 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --ple-io direct --resident-experts\n#   STRATA_ROUTE_TAIL_SKIP=0",
-      "note": "Hidden until Run 45 scores land. Run 39/44 curve, 196,608 allocation limit.",
+      "note": "Run 39/44 curve, 196,608 allocation limit. EvalPlus and Mendel from Run 45.",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4xl-strata-mtp5",
