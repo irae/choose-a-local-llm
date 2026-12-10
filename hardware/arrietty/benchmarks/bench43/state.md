@@ -83,6 +83,8 @@ probes, against the mean of all `off` cells, all passes):
 | df2-s9 | 1 | 168.0 | 164.8 | 205.5 | 160.6 | 1.720 | 0 | 813 MiB |
 | df2-s7 | 1 | 198.4 | 164.0 | 185.2 | 152.0 | 1.719 | 0 | 813 MiB |
 
+> **Correction (coordinator, 2026-12-10):** the `df2-s7` and `df2-s9` labels in the two rows above are swapped. The raw cells in `results/scout-cells.tsv` carry each server's start-log width: `df2-s7` (start spec 7) is 168.0 / 164.8 / 205.5 / 160.6 (1.719x) and `df2-s9` is 198.4 / 164.0 / 185.2 / 152.0. Use the raw cells.
+
 Repeat set: `off`, `mtp-s10`, `mtp-s7`, `mtp-s8`, `df2-s6`, `df2-s10`,
 `df2-s8` (top two per drafter, plus the spec-8 arm of each drafter).
 
