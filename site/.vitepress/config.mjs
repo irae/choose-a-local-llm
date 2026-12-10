@@ -42,7 +42,7 @@ const setupSidebarItems = setups.map((s) => {
 })
 
 export default defineConfig({
-  title: 'Choosing a local coding LLM',
+  title: "Irae's Local LLMs",
   description:
     'Measured decode speed, context limits, coding quality, and agent performance for local coding LLMs across real hardware.',
   base: '/choose-a-local-llm/',
