@@ -38,6 +38,12 @@ machine helpers). A run folder never holds a tool. Improve the shared
 one in place (`AGENTS.md`, "Improve shared tools in place"). When you
 add or move a tool, index it in `AGENTS.md` in the same commit.
 
+A metric that has a method tool keeps it: `llama-benchy` for speed at
+depth, EvalPlus for quality, the Mendel kit for simulator(mendel)
+(`docs/agents/common-rules.md`, rule 13). A script that measures the
+same metric another way is a substitute and needs the owner's approval
+first.
+
 Shape of a measurement tool. The depth-sweep tool is the reference,
 though it now lives outside this repo
 (`docs/methodology/context-creep.md`, "Install"):

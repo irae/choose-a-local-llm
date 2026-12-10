@@ -176,6 +176,7 @@ under `OUT_ROOT`.
    1, top-p 0.95, top-k 20, min-p 0). Verify positive effective `p2048`,
    zero draft tokens, zero cached prompt tokens, `int8` K/V, unchanged
    arena bytes, at least 8 decode tok/s, and at least 300 MiB free VRAM.
+   > **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 4. **Per-rung recall:** Run **all three** independent cold thinking-off,
    64-token exact-sentinel requests at each eligible rung (`alloc - 2048`).
    Use distinct nonces, codes and needle depths (near 15%, 50% and 85%)

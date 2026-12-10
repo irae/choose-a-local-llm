@@ -167,8 +167,20 @@ the block names at the point it is needed.
    with `lms server start` if it is not. `lms load` does not start it
    and `lms ps` does not reveal it. Never trust JIT
    ([server lore](./server-lore.md)).
-5b. **Before any creep, pull the sweep tool and record its hash**
-   ([Running Benchmarks](../repo/running-benchmarks.md#benchmark-tools)). This belongs to
+5b. **Every number comes from the method tool its block names**
+   ([common rules](./common-rules.md), rule 13). Speed at depth is
+   `llama-benchy`; EvalPlus and simulator(mendel) have their own.
+   An owner request to test more or less changes the tool's flags
+   (`--runs 1`, fewer depths), never the tool (owner rule,
+   2026-12-10). Guidance from rule 13 (2026-12-11): record
+   `llama-benchy --version` (preflight prints it) in `state.md` and in
+   the identity line of every speed result. When a block gives no tool
+   command, or the tool fails against the engine, stop that cell, send
+   the command and error to the coordinator as a gate, and run the next
+   independent block. A substitute probe needs the owner's approval,
+   written in the runbook as a dated deviation.
+   **When a block names the creep, pull the creep tool and record its
+   hash** ([Running Benchmarks](../repo/running-benchmarks.md#benchmark-tools)). This belongs to
    the creep, not to the runbook: **a runbook never carries a
    `tool-check` block.** Pull once before the session's first creep,
    record `git -C ~/code/local-llm-eval-tools rev-parse --short HEAD`

@@ -4,7 +4,8 @@ These rules bind every test on every page. Test-specific steps live in
 the public method pages (`site/method/*.md`); the run loop lives in
 [the checklist](./checklist.md). The speed test's own rules (prompts,
 timings, prompt-cache reuse, the KV type decision) live in
-[Speed & Memory](../../site/method/speed-and-memory.md).
+[Speed & Memory](../../site/method/speed-and-memory.md). Which tool
+measures each metric is rule 13.
 
 1. **One model on the GPU at a time.** Fresh server start per
    configuration. Long runs go in background tasks.
@@ -128,8 +129,9 @@ timings, prompt-cache reuse, the KV type decision) live in
    setting in every block that uses the window.
 12. **Never measure the same cell twice** (owner rule, 2026-12-09).
    Before you run a cell, look for a matching result: the same model
-   files, engine, configuration, depth and probe. Look in this run's
-   `state.md` and `results.md`, then in the committed results under
+   files, engine, configuration, depth, probe and method tool
+   (rule 13). Look in this run's `state.md` and `results.md`, then in
+   the committed results under
    `hardware/<hardware-id>/`. When a match exists, reuse it, write its
    source in `state.md`, and go to the next cell. A new engine version
    is new work, unless the runbook notes that the version change does
@@ -139,3 +141,65 @@ timings, prompt-cache reuse, the KV type decision) live in
    capped a width, record the cap and do not run that width or a wider
    one. Never change the configuration partway through a curve
    ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
+13. **Each metric has one method tool. Scope never changes the tool.**
+   Owner rule, 2026-12-10, verbatim: "When maintainer (me) says to
+   test more or less, it does not exempt the right tool to do so."
+   A scope word ("quick", "one probe", "one speed probe per rung",
+   "fewer depths", "test more", "test less", "only the best config")
+   changes the method tool's parameters: runs, depths, rungs, configs.
+   It never changes which tool measures.
+
+   The guidance below applies that rule. It is not an owner rule until
+   the owner confirms it (written 2026-12-11).
+
+   | Metric | Method tool | Method page |
+   | --- | --- | --- |
+   | Speed at depth: curves, rungs, fill points, drafter cells | `llama-benchy` (eugr) | [Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text) |
+   | Coding quality | EvalPlus through `benchmarks/run-humaneval.sh`; the smoke is `benchmarks/evalplus-smoke.py` | [Quality](../../site/method/quality.md) |
+   | simulator(mendel) | the Mendel kit's `run-worker.sh`; the smoke is `benchmarks/mendel-smoke.sh` | [Agent Coding](../../site/method/agent-coding.md) |
+
+   The older context-creep tool is a named tool, not a substitute. It
+   runs only when a block names it, and its curves carry `†`.
+
+   - **Scope lives in the flags.** One `llama-benchy` cell per rung is
+     `--runs 1` with one `--depth`. Fewer depths is a shorter depth
+     list. `--no-warmup` and `--skip-coherence` are scope flags of the
+     same tool. A depth cell that must be cold adds `--no-cache`.
+   - **Guards run beside the tool.** The block's memory guard (Linux
+     guard v6 in the Qwen4 runs) watches the server, not a request.
+     `--post-run-cmd` appends one memory sample after each run. One
+     `--depth` per call keeps a guard stop to one cell
+     ([server lore](./server-lore.md)). Add `--exit-on-first-fail`.
+   - **The recall check is a separate request.** llama-benchy has no
+     exact-recall test, so a depth block sends its thinking-off
+     sentinel request by hand. That request gives pass or fail. Its
+     timings never become a speed number.
+   - **A substitute is any other path to a number**: a hand-built
+     request (`request.json`), a run-local script (`rung_probe.py`,
+     `go-quick-*.sh`), a copy of an earlier run's probe, or a patched
+     copy of the tool. A substitute measures only after the owner
+     approves it in words. The coordinator writes that approval into
+     the runbook as a dated deviation. Each number it makes carries
+     the substitute's name, never `llama-benchy`. A substitute's
+     result never matches a method-tool cell under rule 12.
+   - **When the tool cannot run, stop the cell.** An error, a stream
+     the tool misreads, or a missing API field stops that cell. First
+     try the routes inside the tool: flags, a local `--tokenizer`, the
+     `--book-url` corpus server, `--extra-body`. Then record the exact
+     command, the tool version and the error in `state.md`, and send
+     it to the coordinator as a gate. Run the next block that does not
+     depend on it ([checklist](./checklist.md), Rule 1). Never build a
+     substitute to keep the block moving.
+   - **Untested (2026-12-11):** `llama-benchy` against Strata and
+     Basalt: their stream usage fields, the MTP and DFlash chunk
+     counts, and whether `--no-cache` reaches the engine (its log must
+     show zero reused prompt tokens). The first cell on each engine is
+     that test. A failure is the stop above.
+
+   Why: Run 37 named "`llama-benchy` or the existing context-creep
+   tool where supported". After a swap stop at 32K, its recovery sent
+   one hand-built cold request per depth. Run 38 said "use the Run 37
+   corpus/probe schema". Runs 39 to 46 copied earlier runs' probes and
+   scripts and never named the tool again. Owner
+   requests for quick depth checks were likely read as a tool change. Ten
+   Qwen4 curves in the dataset carry `method: probe`.

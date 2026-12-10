@@ -129,6 +129,7 @@ Fixed: archive and pack pins above. Derived: disk free space.
    and `speed-64k`, `speed-128k` from `.../run39/depth-requests/`.
    Record SHA-256 of each staged file and the actual input tokens Basalt
    reports.
+   > **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 Done: pack and archive verified, venv works, one clean start recorded.
 
@@ -201,6 +202,7 @@ do not edit Run 42 files): `~/.cache/choose-a-local-llm/runs/run42/scratch/`
 and the corpora in `.../run42/output/int8-depth-sweep-v1/`
 (`corpus-260096-speed.txt`, `corpus-ext-v1.txt`; verify each against its
 `.sha256`). Model id and port change; nothing else.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 1. Rungs (`--max-context`): `262144`, `393216`, `524288`, `655360`,
    `786432`, `917504`, `1048576` (Basalt's Qwen4 maximum). Prompt target

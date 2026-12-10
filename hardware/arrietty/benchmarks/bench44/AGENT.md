@@ -91,6 +91,7 @@ recall at fill points. Build each prompt from the Run 42 real-code corpus
 verify `.sha256`), as Run 43 did, at the target depth minus the output
 and reserve room the engine needs. Record actual input tokens, prefill
 and decode tok/s, min free VRAM, file reads and MemAvailable minimum.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 ### Depth search (owner, 2026-12-10)
 
@@ -193,6 +194,7 @@ Why: DFlash2 drafts 7-token blocks, and Run 39 capped it at K=5. Arms:
 (`~/.cache/choose-a-local-llm/runs/run39/depth-requests/speed-128k.request.json`,
 129,085 tokens, 512 output). Record the effective width from the start
 log and per-request proposals; a clamped width is not a result.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 Known (Run 39, compare, do not repeat): at 128K, MTP K5 107.3 tok/s
 decode, DFlash2 K4 104.8, DFlash2 K5 99.5; prefill about 2,345 tok/s.
@@ -245,6 +247,7 @@ Allocation: 262,144 for every point (Run 42's first rung), so one server
 start covers them all. Speed probes as Run 42: `xhigh`, 128 output tokens,
 cold, zero reuse, drafts must stay 0. Build prompts from the Run 42
 corpus.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 Have (Run 42, do not repeat): 256K, 320K, 384K, 448K, 512K, 576K, 640K and
 the 688K limit (704,512 allocated). Measure the fill points 4K, 24K, 32K,

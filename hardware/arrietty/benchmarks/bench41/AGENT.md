@@ -135,6 +135,7 @@ tokens, zero prefix reuse, fixed seed, `xhigh`, preserved thinking,
 temperature 1, top-p 0.95, top-k 20, min-p 0. `xhigh` matches ISTA's
 quality evaluation; verify the rendered Qwen4 header and the resolved
 request, not just the requested effort. Do not silently use `high`.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 1. Start at 1 GiB and take every additional 1 GiB step that fits. Derive
    requested slots from this pack; plot **actual allocated GPU expert
@@ -168,6 +169,7 @@ above that, with output/template headroom. Pull the sweep tool once and
 record its hash as the checklist specifies. If the allocation, input and
 all fixed settings match the cache curve, reuse its speed receipt, not a
 second near-limit speed request. Verify exact recall separately.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 If the selected cache passes at its reference allocation, raise explicit
 FP16 allocation in 32K steps and test cold speed plus recall near each

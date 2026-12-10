@@ -114,6 +114,7 @@ Every server start needs these checks:
 Measure at a 262,144 allocation with the same 32K and 128K prompt files as
 Run 44 `ista-int8-gaps`, 128 output tokens. Run one speed probe per cell
 and record every cell.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 - **Fit check per drafter:** at 262,144, start from `--expert-cache 2725`.
   Lower it only if free VRAM falls below 300 MiB or experts are read
   from file, and record the value used.
@@ -142,6 +143,7 @@ prompt of allocation minus 4,096 tokens from the Run 42 deep corpus.
   above 704,512.
 - **Per rung:** one speed probe and one strict recall trial. If recall
   fails, run two more trials; the rung passes on 2 of 3 strict.
+  > **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 - **A rung passes** when recall passes, free VRAM stays at least 300 MiB,
   there are zero expert file reads, and swap does not grow. Swap growth
   fails the rung.
@@ -157,6 +159,7 @@ At allocation = the new limit, measure one speed probe at each depth:
 up to the limit. Use the Run 44 and Run 42 prompt files, so the
 no-drafter curve compares point for point. Record prefill, decode, free
 VRAM, MemAvailable and draft acceptance at every point.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 ## Quality blocks
 

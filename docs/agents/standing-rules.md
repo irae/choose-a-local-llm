@@ -29,8 +29,9 @@ Site, method, and process docs:
 - Internal runner SOPs (this directory):
   - [checklist.md](./checklist.md). Before you start any benchmark,
     sweep, or scoring run (preflight, memory watcher, idle/silent-crash monitor).
-  - [common-rules.md](./common-rules.md). Before you write or run any
-    measurement script: prompt-cache rule, KV policy, record-everywhere rule.
+  - [common-rules.md](./common-rules.md). Before you plan, write or run any
+    measurement: the method tool per metric (rule 13), prompt-cache rule,
+    KV policy, record-everywhere rule.
   - [server-lore.md](./server-lore.md). Before you touch any server,
     and first when a run stalls or a number looks impossible.
   - [status-lines.md](./status-lines.md). Before you report a run's
@@ -454,7 +455,9 @@ and report the path.
   rule change. A route outside the runbook is a result, not a
   violation: record it as its own serving config, and never patch a
   file inside a pack or an installed package to make it load without
-  saying so.
+  saying so. A route changes how the server runs or how the method
+  tool runs, never which tool measures; a substitute measurement tool
+  needs the owner ([common rules](./common-rules.md), rule 13).
 - **Runners always background benchmark jobs and post one-liners**
   (owner rules, 2026-12-08). Launch every long-running sweep, EvalPlus,
   or `simulator(mendel)` job in the background (transient systemd user

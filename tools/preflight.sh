@@ -105,6 +105,8 @@ Checks:
   claude-auth    warns when the Claude login has under 48 h left; it
                  never blocks a run
   pi-version     the installed pi against the newest release on npm
+  llama-benchy   the speed-at-depth method tool is on PATH; prints its
+                 version for state.md (common-rules.md, rule 13)
 
 The values come from ~/.config/choose-a-local-llm/machine.md. The
 header of this file lists the environment variables that override them.
@@ -707,6 +709,24 @@ check_pi_version() {
     report fix pi-version "$installed -> $newest: $upgrade_cmd"
 }
 
+check_llama_benchy() {
+    local version
+
+    if ! command -v llama-benchy >/dev/null 2>&1; then
+        report warn llama-benchy "not on PATH. Speed-at-depth blocks cannot run: report them to the coordinator, never build a substitute probe."
+        return
+    fi
+
+    version=$(llama-benchy --version 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/ $//')
+
+    if [ -z "$version" ]; then
+        report warn llama-benchy "llama-benchy --version gave no output"
+        return
+    fi
+
+    report ok llama-benchy "$version. Record it in state.md beside every speed result."
+}
+
 check_hf_cache
 check_models_volume
 check_disk_space
@@ -721,5 +741,6 @@ check_reboot
 check_gh_auth
 check_claude_auth
 check_pi_version
+check_llama_benchy
 
 exit "$exit_code"

@@ -47,6 +47,7 @@ practical. If host pressure persists with plenty of free VRAM, test a
 small measured subset of routed layers on GPU, with most experts still
 in RAM. Keep mmap, lazy SSD engram and the expert cache. Advance from the
 last clean rung; run remaining depth cells toward 256K.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 For Strata, start with a smaller fixed expert-cache slot count instead
 of `auto`, 32K allocation, 1024 prefill then 512 if necessary, and SSD
@@ -217,6 +218,7 @@ token counts and sentinel retrieval at depth, and preserve completed cells.
 If a backend cannot expose comparable server timing, label wall/TTFT
 separately. An OOM, swap growth, wrong sentinel or runtime failure is not
 a clean ceiling; refine the bracket without skipping the other engine.
+> **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 
 Run `benchmarks/evalplus-smoke.py "$ID" "$ID" '{"reasoning_effort":"high"}'`
 with the existing EvalPlus Python and `SMOKE_BASE=http://127.0.0.1:8888`,

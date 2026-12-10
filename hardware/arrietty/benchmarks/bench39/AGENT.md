@@ -69,6 +69,7 @@ handoff service and archive the final state before removing the worktree.
   preserved thinking for matched speed probes. Use 512 output tokens
   for the scout and 128 for the final ladder. Require zero prefix reuse
   and a separate thinking-off exact sentinel. Record actual input depth.
+  > **Replaced (owner, 2026-12-10):** do not copy this. Speed at depth is measured with `llama-benchy`; scope changes its flags (`--runs 1`, fewer depths), never the tool. See [common rules](../../../../docs/agents/common-rules.md), rule 13.
 - **Drafter testing only.** Keep warmup, speed, greedy parity and exact
   recall checks. Do not run EvalPlus, Mendel or `xtend`, and do not change
   the owner's Pi config.

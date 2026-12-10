@@ -270,7 +270,9 @@ Every medium entry has the same four parts:
    `— running`.
 2. **One identity line**: what a reader needs to reproduce the run.
    The file and its revision, the flags that differ, the KV type, the
-   wired limit, the tool or harness values, and the times.
+   wired limit, the method tool by name and version (`llama-benchy
+   0.4.0`; [common rules](./common-rules.md), rule 13), the harness
+   values, and the times.
 3. **One table.** A value that is not known yet is `-`, never blank
    and never a guess.
 4. **The close**: the verdict or state, the files, and the deviations.
@@ -289,7 +291,7 @@ row is left out.
 
 ### creep qwen-3.8-27b q3kxl/f16 ctx 128k — running
 
-`unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL` rev `4ca7207`, MTP n-max 3, one slot, f16 KV, wired 25000. Tool `2344f00`. Ladder: 131072 served, 139264 failed. Started 21:14, last row 22:02.
+`unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL` rev `4ca7207`, MTP n-max 3, one slot, f16 KV, wired 25000. Tool `slow-context-creep 2344f00`. Ladder: 131072 served, 139264 failed. Started 21:14, last row 22:02.
 
 | depth | tok/s | wired MB | swap Δ | compress | decompress |
 |--:|--:|--:|--:|--:|--:|
@@ -310,7 +312,7 @@ target row:
 
 ### creep qwen-3.8-27b q3kxl/f16 ctx 128k
 
-`unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL` rev `4ca7207`, MTP n-max 3, one slot, f16 KV, wired 25000. Tool `2344f00`. Ladder: 131072 served, 139264 failed.
+`unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL` rev `4ca7207`, MTP n-max 3, one slot, f16 KV, wired 25000. Tool `slow-context-creep 2344f00`. Ladder: 131072 served, 139264 failed.
 
 | depth | tok/s | wired MB | swap Δ | compress | decompress |
 |--:|--:|--:|--:|--:|--:|

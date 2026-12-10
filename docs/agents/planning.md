@@ -125,6 +125,9 @@ about 30 times (Basalt 21, llama.cpp 11) at a flat speed.
 - **A quick depth check uses only the best config per engine.** It
   creeps in depth, with one speed probe and one recall per rung. A
   rung gets three recalls only after its first recall fails.
+  Scope sets the flags, never the tool (owner rule, 2026-12-10): the
+  speed probe is one `llama-benchy` call per rung, `--runs 1` and one
+  `--depth` ([common rules](./common-rules.md), rule 13).
 - **New depth points extend an existing curve with the same
   config**, so the site graphs stay complete
   ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
@@ -350,7 +353,24 @@ committed measurement, the block that measures it comes first.
    command with its derived parameters marked and sourced, the run
    command (with every env var), where results land, what "done"
    means, and what to update when it is done (tables, `results.md`,
-   `state.md`, commit). A serving command is exact in its files and
+   `state.md`, commit).
+   **The run command of a measurement block is the method tool's own
+   command** ([common rules](./common-rules.md), rule 13; guidance,
+   2026-12-11): `llama-benchy ... --runs 1 --depth <D>`,
+   `benchmarks/run-humaneval.sh ...`, the Mendel kit's
+   `run-worker.sh`. One block names one tool; "`llama-benchy` or the
+   creep where supported" is two blocks or a decision. Write the
+   command itself, never a reference to it: "as Run N", "the Run N
+   corpus/probe schema", "copy Run N's probe bodies" or "Run N's
+   `rung_probe.py`" is how Runs 38 to 46 lost the tool. A reused
+   corpus is an input to the command, named with its SHA-256. An owner
+   instruction to test more or less edits the flags of that command
+   (`--runs`, `--depth`, the rungs, the configs). A substitute needs
+   the owner's approval in words, written in the block as a dated
+   deviation that names the substitute. The same holds for a recovery
+   section added mid-run and for a message that relays an owner
+   instruction to a runner: Run 37's recovery is where the tool was
+   lost. A serving command is exact in its files and
    flags and open in its measured values: write `-c <newest clean
    ceiling; planning value 98304, the qwen36 ladder of the run
    before>`, never a bare number that a later block of the same run
@@ -388,7 +408,15 @@ committed measurement, the block that measures it comes first.
    ordered. The runbook says which kind each failure path is. Nothing
    of an interrupted run is cleaned up mid-run
    (`site/method/agent-coding.md` and `docs/agents/standing-rules.md`).
-10. Close the loop: when the run ends, the runner updates `state.md`
+10. Close the loop: at every block report, check that the record names
+   the method tool and its version behind each number
+   ([common rules](./common-rules.md), rule 13; guidance,
+   2026-12-11). A number without one,
+   or from a substitute the owner did not approve, never reaches
+   `data/` or `site/`. It stays in the run's record, and the owner
+   hears one line. A curve keeps its tool in the `method` field
+   (`benchy`, `creep`); `probe` is a substitute.
+   When the run ends, the runner updates `state.md`
    with a clean handing-over section, and the coordinator adds the
    run's findings to `hardware/<hardware-id>/benchmarks/INDEX.md`,
    and writes the run's final derived values into the owner's harness
@@ -401,7 +429,10 @@ committed measurement, the block that measures it comes first.
    and ask of every number: is this identity, or a measurement
    that this run can outdate? Every measurement gets a source and a
    "newest wins" path, or the block that measures it moves earlier.
-   Then check every step against "Never plan repeated work".
+   Then check every step against "Never plan repeated work". Then
+   check every measurement block against rule 13 of
+   [common rules](./common-rules.md): one method tool, its exact
+   command, and the block's scope only in that command's flags.
 
 The operational docs carry the "how to not make mistakes":
 `docs/agents/checklist.md` is the run loop, `docs/agents/common-rules.md` the
