@@ -172,6 +172,7 @@
       "evalplus": "0.976/0.933/100%",
       "mendel": "pending",
       "id": "qwen38-ista-xhigh",
+      "serving": true,
       "evalplusWall": 175,
       "spec": {
         "base": "Qwen3.8-27B",
@@ -432,6 +433,7 @@
       "evalplus": "0.976/0.945/100%",
       "mendel": "pending",
       "id": "bonsai2-ptq1-f16-xhigh",
+      "serving": true,
       "spec": {
         "base": "Ternary-Bonsai-2-27B",
         "quant": "PTQ1_0",
@@ -607,6 +609,7 @@
     },
     {
       "id": "inkling2-mini-ista-iq3s-q8-high",
+      "serving": true,
       "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter, effort high",
       "spec": {
         "base": "Inkling-2-Mini",
@@ -861,6 +864,7 @@
       "evalplusWall": 18.91,
       "mendel": "pending",
       "id": "qwen4-ista-iq3xxs-strata-int8-df2-s4",
+      "serving": true,
       "spec": {
         "base": "Qwen4-35B-A3B",
         "quant": "IQ3_XXS",
@@ -1016,6 +1020,7 @@
       "evalplusWall": 9.81,
       "mendel": "pending",
       "id": "qwen4-basalt-nvfp4-df2-s6-high",
+      "serving": true,
       "spec": {
         "base": "Qwen4-35B-A3B",
         "quant": "NVFP4",
@@ -1840,6 +1845,7 @@
       "c": 139264,
       "cAt": 138240,
       "served": true,
+      "serving": true,
       "points": {
         "4096": 42.1,
         "24576": 37.3,
@@ -1986,6 +1992,7 @@
       "c": 65536,
       "cAt": 64512,
       "served": true,
+      "serving": true,
       "points": {
         "4096": 29.43,
         "24576": 25.89,
@@ -2204,6 +2211,7 @@
       "c": 131072,
       "cAt": 130048,
       "served": true,
+      "serving": true,
       "points": {
         "4096": 67.84,
         "32768": 62.27,
@@ -2393,6 +2401,7 @@
       "c": 663552,
       "cAt": 659396,
       "served": true,
+      "serving": true,
       "points": {
         "1992": 123.9,
         "22493": 153.5,
@@ -2421,6 +2430,7 @@
       "c": 483328,
       "cAt": 481814,
       "served": true,
+      "serving": true,
       "points": {
         "4081": 178.0,
         "23478": 193.5,

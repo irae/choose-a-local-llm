@@ -534,6 +534,28 @@ body {
   background: color-mix(in srgb, var(--vp-c-brand-1) 4%, transparent);
 }
 
+/* Serving config: the one config per model file and hardware that I
+   serve. The row is shaded and its first cell carries a "serving" tag,
+   so the mark does not rely on colour alone. */
+.vp-doc tbody tr:has(.ms-serving) > td {
+  background: var(--vp-c-brand-soft);
+}
+
+.vp-doc tbody tr:has(.ms-serving):hover > td {
+  background: color-mix(in srgb, var(--vp-c-brand-1) 15%, transparent);
+}
+
+.vp-doc .ms-pill.ms-serving {
+  margin-left: 0.45em;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  vertical-align: 0.08em;
+  color: var(--vp-c-brand-1);
+  border-color: color-mix(in srgb, var(--vp-c-brand-1) 50%, transparent);
+  background: var(--vp-c-bg);
+}
+
 .vp-doc td b,
 .vp-doc td strong {
   font-weight: 650;
@@ -1077,6 +1099,10 @@ body {
   opacity: 1;
 }
 
+.dc-series.is-serving polyline {
+  stroke-width: 3.25;
+}
+
 .dc-series.is-creep polyline {
   stroke-dasharray: 4 3;
 }
@@ -1106,6 +1132,11 @@ body {
 .dc.is-single .dc-series.is-focus polyline {
   stroke-width: 2.5;
   opacity: 1;
+}
+
+.dc.has-focus .dc-series.is-focus.is-serving polyline,
+.dc.is-single .dc-series.is-focus.is-serving polyline {
+  stroke-width: 3.5;
 }
 
 .vp-doc .dc-readout {
@@ -1179,6 +1210,22 @@ body {
   align-items: center;
   gap: 6px;
   margin: 0;
+}
+
+.vp-doc .dc-arms li.is-serving {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+}
+
+.vp-doc .dc-serving {
+  padding: 0 0.4em;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 50%, transparent);
+  border-radius: 3px;
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: var(--vp-c-brand-1);
 }
 
 .dc-arms svg {

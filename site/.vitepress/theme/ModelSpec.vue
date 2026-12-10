@@ -17,6 +17,7 @@ const props = defineProps({
   modelPage: { type: String, default: '' },
   hide: { type: String, default: '' },
   top: { type: Boolean, default: false },
+  serving: { type: Boolean, default: false },
 })
 
 const EFFORTS = ['off', 'on', 'low', 'medium', 'high', 'xhigh', 'max']
@@ -64,6 +65,7 @@ const hasPills = show('drafter') || show('offload') || show('adapter') || show('
       <a v-else-if="pageHref" class="ms-link" :href="pageHref">{{ title }}</a>
       <template v-else>{{ title }}</template>
       <span v-if="show('publisher')" class="ms-pub"><span class="ms-dot" aria-hidden="true">·</span><a class="ms-publisher" :href="card" target="_blank" rel="noreferrer">{{ publisher }}</a></span>
+      <span v-if="serving" class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>
     </span>
     <span v-if="hasLead || hasPills" class="ms-sub">
       <span v-if="show('hardware')" class="ms-hardware">{{ hardware }}</span>

@@ -270,7 +270,9 @@ const compareModelByLastTest = (aSlug, bSlug) =>
   aSlug.localeCompare(bSlug, 'en')
 
 const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms', 'basalt']
-function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware = '', modelPage = '' } = {}) {
+const SERVING_MARK = '<span class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>'
+
+function specTag(spec, { hide = '', label = '', repo = '', top = false, serving = false, hardware = '', modelPage = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
     if (!spec?.[k]) throw new Error(`spec ${label || JSON.stringify(spec)}: missing ${k}`)
@@ -297,6 +299,7 @@ function specTag(spec, { hide = '', label = '', repo = '', top = false, hardware
     modelPage ? `model-page="${modelPage}"` : '',
     hide ? `hide="${hide}"` : '',
     top ? 'top' : '',
+    serving ? 'serving' : '',
   ].filter(Boolean)
   return `<ModelSpec ${attrs.join(' ')} />`
 }
@@ -389,6 +392,7 @@ function mendelCell(r, { global = false, linkModel = true } = {}) {
   const setup = hardwareOf(r)
   return specTag(mendelSpec(r), {
     label: r.model,
+    serving: servingRun(r),
     hardware: global ? HARDWARE_SLUG[setup] : '',
     modelPage: linkModel && slug ? `/models/${slug}` : '',
   })
@@ -504,6 +508,16 @@ function siteRowFor(run) {
     (row) =>
       row.spec &&
       !row.retired &&
+      (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
+      mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row)) === key,
+  )
+}
+
+function servingRun(run) {
+  const key = mendelKey(mendelSpec(run), runSlots(run))
+  return mendelSiteRows.some(
+    (row) =>
+      row.serving &&
       (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
       mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row)) === key,
   )
@@ -677,6 +691,7 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
     return `| ${[
       specTag(mendelSpec(r), {
         label: r.model,
+        serving: servingRun(r),
         hardware: HARDWARE_SLUG[hardwareOf(r)],
         modelPage: slug ? `/models/${slug}` : '',
       }),
@@ -843,6 +858,7 @@ function renderTable(
       label: r.id,
       repo: repoOf(r),
       top: top.composite.has(r),
+      serving: Boolean(r.serving),
       hardware: hardware ? r.hardwareSlug : '',
       modelPage: linkModel && modelSlug ? `/models/${modelSlug}` : '',
       hide,
@@ -1023,7 +1039,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     if (r.spec) return specTag(r.spec, { label: r.model, hardware, modelPage })
     const row = r.data.rows.find((x) => x.id === r.row)
     if (!row) throw new Error(`EvalPlus run "${r.model}" names no row and no spec`)
-    return specTag(row.spec, { label: row.id, repo: repoOf(row), hardware, modelPage })
+    return specTag(row.spec, { label: row.id, repo: repoOf(row), serving: Boolean(row.serving), hardware, modelPage })
   }
   const top = topSet(runs.filter(fastRun), (r) => parseFloat(r.base))
   const body = runs.map((r) => {
@@ -1097,7 +1113,7 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
       const ka = groupKeyOf(a)
       const kb = groupKeyOf(b)
       if (ka !== kb) return groupBest.get(kb) - groupBest.get(ka) || ka.localeCompare(kb, 'en')
-      return Number(b.served) - Number(a.served) || shallowOf(b) - shallowOf(a)
+      return Number(Boolean(b.serving)) - Number(Boolean(a.serving)) || Number(b.served) - Number(a.served) || shallowOf(b) - shallowOf(a)
     })
     .map((a) => {
       const creep = a.method === 'creep'
@@ -1114,7 +1130,7 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
       parts.push(a.arm)
       if (a.c) parts.push(`alloc ${label(a.c)}`)
       if (creep && a.wired) parts.push(`wired ${a.wired}`)
-      const name = `${parts.join(', ')}${creep ? ' †' : ''}`
+      const name = `${parts.join(', ')}${creep ? ' †' : ''}${a.serving ? ` ${SERVING_MARK}` : ''}`
       const cells = buckets.map((b) => {
         const hit = a.bins.get(b)
         if (!hit) return ''
@@ -1126,6 +1142,7 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
     '',
     'The served arm of each config is in bold. `alloc` is the server setting or the last passing ladder rung. A pill gives the measured input depth when it differs from the column or between arms.',
   ]
+  if (arms.some((a) => a.serving)) legend.push('', 'A shaded row tagged `serving` is the config I serve.')
   const chart = !buckets.length
     ? []
     : [includeModel ? `<DecodeChart machine="${arms[0].machine}" />` : `<DecodeChart model="${arms[0].model}" />`, '']
@@ -1198,6 +1215,7 @@ function renderDecodeSummary(datas) {
     const label = specTag(r.spec, {
       label: r.id,
       repo: repoOf(r),
+      serving: Boolean(r.serving),
       hardware: r.hardwareSlug,
       modelPage: `/models/${r.slug}`,
     })
@@ -1415,6 +1433,22 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
     if (!CURVE_SERVERS.includes(c.server)) throw new Error(`${file}: curves "${c.arm}" needs server, one of ${CURVE_SERVERS.join(', ')}`)
     if (!c.publisher) throw new Error(`${file}: curves "${c.arm}" needs publisher`)
   }
+  const servingRows = new Map()
+  for (const r of data.rows.filter((x) => x.serving)) {
+    if (r.hidden || r.retired || r.abandoned) throw new Error(`${file}: serving row ${r.id} is hidden, retired, or abandoned`)
+    const k = binaryKey(r.spec)
+    if (servingRows.has(k)) throw new Error(`${file}: rows ${servingRows.get(k)} and ${r.id} both serve ${k}; keep one serving row per model file`)
+    servingRows.set(k, r.id)
+  }
+  const servingCurves = new Map()
+  for (const c of (data.curves || []).filter((x) => x.serving)) {
+    if (!c.served) throw new Error(`${file}: serving curve "${c.arm}" must also be served`)
+    const k = `${c.model}|${c.server}|${c.publisher}`
+    if (servingCurves.has(k)) throw new Error(`${file}: curves "${servingCurves.get(k)}" and "${c.arm}" are both serving in chart group ${k}`)
+    servingCurves.set(k, c.arm)
+    const row = data.rows.find((r) => r.serving && r.spec.server === c.server && r.spec.publisher === c.publisher && rowModelSlug(data, r) === c.model)
+    if (!row) throw new Error(`${file}: serving curve "${c.arm}" has no serving row of the same model, server, and publisher`)
+  }
   checkRows(data.rows, data.hardwareSlug)
   for (const r of data.rows) {
     r.hardwareId = hardwareId
@@ -1501,6 +1535,7 @@ const decodeCurves = {
       pair: `${d.hardwareSlug}|${c.server}|${c.publisher}`,
       c: c.c || null,
       served: Boolean(c.served),
+      serving: Boolean(c.serving),
       creep: c.method === 'creep',
       points: [
         ...Object.entries(c.points || {})
