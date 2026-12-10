@@ -5,7 +5,7 @@ generated: true
 
 # Model Files
 
-Every tested model weight file (34 files across 10 models), generated automatically from structured benchmark data.
+Every tested model weight file (35 files across 10 models), generated automatically from structured benchmark data.
 
 ## [Qwen4-35B-A3B](/models/qwen4-35b-a3b)
 
@@ -14,6 +14,7 @@ Every tested model weight file (34 files across 10 models), generated automatica
 | [UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf](/files/qwen4-unsloth-ud-iq3s) | `UD-IQ3_S` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf](/files/qwen4-unsloth-ud-iq3s-strata) | `UD-IQ3_S` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf](/files/qwen4-unsloth-ud-q4km-strata) | `UD-Q4_K_M` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf](/files/qwen4-unsloth-ud-q4kxl-strata) | `UD-Q4_K_XL` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf](/files/qwen4-ista-iq3xxs-strata) | `IQ3_XXS` | ISTA-DASLab | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen4-35B-A3B-NVFP4.basalt](/files/qwen4-basalt-nvfp4) | `NVFP4` | jesdga | `basalt` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 

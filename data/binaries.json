@@ -541,6 +541,23 @@
     ]
   },
   {
+    "id": "qwen4-unsloth-ud-q4kxl-strata",
+    "model": "qwen4-35b-a3b",
+    "title": "Qwen4-35B-A3B UD-Q4_K_XL (unsloth, Strata)",
+    "spec": {
+      "base": "Qwen4-35B-A3B",
+      "quant": "UD-Q4_K_XL",
+      "publisher": "unsloth",
+      "server": "strata"
+    },
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "revision": "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c",
+    "setups": [
+      "arrietty"
+    ]
+  },
+  {
     "id": "qwen4-ista-iq3xxs-strata",
     "model": "qwen4-35b-a3b",
     "title": "Qwen4-35B-A3B IQ3_XXS (ISTA-DASLab, Strata)",

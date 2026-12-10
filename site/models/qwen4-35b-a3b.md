@@ -88,6 +88,7 @@ Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#
 - [Qwen4-35B-A3B UD-IQ3_S (unsloth)](/files/qwen4-unsloth-ud-iq3s) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B UD-IQ3_S (unsloth, Strata)](/files/qwen4-unsloth-ud-iq3s-strata) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B UD-Q4_K_M (unsloth, Strata)](/files/qwen4-unsloth-ud-q4km-strata) — RTX 5060 Ti 16 GB
+- [Qwen4-35B-A3B UD-Q4_K_XL (unsloth, Strata)](/files/qwen4-unsloth-ud-q4kxl-strata) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B IQ3_XXS (ISTA-DASLab, Strata)](/files/qwen4-ista-iq3xxs-strata) — RTX 5060 Ti 16 GB
 - [Qwen4-35B-A3B NVFP4 (jesdga, Basalt)](/files/qwen4-basalt-nvfp4) — RTX 5060 Ti 16 GB
 <!-- gen:model-files:end -->

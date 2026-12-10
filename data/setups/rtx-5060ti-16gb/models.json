@@ -811,7 +811,43 @@
       "added": "2026-12-10",
       "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 704512 --expert-cache 2725 --prefill 2048\n#   --spec 2 --suffix-draft 0 --lookup-max-t 0 (drafting off)\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0",
       "note": "Strata v0.2.29, int8 KV. Strict recall 3/3 on the 704,512-token rung. Peak cache bytes unverified. Missing shallow probes; Mendel pending.",
-      "evalplusWall": 29.45
+      "evalplusWall": 29.45,
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8",
+        "contextWindow": 704512
+      }
+    },
+    {
+      "config": "Qwen4-35B-A3B, GGUF, UD-Q4_K_XL, Strata, int8 KV, MTP K5, 3391 requested cache slots, xhigh",
+      "maxCtx": "193k",
+      "gatedBy": "mem",
+      "tokShallow": "pending",
+      "tokDeep": "51.5",
+      "memory": "—",
+      "evalplus": "pending",
+      "mendel": "pending",
+      "id": "qwen4-ud-q4xl-strata-int8-mtp5",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "UD-Q4_K_XL",
+        "server": "strata",
+        "publisher": "unsloth",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "drafter": "mtp/5",
+        "kv": "int8",
+        "effort": "xhigh",
+        "offload": "3391 requested cache slots"
+      },
+      "hidden": true,
+      "added": "2026-12-10",
+      "command": "strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 MTP runtime> --spec 5 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --ple-io direct --resident-experts\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Hidden until Run 45 scores land. Run 39/44 curve, 196,608 allocation limit.",
+      "pi": {
+        "provider": "strata",
+        "id": "qwen4-35b-a3b-ud-q4xl-strata-mtp5",
+        "contextWindow": 192512
+      }
     },
     {
       "config": "Qwen4-35B-A3B, Basalt, NVFP4, int8 KV, DFlash2 width 6, auto expert cache, xhigh",
