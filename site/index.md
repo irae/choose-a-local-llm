@@ -8,8 +8,8 @@ I test local coding models alone, on my own RTX 5060 Ti 16 GB desktop and M1 Max
 
 ## Winners by Machine
 
-- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100 blind** (`482k`, `178.0 → 91.2 tok/s`, short probes under the default thinking cap), but leaves too little host RAM for the agent's tests, so its agent (Pi 1.9.0; others 1.8.0) ran on a second machine. On one machine, Qwen4 ISTA `IQ3_XXS` on Strata (DFlash2 width 4, `int8` KV, `xhigh`) scores **92.5 blind** (`659k`, `104.8–153.5 tok/s`, varying between runs). [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU (**93.5 guided / 89 blind**).
-- **[Apple M1 Max 32 GB](/setups/m1-max-32gb/):** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`f16` KV, no drafter, `xhigh`) leads blind at **93/100** (`72k`, `12.4 → 9.7 tok/s`). 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) reaches `147k` (`80.5` blind); [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX holds `40.87 → 29.90 tok/s` at `64k` (`72` guided).
+- **[RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/):** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100 blind** (`482k`, `178.0 → 91.2 tok/s`, short probes under the default thinking cap), but leaves too little host RAM for the agent's tests, so its agent (Pi 1.9.0; others 1.8.0) ran on a second machine. On one machine, Qwen4 ISTA `IQ3_XXS` on Strata (DFlash2 width 4, `int8` KV, `xhigh`) scores **92.5 blind** (`659k`, `104.8–153.5 tok/s`, varying between runs). [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) fits `128k` all-GPU: **93.5 guided** after a **79.5** first attempt, with Pi and router defaults changed, and **89†** blind.
+- **[Apple M1 Max 32 GB](/setups/m1-max-32gb/):** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`f16` KV, `xhigh`) leads blind at **93/100**, run with `mtp/3` and now served without (`72k`, `12.4 → 9.7 tok/s`). 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) reaches `147k` (`80.5` blind); [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX holds `40.87 → 29.90 tok/s` at `64k` (`72` guided).
 
 ## Best Configuration per Model
 
@@ -28,7 +28,7 @@ I test local coding models alone, on my own RTX 5060 Ti 16 GB desktop and M1 Max
 
 ## Four Empirical Laws
 
-1. **An 8192 thinking budget fixes single-turn benchmarks without hurting agents.** In fast mode, thinking-on beats thinking-off on every pair with zero empties. No forced failure passed in 12 re-runs with more thinking. Normal Mendel turns peak near ~1,400 thinking tokens.
+1. **An 8192 thinking budget fixes single-turn benchmarks without hurting agents.** In fast mode, thinking-on beats thinking-off on every pair with zero empties. No forced failure passed in 12 re-runs with more thinking.
 2. **HumanEval+ is a gate, not an agent predictor.** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL (thinking on) leads HumanEval+ (**0.988 / 0.963**) yet scores **0/100** on Mendel (zero commits).
 3. **Hardware flips optimal configs — never copy flags across machines.** On CUDA, `q8_0` KV doubles 27B context, MTP accelerates decode where VRAM fits, and `PQ2_0` decodes faster. On Metal, `f16` KV beats `q8_0`, MTP hurts dense 27Bs, and `PTQ1_0` beats `PQ2_0` by 4× context.
-4. **Shallow speed hides deep collapse.** Dense layer offload (`-ngl 45/64`) collapses to `5.1 → 2.3 tok/s`; MoE expert offload holds `45–85+ tok/s` deep.
+4. **Shallow speed hides deep collapse.** Dense layer offload falls to `5.1 → 2.3 tok/s`; MoE expert offload holds `45–85+ tok/s`.
