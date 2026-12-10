@@ -883,6 +883,33 @@
       }
     },
     {
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, high",
+      "maxCtx": "659k",
+      "gatedBy": "mem",
+      "tokShallow": "123.9",
+      "tokDeep": "104.8",
+      "memory": "15.6 GB",
+      "evalplus": "0.963/0.902/100%",
+      "evalplusWall": 18.93,
+      "mendel": "pending",
+      "id": "qwen4-ista-iq3xxs-strata-int8-df2-s4-high",
+      "spec": {
+        "base": "Qwen4-35B-A3B",
+        "quant": "IQ3_XXS",
+        "server": "strata",
+        "publisher": "ISTA-DASLab",
+        "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "drafter": "dflash2/4",
+        "kv": "int8",
+        "effort": "high",
+        "offload": "2725 requested cache slots"
+      },
+      "hidden": false,
+      "added": "2026-12-11",
+      "command": "STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8-df2.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md; config \"drafting\": \"manual\"):\n#   --kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048\n#   --draft dflash2 --draft-model ~/.local/share/strata/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack\n#   --draft-tap block-input --draft-fallback none --mtp-draft-vocab <strata control>/data/draft_vocab.bin\n#   --spec 4 --draft-cap 4 --draft-conf 0.35 --suffix-draft 0 --lookup-max-t 0\n#   --ple-io direct --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0\n#   STRATA_ARENA_PIN_GIB=0 STRATA_ARENA_RELEASE=0 STRATA_ARENA_RAM_FALLBACK=0 STRATA_ARENA_FALLBACK_RESIDENT=0\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Same server as the xhigh row; speed probes ran at xhigh. Decode varies run to run at every depth; cause unknown."
+    },
+    {
       "config": "Qwen4-35B-A3B, GGUF, UD-Q4_K_XL, Strata, int8 KV, MTP K5, 3391 requested cache slots, xhigh",
       "maxCtx": "193k",
       "gatedBy": "mem",
@@ -1665,6 +1692,20 @@
       "forced": "0/164",
       "wall": 18.91,
       "row": "qwen4-ista-iq3xxs-strata-int8-df2-s4"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.963",
+      "plus": "0.902",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "4/164",
+      "wall": 18.93,
+      "row": "qwen4-ista-iq3xxs-strata-int8-df2-s4-high"
     },
     {
       "slug": "qwen4-35b-a3b",
