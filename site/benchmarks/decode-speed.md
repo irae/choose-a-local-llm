@@ -85,7 +85,7 @@ A later run tried wider DFlash2 drafts at 128K. K=6 decoded 81.8 tok/s and K=8 d
 
 | MTP K=5 allocation | Input tokens | Prefill / decode (tok/s) | Recall or startup |
 |--:|--:|--:|---|
-| 196,608 | 193,431 | ~2,190 / 51.5 | Passed one recall trial on retry; earlier attempt was 0/3 strict. |
+| 196,608 | 193,431 | ~2,190 / 51.5 | Passed one strict recall trial on retry; an earlier attempt was 0/3 strict, with the code in all 3 replies. |
 | 262,144 | — | — | Prefill buffer and verify arena did not fit. |
 
 ### llama.cpp
@@ -106,7 +106,7 @@ MTP K=2 is the curve config. Host RAM sets its limit at the 81,920 rung. This co
 
 | MTP K=2 rung (`-c 262144`) | Input tokens | Prefill / decode (tok/s) | Result |
 |--:|--:|--:|---|
-| 81,920 | 79,915 | 517.5 / 35.8 | Strict recall 1/1. Limit. |
+| 81,920 | 79,915 | 517.5 / 35.8 | Strict recall 1/1 (one trial per rung). Limit. |
 | 90,112 | — | — | RAM guard stopped both attempts. |
 | 98,304 | — | — | RAM guard stopped both attempts. |
 | near 128K | 127,132 | 518.1 / 29.9 | Recall failed. Past the limit, not on the curve. |
