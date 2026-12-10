@@ -93,7 +93,7 @@ export default defineConfig({
           { text: 'Overview & Compute Ledger', link: '/benchmarks/' },
           { text: 'Decode Speed', link: '/benchmarks/decode-speed' },
           { text: 'HumanEval+', link: '/benchmarks/evalplus' },
-          { text: 'Mendel', link: '/benchmarks/mendel' },
+          { text: 'Agent Coding', link: '/benchmarks/mendel' },
           { text: `Model Files (${binaries.length})`, link: '/files/' },
         ],
       },

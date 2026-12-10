@@ -20,8 +20,8 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" top /> | **72k** | <TokCell shallow="12.4" deep="9.7" cap="mem" top-shallow top-deep /> | **25.0 GB** | <ScoreCell value="0.982/0.951" sub="100% completion" top /> | <ScoreCell value="93" pill="mendel-blind" top /> | <span title="EvalPlus 5h04 · Mendel 3h33"><b>8h38</b></span> |
-| <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" top /> | **72k** | <TokCell shallow="12.4" deep="9.7" cap="mem" top-shallow top-deep /> | **25.0 GB** | <ScoreCell value="0.982/0.939†" sub="100% completion" top /> | <ScoreCell value="87" pill="mendel-blind" top /> | <span title="EvalPlus 3h32 · Mendel 2h09"><b>5h42</b></span> |
+| <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" top /> | **72k** | <TokCell shallow="12.4" deep="9.7" cap="mem" top-shallow top-deep /> | **25.0 GB** | <ScoreCell value="0.982/0.951" sub="100% completion" top /> | <ScoreCell value="93" pill="mendel-blind" top /> | <span title="HumanEval+ 5h04 · Agent coding 3h33"><b>8h38</b></span> |
+| <ModelSpec base="Qwen3.8-27B" quant="Q4_K_M" server="llama-server" publisher="bartowski" repo="bartowski/Qwen3.8-27B-GGUF" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-bartowski-q4km" top /> | **72k** | <TokCell shallow="12.4" deep="9.7" cap="mem" top-shallow top-deep /> | **25.0 GB** | <ScoreCell value="0.982/0.939†" sub="100% completion" top /> | <ScoreCell value="87" pill="mendel-blind" top /> | <span title="HumanEval+ 3h32 · Agent coding 2h09"><b>5h42</b></span> |
 
 ## Serve presets
 

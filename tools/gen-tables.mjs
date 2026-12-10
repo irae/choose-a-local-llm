@@ -809,7 +809,7 @@ function renderTable(
     const partial = r.evalplusWall == null || r.simulatorWall == null ? '†' : ''
     const text = `${hm(sum)}${partial}`
     const body = isTop ? `<b>${text}</b>` : text
-    return `<span title="EvalPlus ${hm(r.evalplusWall)} · Mendel ${hm(r.simulatorWall)}">${body}</span>`
+    return `<span title="HumanEval+ ${hm(r.evalplusWall)} · Agent coding ${hm(r.simulatorWall)}">${body}</span>`
   }
   const ordered = sort ? sortRows(rows) : rows
   const num = (s) => parseFloat(String(s).replace(/[^\d.]/g, ''))

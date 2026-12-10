@@ -19,7 +19,7 @@ if (props.pill && !['mendel-blind', 'mendel-guided', 'failed-smoke', 'model-fail
     <span class="cs-value"><span v-if="cheat" class="ms-pill cs-cheat">cheat</span><span v-if="note" class="cs-note">{{ note }} / </span>{{ value }}</span>
     <span v-if="pill || sub" class="cs-sub">
       <template v-if="sub">{{ sub }}</template>
-      <span v-if="pill" class="ms-pill cs-pill" :class="`cs-pill-${{ 'mendel-blind': 'yellow', 'mendel-guided': 'green', 'failed-smoke': 'gray', 'model-failed': 'gray' }[pill]}`">{{ pill }}</span>
+      <span v-if="pill" class="ms-pill cs-pill" :class="`cs-pill-${{ 'mendel-blind': 'yellow', 'mendel-guided': 'green', 'failed-smoke': 'gray', 'model-failed': 'gray' }[pill]}`">{{ { 'mendel-blind': 'blind', 'mendel-guided': 'guided' }[pill] ?? pill }}</span>
     </span>
   </span>
 </template>
