@@ -105,3 +105,16 @@ Deviations:
 ### Block 7: mendel-blind-high, running
 
 Chain `tools/mendel_chain.py … high`, same setup as xhigh, own key file in `output/mendel-blind-high/`. Started 17:03. Key checks passed (401 without the key, 200 with, 401 on LAN without), warmup done, worker started.
+
+### Block 7: mendel-blind-high, closed
+
+Attempt complete (end reason `complete`), 26 min, 207 tool calls (6 failed), peak context 104,829, 0 nudges, loop verdict ok (worst 0.47). Branch `…-high-blind-v1.2-issue-13` at `114516e7`. Archived (10 files, 168 KB), sandbox reset and clean. Not scored here.
+
+### Run 46 close
+
+- Units: no Run 46 unit active. GPU 2 MiB used, port 8888 free.
+- API key files deleted (`output/mendel-blind-xhigh/api-key`, `output/mendel-blind-high/api-key`).
+- Sandbox: reset, host key refreshed, strict SSH passes, home holds only dotfiles.
+- Heartbeat: disabled at close (below).
+- Open note: decode spread (cache-hit and PCIe share) between repeats and across the curve, cause not found.
+- Coordinator note recorded: Pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360, used for both Mendel blocks.

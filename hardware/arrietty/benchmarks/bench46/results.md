@@ -136,3 +136,39 @@ Evidence archive: `~/.local/share/choose-a-local-llm/evidence/run46/mendel-blind
 Warning from the worker meta: the server context was unknown, so contextWindow 655,360 is unverified by the server.
 
 Sandbox reset: run after the evidence check and the archive. Host key refreshed. Strict SSH passes, and the home holds only dotfiles.
+
+## Block 7: mendel-blind-high (DFlash2 width 4, allocation 663,552)
+
+Sandbox attempt, `simulator(mendel)` blind v1.2 at base `5bc3d921`, same served alias and Pi window as xhigh.
+
+| field | value |
+|---|---|
+| status | complete (end reason `complete`), not scored here |
+| wall | 26 min (20:04 to 20:29 UTC) |
+| tool calls | 207 total, 6 failed (`isError`) |
+| peak context | 104,829 (`count-tool-calls.mjs`) |
+| nudges | 0 model, 0 tooling |
+| compactions | 0 |
+| loop verdict | ok, worst ratio 0.47 (tool call) |
+| branch | `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-high-blind-v1.2-issue-13` at `114516e7`, bundle verified |
+| uncommitted patch | 1 file (TASKS.md), archived |
+
+Evidence archive: `~/.local/share/choose-a-local-llm/evidence/run46/mendel-blind-high-attempt1/` (10 files, 168 KB, session gzip verified line for line, bundle and uncommitted patch). Raw events (51,441 lines) stay on the host only.
+
+Sandbox reset after the archive, host key refreshed, strict SSH passes, home holds only dotfiles.
+
+## Run 46 close
+
+| item | result |
+|---|---|
+| chosen config | `qwen4-ista-iq3xxs-strata-int8` + DFlash2 width 4 |
+| limit | 663,552 allocated, bracketed by 671,744 (fails on free VRAM 219 MiB) |
+| curve | 14 depths clean, 4K to 640K, plus the limit point |
+| EvalPlus xhigh | base 0.951, plus 0.890, 164/164, 0 empty, 0 forced, codegen 1,134 s |
+| EvalPlus high | base 0.963, plus 0.902, 164/164, 0 empty, 4 forced, codegen 1,136 s |
+| Mendel blind xhigh | complete, 255 calls (10 failed), peak 219,055 |
+| Mendel blind high | complete, 207 calls (6 failed), peak 104,829 |
+| Strata | control 0.1.77, engine 0.1.77 (Strata 0.2.29) |
+| Pi | host 1.8.0; sandbox 1.9.0 |
+
+Run 46 release: no Run 46 units active, GPU and port 8888 free, API key files deleted, sandbox reset and clean.
