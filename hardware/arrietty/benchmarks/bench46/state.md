@@ -90,19 +90,18 @@ base 0.963, plus 0.902, 164/164, 0 empty, 4 forced (reasoning at or over the 8,1
 
 Deviation: the high chain's watcher used the same doubled-path fix as xhigh (`RUNWATCH_OUTPUT` at the real `codegen.log`).
 
-### Block 6: mendel-blind-xhigh, running
+### Block 6: mendel-blind-xhigh, closed
 
-Pre-run checks (host, no reset):
-- Sandbox `node@sheeta:2204`, strict SSH (`StrictHostKeyChecking=yes`) succeeded. Home holds only dotfiles. pi 1.9.0, node 26.15.0, pnpm 11.11.0, zstd 1.5.7. Recorded in `output/mendel-blind-xhigh/sandbox-check.txt`.
-- Tarball `mendel-blind-v1.2-5bc3d921.tar.zst` matches its `.sha256` (`261fa279…`).
-- Coordinator's sandbox reset command received; not used yet (the sandbox was clean at the last close). It stays out of git and receipts.
+Attempt complete (end reason `complete`), 39 min, 255 tool calls (10 failed), peak context 219,055, one model nudge, loop verdict ok (worst 0.35). Branch `…-xhigh-blind-v1.2-issue-13` at `ac1ee50f`. Table and evidence in `results.md`.
 
-Setup:
-- Served alias = pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360 (site row on master, floor of 659,396 to 4,096). Allocation 663,552, DFlash2 width 4, int8 KV, expert cache 2725.
-- Server on `0.0.0.0:8888`, key from `STRATA_API_KEY` (key file `output/mendel-blind-xhigh/api-key`, mode 600). Key checks: local 401 without the key, 200 with it; LAN 401 without it (`auth-check.txt`).
-- Guard v6 beside the server (`e663927b…c19a`). Engine child env `STRATA_ROUTE_TAIL_SKIP=0` checked.
-- Run-local worker copy `tools/run-worker-run46.sh`: kit's `run-worker.sh` with BENCH_DIR fixed to the kit, `-run46` branch suffix only if the name exists, and the key written into the run-local pinned config's `strata` provider. Kit files untouched.
-- Run-local watcher copy `tools/run-watch-run46.sh`: the keyed probe, otherwise the kit's `run-watch.sh`.
-- Chain: `tools/mendel_chain.py`. First attempt failed at the first health call (`/health` and `/metrics` also need the key; 401). Fixed, relaunched at 16:17 (GPU idle about 4 minutes between attempts).
+Close steps, in order: host verification (meta, worker, bundle, branch, session line count and checksum), archive (`archive-evidence.sh`, 9 files, 284 KB, plus the bundle), reset (coordinator command), host key refresh, strict SSH and clean home. Not scored here.
 
-Reset policy: reset only after the attempt's evidence is verified on the host. Next: verify, then reset, then refresh the host key and check a clean home.
+Deviations:
+1. The worker removed the sandbox work directory after collection. No separate sandbox Git metadata or TAP reports were left. The bundle is the Git record.
+2. Raw events (132,636 lines) were not archived (the allow-list drops them). They stay on the host.
+3. The first attempt failed at health (`/health` and `/metrics` need the key). Fixed, relaunched; GPU idle about 4 minutes.
+4. Worker meta: contextWindow 655,360 unverified by the server.
+
+### Block 7: mendel-blind-high, running
+
+Chain `tools/mendel_chain.py … high`, same setup as xhigh, own key file in `output/mendel-blind-high/`. Started 17:03. Key checks passed (401 without the key, 200 with, 401 on LAN without), warmup done, worker started.

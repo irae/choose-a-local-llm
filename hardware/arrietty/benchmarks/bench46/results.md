@@ -114,3 +114,25 @@ Gate for Mendel high: base 0.963 is above 0.800. Pass.
 Deviation: 4 answers used 8,192 or more reasoning tokens. One reached 8,209, slightly over the budget; the count is by reasoning tokens in the finish log.
 
 Raw: `output/evalplus-high/finish.jsonl`, `output/evalplus-high/evaluate.log`.
+
+## Block 6: mendel-blind-xhigh (DFlash2 width 4, allocation 663,552)
+
+Sandbox attempt, `simulator(mendel)` blind v1.2 at base `5bc3d921`, pi 1.9.0 in the sandbox. Served alias = pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360.
+
+| field | value |
+|---|---|
+| status | complete (end reason `complete`), not scored here |
+| wall | 39 min (19:17 to 19:56 UTC) |
+| tool calls | 255 total, 10 failed (`isError`) |
+| peak context | 219,055 (`count-tool-calls.mjs`) |
+| nudges | 1 model nudge (TASKS.md unchecked at 19:46), 0 tooling |
+| compactions | 0 |
+| loop verdict | ok, worst ratio 0.35 (thinking) |
+| branch | `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-xhigh-blind-v1.2-issue-13` at `ac1ee50f`, bundle verified (sha1) |
+| tarball | `mendel-blind-v1.2-5bc3d921.tar.zst`, SHA-256 `261fa279…` matched |
+
+Evidence archive: `~/.local/share/choose-a-local-llm/evidence/run46/mendel-blind-xhigh-attempt1/` (9 allow-listed files, 284 KB, session gzip verified against the original line for line, and the git bundle). Raw events (132,636 lines) stay on the host only. No uncommitted patch. The sandbox work directory was removed by the worker after collection, so no separate sandbox Git metadata or TAP reports were left to archive.
+
+Warning from the worker meta: the server context was unknown, so contextWindow 655,360 is unverified by the server.
+
+Sandbox reset: run after the evidence check and the archive. Host key refreshed. Strict SSH passes, and the home holds only dotfiles.
