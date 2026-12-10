@@ -187,6 +187,8 @@ the shallow table's ranking. The shallow numbers are measured where a
 drafter does worst, and the agent task never runs there, so only the
 deep numbers decide.
 
+> **Replaced (owner, 2026-12-09):** do not copy this. Do not run every width for coverage; plan the smallest set of cells that answers the decision, and stop once it is clear. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
+
 **Every cell serves a fresh server and a full prefill.** A cell whose
 prompt is answered from a previous cell's cache is not comparable with
 the others and is re-run, not reported. Check `prompt_n` in the server

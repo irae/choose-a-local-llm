@@ -150,12 +150,20 @@ widths above 8 may be clamped: record the start log's effective width
 and the per-request `acc`, `dl`, `accept_pos` and `decode_windows`. A
 refused or clamped width is recorded as such and is not a result.
 
+> **Replaced (owner, 2026-12-09):** do not copy this. Do not plan widths the engine caps; the `s9` and `s10` arms may be clamped. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
+
 1. **First pass:** each arm once, all four probes, interleaving an `off`
    cell after every third drafter arm.
+
+> **Replaced (owner, 2026-12-09):** do not copy this. Do not interleave `off` cells between arms; one no-drafter run per engine, configuration and depth serves every width. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
+
 2. **Repeats:** for `off`, the best two widths of each drafter by
    geometric-mean decode speedup over the matched `off` cells, and both
    `spec 8` arms if not among them: three alternating repeats in total
    (first pass counts as one).
+
+> **Replaced (owner, 2026-12-09):** do not copy this. Repeat only the top two candidates, and only when they are within noise. Compare them with the one no-drafter run, not with matched `off` cells. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
+
 3. **Greedy parity:** at 4K real code, temperature 0, 256 tokens, compare
    token ids of `off` against `mtp-s8` and `df2-s8`. Basalt documents
    bitwise-equal greedy output; record identical or the first
@@ -179,6 +187,8 @@ In `results.md` give mean decode tok/s per arm and depth, speedup vs
 `off`, and the spread. Write to `state.md`:
 `ceiling_config = the drafting arm with the highest mean decode tok/s
 over all 64K and 128K repeats` (ties: the lower width).
+
+> **Replaced (owner, 2026-12-09):** do not copy this. Do not run three alternating repeats for every width with `off` cells interleaved; repeat only the top two within noise, against one no-drafter run per depth. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09) and common rules, rule 12.
 
 ## basalt-ceiling
 
