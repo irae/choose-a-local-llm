@@ -80,7 +80,7 @@ STRATA_ADAPT_FETCH=0 strata serve --config qwen4-ista-iq3xxs-int8-df2.json --por
 | <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="full pinned RAM, 3.43 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | 8192 | 16384 | <ScoreCell value="0.951/0.896" sub="100% completion" /> | none | 3/164 | <TokCell shallow="98.9" deep="85.8" /> | 0h29 |
 | <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" drafter="dflash2/4" offload="2725 requested cache slots" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | 8192 | 16384 | <ScoreCell value="0.951/0.890" sub="100% completion" /> | none | 0/164 | <TokCell shallow="123.9" deep="104.8" /> | 0h19 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

@@ -44,6 +44,6 @@ mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit \
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
-## Mendel runs
+## Agent coding runs
 
-No Mendel run yet.
+No agent coding run yet.

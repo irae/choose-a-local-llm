@@ -43,6 +43,6 @@ llama-server -m "$(hf download maritaca-ai/S5-nano-GGUF S5-nano-BF16.gguf --revi
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" /> | 8192 | 16384 | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | none | 31/164 | <TokCell shallow="45.68" deep="26.41" /> | 3h42 |
 
-## Mendel runs
+## Agent coding runs
 
-No Mendel run yet.
+No agent coding run yet.

@@ -44,7 +44,7 @@ M1 Max 32 GB (f16 KV):
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="off" hardware="m1-max-32gb" page="/files/gemma12-lmstudio-mlx-4bit" /> | none | 30000 | <ScoreCell value="0.909/0.872" sub="100% completion" top /> | none | — | <TokCell shallow="34.19" deep="23.23" /> | 1h33 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

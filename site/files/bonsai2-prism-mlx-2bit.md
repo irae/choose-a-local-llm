@@ -39,6 +39,6 @@ BONSAI2_PACK=<pack dir> \
 
 No EvalPlus run yet.
 
-## Mendel runs
+## Agent coding runs
 
-No Mendel run yet.
+No agent coding run yet.

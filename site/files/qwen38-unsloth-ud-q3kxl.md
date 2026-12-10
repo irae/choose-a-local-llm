@@ -28,6 +28,6 @@ No served command recorded for this file.
 
 No EvalPlus run yet.
 
-## Mendel runs
+## Agent coding runs
 
-No Mendel run yet.
+No agent coding run yet.

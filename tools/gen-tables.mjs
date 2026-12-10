@@ -6,7 +6,7 @@ const CHECK = process.argv.includes('--check')
 const WRITE_PRESETS = process.argv.includes('--write-presets')
 
 const PARTIAL_NOTE =
-  'Rows below 100 percent completeness. Completeness counts three measurements: tok/s, EvalPlus, and Mendel.'
+  'Rows below 100 percent completeness. Completeness counts three measurements: tok/s, HumanEval+ and agent coding.'
 
 function parseCsv(text) {
   const rows = []
@@ -635,7 +635,7 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
     ...blindRows.map((r) => ({ r, test: 'blind' })),
     ...guidedRows.map((r) => ({ r, test: 'guided' })),
   ].filter(({ r }) => match(r))
-  if (!tagged.length) return 'No Mendel run yet.'
+  if (!tagged.length) return 'No agent coding run yet.'
 
   const capped = (r) => {
     const done = r.libraries_done === '' ? 8 : Number(r.libraries_done)
@@ -1322,14 +1322,14 @@ function renderComputeLedger(stats) {
     `| Category | ${machines.map(([, m]) => m.name).join(' | ')} | Total |`,
     `|---|${machines.map(() => '--:').join('|')}|--:|`,
   ]
-  const epNet = `| **EvalPlus — net active GPU time** (${stats.breakdown.evalplusRuns} runs) | ${machines.map(([, m]) => `${m.evalplusNetHours.toFixed(1)}h (${m.evalplusRuns})`).join(' | ')} | **${stats.breakdown.evalplusNetHours.toFixed(1)}h** |`
-  const epGross = `| *EvalPlus — gross effective wall (incl. spliced carry-over)* | ${machines.map(() => '—').join(' | ')} | *${stats.breakdown.evalplusGrossHours.toFixed(1)}h* |`
-  const mdLocal = `| **Mendel local — structured JSON** (${stats.breakdown.mendelLocalRuns} runs) | ${machines.map(([, m]) => `${m.mendelHours.toFixed(1)}h (${m.mendelRuns})`).join(' | ')} | **${stats.breakdown.mendelLocalHours.toFixed(1)}h** |`
+  const epNet = `| **HumanEval+, net active GPU time** (${stats.breakdown.evalplusRuns} runs) | ${machines.map(([, m]) => `${m.evalplusNetHours.toFixed(1)}h (${m.evalplusRuns})`).join(' | ')} | **${stats.breakdown.evalplusNetHours.toFixed(1)}h** |`
+  const epGross = `| *HumanEval+, gross effective wall time with spliced carry-over* | ${machines.map(() => '—').join(' | ')} | *${stats.breakdown.evalplusGrossHours.toFixed(1)}h* |`
+  const mdLocal = `| **Agent coding, local, structured JSON** (${stats.breakdown.mendelLocalRuns} runs) | ${machines.map(([, m]) => `${m.mendelHours.toFixed(1)}h (${m.mendelRuns})`).join(' | ')} | **${stats.breakdown.mendelLocalHours.toFixed(1)}h** |`
   const subtotal = `| **Verified JSON local subtotal (non-overlapping)** | ${machines.map(([, m]) => `**${m.totalHours.toFixed(1)}h**`).join(' | ')} | **${stats.localActiveHours.toFixed(1)}h** |`
-  const cloud = `| Cloud Mendel baselines (${stats.breakdown.mendelCloudRuns} runs) | ${machines.map(() => '—').join(' | ')} | ${stats.breakdown.mendelCloudHours.toFixed(1)}h |`
+  const cloud = `| Cloud agent coding baselines (${stats.breakdown.mendelCloudRuns} runs) | ${machines.map(() => '—').join(' | ')} | ${stats.breakdown.mendelCloudHours.toFixed(1)}h |`
   const summary = [
     '',
-    `Local Mendel telemetry across ${stats.breakdown.mendelLocalRuns} JSON runs: **${(stats.telemetry.totalTokens / 1e6).toFixed(1)}M** total tokens (**${(stats.telemetry.outputTokens / 1e6).toFixed(2)}M** output), **${stats.telemetry.toolCalls.toLocaleString('en-US')}** tool calls, **${stats.telemetry.commits}** commits. Dataset catalog: **${stats.counts.models}** models, **${stats.counts.binaries}** model files, **${stats.counts.activeConfigs}** active configs, **${stats.counts.curves}** decode curves.`,
+    `Local agent coding telemetry across ${stats.breakdown.mendelLocalRuns} JSON runs: **${(stats.telemetry.totalTokens / 1e6).toFixed(1)}M** total tokens (**${(stats.telemetry.outputTokens / 1e6).toFixed(2)}M** output), **${stats.telemetry.toolCalls.toLocaleString('en-US')}** tool calls, **${stats.telemetry.commits}** commits. Dataset catalog: **${stats.counts.models}** models, **${stats.counts.binaries}** model files, **${stats.counts.activeConfigs}** active configs, **${stats.counts.curves}** decode curves.`,
   ]
   return [...header, epNet, epGross, mdLocal, subtotal, cloud, ...summary].join('\n')
 }
@@ -1544,9 +1544,9 @@ function generateFilePages(datas) {
     'generated: true',
     '---',
     '',
-    '# Model Files',
+    '# Model files',
     '',
-    `Every tested model weight file (${BINARIES.length} files across ${byModel.size} models), generated automatically from structured benchmark data.`,
+    `This page lists every tested model weight file, ${BINARIES.length} files across ${byModel.size} models. It is generated from structured benchmark data.`,
     '',
   ]
 
@@ -1671,7 +1671,7 @@ function generateFilePages(datas) {
       '',
       evalplus,
       '',
-      '## Mendel runs',
+      '## Agent coding runs',
       '',
       mendel,
       '',
@@ -1732,7 +1732,7 @@ function renderModelAgent(slug) {
   const out = []
   if (blind.length) out.push('Blind test:', '', mendelTable(blind, { global: true, linkModel: false }), '')
   if (guided.length) out.push('Guided test:', '', mendelTable(guided, { global: true, linkModel: false }), '')
-  out.push('Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).')
+  out.push('Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).')
   return out.join('\n')
 }
 

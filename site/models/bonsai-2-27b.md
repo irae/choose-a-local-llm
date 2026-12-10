@@ -1,12 +1,12 @@
 # Ternary-Bonsai-2-27B
 
-Second-generation 27B ternary model (5.5–6.7 GiB weights) that unlocks 120k–240k coding-agent windows on 16 GB VRAM and 160k on M1 Max 32 GB, scoring up to **82/100 blind** where first-generation [Ternary-Bonsai-27B](/models/bonsai-27b) topped out at `37.5/100`.
+Second-generation 27B ternary model with 5.5 to 6.7 GiB of weights. It gives coding agent windows of 120k to 240k on 16 GB VRAM and 160k on the M1 Max 32 GB. It scores up to **82%**† blind, where the first-generation [Ternary-Bonsai-27B](/models/bonsai-27b) reached only 37.5%†.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB (best long-context 27B):** On the PrismML fork (`prism-b10685-7dffb15`, `xhigh`), `PTQ1_0` with `f16` KV leads at **82/100 blind** (`135k` window, `42.1 → 22.4 tok/s`, **0.976 / 0.945** fast-mode EvalPlus, 1 compaction). `PQ2_0` `f16` KV scores **77/100 blind** (`119k`, `46.3 → 25.1 tok/s`, **0.982 / 0.945**). Switching to `q8_0` KV stretches `PTQ1_0` to `240k` (**73.5/100 blind**, peaking at `225,161` tokens with zero compactions, **0.982 / 0.945**) and `PQ2_0` to `208k` (**60.5/100 blind**, **0.988 / 0.945**). Adding the rank-1 refusal-ablation LoRA at scale `1.0` (`PTQ1_0` `f16`) costs ~3% speed, holds **0.976 / 0.945** EvalPlus, and scores **75/100 blind** with zero critical defects (vs trap A on the unablated run).
-- **M1 Max 32 GB (`PTQ1_0` beats `PQ2_0` on Metal):** Opposite of CUDA, `PTQ1_0` (`f16` KV) is both faster and 4× deeper than `PQ2_0` on Apple Silicon — `160k` clean at `17.9 → 9.1 tok/s` with **0.988 / 0.939** fast-mode EvalPlus (`10/164` forced; Mendel pending), whereas `PQ2_0` crosses the `8 tok/s` floor by `41k`. The MLX 2-bit pack is fastest at 4K (`21.5 tok/s`) but swap-caps at `28k` (`10.5 tok/s`) and has no stock server (served via custom wrapper `tools/sweeps/bonsai2-mlx-server.py`, no prompt cache).
-- **Serve gotchas:** **Requires the PrismML `llama.cpp` fork** (`prism-b10685-7dffb15`); stock `llama-server` rejects `PQ2_0` and `PTQ1_0` because it lacks the Hadamard activation runtime. Across one run per arm on CUDA, `f16` KV outperformed `q8_0` KV on Mendel on both packings (`82 vs 73.5` and `77 vs 60.5`).
+- **RTX 5060 Ti 16 GB: the best long-context 27B.** On the PrismML fork (`prism-b10685-7dffb15`) at `xhigh`, `PTQ1_0` with `f16` KV leads at **82%**† blind. It has a `135k` window, decodes 42.1 tok/s shallow and 22.4 tok/s deep, scores **96.0%** on fast-mode HumanEval+ and needed 1 compaction. `PQ2_0` with `f16` KV scores **77%**† blind at `119k`, decodes 46.3 tok/s shallow and 25.1 tok/s deep, and scores **96.3%** on HumanEval+. `q8_0` KV stretches `PTQ1_0` to `240k`. It scores **73.5%**† blind, peaks at `225,161` tokens with zero compactions and scores **96.3%** on HumanEval+. `q8_0` KV stretches `PQ2_0` to `208k`, with **60.5%**† blind and **96.6%** on HumanEval+. The rank-1 refusal-ablation LoRA at scale `1.0` on `PTQ1_0` `f16` costs about 3% speed, holds **96.0%** on HumanEval+ and scores **75%**† blind. That run had zero critical defects, against trap A on the run without the LoRA.
+- **M1 Max 32 GB: `PTQ1_0` beats `PQ2_0` on Metal.** On Apple Silicon, the result is the opposite of CUDA. `PTQ1_0` with `f16` KV is both faster than `PQ2_0` and reaches 4× its depth. It is clean to `160k` at 17.9 tok/s shallow and 9.1 tok/s deep, and it scores **96.3%** on fast-mode HumanEval+ with `10/164` forced answers. Its agent coding run is pending. `PQ2_0` falls below the `8 tok/s` floor by `41k`. The MLX 2-bit pack is the fastest at 4K, at `21.5 tok/s`, but swap caps it at `28k` (`10.5 tok/s`). It has no stock server. I served it through the custom wrapper `tools/sweeps/bonsai2-mlx-server.py`, without a prompt cache.
+- **Serve gotchas.** It **needs the PrismML `llama.cpp` fork** (`prism-b10685-7dffb15`). Stock `llama-server` rejects `PQ2_0` and `PTQ1_0`, because it has no Hadamard activation runtime. In one run per arm on CUDA, `f16` KV beat `q8_0` KV on agent coding for both packings: 82%† against 73.5%†, and 77%† against 60.5%†.
 
 ## Configurations
 
@@ -43,7 +43,7 @@ Every config of both models ranked together. Sibling model: [Ternary-Bonsai-27B]
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="MLX 2-bit" server="mlx" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-mlx-2bit" adapter="bonsai2-mlx-server.py" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/bonsai2-prism-mlx-2bit" model-page="/models/bonsai-2-27b" /> | 28k | <TokCell shallow="21.47" deep="10.45" cap="mem" /> | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
 <!-- gen:model-compare:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="bonsai-2-27b" />
@@ -85,7 +85,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -98,10 +98,10 @@ Blind test:
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PTQ1_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/bonsai2-prism-ptq1" /> | <ScoreCell value="73.5" /> | 123 min | <span class="ctxuse">**236k**†<br><TokCell shallow="41.7" deep="12.8" /></span> | <span class="ctxuse">125k<br><span class="ms-pill cs-pill cs-pill-gray">26.0M</span></span> | **93%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">3 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">2 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 254/0</span> <span class="ms-pill cs-pill cs-pill-gray">commits 17</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">turns 256</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 1m</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 50%</span></span> |
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PQ2_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/bonsai2-prism-pq2" /> | <ScoreCell value="60.5" /> | 92 min | <span class="ctxuse">**204k**<br><TokCell shallow="46.0" deep="14.5" top-shallow /></span> | <span class="ctxuse">112k<br><span class="ms-pill cs-pill cs-pill-gray">19.6M</span></span> | **92%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">4 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">1 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 245/0</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 16</span> <span class="ms-pill cs-pill cs-pill-gray">turns 216</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 65%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Ternary-Bonsai-2-27B PQ2_0 (prism-ml, prism fork)](/files/bonsai2-prism-pq2) — RTX 5060 Ti 16 GB, M1 Max 32 GB

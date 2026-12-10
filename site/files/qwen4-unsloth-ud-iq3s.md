@@ -67,7 +67,7 @@ llama-server -m "$(hf download unsloth/Qwen4-35B-A3B-GGUF UD-IQ3_S/Qwen4-35B-A3B
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" /> | 8192 | 16384 | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | none | 3/164 | <TokCell shallow="69.30" deep="24.52" /> | 0h38 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

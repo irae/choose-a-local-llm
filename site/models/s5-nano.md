@@ -1,12 +1,12 @@
 # S5-nano
 
-Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 5060 Ti 16 GB with llama.cpp. It decodes quickly at long context. No completed agent score yet.
+Compact 4B-class reasoning model, `maritaca-ai/S5-nano-GGUF`, measured on the RTX 5060 Ti 16 GB with llama.cpp. It decodes quickly at long context. It has no completed agent score yet.
 
 ## Verdict
 
-- **Q8_0 passed the latest tool smoke.** Blind was interrupted, and guided setup ran out of disk before the agent started. `BF16` still has no passing smoke. Neither has a Mendel score.
-- **High speed and deep context:** `Q8_0` / `q8_0` KV reaches the full `261k` context cap (`-c 262144`, harness window `258,048`) at **77.37 → 30.59 tok/s** in `10.9 GiB` VRAM. `BF16` / `f16` KV reaches `203,776` clean tokens (`-c 204800`, window `200,704`) at **45.68 → 26.41 tok/s** in `15.5 GiB` VRAM (`37%` slower at 32K than `Q8_0`/`q8_0`).
-- **Single-turn coding quality:** Passes the `0.800` base gate with thinking on — **0.811 / 0.726** on `Q8_0` (`26/164` forced) and **0.841 / 0.774** on `BF16` / `f16` KV (`31/164` forced, measured at `-c 65536`). Thinking-off (`Q8_0` Instruct) drops to **0.720 / 0.634** (`0` forced), confirming thinking helps even at 4B scale.
+- **`Q8_0` passed the latest tool smoke.** The blind run was interrupted, and the guided setup ran out of disk before the agent started. `BF16` still has no passing smoke. Neither has an agent coding score.
+- **High speed and deep context.** `Q8_0` with `q8_0` KV reaches the full `261k` context cap (`-c 262144`, Pi window `258,048`). It decodes **77.37 tok/s** shallow and **30.59 tok/s** deep in `10.9 GiB` of VRAM. `BF16` with `f16` KV reaches `203,776` clean tokens (`-c 204800`, window `200,704`). It decodes **45.68 tok/s** shallow and **26.41 tok/s** deep in `15.5 GiB` of VRAM, and it is `37%` slower at 32K than `Q8_0` with `q8_0` KV.
+- **Single-turn coding quality.** With thinking on, it passes the 80% base gate. `Q8_0` scores **76.8%** on HumanEval+, with `26/164` forced answers. `BF16` with `f16` KV scores **80.8%**, with `31/164` forced, measured at `-c 65536`. With thinking off, `Q8_0` Instruct drops to **67.7%**, with `0` forced. Thinking helps even at the 4B scale.
 
 ## Configurations
 
@@ -17,7 +17,7 @@ Compact 4B-class reasoning model (`maritaca-ai/S5-nano-GGUF`) measured on RTX 50
 | <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-q8" top /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.811/0.726" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="HumanEval+ 1h56 · Agent coding —">1h56†</span> |
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="s5-nano" />
@@ -40,13 +40,13 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 | <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="off" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-q8" /> | none | 16384 | <ScoreCell value="0.720/0.634" sub="100% completion" /> | none | 0/164 | <TokCell shallow="77.37" deep="30.59" /> | 0h26 |
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 No agent run yet.
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [S5-nano Q8_0 (Maritaca AI)](/files/s5-nano-maritaca-q8) — RTX 5060 Ti 16 GB

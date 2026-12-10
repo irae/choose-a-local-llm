@@ -38,7 +38,7 @@ mlx_lm.server --model mlx-community/Qwen3.6-35B-A3B-4bit \
 
 No EvalPlus run yet.
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

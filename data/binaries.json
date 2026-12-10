@@ -591,6 +591,6 @@
     "setups": [
       "arrietty"
     ],
-    "statusNote": "This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). Both Mendel blind runs put the coding agent (Pi 1.9.0; other rows 1.8.0) on a second machine: on one 32 GB host, Basalt's RAM expert tier leaves too little RAM for the task's tests. The `high` EvalPlus run resumed once after a host RAM stop. Decode figures are short probes under Basalt's default thinking cap. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the recall limit and output-parity check."
+    "statusNote": "This pack has NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). Basalt's RAM expert tier takes most of the 32 GB host RAM, so both blind agent coding runs put the coding agent and the task's tests on a second machine. The `high` HumanEval+ run resumed once after a host RAM stop. The decode figures are short probes under Basalt's default thinking cap. The [Basalt scout](/benchmarks/decode-speed#basalt) has the recall limit and the output-parity check."
   }
 ]

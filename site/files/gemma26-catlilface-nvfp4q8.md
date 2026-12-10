@@ -65,7 +65,7 @@ llama-server -m "$(hf download catlilface/Gemma-4-26B-A4B-NVFP4-GGUF Gemma4-26b-
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
-## Mendel runs
+## Agent coding runs
 
 Guided test:
 

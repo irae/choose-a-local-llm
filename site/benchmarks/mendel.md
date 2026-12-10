@@ -1,18 +1,25 @@
-# Mendel (Agent Coding)
+# Agent coding
 
-End-to-end multi-file coding agent benchmark: migrating eight real libraries inside a monorepo with build checks, tests, pre-commit hooks, and embedded regression traps, scored on a 100-point rubric. Two prompt modes run independently: **blind** (standard issue description) and **guided** (adds explicit step hints). See [Agent Coding Method](/method/agent-coding).
+My agent coding challenge is an end-to-end task in an [open source codebase of mine](https://github.com/irae/mendel/tree/benchmark). The agent migrates eight real libraries in a monorepo, keeps the build, tests and pre-commit hooks passing, and avoids regression traps. A frontier cloud model scores each run on a 100-point rubric, shown as a percentage. The leaderboards below show raw scores. The [method](/method/agent-coding#how-tables-rank-scores) explains the rubric, the ranking and the `cheat` tag. The [blind report](/mendel/report.html) and [guided report](/mendel/report-guided.html) list each run's defects.
 
-Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/mendel/report-guided.html).
+## Blind and guided
 
-> **How scores rank on setup and model tables:** Guided step hints cost extra human or stronger-model effort in real use. On setup, model, and home tables, guided scores therefore use a **`0.9×` multiplier** before picking the higher of blind or guided, and rankings apply a slight wall-time nudge (**−1.5% per doubling above 1 hour**) to break near-ties. The blind and guided leaderboards below show raw, unadjusted scores. A **`cheat`** tag marks a run whose transcript inspected sibling benchmark branches via git history before sandboxed isolation landed.
+The blind prompt tests model autonomy. The model gets a normal issue and plans the work itself. The guided prompt tests whether a model follows detailed instructions. Before Qwen4, guided mattered most on my hardware. A local model that followed detailed instructions was good enough for private work, and cloud models can leak information. Local models are becoming more autonomous, so this split may be outdated in 2027. I may then change the requirements and drop guided.
 
-## Key Takeaways
+## Versions and reruns
 
-- **Local models match or beat cloud frontiers on blind tasks:** On RTX 5060 Ti, [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100**. Its agent (Pi 1.9.0; others 1.8.0) ran on a second machine: Basalt leaves too little host RAM for the tests. On one machine, ISTA `IQ3_XXS` (Strata, DFlash2 width 4, `int8` KV, `xhigh`) scores **92.5**. Qwen4 scores vary widely: one ISTA quant scores **51** to **94** across effort and drafter settings. On M1 Max, [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M leads at **93/100**. Cloud: `kimi-k3` 93.5, `grok-4.6` 92.5, `gpt-5.6-sol` 92, `claude-opus-5` 90.5.
-- **Context depth changes behavior, not just completion:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (PrismML fork) `PTQ1_0` `q8_0` KV peaked at `225,161` tokens with zero compactions (`73.5/100`), while `PTQ1_0` `f16` KV (`135k`, 1 compaction) scored higher at **82/100** — suggesting `f16` KV precision mattered more than avoiding one compaction.
-- **Thinking budgets are safe for agents:** Across six runs with `--reasoning-budget 8192`, the budget fired once (a runaway loop on Gemma-4-12B); normal agent turns peaked near ~1,400 thinking tokens.
+My hardware is for my own work, not only for benchmarks, so I do not rerun every model when a tool or the prompt changes.
 
-## Local Models — Blind (Current Prompt)
+- **Pi version.** The Pi coding agent changes version between runs. I accept that drift.
+- **Prompt revisions.** Each revision was a small change that lifted only a few models. The current prompts are blind v1.2 and guided v3.1. Scores from blind v1.1 and guided v3.0 stay in these leaderboards, and other pages mark them with `†`. Older ones are under [older prompt versions](#older-prompt-versions).
+- **Agent machine.** From now on, the coding agent and the task's tests run on a second machine, so the model server can use the whole workstation.
+
+## Key takeaways
+
+- **Local models match frontier cloud models on the blind task.** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt scores **95%**, and ISTA `IQ3_XXS` on Strata scores **92.5%**. The best cloud models score 93.5%† (`kimi-k3`) and 92.5%† (`grok-4.6`). One ISTA Qwen4 quant ranges from 51% to 94% across effort and drafter settings.
+- **Thinking budgets are safe for agents.** In six runs with `--reasoning-budget 8192`, the budget fired once, on a Gemma-4-12B loop.
+
+## Local models, blind, current prompt
 
 <!-- gen:mendel-local:start -->
 | Model / Config | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
@@ -60,7 +67,7 @@ Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/
 | <ModelSpec base="Gemma-4-12B" quant="Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-12b-it-GGUF" kv="f16" effort="off" hardware="m1-max-32gb" page="/files/gemma12-unsloth-ud-q4kxl" model-page="/models/gemma-4-12b-it" /> | <ScoreCell value="0" note="0%" /> | 80 min | <span class="ctxuse">256k<br><TokCell shallow="25.0" deep="9.2" /></span> | <span class="ctxuse">42k<br><span class="ms-pill cs-pill cs-pill-gray">10.0M</span></span> | **68%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">5 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">3 medium</span> <span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">model-failed</span> <span class="ms-pill cs-pill cs-pill-gray">calls 92/30</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 0</span> <span class="ms-pill cs-pill cs-pill-gray">turns 96</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 3m</span></span> |
 <!-- gen:mendel-local:end -->
 
-## Cloud Baselines — Blind
+## Cloud baselines, blind
 
 <!-- gen:mendel-cloud:start -->
 | model | harness | score |
@@ -77,7 +84,7 @@ Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/
 | claude-haiku-4.5 | pi | **34/100** |
 <!-- gen:mendel-cloud:end -->
 
-## Local Models — Guided (Current Prompt)
+## Local models, guided, current prompt
 
 <!-- gen:mendel-guided:start -->
 | Model / Config | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |
@@ -112,7 +119,7 @@ Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/
 | <ModelSpec base="Ternary-Bonsai-27B" quant="2-bit" server="mlx_lm.server" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-mlx-2bit" kv="f16" effort="off" hardware="m1-max-32gb" page="/files/bonsai-mlx-2bit" model-page="/models/bonsai-27b" /> | <ScoreCell value="0" note="0%" /> | 187 min | <span class="ctxuse">56k<br><TokCell shallow="24.5" deep="17.3" /></span> | <span class="ctxuse">13k<br><span class="ms-pill cs-pill cs-pill-gray">2.0M</span></span> | **47%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">model-failed</span> <span class="ms-pill cs-pill cs-pill-gray">calls 105/93</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 0</span> <span class="ms-pill cs-pill cs-pill-gray">turns 105</span> <span class="ms-pill cs-pill cs-pill-red">loop tool call</span></span> |
 <!-- gen:mendel-guided:end -->
 
-## Cloud Baselines — Guided
+## Cloud baselines, guided
 
 <!-- gen:mendel-guided-cloud:start -->
 | model | harness | score |
@@ -124,9 +131,9 @@ Per-defect run ledgers: [Blind report](/mendel/report.html) · [Guided report](/
 | Claude Haiku 4.5 | pi | **76/100** |
 <!-- gen:mendel-guided-cloud:end -->
 
-## Older Prompt Versions {#older-prompt-versions}
+## Older prompt versions {#older-prompt-versions}
 
-Rows from earlier prompt revisions are not comparable with current-prompt scores.
+These rows ran on a prompt revision older than blind v1.1 or guided v3.0.
 
 <!-- gen:mendel-stale:start -->
 | Model / Config | Test | Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |

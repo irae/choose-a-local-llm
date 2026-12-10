@@ -4,10 +4,10 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 
 ## Verdict
 
-- **Our pick on RTX 5060 Ti 16 GB:** [Basalt NVFP4](/files/qwen4-basalt-nvfp4) with DFlash2 width 6 (`int8` KV, `high`) scores **95/100** blind and **0.957 / 0.896** EvalPlus (resumed once after a host RAM stop). It decodes fastest to `128k`: `178.0 → 91.2 tok/s` to `482k` (short probes under Basalt's default thinking cap). The catch is RAM. Its expert tier takes so much of the 32 GB host that the agent's own tests do not fit, so the scored runs put the agent on a second machine (Pi 1.9.0; other rows 1.8.0). Our second pick runs agent and model on one machine: [ISTA IQ3_XXS](/files/qwen4-ista-iq3xxs-strata) on Strata with DFlash2 width 4 (`int8` KV, `xhigh`) scores **92.5/100** blind and **0.951 / 0.890** EvalPlus. It decodes `104.8–153.5 tok/s` to `659k`, but decode varies widely between runs.
-- **Scores vary a lot, and we think the model is the cause:** Each score is one run. Some `xhigh` runs score below `high`: Basalt drops to **89.5** at `xhigh`. Some larger quants score below smaller ones: Unsloth `UD-Q4_K_M` (`f16` KV) scores **77.5** blind (**94.5** guided), below `UD-IQ3_S` (`int8` KV) at **87.5**, both on Strata at `high`. The same ISTA quant also moves with a drafter: **94** at `xhigh` and **51** at `high` (1 critical, 3 medium bugs) without one, **92.5** and **89.5** with DFlash2. We think Qwen4 itself is not consistently good. Given time, we would rerun many of these configs.
-- **Other configs:** ISTA `int8` without a drafter reaches `702k` (`84.8 → 60.8 tok/s`, strict recall 3/3 at `704,512` allocated). With `f16` KV it decodes faster deep (`85.8` vs `77.4 tok/s` near `384k`) but stops at `383k`. Unsloth [`UD-Q4_K_XL`](/files/qwen4-unsloth-ud-q4kxl-strata) with MTP K5 stops at `193k`. On Unsloth `UD-IQ3_S`, both engines passed exact recall to `260k`: Strata (`int8` KV, `6 GiB` RAM pool) decodes `59.45 → 72.5 tok/s` and scores **87.5** blind; `llama-server` (`q8_0` KV, `8 GiB` MoE cache) falls from `69.30` to `24.52 tok/s` and scores **75.5** blind, **91** guided.
-- **Memory and probes:** Attention KV stays in VRAM and the engram on NVMe ([Qwen4 Experts Placement](/studies/qwen4-experts-placement) has prefill and cache-sizing curves). Strata `int8` reads `16k` prompts `17–20%` faster than `fp8`. Strata speeds are 128-token probes, so treat small gaps as noise. Drafting changed Basalt's greedy text ([drafter comparison](/benchmarks/decode-speed#drafters-on-qwen4-35b-a3b)).
+- **My picks on the RTX 5060 Ti 16 GB.** [Basalt NVFP4](/files/qwen4-basalt-nvfp4) (DFlash2 width 6, `int8` KV, `high`) scores **95%** on agent coding (blind) and **92.7%** on HumanEval+, which resumed once after a host RAM stop. It is the fastest build to `128k`, at 178.0 tok/s shallow and 91.2 tok/s at `482k`, in short probes under Basalt's default thinking cap. Basalt takes over my whole Linux workstation. Its expert tier fills so much of the 32 GB host RAM that the agent's tests run on a second machine. [ISTA IQ3_XXS](/files/qwen4-ista-iq3xxs-strata) on Strata (DFlash2 width 4, `int8` KV, `xhigh`) leaves room for the agent on the same machine. It scores **92.5%** on agent coding (blind) and **92.1%** on HumanEval+, and decodes 104.8 to 153.5 tok/s up to `659k`. Its decode speed varies widely between runs.
+- **Scores vary a lot, and I think the model is the cause.** Each score is one run. Some `xhigh` runs score below `high`, as Basalt does at 89.5%. Some larger quants score below smaller ones. Unsloth `UD-Q4_K_M` (`f16` KV) scores 77.5% blind and 94.5% guided, below `UD-IQ3_S` (`int8` KV) at 87.5% blind, both on Strata at `high`. The same ISTA quant also moves with a drafter. Without one it scores 94% at `xhigh` and 51% at `high`, with 1 critical and 3 medium bugs. With DFlash2 it scores 92.5% and 89.5%.
+- **Other configs.** ISTA `int8` without a drafter reaches `702k`, at 84.8 tok/s shallow and 60.8 tok/s deep. With `f16` KV it decodes faster deep, 85.8 against 77.4 tok/s near `384k`, but stops at `383k`. Unsloth [`UD-Q4_K_XL`](/files/qwen4-unsloth-ud-q4kxl-strata) with MTP K5 stops at `193k`. On Unsloth `UD-IQ3_S`, both engines passed exact recall to `260k`. Strata (`int8` KV, `6 GiB` RAM pool) decodes 59.45 tok/s shallow and 72.5 tok/s deep and scores 87.5% blind. `llama-server` (`q8_0` KV, `8 GiB` MoE cache) falls from 69.30 to 24.52 tok/s and scores 75.5%† blind and 91%† guided.
+- **Memory and probes.** Attention KV stays in VRAM, and the engram table stays on NVMe. The [Qwen4 experts placement study](/studies/qwen4-experts-placement) has the prefill and cache-sizing curves. Strata `int8` reads `16k` prompts 17% to 20% faster than `fp8`. Strata speeds are 128-token probes, so treat small gaps as noise. Drafting changed Basalt's greedy text ([drafter comparison](/benchmarks/decode-speed#drafters-on-qwen4-35b-a3b)).
 
 ## Configurations
 
@@ -29,7 +29,7 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 | <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" offload="2725 requested cache slots" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | **702k** | <TokCell shallow="84.8" deep="60.8" cap="mem" /> | <ScoreCell value="0.957/0.909" sub="100% completion" /> | <ScoreCell value="51" pill="mendel-blind" /> | <span title="HumanEval+ 0h29 · Agent coding 0h10"><b>0h40</b></span> |
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="qwen4-35b-a3b" />
@@ -70,7 +70,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" /> | 8192 | 16384 | <ScoreCell value="0.945/0.896" sub="100% completion" /> | none | 1/164 | <TokCell shallow="64.0" deep="75.0" /> | 0h40 |
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -102,10 +102,10 @@ Guided test:
 | <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" kv="f16" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | <ScoreCell value="87" /> | 81 min | <span class="ctxuse">**372k**<br><TokCell shallow="98.9" deep="85.8" top-shallow top-deep /></span> | <span class="ctxuse">190k<br><span class="ms-pill cs-pill cs-pill-gray">37.5M</span></span> | **74%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 308/11</span> <span class="ms-pill cs-pill cs-pill-gray">commits 17</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 3</span> <span class="ms-pill cs-pill cs-pill-gray">turns 245</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 1m</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 88%</span></span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="IQ3_XXS" server="strata" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-ista-iq3xxs-strata" /> | <ScoreCell value="86" /> | **53 min** | <span class="ctxuse">**372k**<br><TokCell shallow="98.9" deep="85.8" top-shallow top-deep /></span> | <span class="ctxuse">159k<br><span class="ms-pill cs-pill cs-pill-gray">28.4M</span></span> | **62%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">3 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 299/9</span> <span class="ms-pill cs-pill cs-pill-gray">commits 19</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">turns 246</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 2m</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 86%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Qwen4-35B-A3B UD-IQ3_S (unsloth)](/files/qwen4-unsloth-ud-iq3s) — RTX 5060 Ti 16 GB

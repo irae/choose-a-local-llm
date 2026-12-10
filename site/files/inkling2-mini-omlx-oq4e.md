@@ -40,7 +40,7 @@ M1 Max 32 GB (f16 KV):
 
 No EvalPlus run yet.
 
-## Mendel runs
+## Agent coding runs
 
 Guided test:
 

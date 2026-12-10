@@ -1,12 +1,12 @@
 # Qwen3.8-27B
 
-Dense 27B reasoning model and the top dense coding agent on both tested machines (still #1 overall blind on M1 Max).
+Dense 27B reasoning model. It is the top dense coding agent on both tested machines and still has the top blind score on the M1 Max.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB (`ISTA IQ3_S-mtp`, `q8_0` KV, no drafter, `xhigh`):** Top dense 27B on 16 GB VRAM at **91/100 blind** (tied with [Arete-27B](/models/arete-27b)) and **85/100 guided** (both `8/8`, `65k` ctx / `61,440` harness window, `29.43 → 21.13 tok/s`, **0.976 / 0.933** EvalPlus). Served without MTP drafter for ~1.2 GB VRAM headroom (`mtp/2` crashed 3× under desktop contention).
-- **M1 Max 32 GB (`Q4_K_M` and 3-bit, `f16` KV, no drafter, `xhigh`):** `Q4_K_M` (`bartowski`) leads overall local blind scoring at **93/100** (`8/8`, 0 critical, 1 medium, 3 compactions, `213 min`; **91/100** under an `8192` thinking budget), **0.982 / 0.951** EvalPlus (`9/164` forced), `72k` ctx (`12.4 → 9.7 tok/s`). 3-bit builds (`ISTA IQ3_S-mtp` / `unsloth UD-IQ3_S`) double context to `147k` (~8 tok/s floor, both **0.976 / 0.945** EvalPlus): ISTA scores **80.5 blind** (**87** under `8192` budget); unsloth scored **90.5 blind** *(anomaly: merged `master` mid-run; not strictly base-comparable; guided `62.5` partial at 300m cap)*.
-- **Serve gotchas:** Always run at default **`xhigh`** (`medium` is retired after regressions; `low` scored `66/100` while using more wall time and context than `xhigh`). Drop the MTP drafter on both machines — it loses speed on M1 Max real text and caused 3× crashes on 16 GB CUDA (~440 MiB free VRAM). `OBLITERATUS/Qwen3.8-27B-OBLITERATED` is retired ([RTX archive](/setups/rtx-5060ti-16gb/archive#qwen3-8-27b-obliterated)).
+- **RTX 5060 Ti 16 GB: ISTA `IQ3_S-mtp` with `q8_0` KV, no drafter and `xhigh` effort.** It is the top dense 27B on 16 GB VRAM, at **91%**† blind, tied with [Arete-27B](/models/arete-27b), and **85%**† guided. Both runs finished 8 of 8 libraries with a `65k` context and a `61,440`-token Pi window. It decodes 29.43 tok/s shallow and 21.13 tok/s at `65k`, and it scores **95.4%** on HumanEval+. I serve it without the MTP drafter for about 1.2 GB of VRAM headroom, because `mtp/2` crashed 3 times under desktop contention.
+- **M1 Max 32 GB: `Q4_K_M` and 3-bit builds with `f16` KV and `xhigh` effort.** bartowski `Q4_K_M` leads local blind scoring at **93%**†. That run served the model with an `mtp/3` drafter. It finished 8 of 8 libraries with 0 critical bugs, 1 medium bug and 3 compactions in 213 min. Under an `8192` thinking budget it scored 91%†. It scores **96.6%** on HumanEval+ with `9/164` forced answers, and it reaches `72k` at 12.4 tok/s shallow and 9.7 tok/s deep without a drafter. The 3-bit builds, ISTA `IQ3_S-mtp` and unsloth `UD-IQ3_S`, double the context to `147k` near the 8 tok/s floor. Both score **96.0%** on HumanEval+. ISTA scores **80.5%**† blind and 87%† under the `8192` budget. Unsloth scored **90.5%**† blind, but that run merged `master` mid-run, so it is not strictly comparable on the base. Its guided run reached 62.5%†, partial at the 300-minute cap.
+- **Serve gotchas.** Always run at the default **`xhigh`** effort. I retired `medium` after regressions, and `low` scored 66%† while it used more wall time and context than `xhigh`. Drop the MTP drafter for speed and stability. It loses speed on M1 Max real text and caused 3 crashes on 16 GB CUDA with about 440 MiB of VRAM free. `OBLITERATUS/Qwen3.8-27B-OBLITERATED` is retired ([RTX archive](/setups/rtx-5060ti-16gb/archive#qwen3-8-27b-obliterated)).
 
 ## Configurations
 
@@ -32,7 +32,7 @@ Retired (RTX 5060 Ti 16 GB): Qwen3.8-27B, GGUF, Q3_K_M (OBLITERATUS, abliterated
 Retired (RTX 5060 Ti 16 GB): Qwen3.8-27B, GGUF, Q4_K_M (OBLITERATUS, abliterated), q8_0 KV, 19 layers in host RAM, effort medium — the row never reached the 8 tok/s floor; the owner retired the model and deleted both files ([archive](/setups/rtx-5060ti-16gb/archive#qwen3-8-27b-obliterated)).
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="qwen3.8-27b" />
@@ -83,7 +83,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -109,10 +109,10 @@ Guided test:
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen38-unsloth-ud-iq3s" /> | <ScoreCell value="79" note="88%" top /> | **286 min** | <span class="ctxuse">**60k**<br><TokCell shallow="29.36" deep="20.92" top-shallow top-deep /></span> | <span class="ctxuse">188k<br><span class="ms-pill cs-pill cs-pill-gray">11.3M</span></span> | <span class="ctxuse">3594%<br><span class="ms-pill cs-pill cs-pill-yellow">35 compactions</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">2 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">3 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 332/16</span> <span class="ms-pill cs-pill cs-pill-gray">commits 7</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 315</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 10t</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 70%</span></span> |
 | <ModelSpec base="Qwen3.8-27B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.8-27B-GGUF" kv="f16" effort="xhigh" hardware="m1-max-32gb" page="/files/qwen38-unsloth-ud-iq3s" /> | <ScoreCell value="62.5" note="63%" /> | 300 min | <span class="ctxuse">**144k**<br><TokCell shallow="13.60" deep="7.97" /></span> | <span class="ctxuse">134k<br><span class="ms-pill cs-pill cs-pill-gray">16.9M</span></span> | <span class="ctxuse">**197%**<br><span class="ms-pill cs-pill cs-pill-yellow">1 compaction</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">1 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 243/15</span> <span class="ms-pill cs-pill cs-pill-gray">commits 5</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 237</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 3t</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 79%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Qwen3.8-27B Q4_K_M (bartowski)](/files/qwen38-bartowski-q4km) — M1 Max 32 GB

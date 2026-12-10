@@ -1,12 +1,12 @@
 # Inkling 2 Mini
 
-Looped mixture-of-experts model from Thinking Machines (`26.4B` total, `3.4B` active). Layers 6–17 run three times per token regardless of Pi effort. Our agent runs used `high`.
+Looped mixture-of-experts model from Thinking Machines, with `26.4B` total and `3.4B` active parameters. Layers 6 to 17 run three times per token at any Pi effort. My agent runs used `high`.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB: use ISTA `IQ3_S` with `q8_0` KV.** It fits `128k` fully on GPU at **67.84 → 44.95 tok/s**, with **0.982 / 0.945** EvalPlus (`-c 32768`), **93.5 guided**, and **89 blind**. The first guided attempt scored **79.5** after missing the async-glob bug; the second caught it with a test before commit, though Pi (`1.7.0 → 1.8.0`) and router defaults changed (not a controlled repeat). ISTA `f16` (`96k`, **92 guided / 86.5 blind**, **0.970 / 0.933** EvalPlus) and Unsloth `UD-Q3_K_XL` `q8_0` (`64k`, **84.5 / 83**, 27 compactions in `213 min` vs 2 in `49 min`) trail it.
-- **M1 Max 32 GB: oMLX, not `llama.cpp`.** `oQ4e` decodes **40.87 → 29.90 tok/s** at `64k` with no swap growth (`llama.cpp` Metal stayed below the `8 tok/s` floor at `7.31 tok/s`). It scored **72 guided** at a `61,440`-token Pi window (left legacy rimraf references, deleted the debug manifest on exit, and wrote outside its task worktree; final branch verified separately; no blind or EvalPlus run yet).
-- **Serve gotchas & EvalPlus budget:** Keep looped-layer (6–17) experts on GPU ([RTX 5060 Ti quirks](/setups/rtx-5060ti-16gb/#rtx-5060-ti-cuda-quirks)). Across the three RTX EvalPlus runs, `6` of `492` answers hit the `16,384` output cap with no final answer past the `8,192` thinking budget (ISTA `f16` ran problems 0–90 at `-c 98304` and the rest at `32768`).
+- **On the RTX 5060 Ti 16 GB, use ISTA `IQ3_S` with `q8_0` KV.** It fits `128k` fully on the GPU and decodes **67.84 tok/s** shallow and **44.95 tok/s** at `128k`. It scores **96.3%** on HumanEval+ at `-c 32768`, and **93.5%**† guided and **89%**† blind on agent coding. The first guided attempt scored 79.5%† after it missed the async-glob bug. The second attempt caught the bug with a test before its commit. ISTA `f16` reaches `96k` and scores 92%† guided, 86.5%† blind and 95.1% on HumanEval+. Unsloth `UD-Q3_K_XL` with `q8_0` KV reaches `64k` and scores 84.5%† guided and 83%† blind. Its guided run needed 27 compactions in 213 min, against 2 compactions in 49 min for ISTA `q8_0`. Both trail ISTA `q8_0`.
+- **On the M1 Max 32 GB, use oMLX, not `llama.cpp`.** `oQ4e` decodes **40.87 tok/s** shallow and **29.90 tok/s** at `64k`, with no swap growth. `llama.cpp` on Metal stayed below the `8 tok/s` floor, at `7.31 tok/s`. `oQ4e` scored **72%**† guided with a `61,440`-token Pi window. It left legacy rimraf references, deleted the debug manifest on exit and wrote outside its task worktree. The final branch was verified separately. It has no blind or HumanEval+ run yet.
+- **Serve gotchas and the HumanEval+ budget.** Keep the experts of the looped layers 6 to 17 on the GPU ([RTX 5060 Ti quirks](/setups/rtx-5060ti-16gb/#rtx-5060-ti-cuda-quirks)). In the three RTX HumanEval+ runs, `6` of `492` answers hit the `16,384` output cap with no final answer after the `8,192` thinking budget. ISTA `f16` ran problems 0 to 90 at `-c 98304` and the rest at `32768`.
 
 ## Configurations
 
@@ -19,7 +19,7 @@ Looped mixture-of-experts model from Thinking Machines (`26.4B` total, `3.4B` ac
 | <ModelSpec base="Inkling-2-Mini" quant="oQ4e" server="omlx" publisher="mlx-community" repo="mlx-community/Inkling-2-Mini-oQ4e-mtp" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-omlx-oq4e" /> | 64k | <TokCell shallow="40.87" deep="29.90" cap="mem" /> | <ScoreCell value="not run" /> | <ScoreCell value="64.8" pill="mendel-guided" /> | <span title="HumanEval+ — · Agent coding 2h12">2h12†</span> |
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="inkling-2-mini" />
@@ -46,7 +46,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" /> | 8192 | 16384 | <ScoreCell value="0.963/0.927" sub="98% completion" /> | 4 budget | 12/164 | <TokCell shallow="58.40" deep="47.40" /> | 1h46 |
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -66,10 +66,10 @@ Guided test:
 | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" /> | <ScoreCell value="84.5" /> | 213 min | <span class="ctxuse">60k<br><TokCell shallow="58.40" deep="47.40" top-deep /></span> | <span class="ctxuse">500k<br><span class="ms-pill cs-pill cs-pill-gray">21.9M</span></span> | <span class="ctxuse">2794%<br><span class="ms-pill cs-pill cs-pill-yellow">27 compactions</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 639/23</span> <span class="ms-pill cs-pill cs-pill-gray">commits 11</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 4</span> <span class="ms-pill cs-pill cs-pill-gray">turns 638</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 68%</span></span> |
 | <ModelSpec base="Inkling-2-Mini" quant="oQ4e" server="omlx" publisher="mlx-community" repo="mlx-community/Inkling-2-Mini-oQ4e-mtp" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-omlx-oq4e" /> | <ScoreCell value="72" /> | 132 min | <span class="ctxuse">60k<br><TokCell shallow="40.87" deep="29.90" /></span> | <span class="ctxuse">144k<br><span class="ms-pill cs-pill cs-pill-gray">10.6M</span></span> | <span class="ctxuse">**687%**<br><span class="ms-pill cs-pill cs-pill-yellow">6 compactions</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">3 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">5 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 294/16</span> <span class="ms-pill cs-pill cs-pill-gray">commits 16</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">turns 293</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 1t</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 73%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Inkling-2-Mini IQ3_S (ISTA GSQ-RCO)](/files/inkling2-mini-ista-iq3s) — RTX 5060 Ti 16 GB

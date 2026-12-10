@@ -10,14 +10,14 @@ This site documents how I choose my local LLMs. Manual testing is tedious and im
 
 I test on my RTX 5060 Ti 16 GB desktop and M1 Max 32 GB laptop. AI agents run and coordinate the benchmarks. For privacy, I use the winners in my [Local LLM Sandbox](https://github.com/irae/home-lab/blob/master/local-llm-sandboxed/README.md) and other projects.
 
-## Current Winners
+## Best models so far
 
-- **Best overall: [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt** (DFlash2 width 6, `int8` KV, `high`). Agent coding **95%**, HumanEval+ **92.7%** (base and plus averaged), **0h45** of test time. It decodes fastest to `128k`: `178.0 → 91.2 tok/s` to `482k` (thinking capped during speed probes). It takes over my whole Linux workstation to do so.
-- **Lighter footprint: Qwen4-35B-A3B ISTA `IQ3_XXS` on Strata** (DFlash2 width 4, `int8` KV, `xhigh`). Agent coding **92.5%**, HumanEval+ **92.1%**, **0h57**. It decodes `104.8–153.5 tok/s` to `659k` and leaves room for the agent's tests on the same machine. Without the drafter, the same quant scored **94%**; a drafter changes speed, not output quality, and Qwen4 scores and speeds vary between runs. A close match from the same quantizer: [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV) scores agent coding **89%**† and HumanEval+ **96.3%** in **2h11**, and fits `128k` on the GPU at `67.84 → 44.95 tok/s`.
+- **[Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt** (DFlash2 width 6, `int8` KV, `high`) scores **95%** on agent coding and **92.7%** on HumanEval+ in 0h45. It is the fastest build to `128k`, at 178.0 tok/s shallow and 91.2 tok/s at `482k` in short probes, but it takes over my whole Linux workstation. ISTA `IQ3_XXS` on Strata (DFlash2 width 4, `int8` KV, `xhigh`) leaves room for the agent's tests. It scores **92.5%** on agent coding and **92.1%** on HumanEval+ in 0h57, and decodes 104.8 to 153.5 tok/s up to `659k`. Without the drafter it scored **94%**, and a drafter should change only the speed. Qwen4 scores vary between runs.
+- **ISTA's [Inkling 2 Mini](/models/inkling-2-mini) and [Qwen3.8-27B](/models/qwen3.8-27b)** come close. Inkling 2 Mini `IQ3_S` (`q8_0` KV, `high`) scores **89%**† on agent coding and **96.3%** on HumanEval+ in 2h11. It fits `128k` on the GPU. Before Qwen4, I used Qwen3.8-27B `IQ3_S` (`q8_0` KV, no drafter, `xhigh`) for months on my personal finance and email. It scores **91%**† on agent coding and **95.4%** on HumanEval+ in 4h10.
 
-Both Qwen4 picks run on my [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/). I have not yet chosen between them for real work.
+All of these run on my [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/). HumanEval+ here is the mean of the base and plus scores. I have not yet chosen between the two Qwen4 builds.
 
-## Best Configuration per Model
+## Best configuration per model
 
 <!-- gen:home-best-per-model:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -32,9 +32,9 @@ Both Qwen4 picks run on my [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/). I have
 | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" model-page="/models/s5-nano" /> | **204k** | <TokCell shallow="45.68" deep="26.41" cap="mem" top-shallow /> | <ScoreCell value="0.841/0.774" sub="100% completion" /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="HumanEval+ 3h42 · Agent coding —">3h42†</span> |
 <!-- gen:home-best-per-model:end -->
 
-## Four Empirical Laws
+## Four empirical laws
 
-1. **An 8192 thinking budget fixes single-turn benchmarks without hurting agents.** In fast mode, thinking-on beats thinking-off on every pair with zero empties. No forced failure passed in 12 re-runs with more thinking. Normal agent coding turns peak near ~1,400 thinking tokens.
-2. **HumanEval+ is a gate, not an agent predictor.** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL (thinking on) leads HumanEval+ (**97.6%**) yet scores **0%** on agent coding (zero commits).
-3. **Hardware flips optimal configs — never copy flags across machines.** On CUDA, `q8_0` KV doubles 27B context, MTP accelerates decode where VRAM fits, and `PQ2_0` decodes faster. On Metal, `f16` KV beats `q8_0`, MTP hurts dense 27Bs, and `PTQ1_0` beats `PQ2_0` by 4× context.
-4. **Shallow speed hides deep collapse.** Dense layer offload (`-ngl 45/64`) collapses to `5.1 → 2.3 tok/s`; MoE expert offload holds `45–85+ tok/s` deep.
+1. **An 8192-token thinking budget fixes single-turn benchmarks without hurting agents.** In fast mode, thinking on beats thinking off on every pair, with zero empty answers.
+2. **HumanEval+ is a gate, not an agent predictor.** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL on the RTX leads HumanEval+ at **97.6%** but scores **0%**† on agent coding.
+3. **Never copy flags across machines.** On CUDA, `q8_0` KV doubles dense 27B context and `PQ2_0` decodes faster. On Metal, `f16` KV beats `q8_0`, MTP slows dense 27Bs, and `PTQ1_0` reaches 4× the context of `PQ2_0`.
+4. **Agent autonomy is now the bar.** The blind task tests autonomy. The guided task tests whether a model follows detailed instructions. Before Qwen4, guided was enough to keep my private work off cloud models. Local models are gaining autonomy, so I may drop guided in 2027 ([details](/benchmarks/mendel#blind-and-guided)).

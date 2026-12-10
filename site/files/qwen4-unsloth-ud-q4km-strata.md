@@ -42,7 +42,7 @@ strata serve --config qwen4-q4km-fp16.json --port 8888 --parallel 1
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" /> | 8192 | 16384 | <ScoreCell value="0.945/0.896" sub="100% completion" top /> | none | 1/164 | <TokCell shallow="64.0" deep="75.0" /> | 0h40 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

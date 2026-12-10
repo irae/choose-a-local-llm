@@ -1,28 +1,28 @@
 # Apple M1 Max 32 GB
 
-Unified-memory Apple Silicon workstation serving local coding models over Metal (`llama-server`, PrismML `llama.cpp` fork, `omlx`, and `mlx_lm.server`). Retired runtimes and archived models live in the [M1 Max archive](/setups/m1-max-32gb/archive).
+My Apple Silicon laptop serves models over Metal with `llama-server`, the PrismML `llama.cpp` fork, `omlx` and `mlx_lm.server`. I rarely code with it now, but I keep testing on it. Retired runtimes are in the [M1 Max archive](/setups/m1-max-32gb/archive).
 
-## Hardware & Standing Limits
+## Hardware and standing limits
 
-- **SoC & Memory:** Apple M1 Max, 32 GB unified memory, macOS.
-- **Standing Metal limit:** `iogpu.wired_limit_mb=25000` (25 GB GPU wired cap; leaves headroom for macOS without swap thrashing during dedicated model-server runs).
-- **Workload profile:** Dedicated single-stream model server (`--parallel 1`, `-ngl 999 -fa on`).
+- **Chip and memory.** Apple M1 Max, 32 GB unified memory, macOS.
+- **Standing Metal limit.** `iogpu.wired_limit_mb=25000` caps GPU wired memory at 25 GB and leaves headroom for macOS.
+- **Workload profile.** A dedicated single-stream model server (`--parallel 1`, `-ngl 999 -fa on`).
 
-## Top Picks
+## Top picks
 
-- **Best overall coding agent:** [Qwen3.8-27B](/models/qwen3.8-27b) Q4_K_M (`bartowski`, `f16` KV, no drafter, `xhigh`) — **93/100 blind** (`8/8`, 0 critical, 1 medium, `64k` window, 3 compactions, `213 min`; **91/100** under an `8192` thinking budget), **0.982 / 0.951** fast-mode EvalPlus (`9/164` forced), `72k` ctx at `12.4 → 9.7 tok/s`.
-- **Best long-context 27B:** [Qwen3.8-27B](/models/qwen3.8-27b) 3-bit (`ISTA IQ3_S-mtp` or `unsloth UD-IQ3_S`, `f16` KV, no drafter, `xhigh`) reaches `147k` (~8 tok/s floor, both **0.976 / 0.945** EvalPlus; ISTA **80.5** blind / **87** under `8192` budget; unsloth **90.5** blind — *anomaly: merged `master` mid-run; not strictly base-comparable*). [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` (`prism-ml` fork `prism-b10685-7dffb15`) reaches `160k` at `17.9 → 9.1 tok/s` (**0.988 / 0.939** EvalPlus, Mendel pending).
-- **Fast MoE & widest complete agent window:** [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX decodes `40.87 → 29.90 tok/s` at `64k` (**72/100 guided**, EvalPlus/blind pending). [Gemma-4-26B-A4B](/models/gemma-4-26b-a4b) UD-Q4_K_XL (`f16` KV, `mtp/2`, thinking on) stretches to `197k` (`60.1 → 19.1 tok/s`, **0.988 / 0.957** EvalPlus, **47.5 blind / 57 guided**).
+- **Best coding agent.** [Qwen3.8-27B](/models/qwen3.8-27b) bartowski `Q4_K_M` (`f16` KV, `xhigh`) scores **93%**† blind, with an `mtp/3` drafter in that run. It finished 8 of 8 libraries with 1 medium bug and 3 compactions in 213 min, and scored 91%† under an `8192` thinking budget. It scores **96.6%** on HumanEval+ and reaches `72k` at 12.4 tok/s shallow and 9.7 tok/s deep without a drafter.
+- **Best long-context 27B.** The 3-bit [Qwen3.8-27B](/models/qwen3.8-27b) builds, ISTA `IQ3_S-mtp` and unsloth `UD-IQ3_S` (`f16` KV, no drafter, `xhigh`), reach `147k` near the 8 tok/s floor and score **96.0%** on HumanEval+. ISTA scores **80.5%**† blind. Unsloth scores **90.5%**† blind, but that run merged `master` mid-run, so it is not strictly comparable on the base. [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` (`prism-ml` fork `prism-b10685-7dffb15`) reaches `160k` at 17.9 tok/s shallow and 9.1 tok/s deep, with **96.3%** on HumanEval+. Its agent coding run is pending.
+- **Fast MoE and the widest complete agent window.** [Inkling 2 Mini](/models/inkling-2-mini) `oQ4e` on oMLX decodes 40.87 tok/s shallow and 29.90 tok/s at `64k`, and scores **72%**† guided. [Gemma-4-26B-A4B](/models/gemma-4-26b-a4b) UD-Q4_K_XL (`f16` KV, `mtp/2`, thinking on) stretches to `197k` at 60.1 tok/s shallow and 19.1 tok/s deep. It scores **97.3%** on HumanEval+, **47.5%**† blind and **57%**† guided.
 
-## M1 Max Metal Quirks
+## M1 Max Metal quirks
 
-- **Prefer `f16` KV over `q8_0`:** Metal dequantization of `q8_0` KV costs 2–4 µs/token vs 0.2–0.3 µs for `f16` (dropping Gemma-4-26B from `45.9` to `6.3 tok/s` at 32K). Use `q8_0` only when memory forces it (such as Qwen3.6 at `82k`).
-- **MTP helps MoEs, hurts dense 27B models:** On real code text, MTP loses at every depth on dense Qwen3.8 builds, so serve them without a drafter. MTP wins on Qwen3.6 (`mtp/3`) and Gemma-4-26B (`mtp/2`).
-- **Ternary packing flips on Metal:** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) (PrismML fork) `PTQ1_0` (`160k`, `17.9 → 9.1 tok/s`, **0.988 / 0.939** EvalPlus) beats `PQ2_0` (`41k` floor) at every depth — opposite of CUDA.
-- **Engine choice for looped models:** [Inkling 2 Mini](/models/inkling-2-mini) runs at `7.3 tok/s` on `llama.cpp` b12909 (below the floor) and `40.9 → 29.9 tok/s` on oMLX 0.8.4 (BF16 path).
-- **MLX trade-off:** `mlx_lm.server` lacks slots, ignores `--reasoning-budget`, and OOMs abruptly in the generation thread (always pass `--prompt-cache-size 2` and keep a 5% harness margin).
+- **Prefer `f16` KV over `q8_0`.** Metal dequantization of `q8_0` KV costs 2 to 4 µs per token against 0.2 to 0.3 µs for `f16`, which drops Gemma-4-26B from 45.9 to 6.3 tok/s at 32K. Use `q8_0` only when memory forces it.
+- **MTP helps MoEs and slows dense 27B models.** On real code text, MTP loses at every depth on dense Qwen3.8 builds, so serve them without a drafter. MTP wins on Qwen3.6 (`mtp/3`) and Gemma-4-26B (`mtp/2`).
+- **Ternary packing flips on Metal.** [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` beats `PQ2_0`, which hits the floor at `41k`, at every depth. On CUDA the result is the opposite.
+- **Engine choice for looped models.** [Inkling 2 Mini](/models/inkling-2-mini) runs at 7.3 tok/s on `llama.cpp` b12909, below the floor, and at 40.9 tok/s shallow on oMLX 0.8.4.
+- **MLX trade-off.** `mlx_lm.server` has no slots, ignores `--reasoning-budget` and can run out of memory without warning. Always pass `--prompt-cache-size 2` and keep a 5% margin on the agent window.
 
-## Complete Configurations
+## Complete configurations
 
 <!-- gen:setup-complete:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -41,7 +41,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 † from an earlier serving config or method; re-run pending.
 <!-- gen:setup-complete:end -->
 
-## In-Progress Configurations
+## In-progress configurations
 
 <!-- gen:setup-partial:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -57,7 +57,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 † from an earlier serving config or method; re-run pending.
 <!-- gen:setup-partial:end -->
 
-## Fast-Mode HumanEval+
+## Fast-mode HumanEval+
 
 <!-- gen:setup-evalplus:start -->
 | config | think | budget | Scores | empties | forced | tok/s | wall |
@@ -72,7 +72,7 @@ Unified-memory Apple Silicon workstation serving local coding models over Metal 
 | <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="off" page="/files/gemma12-lmstudio-mlx-4bit" model-page="/models/gemma-4-12b-it" /> | none | 30000 | <ScoreCell value="0.909/0.872" sub="100% completion" /> | none | — | <TokCell shallow="34.19" deep="23.23" /> | 1h33 |
 <!-- gen:setup-evalplus:end -->
 
-## Router Serve Presets
+## Router serve presets
 
 <!-- gen:setup-presets:start -->
 ### Official `llama-server` presets

@@ -74,7 +74,7 @@ llama-server -hf bartowski/Qwen3.8-27B-GGUF:Q4_K_M \
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

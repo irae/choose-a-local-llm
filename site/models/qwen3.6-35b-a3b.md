@@ -1,16 +1,16 @@
 # Qwen3.6-35B-A3B
 
-::: warning Archived Model
-This model is **archived** and superseded by [Qwen4-35B-A3B](/models/qwen4-35b-a3b). Its measurements remain here for reference.
+::: warning Archived model
+This model is **archived**. [Qwen4-35B-A3B](/models/qwen4-35b-a3b) replaced it. Its measurements stay here for reference.
 :::
 
-Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculative head, superseded for coding-agent work by [Qwen4-35B-A3B](/models/qwen4-35b-a3b).
+Sparse mixture-of-experts model with 35B total and 3B active parameters and an embedded MTP speculative head. [Qwen4-35B-A3B](/models/qwen4-35b-a3b) replaced it for coding agent work.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB (`UD-Q4_K_XL`, `--n-cpu-moe 21`, `mtp/2`, `q8_0` KV, thinking on):** Proved partial CPU-MoE expert offload works cleanly on 16 GB VRAM — holding `61.16 → 45.42 tok/s` across `97k` context with **0.976 / 0.933** fast-mode EvalPlus (`12/164` forced). Guided Mendel scored **48.5/100** (6/8 libraries, ended on a loop at library 7).
-- **M1 Max 32 GB (`UD-Q4_K_XL`, `q8_0` KV, `mtp/3`, thinking on):** Scored **83/100 guided** and **63/100 blind** (both 8/8 libraries), **0.976 / 0.939** fast-mode EvalPlus (`17/164` forced), `82k` window at `43.7 → 13.0 tok/s`. Trading down to `f16` KV gives `50.5 → 33.6 tok/s` without drafter (`66k` window, `50/100` blind) or `69.1 → 52.6 tok/s` with `mtp/3` (`41k` window).
-- **Serve gotchas:** On `llama-server` b10964 (M1 Max), combining MTP `n=3` with `--reasoning-budget` triggered a server crash; a no-drafter diagnostic completed cleanly at **79/100**. On MLX (`37k` window, `54.5 → 39.1 tok/s`), the server ignores thinking budgets and OOMs in the generation thread past `41k`. The community NVFP4 repack failed to load on CUDA (tensor-count defect) and was dropped.
+- **RTX 5060 Ti 16 GB: `UD-Q4_K_XL` with `--n-cpu-moe 21`, `mtp/2`, `q8_0` KV and thinking on.** It proved that partial CPU offload of MoE experts works cleanly on 16 GB VRAM. It decodes 61.16 tok/s shallow and 45.42 tok/s at `97k`, and it scores **95.4%** on fast-mode HumanEval+, with `12/164` forced answers. The guided agent coding run scored **48.5%**†, with 6 of 8 libraries, and ended on a loop at library 7.
+- **M1 Max 32 GB: `UD-Q4_K_XL` with `q8_0` KV, `mtp/3` and thinking on.** It scored **83%**† guided and **63%**† blind, both with 8 of 8 libraries, and **95.7%** on fast-mode HumanEval+, with `17/164` forced answers. It has an `82k` window at 43.7 tok/s shallow and 13.0 tok/s deep. With `f16` KV and no drafter, it decodes 50.5 tok/s shallow and 33.6 tok/s deep in a `66k` window and scored 50%† blind. With `f16` KV and `mtp/3`, it decodes 69.1 tok/s shallow and 52.6 tok/s deep in a `41k` window.
+- **Serve gotchas.** On `llama-server` b10964 on the M1 Max, MTP `n=3` together with `--reasoning-budget` crashed the server. A diagnostic run without a drafter completed cleanly at **79%**†. On MLX, with a `37k` window at 54.5 tok/s shallow and 39.1 tok/s deep, the server ignores thinking budgets and runs out of memory in the generation thread past `41k`. The community NVFP4 repack failed to load on CUDA because of a tensor-count defect, so I dropped it.
 
 ## Configurations
 
@@ -27,7 +27,7 @@ Sparse Mixture-of-Experts (35B total / 3B active) with an embedded MTP speculati
 † from an earlier serving config or method; re-run pending.
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="qwen3.6-35b-a3b" />
@@ -63,7 +63,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -84,10 +84,10 @@ Guided test:
 | <ModelSpec base="Qwen3.6-35B-A3B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.6-35B-A3B-MTP-GGUF" drafter="mtp/2" kv="q8_0" effort="on" hardware="rtx-5060ti-16gb" page="/files/qwen36-unsloth-ud-q4kxl" /> | <ScoreCell value="48.5" note="75%" /> | **27 min** | <span class="ctxuse">**92k**<br><TokCell shallow="61.16" deep="45.42" top-shallow top-deep /></span> | <span class="ctxuse">47k<br><span class="ms-pill cs-pill cs-pill-gray">11.0M</span></span> | <span class="ctxuse">**191%**<br><span class="ms-pill cs-pill cs-pill-yellow">1 compaction</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">2 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span> <span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 266/25</span> <span class="ms-pill cs-pill cs-pill-gray">commits 6</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 213</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 59%</span></span> |
 | <ModelSpec base="Qwen3.6-35B-A3B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Qwen3.6-35B-A3B-MTP-GGUF" drafter="mtp/3" kv="q8_0" effort="off" hardware="m1-max-32gb" page="/files/qwen36-unsloth-ud-q4kxl" /> | <ScoreCell value="46.5" /> | **96 min** | <span class="ctxuse">48k<br><TokCell shallow="43.7" deep="13.0" top-shallow top-deep /></span> | <span class="ctxuse">50k<br><span class="ms-pill cs-pill cs-pill-gray">9.5M</span></span> | <span class="ctxuse">1305%<br><span class="ms-pill cs-pill cs-pill-yellow">12 compactions</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">4 medium</span> <span class="ms-pill cs-pill cs-pill-gray">5 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 299/37</span> <span class="ms-pill cs-pill cs-pill-gray">commits 7</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">turns 275</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 2m</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 58%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Qwen3.6-35B-A3B UD-Q4_K_XL (unsloth)](/files/qwen36-unsloth-ud-q4kxl) — RTX 5060 Ti 16 GB, M1 Max 32 GB

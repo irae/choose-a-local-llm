@@ -57,7 +57,7 @@ llama-server -m "$(hf download bartowski/NousResearch_Arete-27B-GGUF NousResearc
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/arete-bartowski-q3km" /> | 8192 | 16384 | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | none | 7/164 | <TokCell shallow="27.60" deep="20.07" /> | 3h24 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

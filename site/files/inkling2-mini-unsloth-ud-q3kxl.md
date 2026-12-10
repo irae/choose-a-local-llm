@@ -61,7 +61,7 @@ llama-server -m "$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkl
 |---|--:|--:|--:|--:|--:|--:|--:|
 | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" /> | 8192 | 16384 | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | 4 budget | 12/164 | <TokCell shallow="58.40" deep="47.40" /> | 1h46 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

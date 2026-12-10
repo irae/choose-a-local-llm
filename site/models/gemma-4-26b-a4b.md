@@ -1,12 +1,12 @@
 # Gemma-4-26B-A4B
 
-Sparse Mixture-of-Experts (26B total / 4B active) offering the widest complete agent context window on M1 Max 32 GB, with strong single-turn quality but mid-tier agent reliability.
+Sparse mixture-of-experts model with 26B total and 4B active parameters. It has the widest complete agent context window on the M1 Max 32 GB and strong single-turn quality, but only mid-tier agent reliability.
 
 ## Verdict
 
-- **RTX 5060 Ti 16 GB (`NVFP4Q8`, `--n-cpu-moe 7`, `f16` KV, thinking on):** Partial CPU-MoE offload of 7 expert layers holds `58.8 → 45.6 tok/s` across `97k` context and scores **0.988 / 0.951** fast-mode EvalPlus (`19/164` forced). Guided Mendel scored **37.5/100** (3/8 libraries, stopped on a repetition loop).
-- **M1 Max 32 GB (`UD-Q4_K_XL`, `f16` KV, `mtp/2`, thinking on):** Longest usable agent window on M1 Max at `197k` (`-c 212992`), decoding `60.1 → 19.1 tok/s` with **0.988 / 0.957** fast-mode EvalPlus (`19/164` forced). Agent runs complete cleanly at **47.5/100 blind** (8/8) and **57/100 guided** (7/8; confirmed at **56/100** under an 8192 thinking budget). Also supports 2 parallel slots (`2×82k` clean at `66.6 → 33.6 tok/s`).
-- **Serve gotchas:** Always use `f16` KV on M1 Max — `q8_0` KV collapses speed at depth (`6.3 tok/s` vs `45.9` at 32K). MTP `n=2` is the fastest GGUF drafter arm on M1 Max. The MLX 4-bit build is retired on M1 Max after failing the agent smoke on a truncated tool call ([M1 Max archive](/setups/m1-max-32gb/archive#gemma-4-26b-a4b-mlx)).
+- **RTX 5060 Ti 16 GB: `NVFP4Q8` with `--n-cpu-moe 7`, `f16` KV and thinking on.** With 7 expert layers offloaded to the CPU, it decodes 58.8 tok/s shallow and 45.6 tok/s at `97k`. It scores **97.0%** on fast-mode HumanEval+, with `19/164` forced answers. The guided agent coding run scored **37.5%**†, with 3 of 8 libraries, and stopped on a repetition loop.
+- **M1 Max 32 GB: `UD-Q4_K_XL` with `f16` KV, `mtp/2` and thinking on.** It has the longest usable agent window on the M1 Max, `197k` at `-c 212992`. It decodes 60.1 tok/s shallow and 19.1 tok/s deep and scores **97.3%** on fast-mode HumanEval+, with `19/164` forced answers. Its agent runs complete cleanly at **47.5%**† blind, with 8 of 8 libraries, and **57%**† guided, with 7 of 8. Under an 8192 thinking budget the guided score was **56%**†. It also supports 2 parallel slots, clean at `2×82k` with 66.6 tok/s shallow and 33.6 tok/s deep.
+- **Serve gotchas.** Always use `f16` KV on the M1 Max. `q8_0` KV collapses speed at depth, to `6.3 tok/s` against `45.9` at 32K. MTP `n=2` is the fastest GGUF drafter arm on the M1 Max. The MLX 4-bit build is retired on the M1 Max after it failed the agent smoke on a truncated tool call ([M1 Max archive](/setups/m1-max-32gb/archive#gemma-4-26b-a4b-mlx)).
 
 ## Configurations
 
@@ -20,7 +20,7 @@ Sparse Mixture-of-Experts (26B total / 4B active) offering the widest complete a
 † from an earlier serving config or method; re-run pending.
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="gemma-4-26b-a4b" />
@@ -52,7 +52,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -70,10 +70,10 @@ Guided test:
 | <ModelSpec base="Gemma-4-26B-A4B" quant="NVFP4Q8" server="llama-server" publisher="catlilface" repo="catlilface/Gemma-4-26B-A4B-NVFP4-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/gemma26-catlilface-nvfp4q8" /> | <ScoreCell value="37.5" note="38%" top /> | **23 min** | <span class="ctxuse">**92k**<br><TokCell shallow="58.77" deep="45.59" top-shallow top-deep /></span> | <span class="ctxuse">45k<br><span class="ms-pill cs-pill cs-pill-gray">6.7M</span></span> | <span class="ctxuse">**196%**<br><span class="ms-pill cs-pill cs-pill-yellow">1 compaction</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">2 medium</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">4 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 137/13</span> <span class="ms-pill cs-pill cs-pill-gray">commits 6</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 139</span> <span class="ms-pill cs-pill cs-pill-red">loop thinking</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 91%</span></span> |
 | <ModelSpec base="Gemma-4-26B-A4B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-26b-a4b-it-GGUF" drafter="mtp/2" kv="f16" effort="off" hardware="m1-max-32gb" page="/files/gemma26-unsloth-ud-q4kxl" /> | <ScoreCell value="25" note="25%" /> | **20 min** | **208k** | <span class="ctxuse">16k<br><span class="ms-pill cs-pill cs-pill-gray">2.6M</span></span> | **34%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">2 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span> <span class="ms-pill cs-pill cs-pill-gray">3 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 91/28</span> <span class="ms-pill cs-pill cs-pill-gray">commits 3</span> <span class="ms-pill cs-pill cs-pill-gray">turns 93</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">nudges 1t</span> <span class="ms-pill cs-pill cs-pill-red">loop tool call</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 4%</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Gemma-4-26B-A4B UD-Q4_K_XL (unsloth)](/files/gemma26-unsloth-ud-q4kxl) — M1 Max 32 GB

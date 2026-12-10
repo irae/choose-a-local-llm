@@ -1,12 +1,12 @@
 # Models
 
-Every active configuration across all machines, ranked by combined HumanEval+ and Mendel score. Click a model name for its cross-machine report or a quant for exact serve presets.
+Every active configuration on all machines, ranked by a combined HumanEval+ and agent coding score. Click a model name for its report, or a quant for its serve presets.
 
-- **Ctx & tok/s:** Measured usable context and shallow → deep decode speed. The badge names the stopping condition: memory, speed, or engine admission.
-- **HumanEval+ & Coding:** Fast-mode `base/plus` pass@1 (`8192` think / `16384` output) and best valid Mendel score (`mendel-blind` or `mendel-guided`, /100).
-- **Wall & Bold:** Combined EvalPlus + Mendel GPU time (`†` = one part missing); **bold** marks top tier.
+- **Ctx and tok/s.** Usable context, and decode speed shallow and deep. The badge names what stopped the window: memory, speed or engine admission.
+- **HumanEval+ and Coding.** Fast-mode `base/plus` pass@1, and the best valid agent coding score out of 100 with its blind or guided pill.
+- **Wall.** HumanEval+ and agent coding GPU time. A `†` means one part is missing. **Bold** marks the top tier.
 
-## Complete Configurations
+## Complete configurations
 
 <!-- gen:models-complete:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -54,7 +54,7 @@ Every active configuration across all machines, ranked by combined HumanEval+ an
 † from an earlier serving config or method; re-run pending.
 <!-- gen:models-complete:end -->
 
-## In-Progress Configurations
+## In-progress configurations
 
 <!-- gen:models-incomplete:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -73,9 +73,9 @@ Every active configuration across all machines, ranked by combined HumanEval+ an
 † from an earlier serving config or method; re-run pending.
 <!-- gen:models-incomplete:end -->
 
-## Archived Models
+## Archived models
 
-Superseded models ([Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b), [Ternary-Bonsai-27B](/models/bonsai-27b)).
+Newer models replaced [Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b) and [Ternary-Bonsai-27B](/models/bonsai-27b).
 
 <!-- gen:models-archived:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |

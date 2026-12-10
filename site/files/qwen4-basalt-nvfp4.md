@@ -23,7 +23,7 @@ generated: true
 | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.896" sub="100% completion" top /> | <ScoreCell value="95" pill="mendel-blind" top /> | <span title="HumanEval+ 0h10 · Agent coding 0h35"><b>0h45</b></span> |
 | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" top /> | **482k** | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | **15.2 GB** | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | <ScoreCell value="89.5" pill="mendel-blind" top /> | <span title="HumanEval+ 0h14 · Agent coding 0h27"><b>0h40</b></span> |
 
-This pack contains NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table, and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). Both Mendel blind runs put the coding agent (Pi 1.9.0; other rows 1.8.0) on a second machine: on one 32 GB host, Basalt's RAM expert tier leaves too little RAM for the task's tests. The `high` EvalPlus run resumed once after a host RAM stop. Decode figures are short probes under Basalt's default thinking cap. See the [Basalt scout](/benchmarks/decode-speed#basalt) for the recall limit and output-parity check.
+This pack has NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). Basalt's RAM expert tier takes most of the 32 GB host RAM, so both blind agent coding runs put the coding agent and the task's tests on a second machine. The `high` HumanEval+ run resumed once after a host RAM stop. The decode figures are short probes under Basalt's default thinking cap. The [Basalt scout](/benchmarks/decode-speed#basalt) has the recall limit and the output-parity check.
 
 ## Serve presets
 
@@ -46,7 +46,7 @@ RTX 5060 Ti 16 GB (int8 KV, dflash2/6):
 | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" /> | 8192 | 16384 | <ScoreCell value="0.957/0.896" sub="100% completion" top /> | none | 0/164 | <TokCell shallow="178.0" deep="91.2" /> | 0h10 |
 | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-basalt-nvfp4" /> | 8192 | 16384 | <ScoreCell value="0.957/0.890" sub="100% completion" top /> | none | 5/164 | <TokCell shallow="178.0" deep="91.2" /> | 0h14 |
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

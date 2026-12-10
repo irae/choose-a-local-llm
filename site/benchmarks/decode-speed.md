@@ -1,16 +1,16 @@
-# Decode Speed vs Context Depth
+# Decode speed vs context depth
 
-A 4K benchmark misses what happens when an agent loads real code. [Speed & Memory](/method/speed-and-memory) explains the stop rules and the 8 tok/s floor.
+A 4K benchmark misses what happens when an agent loads real code. Most curves come from [llama-benchy](https://github.com/eugr/llama-benchy) by eugr. Qwen4-35B-A3B curves use my own short probes on real code, and `†` marks my earlier context-creep tool. [Speed & Memory](/method/speed-and-memory) explains the stop rules and the 8 tok/s floor.
 
 | What changes at depth | Observation |
 |---|---|
 | KV precision | On CUDA, `q8_0` doubles dense 27B context at modest cost. On Metal, `f16` runs up to 7× faster at depth. |
 | Ternary weights | `PQ2_0` is faster on CUDA. `PTQ1_0` is faster on Metal. |
 | MTP on Metal | Helps the MoE models tested but hurts dense 27B builds. |
-| Offload | On 16 GB VRAM, keeping 7–21 MoE expert layers in RAM maintains 45+ tok/s at 97k. Offloading 19 dense layers gave 5.1 → 2.3 tok/s. See [Qwen4 Experts Placement](/studies/qwen4-experts-placement). |
+| Offload | On 16 GB VRAM, 7 to 21 MoE expert layers in RAM keep decode above 45 tok/s at 97k. With 19 dense layers offloaded, decode fell from 5.1 to 2.3 tok/s. See [Qwen4 Experts Placement](/studies/qwen4-experts-placement). |
 | OOM | `llama-server` slows as context grows. MLX stays fast until Metal runs out of memory. |
 
-## Selected Decode Rates by Model and Backend
+## Selected decode rates by model and backend
 
 <!-- gen:decode-summary:start -->
 | best curve | tok/s (shallow → deep) | at |
@@ -110,7 +110,7 @@ Scout: 262,144 allocation, 128-token probes. Decode tok/s:
 | 663,552 | 659,396 | 1,873.6 / 104.8 | Strict recall passed, 315 MiB free. Limit. |
 | 671,744 | 667,573 | 1,870.4 / 93.2 | Failed: 219 MiB free, under the 300 MiB floor. |
 
-Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 without a drafter. The limit falls from 702k to 659k input tokens; prefill is about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth (cause unknown). Most coding tasks stay under 128K in our use, so losing 43K of context is worth the decode gain. At `xhigh` it scores 92.5 blind and 0.951 / 0.890 EvalPlus; at `high`, 89.5 and 0.963 / 0.902. At `xhigh` it is the one-machine pick on the [RTX 5060 Ti page](/setups/rtx-5060ti-16gb/).
+Width 4 decodes 104.8 to 153.5 tok/s across its curve, against 60.8 to 99.6 tok/s without a drafter. The limit falls from 702k to 659k input tokens. Prefill stays about the same. Each curve point is one 128-token probe, and decode varies between runs at every depth for an unknown reason. Most of my coding tasks stay under 128K, so the decode gain is worth the lost 43K. Quality scores are on the [model page](/models/qwen4-35b-a3b).
 
 ### llama.cpp
 
@@ -126,7 +126,7 @@ Partial and provisional. File reads and swap-ins make these rates incomparable w
 | 4 | 2 | 29.6 / 31.9 | 29.3 / 31.4 | 45.6 / 28.9 | 31.2 / 25.9 | 1.13 | 0.53 |
 | 5 | 1 | 28.9 / 31.7 | 25.2 / 30.6 | 41.0 / 27.4 | 31.1 / 27.8 | 1.06 | 0.47 |
 
-MTP K=2 is the curve config. Host RAM sets its limit at the 81,920 rung. This config has no EvalPlus or Mendel run.
+MTP K=2 is the curve config. Host RAM sets its limit at the 81,920 rung. This config has no HumanEval+ or agent coding run.
 
 | MTP K=2 rung (`-c 262144`) | Input tokens | Prefill / decode (tok/s) | Result |
 |--:|--:|--:|---|
@@ -172,7 +172,7 @@ DFlash2 width 6 led at both depths and is the curve config. The first 64K prompt
 
 At width 8, both drafters changed greedy text even with `--reproducible`. Quality scores are on the [model page](/models/qwen4-35b-a3b).
 
-## Depth Curves by Machine
+## Depth curves by machine
 
 Curves can be partial. Missing depths are not estimates.
 

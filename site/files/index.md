@@ -3,9 +3,9 @@ editLink: false
 generated: true
 ---
 
-# Model Files
+# Model files
 
-Every tested model weight file (35 files across 10 models), generated automatically from structured benchmark data.
+This page lists every tested model weight file, 35 files across 10 models. It is generated from structured benchmark data.
 
 ## [Qwen4-35B-A3B](/models/qwen4-35b-a3b)
 

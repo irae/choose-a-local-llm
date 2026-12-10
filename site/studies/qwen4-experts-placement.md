@@ -1,11 +1,11 @@
-# Qwen4 Experts Placement
+# Qwen4 experts placement
 
-Hosting all routed experts in pinned host RAM and measuring the GPU expert cache raises both cold prefill speed and usable context on a 16 GB GPU. This page documents our placement method, measured curves on [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/), and open runs.
+When all routed experts sit in pinned host RAM and the GPU expert cache is sized by measurement, both cold prefill speed and usable context go up on a 16 GB GPU. This page documents my placement method, the measured curves on the [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) and the open runs.
 
 ## Findings
 
-- **Pinning all routed experts in host RAM and sizing the GPU cache improves speed and context headroom.** Moving experts out of a pageable pool lifted cold `260K` prefill by `92%` and decode by `21%`. Picking the smallest GPU cache above `90%` of safe peak speeds leaves gigabytes of VRAM for deeper context.
-- **Check effective prefill chunks and strict exact recall at every step.** Silent prefill-chunk downgrades create false throughput cliffs past the true `p2048` limit, and context allocation succeeds past the last strict exact-recall pass.
+- **Pinning all routed experts in host RAM and sizing the GPU cache improves speed and context headroom.** With the experts out of a pageable pool, cold `260K` prefill rose by `92%` and decode by `21%`. The smallest GPU cache above `90%` of the safe peak speeds leaves gigabytes of VRAM for deeper context.
+- **Check the effective prefill chunk and strict exact recall at every step.** The runtime can lower the prefill chunk without notice, which makes false throughput cliffs past the true `p2048` limit. Context allocation also succeeds past the last strict exact-recall pass.
 
 ## Method
 
@@ -16,11 +16,11 @@ These runs follow [Speed and Memory](/method/speed-and-memory#tiered-placement-a
 3. **Select a safe cache size.** Pick either the largest matched point with at least `300 MiB` free VRAM for maximum speed, or the smallest matched point above `90%` of both safe peaks to keep VRAM free for context growth.
 4. **Sweep context depth with separate speed and exact-recall probes.** Run cold `128`-token speed probes and separate thinking-off exact-recall sentinels with zero prompt reuse. Log host `MemAvailable`, scope swap, global paging, and full PSI beside VRAM.
 
-Each cache cell is a single cold boot, so small step-to-step dips reflect single-run noise. Comparing a pinned arena plus larger GPU cache against an earlier pageable pool changes both residency and cache size at once. Global host paging still moved even when process swap stayed at zero, so neither arm is zero-paging operation.
+Each cache cell is a single cold boot, so small dips between steps are single-run noise. The comparison of a pinned arena with a larger GPU cache against an earlier pageable pool changes residency and cache size at once. Global host paging still moved when process swap stayed at zero, so neither arm ran with zero paging.
 
 ## Measured curves
 
-Charts plot measured cells only. Hover or tab through any point to inspect exact slot counts, throughput, and VRAM headroom.
+The charts plot measured cells only. Hover over or tab to any point to see its exact slot count, throughput and VRAM headroom.
 
 <PlacementDepthCharts />
 
@@ -34,7 +34,7 @@ Charts plot measured cells only. Hover or tab through any point to inspect exact
 
 ### Measured arms and key boundaries
 
-Both pinned-RAM arms are separate datasets with different weights, KV precision, n-gram files, and reasoning effort. Canonical scored setups live on [Qwen4-35B-A3B](/models/qwen4-35b-a3b).
+The two pinned-RAM arms are separate datasets, with different weights, KV precision, n-gram files and reasoning effort. The scored setups are on the [Qwen4-35B-A3B](/models/qwen4-35b-a3b) page.
 
 | Arm | Matched `p2048` cache | Chosen or tested cache | Cold `260K` prefill / decode | Min free VRAM | Recall and caveats |
 |---|---|---|---|--:|---|
@@ -59,7 +59,7 @@ Both pinned-RAM arms are separate datasets with different weights, KV precision,
 
 With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/3 at each rung from 262,144 to 704,512 allocated tokens. The last speed probe used 702,418 input tokens, about 686 Ki tokens at the 688 Ki allocation. Cold prefill reached 1,824.1 tok/s and decode reached 60.8 tok/s, with 357 MiB of VRAM free. The next allocation was not tried because it would cross the 300 MiB floor. The loader requested the same cache setting as f16 (`--expert-cache 2725`), but the engine did not confirm the cache size or RAM residency.
 
-[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) runs from 4K to the limit. Seven points from 4K to 192K ran later at the 262,144 allocation and decoded 84.8 to 99.6 tok/s. At `xhigh`, EvalPlus scored **0.963 / 0.902** and blind Mendel **94/100**. At `high`, EvalPlus scored **0.957 / 0.909** with one output-cap hit and an unknown forced-answer count. Blind Mendel at `high` scored **51/100**.
+[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) runs from 4K to the limit. Seven points from 4K to 192K ran later at the 262,144 allocation and decoded 84.8 to 99.6 tok/s. At `xhigh`, HumanEval+ scored **93.3%** and blind agent coding **94%**. At `high`, HumanEval+ scored **93.3%**, with one output-cap hit and an unknown forced-answer count. Blind agent coding at `high` scored **51%**.
 
 ### ISTA f16 results
 
@@ -68,10 +68,10 @@ With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/
 | ISTA `IQ3_XXS` `FP16`: inputs, pack, and `260K` cache curve | `xhigh` | Complete | `8` matched `p2048` points; `3.430 GiB` actual selected (`94.6%` / `96.5%` of `1,913.4` / `94.8` safe peaks) |
 | ISTA `IQ3_XXS` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
-| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears `0.800` Mendel gate. |
-| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92/100** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **96/100**, flagged as a cheat. |
-| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **0.951 / 0.896**, `0` empty, `3` forced. |
-| ISTA `IQ3_XXS` `FP16`: Mendel blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5/100**, flagged as a cheat. Guided **86/100**, scored by Claude Opus 5.5 High (`8/8`, `0` compactions, `53.2m`). |
+| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears the 80% base gate for agent coding. |
+| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92%** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **87%** in a sandboxed rerun. The first guided run scored 96% and was flagged as a cheat. |
+| ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **92.4%** (`0.951` base, `0.896` plus), `0` empty, `3` forced. |
+| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5%**, flagged as a cheat. Guided **86%**, scored by Claude Opus 5.5 High (`8/8`, `0` compactions, `53.2m`). |
 
 <details>
 <summary>Builds, hashes, and fixed settings</summary>
@@ -84,7 +84,7 @@ With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/
 | ISTA arm builds and pin | `Strata v0.2.29` (`0.1.77`), `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `IQ3_XXS` @ `57c1c9fe6aeb68330d48cbe970f17e514896ba88` (`Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf`, `15.54 GB`; `ngram/Qwen4-35B-A3B-ngram-BF16.gguf`, `40.96 GB`; [file record](/files/qwen4-ista-iq3xxs-strata)), `11.28 GiB` pinned arena, alias `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`, `xhigh` speed / `off` recall |
 | Fixed Strata placement flags | `--prefill 2048 --no-prefill-borrow --ple-io direct --prompt-cache 1 --conversation-cache-mib 0`, `STRATA_ARENA_PIN_GIB=0`, `STRATA_ARENA_RELEASE=0`, `STRATA_ARENA_RAM_FALLBACK=0`, `STRATA_ARENA_FALLBACK_RESIDENT=0` |
 | Host memory guard and telemetry | Stop below `2 GiB MemAvailable` for `10 s`. Unsloth `8.50 GiB` sweep: `MemAvailable >= 6,243.8 MiB`, `2.27%` peak full PSI, `18.2 MiB` peak scope swap, `+15,895` / `+59,343` host swap-in/out pages. ISTA sizing: `MemAvailable >= 12,143.3 MiB`, `0.0 MiB` scope swap, `30` to `4,408` swap-in, `0` to `16,806` swap-out, `1.11%` to `37.48%` peak full PSI; `STRATA_ADAPT_FETCH=2`, overlap off; first two cells split from a shared log by exact engine-start markers. ISTA depth sweep (`16` pts, `260,096` speed reused from `cache-3g`): `MemAvailable >= 10,134.8 MiB`, `0.0 MiB` scope swap, `0 KiB` engine `VmSwap`, up to `4.58%` peak full PSI, nonzero host paging deltas (max `1,402` paired swap-out pages) |
-| Mendel bases | Blind `v1.2` `5bc3d921`; guided `v3.1` `470429fc` |
+| Agent coding bases | Blind `v1.2` `5bc3d921`; guided `v3.1` `470429fc` |
 
 </details>
 

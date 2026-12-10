@@ -1,12 +1,12 @@
 # Gemma-4-12B
 
-Dense 12B model that posts the highest HumanEval+ `plus` score on the site (**0.988 / 0.963** thinking-on) yet scores **0/100** on every RTX 5060 Ti agent run and tops out at **37.5/100 guided** (3/8 libraries, **0/100 blind**) on M1 Max.
+Dense 12B model with the highest HumanEval+ score on the site, **97.6%** with thinking on. It scores **0%**† on every RTX 5060 Ti agent run. On the M1 Max it reaches only **37.5%**† guided, with 3 of 8 libraries, and **0%**† blind.
 
 ## Verdict
 
-- **Single-turn coding leader, unusable as an agent on RTX 5060 Ti:** `UD-Q4_K_XL` (`f16` KV, thinking on) reaches **0.988 / 0.963** fast-mode EvalPlus (`34/164` forced) — the top `plus` score measured — and `NVFP4` (`f16` KV, thinking on) scores **0.976 / 0.951** (`44/164` forced). Both fit the full `261k` trained window on 16 GB VRAM (`47.4 → 32.2` and `49.6 → 33.1 tok/s`), yet every RTX guided Mendel run (thinking on and off) ended **model-failed with zero commits** due to repetition loops (`520×` and `818×` repeated thought lines, or repeated failing tool calls).
-- **M1 Max 32 GB (`Q4_K_XL`, `f16` KV, thinking off):** Reaches `245k` at `25.0 → 9.2 tok/s` in `13.9 GB` wired memory (`0.976 / 0.939` EvalPlus) and supports multi-slot serving (`2×82k` clean at `15.7 tok/s`), but failed blind Mendel (**0/100**, zero commits) and stopped at **37.5/100 guided** (3/8 libraries, text loop).
-- **Serve gotchas:** Thinking-on without a server thinking budget fails badly on single-turn coding (`0.659` NVFP4, `0.793` Q4_K_XL) because 34–53 problems loop past the output cap; fast mode (`--reasoning-budget 8192`) recovers every empty answer. Avoid `q8_0` KV on Metal (drops below `8 tok/s` by `16k`). LM Studio MLX 4-bit is retired ([M1 Max archive](/setups/m1-max-32gb/archive#lm-studio)).
+- **Leader on single-turn coding, but unusable as an agent on the RTX 5060 Ti.** `UD-Q4_K_XL` with `f16` KV and thinking on reaches **97.6%** on fast-mode HumanEval+, with `34/164` forced answers. That is the top score measured. `NVFP4` with `f16` KV and thinking on scores **96.3%**, with `44/164` forced. Both fit the full `261k` trained window on 16 GB VRAM. They decode 47.4 and 49.6 tok/s shallow, and 32.2 and 33.1 tok/s deep. Yet every RTX guided agent coding run, with thinking on or off, ended **model-failed with zero commits**. Repetition loops stopped them: `520×` and `818×` repeated thought lines, or repeated failing tool calls.
+- **M1 Max 32 GB: `Q4_K_XL` with `f16` KV and thinking off.** It reaches `245k` at 25.0 tok/s shallow and 9.2 tok/s deep in `13.9 GB` of wired memory, and it scores 95.7% on HumanEval+. It supports multi-slot serving, clean at `2×82k` and `15.7 tok/s`. But it failed the blind agent coding run at **0%**†, with zero commits, and stopped at **37.5%**† guided, with 3 of 8 libraries and a text loop.
+- **Serve gotchas.** With thinking on and no server thinking budget, it fails badly on single-turn coding, at 64.9% for `NVFP4` and 78.7% for `Q4_K_XL`. Between 34 and 53 problems loop past the output cap. Fast mode (`--reasoning-budget 8192`) recovers every empty answer. Avoid `q8_0` KV on Metal, because it drops below `8 tok/s` by `16k`. LM Studio MLX 4-bit is retired ([M1 Max archive](/setups/m1-max-32gb/archive#lm-studio)).
 
 ## Configurations
 
@@ -27,7 +27,7 @@ Dense 12B model that posts the highest HumanEval+ `plus` score on the site (**0.
 Retired (M1 Max 32 GB): Gemma-4-12B, LM Studio entry google/gemma-4-12b — thinking-on repetition loop; entry gone from the model store ([archive](/setups/m1-max-32gb/archive#lm-studio)).
 <!-- gen:model-configs:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="gemma-4-12b-it" />
@@ -63,7 +63,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -81,10 +81,10 @@ Guided test:
 | <ModelSpec base="Gemma-4-12B" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/gemma-4-12b-it-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/gemma12-unsloth-ud-q4kxl" /> | <ScoreCell value="0" note="0%" top /> | **5 min** | <span class="ctxuse">**252k**<br><TokCell shallow="47.39" deep="32.18" top-shallow top-deep /></span> | <span class="ctxuse">13k<br><span class="ms-pill cs-pill cs-pill-gray">0.2M</span></span> | **10%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">model-failed</span> <span class="ms-pill cs-pill cs-pill-gray">calls 17/2</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 0</span> <span class="ms-pill cs-pill cs-pill-gray">turns 19</span> <span class="ms-pill cs-pill cs-pill-red">loop thinking</span></span> |
 | <ModelSpec base="Gemma-4-12B" quant="NVFP4" server="llama-server" publisher="FreedomAISVR" repo="FreedomAISVR/Gemma-4-12B-it-NVFP4-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/gemma12-freedomaisvr-nvfp4" /> | <ScoreCell value="0" note="0%" top /> | **6 min** | <span class="ctxuse">**252k**<br><TokCell shallow="49.55" deep="33.11" top-shallow top-deep /></span> | <span class="ctxuse">14k<br><span class="ms-pill cs-pill cs-pill-gray">0.5M</span></span> | **15%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">model-failed</span> <span class="ms-pill cs-pill cs-pill-gray">calls 24/0</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 0</span> <span class="ms-pill cs-pill cs-pill-gray">turns 25</span> <span class="ms-pill cs-pill cs-pill-red">loop thinking</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Gemma-4-12B UD-Q4_K_XL (unsloth)](/files/gemma12-unsloth-ud-q4kxl) — RTX 5060 Ti 16 GB, M1 Max 32 GB

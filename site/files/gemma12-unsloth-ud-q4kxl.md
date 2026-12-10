@@ -147,7 +147,7 @@ llama-server -hf unsloth/gemma-4-12b-it-GGUF:Q4_K_XL \
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
-## Mendel runs
+## Agent coding runs
 
 Blind test:
 

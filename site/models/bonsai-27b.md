@@ -1,16 +1,16 @@
 # Ternary-Bonsai-27B
 
-::: warning Archived Model
-This model is **archived** and superseded by [Ternary-Bonsai-2-27B](/models/bonsai-2-27b). Its measurements remain here for reference.
+::: warning Archived model
+This model is **archived**. [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) replaced it. Its measurements stay here for reference.
 :::
 
-First-generation 27B ternary model (8 GB weights), now superseded for coding-agent work by [Ternary-Bonsai-2-27B](/models/bonsai-2-27b).
+First-generation 27B ternary model with 8 GB of weights. [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) replaced it for coding agent work.
 
 ## Verdict
 
-- **Superseded by Bonsai-2:** While its small footprint enabled `131k` context (`f16` KV) and `2×48k` multi-slot serving on M1 Max 32 GB, first-generation Bonsai struggled on multi-turn agent coding: MLX 2-bit topped out at **37.5/100 blind** and PrismML `q4_0+bias` at **31.5/100 guided** (both stalled at 3/8 libraries at the 300-minute cap), while PrismML `f16` KV ended at **12.5/100 guided** (1/8 libraries, 376 tool calls, 74 tool errors).
-- **Single-turn quality:** Fast-mode EvalPlus on the PrismML fork (`Q2_g64`, `q4_0+bias` KV) scores **0.951 / 0.915** (`4/164` forced, `0` empty) — trailing Bonsai-2's `0.976–0.988 / 0.939–0.945`. MLX 2-bit scored `0.933 / 0.902` pre-fast-mode (thinking on) and `0.927 / 0.902` (thinking off).
-- **Serve gotchas:** On `mlx_lm.server`, always pass `--prompt-cache-size 2` (the default cache leaks memory and causes early Metal OOMs near `47k`, leaving a `40k` harness window). On the PrismML fork, `q4_0+bias` KV requires a generated KV bias file and speed-floors at `33k` (`14.7 → 7.8 tok/s`); switching to `f16` KV removes the floor (`131k` at `15.0 → 9.7 tok/s`).
+- **Replaced by Bonsai-2.** Its small size gave a `131k` context with `f16` KV and `2×48k` multi-slot serving on the M1 Max 32 GB. But the first generation struggled with multi-turn agent coding. MLX 2-bit reached only **37.5%**† blind and PrismML `q4_0+bias` **31.5%**† guided. Both stalled at 3 of 8 libraries at the 300-minute cap. PrismML with `f16` KV ended at **12.5%**† guided, with 1 of 8 libraries, 376 tool calls and 74 tool errors.
+- **Single-turn quality.** On the PrismML fork with `Q2_g64` and `q4_0+bias` KV, fast-mode HumanEval+ scores **93.3%**, with `4/164` forced and `0` empty answers. Bonsai-2 scores 96.0% to 96.6%. MLX 2-bit scored 91.8% before fast mode with thinking on, and 91.5% with thinking off.
+- **Serve gotchas.** On `mlx_lm.server`, always pass `--prompt-cache-size 2`. The default cache leaks memory and causes early Metal out-of-memory errors near `47k`, which leaves a `40k` agent window. On the PrismML fork, `q4_0+bias` KV needs a generated KV bias file and hits the speed floor at `33k` (14.7 tok/s shallow, 7.8 tok/s deep). `f16` KV removes the floor and reaches `131k` at 15.0 tok/s shallow and 9.7 tok/s deep.
 
 ## Configurations
 
@@ -47,7 +47,7 @@ Every config of both models ranked together. Sibling model: [Ternary-Bonsai-2-27
 | <ModelSpec base="Ternary-Bonsai-2-27B" quant="MLX 2-bit" server="mlx" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-mlx-2bit" adapter="bonsai2-mlx-server.py" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/bonsai2-prism-mlx-2bit" model-page="/models/bonsai-2-27b" /> | 28k | <TokCell shallow="21.47" deep="10.45" cap="mem" /> | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
 <!-- gen:model-compare:end -->
 
-## Decode Speed vs Context Depth
+## Decode speed vs context depth
 
 <!-- gen:model-curves:start -->
 <DecodeChart model="bonsai-27b" />
@@ -75,7 +75,7 @@ The served arm of each config is in bold. `alloc` is the server setting or the l
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 <!-- gen:model-evalplus:end -->
 
-## Mendel Agent Runs
+## Agent coding runs
 
 <!-- gen:model-mendel:start -->
 Blind test:
@@ -94,10 +94,10 @@ Guided test:
 | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/bonsai-prism-q2g64" /> | <ScoreCell value="12.5" note="13%" top /> | **195 min** | <span class="ctxuse">**128k**<br><TokCell shallow="15.0" deep="9.7" top-shallow top-deep /></span> | <span class="ctxuse">65k<br><span class="ms-pill cs-pill cs-pill-gray">21.0M</span></span> | <span class="ctxuse">**197%**<br><span class="ms-pill cs-pill cs-pill-yellow">1 compaction</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">2 critical</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-yellow">1 medium</span> <span class="ms-pill cs-pill cs-pill-gray">2 minor</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-gray">calls 376/74</span> <span class="ms-pill cs-pill cs-pill-gray">commits 2</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-red">failed commits 1</span> <span class="ms-pill cs-pill cs-pill-gray">turns 307</span> <span class="ms-pill cs-pill cs-pill-yellow">nudges 1m</span> <span class="ms-pill cs-pill cs-pill-gray">trimmed 53%</span></span> |
 | <ModelSpec base="Ternary-Bonsai-27B" quant="2-bit" server="mlx_lm.server" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-mlx-2bit" kv="f16" effort="off" hardware="m1-max-32gb" page="/files/bonsai-mlx-2bit" /> | <ScoreCell value="0" note="0%" /> | **187 min** | <span class="ctxuse">**56k**<br><TokCell shallow="24.5" deep="17.3" top-shallow top-deep /></span> | <span class="ctxuse">13k<br><span class="ms-pill cs-pill cs-pill-gray">2.0M</span></span> | **47%** | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">1 critical</span></span> | <span class="pills"><span class="ms-pill cs-pill cs-pill-red">model-failed</span> <span class="ms-pill cs-pill cs-pill-gray">calls 105/93</span></span><br><span class="pills"><span class="ms-pill cs-pill cs-pill-gray">commits 0</span> <span class="ms-pill cs-pill cs-pill-gray">turns 105</span> <span class="ms-pill cs-pill cs-pill-red">loop tool call</span></span> |
 
-Older prompt versions of these runs are on [the Mendel page](/benchmarks/mendel#older-prompt-versions).
+Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).
 <!-- gen:model-mendel:end -->
 
-## Model Files
+## Model files
 
 <!-- gen:model-files:start -->
 - [Ternary-Bonsai-27B MLX 2-bit (prism-ml)](/files/bonsai-mlx-2bit) — M1 Max 32 GB

@@ -428,19 +428,19 @@ body {
   color: var(--vp-c-brand-1);
 }
 
-.page-home .vp-doc > div > h2#current-winners + ul > li {
+.page-home .vp-doc > div > h2#best-models-so-far + ul > li {
   border-left-color: var(--vp-c-brand-1);
 }
 
 @media (min-width: 1100px) {
-  .page-home .vp-doc > div > h2#current-winners + ul {
+  .page-home .vp-doc > div > h2#best-models-so-far + ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 2rem;
     max-width: none;
   }
 
-  .page-home .vp-doc > div > h2#current-winners + ul > li + li {
+  .page-home .vp-doc > div > h2#best-models-so-far + ul > li + li {
     margin-top: 0;
   }
 

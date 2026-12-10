@@ -58,6 +58,6 @@ llama-server -m "$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkl
 
 No EvalPlus run yet.
 
-## Mendel runs
+## Agent coding runs
 
-No Mendel run yet.
+No agent coding run yet.

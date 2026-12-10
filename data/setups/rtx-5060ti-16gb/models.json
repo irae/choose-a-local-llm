@@ -1003,7 +1003,7 @@
         "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
         "contextWindow": 479232
       },
-      "note": "Basalt v0.7.2. Strict recall 2/3 at 483,328 allocated; 491,520 grew host swap. Mendel: agent on a second machine (Pi 1.9.0); Basalt leaves too little host RAM for the task's tests."
+      "note": "Basalt v0.7.2. Strict recall 2/3 at 483,328 allocated; 491,520 grew host swap. Mendel: agent and tests on a second machine; Basalt takes most of the host RAM."
     },
     {
       "config": "Qwen4-35B-A3B, Basalt, NVFP4, int8 KV, DFlash2 width 6, auto expert cache, high",
@@ -1035,7 +1035,7 @@
         "id": "qwen4-35b-a3b-basalt-nvfp4-df2",
         "contextWindow": 479232
       },
-      "note": "Mendel: agent on a second machine (Pi 1.9.0); Basalt leaves too little host RAM for the task's tests. EvalPlus resumed once after a host RAM stop."
+      "note": "Mendel: agent and tests on a second machine; Basalt takes most of the host RAM. EvalPlus resumed once after a host RAM stop."
     },
     {
       "config": "Qwen4-35B-A3B, GGUF, UD-IQ3_S, q8_0 KV, experts in host RAM, 8 GiB MoE cache, thinking on",

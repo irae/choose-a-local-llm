@@ -1,27 +1,27 @@
 # RTX 5060 Ti 16 GB
 
-Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `llama-server`, Strata, Basalt, and the PrismML `llama.cpp` fork. Retired builds and archived models live in the [RTX 5060 Ti archive](/setups/rtx-5060ti-16gb/archive).
+My desktop Linux CUDA workstation (Blackwell, compute capability 12.0) runs `llama-server`, Strata, Basalt and the PrismML `llama.cpp` fork. Retired builds are in the [RTX 5060 Ti archive](/setups/rtx-5060ti-16gb/archive).
 
-## Hardware & Standing Limits
+## Hardware and standing limits
 
-- **GPU & Host:** NVIDIA GeForce RTX 5060 Ti 16 GB (`16,311 MiB`), 12 CPU threads, 32 GB RAM, Linux.
-- **Compute-only card:** A separate Radeon now drives the desktop; older rows kept ~1–1.2 GB VRAM free for the shared display.
-- **Explicit placement:** Every `llama-server` row runs `-ngl 999 --fit off -fa on` so offload never shifts silently.
+- **GPU and host.** NVIDIA GeForce RTX 5060 Ti 16 GB (`16,311 MiB`), 12 CPU threads, 32 GB RAM, Linux.
+- **Compute-only card.** A separate Radeon drives the desktop. Older rows kept about 1 GB of VRAM free for a shared display.
+- **Explicit placement.** Every `llama-server` row runs `-ngl 999 --fit off -fa on`, so offload never shifts without notice.
 
-## Top Picks
+## Top picks
 
-- **Best coding agent:** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95/100** blind and **0.957 / 0.896** EvalPlus (resumed once after a host RAM stop). It decodes fastest to `128k`: `178.0 → 91.2 tok/s` to `482k` (short probes under the default thinking cap). Its expert tier leaves too little of the 32 GB host RAM for the agent's own tests, so the scored runs put the agent (Pi 1.9.0; other Qwen4 rows 1.8.0) on a second machine.
-- **Best coding agent, one machine:** Qwen4-35B-A3B ISTA `IQ3_XXS` on Strata (DFlash2 width 4, `int8` KV, `xhigh`) scores **92.5/100** blind and **0.951 / 0.890** EvalPlus. It decodes `104.8–153.5 tok/s` to `659k`, varying between runs ([drafter results](/benchmarks/decode-speed#strata-on-ista-iq3-xxs)). Qwen4 scores swing between runs and configs; see the [model page](/models/qwen4-35b-a3b).
-- **Best all-GPU MoE:** [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV, `high`, b12909) fits `128k` in VRAM at `67.84 → 44.95 tok/s`, with **93.5 guided / 89 blind** and **0.982 / 0.945** EvalPlus (`-c 32768`; repeat caveat on the model page).
-- **Best dense 27B:** [Qwen3.8-27B](/models/qwen3.8-27b) ISTA `IQ3_S-mtp` (`q8_0` KV, no drafter, `xhigh`) ties [Arete-27B](/models/arete-27b) at **91/100 blind** (`65k`, `29.43 → 21.13 tok/s`; Arete's blind run used a **53,248-token Pi window**). For long context, [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` (`prism-ml` fork `prism-b10685-7dffb15`, `f16` KV, `xhigh`) scores **82/100 blind** at `135k`.
+- **Best coding agent.** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt (DFlash2 width 6, `int8` KV, `high`) scores **95%** on agent coding (blind) and **92.7%** on HumanEval+. It is the fastest build to `128k`, at 178.0 tok/s shallow and 91.2 tok/s at `482k`, in short probes under the default thinking cap. It takes over the whole workstation, so the agent's tests run on a second machine.
+- **Lighter footprint.** Qwen4-35B-A3B ISTA `IQ3_XXS` on Strata (DFlash2 width 4, `int8` KV, `xhigh`) leaves room for the agent's tests. It scores **92.5%** on agent coding (blind) and **92.1%** on HumanEval+, and decodes 104.8 to 153.5 tok/s up to `659k`, varying between runs ([drafter results](/benchmarks/decode-speed#strata-on-ista-iq3-xxs)). Without the drafter it scored 94%. Qwen4 scores swing between runs, as the [model page](/models/qwen4-35b-a3b) shows.
+- **Best MoE fully on the GPU.** [Inkling 2 Mini](/models/inkling-2-mini) ISTA `IQ3_S` (`q8_0` KV, `high`, b12909) fits `128k` in VRAM at 67.84 tok/s shallow and 44.95 tok/s deep. It scores **93.5%**† guided and **89%**† blind on agent coding, and **96.3%** on HumanEval+.
+- **Best dense 27B.** [Qwen3.8-27B](/models/qwen3.8-27b) ISTA `IQ3_S-mtp` (`q8_0` KV, no drafter, `xhigh`) ties [Arete-27B](/models/arete-27b) at **91%**† blind. It reaches `65k` at 29.43 tok/s shallow and 21.13 tok/s deep. Arete's blind run used a **53,248-token Pi window**. For long context, [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) `PTQ1_0` (`prism-ml` fork `prism-b10685-7dffb15`, `f16` KV, `xhigh`) scores **82%**† blind at `135k`.
 
-## RTX 5060 Ti CUDA Quirks
+## RTX 5060 Ti CUDA quirks
 
-- **`q8_0` KV works on CUDA:** Unlike Metal, it widens 27B windows cheaply (`65k` vs `53k` on Qwen3.8; `240k` vs `135k` on Bonsai-2 `PTQ1_0`). `f16` still led `q8_0` on Bonsai-2 blind Mendel (`82 vs 73.5`, `77 vs 60.5`, one run each).
-- **MTP speed vs stability:** On 27B models, `mtp/2` lifts decode (`45.9 → 26.2 tok/s` on Qwen3.8 ISTA) but left ~440 MiB VRAM free and crashed 3× under desktop contention.
-- **MoE vs dense offload:** MoE expert offload holds `45–85+ tok/s` deep; dense layer offload (`-ngl 45/64`) fell to `5.1 → 2.3 tok/s`. Inkling 2 Mini fails to load if any looped-layer (6–17) expert sits in host RAM.
+- **`q8_0` KV works on CUDA.** Unlike on Metal, it widens 27B windows at a small cost, for example `65k` against `53k` on Qwen3.8. `f16` still beat `q8_0` on Bonsai-2 agent coding in one run per arm, 82%† and 77%† against 73.5%† and 60.5%†.
+- **MTP speed against stability.** On Qwen3.8 ISTA, `mtp/2` lifts decode to 45.9 tok/s shallow and 26.2 tok/s deep, but it left about 440 MiB of VRAM free and crashed 3 times under desktop contention.
+- **MoE offload against dense offload.** MoE expert offload holds 45 to 85 tok/s or more at depth, while dense layer offload (`-ngl 45/64`) fell from 5.1 to 2.3 tok/s. Inkling 2 Mini fails to load if an expert of its looped layers 6 to 17 sits in host RAM.
 
-## Complete Configurations
+## Complete configurations
 
 <!-- gen:setup-complete:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -57,7 +57,7 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" page="/files/s5-nano-maritaca-bf16" model-page="/models/s5-nano" /> | 204k | <TokCell shallow="45.68" deep="26.41" cap="mem" /> | <ScoreCell value="0.841/0.774" sub="100% completion" /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="HumanEval+ 3h42 · Agent coding —">3h42†</span> |
 <!-- gen:setup-complete:end -->
 
-## In-Progress Configurations
+## In-progress configurations
 
 <!-- gen:setup-partial:start -->
 | Model / Config | Ctx | tok/s | HumanEval+ | Coding | Wall |
@@ -66,7 +66,7 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 | <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="on" page="/files/s5-nano-maritaca-q8" model-page="/models/s5-nano" top /> | **261k** | <TokCell shallow="77.37" deep="30.59" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.811/0.726" sub="100% completion" top /> | <ScoreCell value="pending" /> | <span title="HumanEval+ 1h56 · Agent coding —">1h56†</span> |
 <!-- gen:setup-partial:end -->
 
-## Fast-Mode HumanEval+
+## Fast-mode HumanEval+
 
 <!-- gen:setup-evalplus:start -->
 | config | think | budget | Scores | empties | forced | tok/s | wall |
@@ -105,7 +105,7 @@ Desktop Linux CUDA workstation (Blackwell, compute capability 12.0) running `lla
 | <ModelSpec base="S5-nano" quant="Q8_0" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="q8_0" effort="off" page="/files/s5-nano-maritaca-q8" model-page="/models/s5-nano" /> | none | 16384 | <ScoreCell value="0.720/0.634" sub="100% completion" /> | none | 0/164 | <TokCell shallow="77.37" deep="30.59" /> | 0h26 |
 <!-- gen:setup-evalplus:end -->
 
-## Router Serve Presets
+## Router serve presets
 
 <!-- gen:setup-presets:start -->
 ### Official `llama-server` presets

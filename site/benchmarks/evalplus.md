@@ -1,14 +1,14 @@
-# HumanEval+ (Fast Mode)
+# HumanEval+ in fast mode
 
-Single-turn coding quality gate across all 164 EvalPlus HumanEval+ problems (`base` and stricter `plus` tests, temperature `0`). Fast mode enforces a server-side thinking budget of **8,192 tokens** and a total output cap of **16,384 tokens** (`--reasoning-budget 8192`). See [Coding Quality Method](/method/quality).
+HumanEval+ is a single-turn coding quality gate. It runs all 164 EvalPlus HumanEval+ problems against the `base` tests and the stricter `plus` tests, at temperature `0`. Fast mode sets a server-side thinking budget of **8,192 tokens** (`--reasoning-budget 8192`) and a total output cap of **16,384 tokens**. Prose gives one percentage, the mean of base and plus. The table keeps both. See the [coding quality method](/method/quality).
 
-## Key Takeaways
+## Key takeaways
 
-- **Thinking-on beats thinking-off on every tested pair:** Once an `8192` thinking budget closes runaway reasoning loops, every thinking-on row beats its thinking-off counterpart with **zero empty answers** (e.g., Gemma-4-12B NVFP4 rose from `0.659` unbudgeted to `0.976` vs `0.927` off; Gemma-4-12B UD-Q4_K_XL rose from `0.793` to `0.988` vs `0.951` off; S5-nano Q8_0 scored `0.811` on vs `0.720` off).
-- **Forcing answers costs zero pass@1:** Across 12 natural re-runs (up to 30K tokens) of problems that failed after hitting the thinking budget, **zero** ever passed with more thinking — every forced failure either looped to the 30K cap or converged to a wrong answer anyway.
-- **High HumanEval+ does not guarantee agent reliability:** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL (thinking on) posts the top `plus` score on the site (**0.988 / 0.963**) yet scored **0/100** on Mendel (zero commits). Use HumanEval+ as a `0.800` base gate, not a final ranking.
+- **Thinking on beats thinking off on every tested pair.** Once an `8192` thinking budget stops runaway reasoning loops, every thinking-on row beats its thinking-off row, with **zero empty answers**. Gemma-4-12B NVFP4 rose from 64.9% without a budget to 96.3%, against 91.2% with thinking off. Gemma-4-12B UD-Q4_K_XL rose from 78.7% to 97.6%, against 93.0% off. S5-nano Q8_0 scored 76.8% with thinking on and 67.7% off.
+- **Forcing answers costs zero pass@1.** I re-ran 12 problems that failed after they hit the thinking budget, with up to 30K tokens each. **None** passed with more thinking. Each forced failure looped to the 30K cap or reached a wrong answer anyway.
+- **A high HumanEval+ score does not make a reliable agent.** [Gemma-4-12B](/models/gemma-4-12b-it) UD-Q4_K_XL, with thinking on, has the top HumanEval+ score on the site at **97.6%**. It scored **0%**† on agent coding, with zero commits. Use HumanEval+ as an 80% base gate, not as a final ranking.
 
-## Fast-Mode Leaderboard
+## Fast-mode leaderboard
 
 <!-- gen:evalplus-fast:start -->
 | config | think | budget | Scores | empties | forced | tok/s | wall |
@@ -60,8 +60,8 @@ Single-turn coding quality gate across all 164 EvalPlus HumanEval+ problems (`ba
 <!-- gen:evalplus-fast:end -->
 
 <details>
-<summary>Historical note: pre-fast-mode unbudgeted runs</summary>
+<summary>Historical note: runs before fast mode, without a thinking budget</summary>
 
-Earlier runs before 2026-09-19 ran without `--reasoning-budget` (using calibrated `max_tokens` up to `30,000`). Those runs suffered heavy empty-answer rates on reasoning models — `53/164` empty on Gemma-4-12B NVFP4 (`0.659`), `34/164` on Gemma-4-12B UD-Q4_K_XL (`0.793`), and `16/164` on Gemma-4-26B GGUF (`0.896`) — which made thinking-off appear artificially stronger. Full historical runs remain visible on each model's page (marked `†`) and on `/files/*`.
+Runs before 2026-09-19 had no `--reasoning-budget`. They used calibrated `max_tokens` values up to `30,000`. Reasoning models gave many empty answers in those runs: `53/164` on Gemma-4-12B NVFP4 (64.9%), `34/164` on Gemma-4-12B UD-Q4_K_XL (78.7%) and `16/164` on Gemma-4-26B GGUF (88.4%). That made thinking off look stronger than it was. Each model's page and each model file page still show the full historical runs, marked `†`.
 
 </details>
