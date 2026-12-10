@@ -4,11 +4,11 @@ A coding agent spends most of its session at `24K` to `100K` tokens of context o
 
 ## Depth sweeps on real text
 
-I run most sweeps with [llama-benchy](https://github.com/eugr/llama-benchy), an open source tool by eugr. It measures prompt processing and decode speed at set context depths on any OpenAI-compatible server. Its design backs this method. It builds prompts from real text, so speculative decoding sees realistic tokens. It also counts multi-token prediction chunks correctly.
+I run the sweeps mostly with [llama-benchy](https://github.com/eugr/llama-benchy), an open source tool by eugr. It measures prompt processing and decode speed at set context depths on any OpenAI-compatible server. Its design backs this method. It builds prompts from real text, so speculative decoding sees realistic tokens. It also counts multi-token prediction chunks correctly.
 
 Every candidate configuration runs at increasing prompt depths: `4K`, `24K`, `32K`, `64K`, `96K`, `128K` and on up to the trained or memory limit.
 
-- **Real code text, not synthetic filler.** Speculative heads and attention kernels behave differently on repetitive synthetic tokens than on real source code. Current measurements run llama-benchy on real code prompts at the server's own sampling settings. Some curves use short probes on real code instead, and their pages say so. Earlier sweeps used my own context-creep tool. Those carry a `†` and never mix with llama-benchy numbers without the mark.
+- **Real code text, not synthetic filler.** Speculative heads and attention kernels behave differently on repetitive synthetic tokens than on real source code. Current measurements run llama-benchy on real code prompts at the server's own sampling settings. Earlier sweeps used my own context-creep tool. Those carry a `†` and never mix with llama-benchy numbers without the mark.
 - **No silent prompt-cache reuse.** Each depth step forces a real prefill and decode pass, so the throughput shows the real KV bandwidth at that depth.
 - **One configuration per curve.** Every point on a curve uses the same configuration. New depths extend the curve. A changed configuration starts a new curve.
 - **Usability floor of 8 tok/s.** Below **8 tokens per second**, a multi-turn agent session is too slow to work with, and long reasoning phases often hit turn caps. The last clean step at or above `8 tok/s` sets a speed-gated window.

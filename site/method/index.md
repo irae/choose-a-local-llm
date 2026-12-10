@@ -11,7 +11,7 @@ Full coding agent runs on every quant and runtime would take hundreds of GPU hou
 1. **Speed and memory ceiling ([Speed & Memory](/method/speed-and-memory)).** Pick the KV cache type, find the largest context `-c` that loads, and sweep real-text decode speed from `4K` to the usable ceiling. A configuration fails this gate when it drops below **8 tok/s** or cannot hold a practical coding window.
 2. **Tool-calling smoke ([Agent Coding](/method/agent-coding)).** Run a short, fixed dependency swap across several files with the coding agent. A configuration is dropped before any long run when it emits malformed tool calls, has no tool-calling chat template, corrupts git state or loops at once.
 3. **Single-turn coding quality ([Coding Quality](/method/quality)).** Run all 164 HumanEval+ problems in fast mode, with an `8192` reasoning budget, a `16384` output cap and temperature `0`. A configuration below **80% base pass@1** fails the quality gate.
-4. **Full agent coding challenge ([Agent Coding](/method/agent-coding)).** Run the full multi-file repository task, blind, guided or both. The run has live repetition-loop detection and compaction tracking. A frontier cloud model grades it on a 100-point rubric against the git diffs, test logs and session telemetry.
+4. **Full agent coding challenge ([Agent Coding](/method/agent-coding)).** Run the full multi-file repository task, blind, guided or both. The run has live repetition-loop detection and compaction tracking. The best model available at scoring time grades it on a 100-point rubric against the git diffs, test logs and session telemetry.
 
 ## Core measurement rules
 

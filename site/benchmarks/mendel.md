@@ -1,6 +1,6 @@
 # Agent coding
 
-My agent coding challenge is an end-to-end task in an [open source codebase of mine](https://github.com/irae/mendel/tree/benchmark). The agent migrates eight real libraries in a monorepo, keeps the build, tests and pre-commit hooks passing, and avoids regression traps. A frontier cloud model scores each run on a 100-point rubric, shown as a percentage. The leaderboards below show raw scores. The [method](/method/agent-coding#how-tables-rank-scores) explains the rubric, the ranking and the `cheat` tag. The [blind report](/mendel/report.html) and [guided report](/mendel/report-guided.html) list each run's defects.
+My agent coding challenge is an end-to-end task in an [open source codebase of mine](https://github.com/irae/mendel/tree/benchmark). The agent migrates eight real libraries in a monorepo, keeps the build, tests and pre-commit hooks passing, and avoids regression traps. The best model available at scoring time scores each run on a 100-point rubric, shown as a percentage. The leaderboards below show raw scores. The [method](/method/agent-coding#how-tables-rank-scores) explains the rubric, the ranking and the `cheat` tag. The [blind report](/mendel/report.html) and [guided report](/mendel/report-guided.html) list each run's defects.
 
 ## Blind and guided
 

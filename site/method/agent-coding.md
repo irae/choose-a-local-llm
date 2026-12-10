@@ -31,7 +31,7 @@ A configuration that passes the smoke runs the full agent coding challenge. The 
 
 ## Scoring rubric and defect tracking
 
-A frontier cloud model grades every finished or partial run on a **100-point rubric**. It checks the git diffs, test logs and session telemetry. The site shows the score as a percentage.
+The best model available at scoring time grades every finished or partial run on a **100-point rubric**. It checks the git diffs, test logs and session telemetry. The site shows the score as a percentage.
 
 - **Partial completion cap.** The shown score is at most `min(raw_score, 100 × libraries_done / 8)`. A run that solves two libraries cleanly cannot outrank a complete eight-library solution.
 - **Zero-commit rule.** A run that ends with zero commits is marked **`model-failed` (0%)**.

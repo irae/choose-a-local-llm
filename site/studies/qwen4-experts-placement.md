@@ -71,7 +71,7 @@ With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears the 80% base gate for agent coding. |
 | ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92%** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **87%** in a sandboxed rerun. The first guided run scored 96% and was flagged as a cheat. |
 | ISTA `IQ3_XXS` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **92.4%** (`0.951` base, `0.896` plus), `0` empty, `3` forced. |
-| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5%**, flagged as a cheat. Guided **86%**, scored by Claude Opus 5.5 High (`8/8`, `0` compactions, `53.2m`). |
+| ISTA `IQ3_XXS` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **90.5%**, flagged as a cheat. Guided **86%** (`8/8`, `0` compactions, `53.2m`). |
 
 <details>
 <summary>Builds, hashes, and fixed settings</summary>

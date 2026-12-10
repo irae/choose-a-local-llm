@@ -80,7 +80,8 @@ These rules come from the owner. They win over older guidance in this file.
 - **Prompt revisions.** Mark agent coding scores from the previous prompt revision (blind v1.1, guided v3.0) with `†`. Only the agent coding benchmark page (`site/benchmarks/mendel.md`) explains the revisions. Do not add comparability caveats on other pages.
 - **Version drift.** The Pi version changes between runs. The owner accepts that drift. Do not cite Pi versions in prose.
 - **Agent machine.** From now on, the coding agent and the task's tests run on a second machine. Do not present that as a defect of a model or engine.
-- **Tool credit.** Where prose names the depth-sweep tool, name and link [llama-benchy](https://github.com/eugr/llama-benchy) by eugr. Qwen4 curves use short real-code probes instead; say so where it matters.
+- **Tool credit.** Where prose names the depth-sweep tool, name and link [llama-benchy](https://github.com/eugr/llama-benchy) by eugr. The Qwen4 curves drifted to hand-built probes; the owner will move them back to llama-benchy. Keep saying llama-benchy, and write "mostly" where a sentence would otherwise be imprecise.
+- **Scoring model.** Do not name the model that scored an agent coding run. Say "the best model available at scoring time". Name frontier models only as cloud baselines under test.
 - **Unslop.** Follow the unslop rules: sentence case headings, no dashes or arrows as punctuation in prose (write "178.0 tok/s shallow and 91.2 tok/s at `482k`"), one idea per sentence, active voice, plain words.
 
 ## Done Criteria

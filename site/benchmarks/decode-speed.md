@@ -1,6 +1,6 @@
 # Decode speed vs context depth
 
-A 4K benchmark misses what happens when an agent loads real code. Most curves come from [llama-benchy](https://github.com/eugr/llama-benchy) by eugr. Qwen4-35B-A3B curves use my own short probes on real code, and `†` marks my earlier context-creep tool. [Speed & Memory](/method/speed-and-memory) explains the stop rules and the 8 tok/s floor.
+A 4K benchmark misses what happens when an agent loads real code. The curves come mostly from [llama-benchy](https://github.com/eugr/llama-benchy) by eugr, and `†` marks my earlier context-creep tool. [Speed & Memory](/method/speed-and-memory) explains the stop rules and the 8 tok/s floor.
 
 | What changes at depth | Observation |
 |---|---|
