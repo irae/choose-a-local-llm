@@ -186,6 +186,7 @@ under `OUT_ROOT`.
    tokens and verdict.
    `2/3` or `3/3` passes; `0/3` or `1/3` fails. An invalid request is not a
    recall miss. Apply the safety stops even if fewer than three trials ran.
+   > **Replaced (owner, 2026-12-09):** do not copy this. One recall trial per rung; three only after the first recall failure. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09).
 5. **Binary search on first stop:** when a rung fails recall (`0/3` or
    `1/3`), hits a speed cliff (`<8` decode tok/s), fails VRAM headroom, or
    the next 64K step projects below 300 MiB free VRAM, binary search

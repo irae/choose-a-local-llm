@@ -209,6 +209,7 @@ and the corpora in `.../run42/output/int8-depth-sweep-v1/`
    thinking, zero reuse) and **three** cold thinking-off exact-sentinel
    recall trials (needles near 15%, 50%, 85%; distinct codes). Strict:
    the reply equals the code. `2/3` or `3/3` passes.
+   > **Replaced (owner, 2026-12-09):** do not copy this. One recall trial per rung; three only after the first recall failure. See [Never plan repeated work](../../../../docs/agents/planning.md#never-plan-repeated-work-owner-rule-2026-12-09).
 3. A rung is clean when recall passes, decode is ≥8 tok/s, free VRAM at
    peak is ≥300 MiB, no expert is in tier 3, and the guards did not
    stop it. On the first unclean rung, bisect between the last clean and
