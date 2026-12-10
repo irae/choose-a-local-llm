@@ -74,3 +74,23 @@ Speed probes: cold, 128 output tokens, zero reuse, zero expert file reads, min f
 Decode runs 104.8 to 153.5 tok/s across the curve. The decode spread is large at every depth, and the two DFlash2 width 4 repeats at 128K (152.0 and 115.8) showed the same spread earlier. Cause not found; the cache-hit spread is an open note.
 
 Raw: `results/curve.tsv`. Per-probe JSON: `output/curve/a663552/probe-*.json`.
+
+## Block 4: evalplus-xhigh (DFlash2 width 4, allocation 663,552)
+
+Request: temperature 0, `reasoning_effort` xhigh, `reasoning_budget_tokens` 8192, `EVALPLUS_MAX_NEW_TOKENS` 16384. Verified on the warmup request: reasoning and total tokens returned, the effort applied, the cap applied (engine cap and budget in the request).
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| problems | 164 of 164 |
+| empty | 0 of 164 |
+| forced (reasoning at the 8,192 budget) | 0 of 164 (max reasoning 5,594 tokens) |
+| length cap | 1 (HumanEval/83: 1,475 completion tokens, 426 reasoning) |
+| active wall time | 1,134 s (18.9 min) codegen, plus evaluate |
+
+Gate for the Mendel block: base 0.951 is above 0.800. Pass.
+
+`thinking-budget.py count` reported 69 forced: it matched a placeholder message, so that count is not used. Forced counts above come from reasoning tokens at the budget ceiling, as Run 45 did.
+
+Raw: `output/evalplus-xhigh/finish.jsonl`, `output/evalplus-xhigh/evaluate.log`.

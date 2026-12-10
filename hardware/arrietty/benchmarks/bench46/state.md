@@ -74,6 +74,16 @@ Deviation: none. Ceiling probes used the runbook's allocation minus 4,096 prompt
 
 Deviation: none. Decode spread across the curve (104.8 to 153.5 tok/s) is the same spread as the width-4 repeats; cause open.
 
-### Block 4: evalplus-xhigh, running
+### Block 4: evalplus-xhigh, closed
 
-Chain `tools/evalplus_chain.py xhigh`: server at 663,552, DFlash2 width 4, guard v6, one watcher, `run-humaneval.sh` with temperature 0, xhigh, reasoning budget 8192, 16384 total output. Output: `output/evalplus-xhigh/`.
+base 0.951, plus 0.890, 164/164, 0 empty, 0 forced (budget rule). Gate passed (base above 0.800). Table in `results.md`.
+
+Deviations:
+1. `run-watch.sh` was started on a doubled path (`output/<block>/<block>/codegen.log`), so its silence probe checked a missing file. It answered its probe and the run was not affected. Fixed for later blocks (`RUNWATCH_OUTPUT` now points at the real `codegen.log`).
+2. `thinking-budget.py count` reported 69 forced because the placeholder message matched. Not used; forced counts come from reasoning tokens.
+3. HumanEval/83 ended on the length cap with 1,475 completion tokens and 426 reasoning tokens. Logged, not forced.
+4. Coordinator note (FYI): the site row for this config now has Pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, contextWindow 655,360. The Mendel blocks use that id. The contextWindow equals floor(659,396 / 4,096) x 4,096.
+
+### Block 5: evalplus-high, running
+
+Chain `tools/evalplus_chain.py high`. Mendel blind xhigh needs the private sandbox reset command from the coordinator, which is requested. Mendel does not start until it arrives. The GPU runs evalplus-high in the meantime.
