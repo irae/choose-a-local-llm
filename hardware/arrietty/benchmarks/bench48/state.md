@@ -50,3 +50,14 @@
 - Close: sandbox reset (clean), host key refreshed, strict SSH and clean home checked.
 
 Deviation: none beyond the items above.
+
+## 2026-12-10 22:08 UTC: block 2 start rejected twice (prefill fallback)
+
+Block 2 `mendel-blind-high` (`qwen4-ista-iq3xxs-strata-f16`, pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-f16`) started on the same serving config as block 1, with the blind tarball (`mendel-blind-v1.2-5bc3d921`, sha256 checked). Neither start was used for a run. The engine logged `a 2048-token chunk's prompt buffers need 841 MiB on CUDA0, 1346 MiB free: 1536-token chunks`, and `/metrics` reported `prefill_cap 1536`. The fixed setting is `p2048`, so each start was rejected. Block 1 had `prefill_cap 2048` and no downgrade line.
+
+- Start 1 (22:04 UTC): rejected on the prefill gate. Log kept as `output/mendel-blind-high/engine-start1-rejected-prefill1536.log`.
+- Start 2 (22:10 UTC), same config after the GPU was free at 15909 MiB: rejected again, `prefill_cap 1536`. Log kept as `engine-start2-rejected-prefill1536.log`.
+- Both servers are stopped. The GPU is free and port 8888 is closed. No worker ran, and the sandbox was not touched (it was reset and clean after block 1).
+- Next: retry block 2 at the next heartbeat with the same settings. If the gate fails again, the cause must be found before any score.
+
+Deviation: none to the config. This is a start failure, recorded here.
