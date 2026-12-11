@@ -286,7 +286,7 @@ the block names at the point it is needed.
     `data/setups/<hardware-slug>/models.json` + `npm run docs:tables`,
     the affected pages under `site/models/` and
     `site/setups/<hardware-slug>/` ([site-writer.md](./site-writer.md)),
-    and harness config (`npm run pi:models`). Update
+    and the row's `pi` block (never `~/.pi/agent`; owner, 2026-12-11). Update
     `hardware/<hardware-id>/benchmarks/bench<N>/results.md` and
     `state.md`.
 12. Commit before moving to the next block.
