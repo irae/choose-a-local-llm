@@ -1,22 +1,24 @@
 #!/usr/bin/env node
-// Checks that CONTENT-MAP.md still describes tools/gen-tables.mjs and the
-// pages. It changes nothing. Exit 1 on a mismatch, with the line to fix.
+// Checks the root CONTENT-MAP.md against tools/gen-tables.mjs, site/ and
+// data/. It changes nothing and uses no environment variables. Exit 1
+// on a mismatch; warnings do not fail the check.
 //
-//   node tools/check-content-map.mjs
+// From the repository root: node tools/check-content-map.mjs
 //
 // Checks, in order:
-//   1. every writeBlock and applyBlock call of the generator: its marker is
-//      in the map, and the map's row names the call's block identifier;
-//      a call whose marker the script cannot resolve is named in the map
-//   2. every gen: marker of docs/**/*.md is one the generator writes, and
-//      every marker the generator writes is on at least one page
-//   3. every docs/, tools/ and benchmarks/ path the map names exists
-//      (<setup>, <slug>, <id> stand for any name)
-//   4. MENDEL_SLUGS and MENDEL_SPECS have the same keys, and every local
-//      run of the CSVs has both
-//   5. every evalplusRuns slug and every curves model is a models.<slug>
-//      of its setup; a row whose spec matches no docs/binaries.json entry
-//      is a warning
+//   1. every writeBlock, writeOptionalBlock and applyBlock call: its marker
+//      is in the map and the row names its block identifier, or the map
+//      names the unresolved call; the map lists no unknown markers
+//   2. the gen: start markers in site/**/*.md match the generator's markers
+//   3. backticked .md, .json, .csv, .mjs and .html paths under site/, data/,
+//      docs/, tools/ and benchmarks/ exist (<...> placeholders are wildcards)
+//   4. MENDEL_SLUGS and MENDEL_SPECS have the same keys and cover every
+//      local run in benchmarks/mendel/results{,-guided}.csv
+//   5. every data/binaries.json entry has a generated site/files/<id>.md
+//   6. in data/setups/*/models.json, each EvalPlus run and curve names a
+//      model in its setup, and each EvalPlus row reference exists; each
+//      non-retired row with a spec matches a model's rowMatch prefix and
+//      warns if its spec matches no data/binaries.json entry
 
 import { readFileSync, existsSync, globSync } from 'node:fs'
 
@@ -55,20 +57,17 @@ function callsOf(name) {
 }
 
 const calls = []
-for (const c of callsOf('writeBlock')) {
-  if (c.args.length < 4) continue
-  calls.push({ ...c, marker: c.args[1], block: c.args[3] })
-}
-for (const c of callsOf('applyBlock')) {
-  if (c.args.length < 4) continue
-  calls.push({ ...c, marker: c.args[1], block: c.args[3] })
+for (const name of ['writeBlock', 'writeOptionalBlock', 'applyBlock']) {
+  for (const c of callsOf(name)) {
+    const blockIndex = name === 'applyBlock' ? 3 : 2
+    calls.push({ ...c, marker: c.args[1], block: c.args[blockIndex] })
+  }
 }
 
-const resolve = (expr) => {
-  const lit = expr.match(/^'(<!-- gen:.+? -->)'$/)
-  if (lit) return markerName(lit[1])
-  if (consts.has(expr)) return consts.get(expr)
-  return null
+const resolve = (expr = '') => {
+  const lit = expr.match(/^'([^']+)'$/)?.[1]
+  if (lit) return markerName(lit) || (/^[\w:-]+$/.test(lit) ? lit : null)
+  return consts.get(expr) || null
 }
 const ident = (expr) => expr.match(/^[A-Za-z_$][\w$]*/)?.[0] || expr
 
@@ -81,7 +80,7 @@ for (const row of mapRows) {
   mapMarkers.set(name, [...(mapMarkers.get(name) || []), ...codes])
 }
 
-const generatorMarkers = new Set([...src.matchAll(/<!-- gen:(.+?):(?:start|end) -->/g)].map((m) => m[1]))
+const generatorMarkers = new Set()
 
 for (const c of calls) {
   const name = resolve(c.marker)
@@ -91,7 +90,8 @@ for (const c of calls) {
     }
     continue
   }
-  const id = ident(c.block)
+  generatorMarkers.add(name)
+  const id = ident(c.block || '')
   if (!mapMarkers.has(name)) {
     errors.push(`${GEN}:${c.line}: writes \`gen:${name}\` and ${MAP} has no row for it; add one to "Generated blocks"`)
   } else if (!mapMarkers.get(name).includes(id)) {
@@ -103,7 +103,7 @@ for (const name of mapMarkers.keys()) {
 }
 
 const pageMarkers = new Map()
-for (const file of globSync('docs/**/*.md')) {
+for (const file of globSync('site/**/*.md')) {
   for (const m of readFileSync(file, 'utf8').matchAll(/<!-- gen:(.+?):start -->/g)) {
     pageMarkers.set(m[1], [...(pageMarkers.get(m[1]) || []), file])
   }
@@ -112,10 +112,10 @@ for (const [name, files] of pageMarkers) {
   if (!generatorMarkers.has(name)) errors.push(`${files[0]}: carries \`gen:${name}\`, which ${GEN} never writes; the block is stale forever. Remove it or add the call`)
 }
 for (const name of generatorMarkers) {
-  if (!pageMarkers.has(name)) errors.push(`${GEN} writes \`gen:${name}\` and no page under docs/ carries it`)
+  if (!pageMarkers.has(name)) errors.push(`${GEN} writes \`gen:${name}\` and no page under site/ carries it`)
 }
 
-const pathPattern = /`((?:docs|tools|benchmarks)\/[^`\s]+)`/g
+const pathPattern = /`((?:site|data|docs|tools|benchmarks)\/[^`\s]+)`/g
 const seen = new Set()
 for (const m of map.matchAll(pathPattern)) {
   let p = m[1].replace(/[,.;:]+$/, '')
@@ -155,18 +155,19 @@ for (const csv of ['benchmarks/mendel/results.csv', 'benchmarks/mendel/results-g
   if (!existsSync(csv)) continue
   const local = parseCsv(readFileSync(csv, 'utf8')).filter((r) => r.local === 'True')
   for (const model of new Set(local.map((r) => r.model))) {
-    if (!slugs.includes(model)) errors.push(`${csv}: local run "${model}" has no MENDEL_SLUGS entry in ${GEN}; the report page and the model page omit it`)
+    if (!slugs.includes(model)) errors.push(`${csv}: local run "${model}" has no MENDEL_SLUGS entry in ${GEN}; no model page lists it`)
     if (!specs.includes(model)) errors.push(`${csv}: local run "${model}" has no MENDEL_SPECS entry in ${GEN}; the generator will fail`)
   }
 }
 
-const binaries = JSON.parse(readFileSync('docs/binaries.json', 'utf8'))
+const binaries = JSON.parse(readFileSync('data/binaries.json', 'utf8'))
 const key = (s) => ['base', 'quant', 'publisher', 'server'].map((k) => s?.[k] || '').join('|')
 const binaryKeys = new Set(binaries.flatMap((b) => [b.spec.quant, ...(b.quantAliases || [])].map((q) => key({ ...b.spec, quant: q }))))
 for (const b of binaries) {
-  if (!existsSync(`docs/binaries/${b.id}.md`)) errors.push(`docs/binaries.json: "${b.id}" has no docs/binaries/${b.id}.md; every config cell of that file links to a dead page`)
+  const page = `site/files/${b.id}.md`
+  if (!existsSync(page)) errors.push(`data/binaries.json: "${b.id}" has no ${page}; run npm run docs:tables to generate the missing page`)
 }
-for (const file of globSync('docs/setups/*/models.json')) {
+for (const file of globSync('data/setups/*/models.json')) {
   const data = JSON.parse(readFileSync(file, 'utf8'))
   const models = Object.keys(data.models || {})
   for (const r of data.evalplusRuns || []) {
@@ -178,8 +179,8 @@ for (const file of globSync('docs/setups/*/models.json')) {
   }
   for (const r of data.rows) {
     if (r.retired || !r.spec) continue
-    if (!models.some((s) => r.config.startsWith(data.models[s].rowMatch))) errors.push(`${file}: row "${r.id}" matches no models.<slug>.rowMatch; no report page shows it`)
-    if (!binaryKeys.has(key(r.spec))) warnings.push(`${file}: row "${r.id}" (${key(r.spec)}) matches no docs/binaries.json entry; its config cell has no link and no binary page holds it`)
+    if (!models.some((s) => r.config.startsWith(data.models[s].rowMatch))) errors.push(`${file}: row "${r.id}" matches no models.<slug>.rowMatch; no model page lists its configuration`)
+    if (!binaryKeys.has(key(r.spec))) warnings.push(`${file}: row "${r.id}" (${key(r.spec)}) matches no data/binaries.json entry; its config cell has no file link and no file page holds it`)
   }
 }
 
