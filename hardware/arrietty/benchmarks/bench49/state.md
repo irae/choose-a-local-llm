@@ -19,6 +19,14 @@
 
 ## Runner record
 
+### q4xl-mtp5 high a1 close (2026-12-11, 15:36 -03) and llama-iq3s xhigh a2-redo start
+
+- Worker ended `done` at 18:31:35Z (exit 0). Wall 31 min 19 s. Loop ok (0.38).
+- Verified: bundle ok, branch `-run49-high-a1` at `460ab267` matches. Session logs `thinkingLevel: high` (189 changes). 229 tool calls, 16 failed, 0 compactions, peak 149,420 of 192,512.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/q4xl-mtp5-high-a1`. Scan found no key text. Strata stopped, key deleted. Sandbox reset, strict SSH OK.
+- llama-iq3s xhigh a2-redo: folder `llama-iq3s-xhigh-a2-redo`, llama-server build 13007, same row flags, fresh key. Pi config from the llama a1 `models.json` (`reasoning: true`, thinking map, window 245760). Worker suffix `-run49-xhigh-a2-redo`.
+- Deviation, script: the first redo server start failed. My path edit doubled the folder suffix (`-redo-redo`). Fixed in `serve.sh`, nothing reached the sandbox. Retry unit `run49-llama-iq3s-xhigh-a2-redo2`, with `run49-worker-llama-iq3s-xhigh-a2-redo2` and its watch, wake, mirror and serverlog units. One sandbox Pi process only.
+
 ### ista-df2 high a1 close (2026-12-11, 15:00 -03) and q4xl-mtp5 high a1 start
 
 - Worker ended `done` at 17:57:19Z (exit 0). Wall 26 min 50 s. Loop ok (0.28).
