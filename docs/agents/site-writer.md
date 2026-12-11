@@ -60,7 +60,7 @@ The editor chooses the grouping of each page by similarity: put runs together wh
 
 A group never spans two machines, and a table group never mixes KV types: `f16` rows and `int8` rows of one model file form separate groups. Charts keep one group per model file, so a chart line can stand for several table groups. Each machine keeps its own lead row. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
 
-An expanded group gets a border in its group colour, the colour of its chevron, around the lead row and the revealed rows. A collapsed group has no border.
+An expanded group gets left and right borders in its group colour, the colour of its chevron, along the lead row and the revealed rows; no top or bottom border. A collapsed group has no border.
 
 A table with no group of more than one row has no chevron column. In a table with groups, a single-row group keeps a placeholder chevron so the rows align. The placeholder uses one fixed low-contrast colour, never a group colour. The home page table has no grouping, no chevrons and no row shading.
 
