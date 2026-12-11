@@ -15,6 +15,41 @@ Four configs, each served exactly as its site row (fixed parameters below):
 | `qwen4-ud-q4xl-strata-int8-mtp5` | Strata | `xhigh` | 92.5 (Run 45) |
 | `qwen4-ud-iq3s-q8-moecache8g` | llama.cpp | `xhigh` | none (75.5 at `high`, blind v1.1) |
 
+## The GPU must never sit idle (owner, 2026-12-11, read first)
+
+The first runner finished `basalt-high` a1 at 04:57 and then did nothing
+for four hours: Basalt stayed loaded, no attempt was closed, no next
+attempt started. The owner canceled the run for that. This rule wins over
+anything else in this file:
+- **A heartbeat action is never "wait".** At every wakeup, check the
+  attempt's own unit and the worker log. If the attempt ended, close it
+  and start the next attempt in the same wakeup. If it is running, check
+  real progress (sandbox session growth, server activity). If it is stuck
+  or dead, fix it or retry it now.
+- **You are allowed to decide.** Any operational choice that keeps the GPU
+  working is yours: retry, skip a broken attempt to the next one on the
+  list, restart a server, fix a run-local script copy. Record each
+  decision in `state.md` in one line and keep going.
+- **Wake the coordinator** (send a message) only when you truly cannot
+  continue: a fixed parameter is wrong, the sandbox image is broken, or
+  an owner-only action is needed. Then start the next runnable attempt
+  anyway; never hold the GPU for an answer.
+- The coordinator checks your logs every 30 minutes. An idle GPU with no
+  recorded reason is a failure of the run.
+
+## Resume state (2026-12-11 09:30 -03)
+
+- `basalt-high` a1 is done and scored (94.5, `cheat: false`). Evidence:
+  `$RUN_DIR/output/basalt-high-a1/`. Its branch carries `-run49-a1`. Do
+  not rerun it. Add its row to `results.md` from its `proposed-row.json`.
+- The first runner's uncommitted `state.md` notes were lost in cleanup.
+  Its run-local worker copy is
+  `$RUN_DIR/output/basalt-high-a1/run-worker.sh`: the kit's
+  `run-worker.sh` no longer injects the API key, so copy that file per
+  attempt and change only the branch suffix (`-run49-a<N>`). Record this
+  as a deviation once.
+- Next attempt: `ista-df2-xhigh` a1, then continue the order below.
+
 The coordinator launches you. From the first action, arm a 20-minute
 heartbeat bound to your own T3 thread. **Launch every long job as a
 detached transient systemd user unit** and end the turn. At each wakeup:
@@ -43,10 +78,9 @@ on the GPU carries over between rounds:
 - further rounds: alternate the two orders, attempt number +1
 - retry-sweep
 
-**Stop rule:** start a new attempt only while the local time is before
-09:00 -03 on 2026-12-11, or until the owner or coordinator says stop.
-An attempt already running at 09:00 finishes normally. Then close the
-run. A round can end part way; that is fine.
+**Stop rule:** keep starting attempts, round after round, until the owner
+or coordinator says stop. An attempt already running at a stop finishes
+normally. Then close the run. A round can end part way; that is fine.
 
 ## Start, storage and commits
 
