@@ -669,7 +669,9 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
     pill(`commits ${t.commits ?? 0}`),
     t.failed_commits ? pill(`failed commits ${t.failed_commits}`, 'red') : '',
     t.assistant_msgs ? pill(`turns ${t.assistant_msgs}`) : '',
-    nudges.length ? pill(`nudges ${nudges.join(' ')}`, 'yellow') : '',
+    nudges.length && t.nudges_tooling_cause === 'host' && !t.nudges_model
+      ? `<span title="Retries after a host RAM event, not the model's doing">${pill(`host retries ${t.nudges_tooling}`)}</span>`
+      : nudges.length ? pill(`nudges ${nudges.join(' ')}`, 'yellow') : '',
     t.loop_flag === 'LOOP' ? pill(`loop ${t.loop_kind || ''}`.trim(), 'red') : '',
     Number(t.truncation_pct) ? pill(`trimmed ${t.truncation_pct}%`) : '',
   ].filter(Boolean)
