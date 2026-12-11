@@ -37,7 +37,7 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 
 - [ ] `npm run docs:tables` exits `0` and leaves zero git diff.
 - [ ] `npm run verify` (`vitepress build site` + `tools/check-links.mjs` with `>0` links checked) exits `0`.
-- [ ] `npm run docs:check` (`gen-tables.mjs --check` + `check-hostnames.mjs` + `check-links.mjs`) exits `0` with zero warnings, zero unmatched binaries, and zero hostname leaks in `site/`.
+- [ ] `npm run docs:check` (`gen-tables.mjs --check` + `check-content-map.mjs` + `check-hostnames.mjs` + `check-links.mjs`) exits `0` with zero warnings, zero unmatched binaries, and zero hostname leaks in `site/`.
 
 ## 5. Word-Budget & Boundary Audit
 

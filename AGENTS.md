@@ -20,7 +20,7 @@ This repository answers one question per machine: **which local model, runtime, 
 ```bash
 npm run docs:tables              # regenerate site tables, site-stats.json, and site/files/*
 npm run verify                   # build site/ and check internal links
-npm run docs:check               # check table drift, hostname leaks, and dead links
+npm run docs:check               # check table drift, content map, hostname leaks, and dead links
 npm run dev                      # preview at http://localhost:5173
 npm run deploy -- "what changed" # build, verify, commit locally (never pushes)
 ```

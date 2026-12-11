@@ -15,8 +15,9 @@ Site, method, and process docs:
   shape, and markdown conventions.
 - [site-writer.md](./site-writer.md) and [site-reviewer.md](./site-reviewer.md).
   Governing rules for editing and cross-checking `site/` and `data/`.
-  (Legacy v1 references [EDITOR.md](../../EDITOR.md) and
-  [CONTENT-MAP.md](../../CONTENT-MAP.md) remain at repo root pending Pass 2 cleanup.)
+- [CONTENT-MAP.md](../../CONTENT-MAP.md). Sources, generated outputs,
+  and the joins between them. [EDITOR.md](../../EDITOR.md) remains a
+  legacy v1 reference.
 - [site/method/index.md](../../site/method/index.md). Public, hardware-
   and model-agnostic scientific methodology:
   - [site/method/speed-and-memory.md](../../site/method/speed-and-memory.md) — depth sweeps, memory ceilings, KV cache selection, partial offload, and MTP drafters.
@@ -432,8 +433,8 @@ and report the path.
 - **A change to the data reaches every page it feeds.** Follow
   `docs/agents/site-writer.md` and `docs/agents/site-reviewer.md`, run
   `npm run docs:tables`, and verify with `npm run docs:check` (which
-  runs `tools/gen-tables.mjs --check`, `tools/check-hostnames.mjs`, and
-  `tools/check-links.mjs`).
+  runs `tools/gen-tables.mjs --check`, `tools/check-content-map.mjs`,
+  `tools/check-hostnames.mjs`, and `tools/check-links.mjs`).
 - **No superseded number on a current page.** Not in a table, not in
   prose. Retired or superseded entries move to
   `site/setups/<hardware-slug>/archive.md`. Raw run history stays under
