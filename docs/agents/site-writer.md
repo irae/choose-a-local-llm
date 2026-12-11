@@ -42,13 +42,31 @@ Word caps apply to prose outside generated blocks, tables, and fenced code:
 | `site/method/*.md` | 1,000 each |
 | `data/setups/*/models.json` (`rows[].note`) | 30 per row |
 
-## 6. Engine Colours
+## 6. Colours and Grouping
 
-Do not put an engine hex value in a Vue file, a chart, or a page. Engine colours live only in `site/.vitepress/theme/custom.css`.
+Do not put a hex value in a Vue file, a chart, or a page. Colours live only in `site/.vitepress/theme/custom.css`.
 
-Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
+### Table grouping
 
-Each engine has four shades of one hue:
+The editor chooses the grouping of each page by similarity: put runs together when they share the variable that separates useful choices on that page. The grouping sets both the row collapse and the colour. `tools/gen-tables.mjs` applies it (`group` option, `MODEL_SCHEME`).
+
+| Grouping | Group | Colour | Use on |
+| --- | --- | --- | --- |
+| `engine` | model, hardware, engine, uploader | engine hue, one shade per group | Qwen4 model page and Qwen4 file pages |
+| `file` | model, model file | model hue, one shade per file | every other model page and its file pages |
+| `uploader` | model, uploader | model hue, one shade per uploader | `/`, `/models/`, setup pages |
+| `model` | model | model hue | decode-speed matrices, to match the machine charts |
+| `flat` | none: every row stays visible | model hue | ranked leaderboards (`/benchmarks/evalplus`, `/benchmarks/mendel`) and the decode-speed summary |
+
+A group never spans two machines. Each machine keeps its own lead row, and the same model file on two machines keeps one colour. The lead row is the serving row, else the topmost row. The other rows collapse under it.
+
+To change the grouping of a model page, edit `MODEL_SCHEME`.
+
+### Palettes
+
+Each model has a hue, `--dc-0` through `--dc-9`, in the order of the machine charts. The classes are `dc-m-<n>` for the hue and `dc-s-0` through `dc-s-4` for the shade. Files and uploaders take shades in this order: a file with a serving row first, then hardware display order, then uploader name.
+
+Each engine has four shades of one hue. Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
 
 | Engine | Hue family |
 | --- | --- |
@@ -60,13 +78,11 @@ Each engine has four shades of one hue:
 | `lms` | blue |
 | `basalt` | slate |
 
-Name the shades `--e-<id>-0`, `--e-<id>-1`, `--e-<id>-2`, and `--e-<id>-3`. `--e-<id>` is shade 0. Shade 0 is the pill colour. Define all four shades for light mode and for dark mode. Keep the four shades easy to tell apart on a thin line. Keep each shade in that engine's hue family.
+Name the shades `--e-<id>-0` through `--e-<id>-3`. `--e-<id>` is shade 0, the pill colour. Define all four shades for light mode and for dark mode. Keep each shade in that engine's hue family. The classes are `dc-e-<id>` and `dc-t-<shade>`.
 
-On a model chart, `DecodeChart` gives one colour to each hardware, engine, and uploader group. The uploader is the curve `publisher`. Groups of one engine use that engine's shades. Sort those groups by hardware display order (`rtx-5060ti-16gb` before `m1-max-32gb`), then by uploader name (`localeCompare`, `en`, base case). The first group uses shade 0. The next groups use shades 1, 2, and 3. A fifth group uses shade 0 again. The classes are `dc-e-<id>` and `dc-t-<shade>`. Arms of one group keep that shade. A dash pattern and a marker shape separate the arms.
+A model chart (`DecodeChart model`) uses the groups and colours of its model page. Lines of one colour differ by dash pattern and marker shape. A machine chart gives each model its hue.
 
-A machine chart does not use engine shades. It uses `--dc-0` through `--dc-7`, one colour per model.
-
-To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>-3`, `--e-<id>`, `.eng-<id>`, and `.dc-e-<id>` in `custom.css`. Change `ENGINE_SHADES` only when you also add the matching shade tokens. A new curve does not need a colour edit.
+To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>-3`, `--e-<id>`, `.eng-<id>`, and `.dc-e-<id>` in `custom.css`. A new curve does not need a colour edit.
 
 ## 7. Owner Rules (set by the owner, 2026-12-11)
 
