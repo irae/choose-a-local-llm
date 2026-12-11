@@ -567,15 +567,7 @@ button.table-disclosure:enabled:hover {
 }
 
 .vp-doc tbody tr.tg-open > td {
-  box-shadow: var(--tg-t, 0 0 #0000), var(--tg-b, 0 0 #0000), var(--tg-l, 0 0 #0000), var(--tg-r, 0 0 #0000);
-}
-
-.vp-doc tbody tr.tg-first > td {
-  --tg-t: inset 0 2px 0 0 var(--dc-c);
-}
-
-.vp-doc tbody tr.tg-last > td {
-  --tg-b: inset 0 -2px 0 0 var(--dc-c);
+  box-shadow: var(--tg-l, 0 0 #0000), var(--tg-r, 0 0 #0000);
 }
 
 .vp-doc tbody tr.tg-open > td:first-child {
