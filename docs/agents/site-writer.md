@@ -54,17 +54,26 @@ The editor chooses the grouping of each page by similarity: put runs together wh
 | --- | --- | --- | --- |
 | `engine` | model, hardware, engine, uploader | engine hue, one shade per group | Qwen4 model page and Qwen4 file pages |
 | `file` | model, model file | model hue, one shade per file | every other model page and its file pages |
-| `uploader` | model, uploader | model hue, one shade per uploader | `/`, `/models/`, setup pages |
+| `uploader` | model, uploader | model hue, one shade per uploader | `/models/`, setup pages |
 | `model` | model | model hue | decode-speed matrices, to match the machine charts |
-| `flat` | none: every row stays visible | model hue | ranked leaderboards (`/benchmarks/evalplus`, `/benchmarks/mendel`) and the decode-speed summary |
+| `flat` | none: every row stays visible | model hue | `/`, ranked leaderboards (`/benchmarks/evalplus`, `/benchmarks/mendel`) and the decode-speed summary |
 
-A group never spans two machines. Each machine keeps its own lead row, and the same model file on two machines keeps one colour. The lead row is the serving row, else the topmost row. The other rows collapse under it.
+A group never spans two machines. Each machine keeps its own lead row, and the same model file on two machines keeps one colour. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
+
+A table with no group of more than one row has no chevron column. In a table with groups, a single-row group keeps a placeholder chevron so the rows align. The placeholder uses one fixed low-contrast colour, never a group colour. The home page table has no grouping, no chevrons and no row shading.
+
+### Serving and best
+
+A row or decode curve in `data/setups/<slug>/models.json` can carry `serving` or `best`, never both. Each model file on a machine has at most one marked row.
+
+- **`serving`:** a config I serve. Only the owner adds this mark. The row gets a shaded background and a `serving` pill.
+- **`best`:** the best config of a model file on that machine. The row leads its group and shows a quiet `best` pill. In a table that also has a `serving` row, a `best` row renders as an ordinary row. Decode charts follow the same rule for their tags.
 
 To change the grouping of a model page, edit `MODEL_SCHEME`.
 
 ### Palettes
 
-Each model has a hue, `--dc-0` through `--dc-9`, in the order of the machine charts. The classes are `dc-m-<n>` for the hue and `dc-s-0` through `dc-s-4` for the shade. Files and uploaders take shades in this order: a file with a serving row first, then hardware display order, then uploader name.
+Each model has a hue, `--dc-0` through `--dc-9`, in the order of the machine charts. The classes are `dc-m-<n>` for the hue and `dc-s-0` through `dc-s-4` for the shade. Files and uploaders take shades in this order: a file with a `serving` or `best` row first, then hardware display order, then uploader name.
 
 Each engine has four shades of one hue. Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
 
@@ -88,6 +97,7 @@ To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>
 
 These rules come from the owner. They win over older guidance in this file.
 
+- **Serving configs.** Four configs are `serving`: the two Qwen4 rows on the RTX 5060 Ti 16 GB (ISTA `IQ3_XXS` on Strata and `NVFP4` on Basalt), Inkling 2 Mini ISTA `IQ3_S` with `q8_0` KV, and Qwen3.8 ISTA `IQ3_S-mtp` with `xhigh` effort. Every other marked row is `best`. Do not add or move a `serving` mark without the owner.
 - **Owner-locked intro.** The two paragraphs under the H1 of `site/index.md` (also the first two paragraphs of `README.md`) are the owner's text. Do not edit them. Flag an inconsistency in them to the owner instead.
 - **First person.** Editorial prose speaks as the owner: "I", "my". Do not write "we" or "our".
 - **Naming.** Editorial prose says "agent coding" (score, task, challenge, run). "Mendel" is the internal name of the task, its runs and the runner and coordinator work. Use it sparingly in public prose. Call the codebase "an open source codebase of mine" and link it. The `/benchmarks/mendel` URL stays.

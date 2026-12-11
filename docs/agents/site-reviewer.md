@@ -25,7 +25,8 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 ## 2b. Owner Rules
 
 - [ ] The owner-locked intro in `site/index.md` and the first two paragraphs of `README.md` are unchanged unless the owner approved the change. Report problems in them to the owner; do not fix them.
-- [ ] Each changed grouping follows [site-writer.md](./site-writer.md) §6: the table matches the page decision, and a serving row leads its group on each machine.
+- [ ] Each changed grouping follows [site-writer.md](./site-writer.md) §6: the table matches the page decision, a `serving` or `best` row leads its group on each machine, and a table with no multi-row group has no chevron column.
+- [ ] Only the four owner-set configs in [site-writer.md](./site-writer.md) §7 carry `serving`; every other marked row or curve carries `best`. A `serving` row is shaded and tagged; a `best` row is never shaded, and in a table with a `serving` row it renders as an ordinary row.
 - [ ] Prose follows [site-writer.md](./site-writer.md) §7: first person, "agent coding" instead of "Mendel", percentages, `†` for previous prompt revisions, no Pi version caveats, llama-benchy credit.
 
 ## 3. Compute Ledger Consistency

@@ -16,10 +16,10 @@ holds the wiring only. The two must not disagree.
 | Source | What it holds | Read by |
 | --- | --- | --- |
 | `docs/setups/<setup>/models.json`, top level | `setup` (the id, also the folder name), `hardwareSlug`, `hardwareName`, the machine facts | every block that names a machine; `hardwareSlug` becomes the `hardware` attribute of a config cell |
-| `docs/setups/<setup>/models.json`, `rows[]` | one row per served configuration: `id`, `config`, `spec`, `command`, `note`, `maxCtx`, `gatedBy`, `tokShallow`, `tokDeep`, `memory`, `evalplus`, `evalplusWall`, `simulatorWall`, `mendel` (a state word only), `mendelDrafter`, `stale[]`, `added`, `hidden`, `abandoned`, `retired`, `pi` | every configuration table (`renderTable`), the Configs blocks, the decode summary, the tok/s and window cells of the EvalPlus and Mendel tables, `tools/gen-pi-models.mjs` |
+| `docs/setups/<setup>/models.json`, `rows[]` | one row per served configuration: `id`, `config`, `spec`, `command`, `note`, `maxCtx`, `gatedBy`, `tokShallow`, `tokDeep`, `memory`, `evalplus`, `evalplusWall`, `simulatorWall`, `mendel` (a state word only), `mendelDrafter`, `stale[]`, `added`, `hidden`, `abandoned`, `retired`, `pi`, `serving`, `best` | every configuration table (`renderTable`), the Configs blocks, the decode summary, the tok/s and window cells of the EvalPlus and Mendel tables, `tools/gen-pi-models.mjs` |
 | `docs/setups/<setup>/models.json`, `models.<slug>` | `rowMatch`, `kpis`, `stats`, `extraRows`, `compareWith`, `mendelUntrusted` | the report page of that slug, `docs/models/<slug>.md`, the decode summary |
 | `docs/setups/<setup>/models.json`, `evalplusRuns[]` | one entry per scored EvalPlus run: `slug`, `model`, `row` or `spec`, `mode` (the level word), `think` (the thinking budget; absent for a natural run), `budget` (the output budget), `base`, `plus`, `empty`, `emptyCause`, `forced`, `wall` | every EvalPlus table (`renderEvalplusTable`); `fastRun` (think 8192 or thinking off) decides which tables show a run |
-| `docs/setups/<setup>/models.json`, `curves[]` | one entry per measured decode arm: `model`, `arm`, `method`, `points`, `served`, `run`, `c`, `cAt`, `wired` | the decode curve of `docs/models/<slug>.md` only |
+| `docs/setups/<setup>/models.json`, `curves[]` | one entry per measured decode arm: `model`, `arm`, `method`, `points`, `served`, `run`, `c`, `cAt`, `wired`, `serving`, `best` | the decode curve of `docs/models/<slug>.md` only |
 | `docs/setups/<setup>/models.json`, `mendelWalls` | active minutes per Mendel branch | the Wall cell of every configuration table and of every Mendel table |
 | `docs/binaries.json` | one entry per model file: `id`, `model`, `title`, `spec` (four fields), `repo`, `file`, `revision`, `setups`, `quantAliases` | the `page` link of every config cell on every table, the three blocks of `docs/binaries/<id>.md`, the Files list of `docs/models/<slug>.md` |
 | `benchmarks/mendel/results.csv`, `results-guided.csv` | one line per Mendel run, blind and guided, local and cloud | the Coding cell of every row (`deriveMendel`), the report page Mendel block, the binary page Mendel block, the two cloud tables |
@@ -108,6 +108,14 @@ Cross-cutting reads that touch every table:
 - `siteRowFor` gives the Mendel tables their window and speed cells
   from the matching row. `mendelWallOf` gives them their Wall from
   `mendelWalls`, then from the run's `wall_clock_min`.
+- `markOf` reads the `serving` or `best` flag of a row or curve. A
+  marked row leads its group in every table and carries
+  `mark="serving"` or `mark="best"` on its config cell; `markRun` gives
+  a Mendel run the mark of its matching row. A marked curve carries the
+  same tag in its curve table and on `DecodeChart`. The generator
+  stops when a row or curve has both flags, when two rows mark one
+  model file on one setup, or when a marked curve has no row with the
+  same mark, model, server and publisher.
 - `checkMendelImport` runs first and stops the generator when the CSV,
   the JSON and the report of one test disagree.
 - The cell shape check at the end fails the build on a `TokCell` or
