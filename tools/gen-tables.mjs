@@ -679,16 +679,14 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
     counts.minor ? pill(`${counts.minor} minor`, 'gray') : '',
   ].filter(Boolean)
   const bugsCell = bugs.length ? twoLines(bugs) : pill('0 bugs', 'green')
-  const nudges = [t.nudges_tooling ? `${t.nudges_tooling}t` : '', t.nudges_model ? `${t.nudges_model}m` : ''].filter(Boolean)
+  const nudges = [t.nudges_tooling && t.nudges_tooling_cause !== 'host' ? `${t.nudges_tooling}t` : '', t.nudges_model ? `${t.nudges_model}m` : ''].filter(Boolean)
   const stats = [
     Number(t.commits) === 0 ? pill('model-failed', 'red') : '',
     t.tool_calls != null ? pill(`calls ${t.tool_calls}/${t.tool_errors ?? 0}`) : '',
     pill(`commits ${t.commits ?? 0}`),
     t.failed_commits ? pill(`failed commits ${t.failed_commits}`, 'red') : '',
     t.assistant_msgs ? pill(`turns ${t.assistant_msgs}`) : '',
-    nudges.length && t.nudges_tooling_cause === 'host' && !t.nudges_model
-      ? `<span title="Retries after a host RAM event, not the model's doing">${pill(`host retries ${t.nudges_tooling}`)}</span>`
-      : nudges.length ? pill(`nudges ${nudges.join(' ')}`, 'yellow') : '',
+    nudges.length ? pill(`nudges ${nudges.join(' ')}`, 'yellow') : '',
     t.loop_flag === 'LOOP' ? pill(`loop ${t.loop_kind || ''}`.trim(), 'red') : '',
     Number(t.truncation_pct) ? pill(`trimmed ${t.truncation_pct}%`) : '',
   ].filter(Boolean)
