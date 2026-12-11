@@ -102,20 +102,42 @@ receipt (for example `qwen4-basalt-nvfp4-df2-s6-high a1`). Do not wait
 for the coordinator between attempts: you are cleared to reset the
 sandbox. Disable the heartbeat at close.
 
-## Order
+## Order (owner, 2026-12-11 ~14:00; replaces the rounds)
 
-One round is one attempt of each config. The order snakes so the engine
-on the GPU carries over between rounds:
+Goal: every config at both efforts reaches **three valid scored blind
+v1.2 attempts**, counting earlier runs. Then the run stops for good.
+`high` uses the same server and the same pi config as `xhigh`; only
+`run-worker.sh ... blind high` changes. Attempt folders and branch
+suffixes name the effort: `<block>-<effort>-a<N>`.
 
-- round-1: `basalt-high` a1, `ista-df2-xhigh` a1, `q4xl-mtp5-xhigh` a1, `llama-iq3s-xhigh` a1
-- round-2: `llama-iq3s-xhigh` a2, `q4xl-mtp5-xhigh` a2, `ista-df2-xhigh` a2, `basalt-high` a2
-- round-3: same order as round-1, attempt a3
-- further rounds: alternate the two orders, attempt number +1
+Counts before this list (valid only; voided attempts do not count):
+basalt high 2, basalt xhigh 1; ista xhigh 2 (+ a2 running), ista high 1;
+q4xl xhigh 3, q4xl high 1; llama xhigh 1, llama high 0.
+
+Phase 1, two of each (in this order, so the engine carries over):
+- `ista-df2` xhigh a2 (running; finish it)
+- `ista-df2` high a1
+- `q4xl-mtp5` high a1
+- `llama-iq3s` xhigh a2-redo
+- `llama-iq3s` high a1
+- `llama-iq3s` high a2
+- `basalt` xhigh a1
+
+Phase 2, three of each:
+- `basalt` xhigh a2
+- `basalt` high a2
+- `llama-iq3s` high a3
+- `llama-iq3s` xhigh a3
+- `q4xl-mtp5` high a2
+- `ista-df2` high a2
+
 - retry-sweep
 
-**Stop rule:** keep starting attempts, round after round, until the owner
-or coordinator says stop. An attempt already running at a stop finishes
-normally. Then close the run. A round can end part way; that is fine.
+**Stop rule:** when phase 2 is done, close the run. Never start an
+attempt beyond three valid of a config and effort. A voided attempt is
+redone in place.
+
+**Receipts:** do not mention cheating. Sandbox runs need no cheat check.
 
 ## Start, storage and commits
 
