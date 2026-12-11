@@ -19,6 +19,14 @@
 
 ## Runner record
 
+### Owner message (14:30 -03): ista xhigh a2 done, high next
+
+- `ista-df2` xhigh a2 is done (closed at 14:01). The owner asked to finish it first, so this is recorded.
+- The owner asked for `ista-df2` high a1 on the same server, with no restart. The GPU holds one server. The ista server is stopped and Basalt high a2 is running (`run49-basalt-high-a2`). So ista high a1 starts a fresh Strata server with the same config and pi config, after basalt a2 ends.
+- `ista-df2-high-a1` folder is prepared: `config.json` (copied from xhigh a2, engine log path fixed), `serve.sh`, and `run-worker.sh` (suffix `-run49-high-a1`, effort `high`). Its api key is created at start.
+- Basalt high a2 is on phase 2 of the order. It is already running and it finishes normally.
+- First-event check for high: the session must log `thinkingLevel: high`.
+
 ### Order change (owner, 14:01 -03, commit e8dc94d6)
 
 - The rounds are replaced. Target: three valid scored blind v1.2 attempts per config and effort, then stop. Phase 1 next: ista high a1, q4xl high a1, llama xhigh a2-redo, llama high a1, llama high a2, basalt xhigh a1. Phase 2: basalt xhigh a2, basalt high a2, llama high a3, llama xhigh a3, q4xl high a2, ista high a2. Basalt high a2 is running now (it is on phase 2; it finishes first).
