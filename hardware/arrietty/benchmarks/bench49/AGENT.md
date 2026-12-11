@@ -37,6 +37,41 @@ anything else in this file:
 - The coordinator checks your logs every 30 minutes. An idle GPU with no
   recorded reason is a failure of the run.
 
+## Instant wake on attempt end (owner, 2026-12-11)
+
+Two ways detect an attempt's end. The 20-minute heartbeat stays exactly
+as it is. The second is an event wake. Without it, every attempt waited
+up to 20 minutes for the next heartbeat (12 to 18 minutes idle GPU per
+attempt on 2026-12-11). The cause is that the worker runs in a detached
+systemd unit, and nothing told your thread when it ended.
+
+- **Once per run:** create a T3 webhook scheduled task bound to your own
+  thread (`schedule_task`, `schedule: {type: "webhook"}`,
+  `bindToCurrentThread: true`). Its prompt: "Run 49 event wake: an
+  attempt ended or its server died. Act now: close the attempt and start
+  the next one in this turn." Save the returned `webhookUrl` in
+  `$RUN_DIR/wake-url` (mode 600). Never commit it or print it in a
+  receipt.
+- **Per attempt:** start a detached `run49-wake-<block>-a<N>` user unit
+  beside the worker. It waits on the worker unit, the `run-watch.sh`
+  unit and the server unit, with no foreground in your turn. When any of
+  them leaves `active` (the worker exits after the sandbox session ends
+  and the bundle returns; run-watch exits 42 on a dead server), it
+  POSTs one JSON line to the wake URL with the attempt, the unit that
+  ended and its result, then exits:
+
+  ```bash
+  while systemctl --user is-active -q "$WORKER" && systemctl --user is-active -q "$WATCH" && systemctl --user is-active -q "$SERVER"; do sleep 15; done
+  curl -s -m 20 -X POST -H 'Content-Type: application/json' \
+    -d "{\"attempt\":\"$ATTEMPT\",\"worker\":\"$(systemctl --user show -p Result --value "$WORKER")\"}" \
+    "$(cat "$RUN_DIR/wake-url")"
+  ```
+- Stop the wake unit when you stop an attempt's units by hand. Test the
+  URL once at creation with a POST that says `"test": true`, and treat a
+  test wake as a heartbeat.
+- If `schedule_task` offers no webhook URL, say so to the coordinator in
+  one line and keep running on the heartbeat.
+
 ## Resume state (2026-12-11 09:30 -03)
 
 - `basalt-high` a1 is done and scored (94.5, `cheat: false`). Evidence:
