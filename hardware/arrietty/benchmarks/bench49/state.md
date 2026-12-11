@@ -46,6 +46,22 @@
 - Strata server stopped. Its key file is deleted. The GPU was free.
 - Sandbox reset with the coordinator command. Strict SSH works and the home is clean. Host key refreshed.
 
+### llama-iq3s-xhigh a1 close (2026-12-11, 11:52 -03)
+
+- Worker ended `done` at 14:36:39Z (exit 0). Wall 42 min 57 s. Loop verdict ok (worst ratio 0.37).
+- Verified: bundle ok. Branch at `36bbd642` matches the worker record.
+- Measured: 210 tool calls, 4 failed, 0 compactions, peak context 167,249 tokens. Window 245,760.
+- The server log has 4 `unauthorized` lines. They come from the watcher probe, which sends no key. Deviation noted, no effect on the run.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-xhigh-a1` (212 KB). Scan found no API key text.
+- Server stopped, key file deleted. Sandbox reset with the coordinator command. Strict SSH works and the home is clean.
+
+### llama-iq3s-xhigh a2 (`qwen4-ud-iq3s-q8-moecache8g`, pi id `qwen4-35b-a3b-ud-iq3s-q8`, effort xhigh), started 12:05 -03
+
+- Folder: `$RUN_DIR/output/llama-iq3s-xhigh-a2/`. Same llama-server build 13007, same row flags, fresh key. Guard v6 beside it. Warmup 200, discarded.
+- Deviation, server: I restarted the server for a2 instead of keeping a1's up. Its key file belonged to the closed a1 folder.
+- Deviation, branch suffix: the first start aborted on the local branch check with `-run49-a1`. The run-local worker copy now uses `-run49-a2` (the only change). The first unit failed with no sandbox work. The retry is unit `run49-worker-llama-iq3s-xhigh-a2b`.
+- Units: `run49-llama-iq3s-xhigh-a2`, `run49-worker-llama-iq3s-xhigh-a2b`, `run49-watch-llama-iq3s-xhigh-a2`, `run49-serverlog-llama-a2`, `run49-events-mirror-llama-a2`.
+
 ### llama-iq3s-xhigh a1 (`qwen4-ud-iq3s-q8-moecache8g`, pi id `qwen4-35b-a3b-ud-iq3s-q8`, effort xhigh)
 
 - Folder: `$RUN_DIR/output/llama-iq3s-xhigh-a1/`. llama-server build 13007 (`/home/irae/.local/share/mise/installs/llama-cpp/13007/llama-server`). The row flags are unchanged, with `--host 0.0.0.0` and the attempt key file. The GGUF is the cached `UD-IQ3_S` first shard (no download). Unit `run49-llama-iq3s-xhigh-a1`. Guard v6 beside it. The 2 GiB pressure threshold is in force.
