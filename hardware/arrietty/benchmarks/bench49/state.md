@@ -19,6 +19,13 @@
 
 ## Runner record
 
+### llama-iq3s xhigh a2-redo close (2026-12-11, 16:40 -03) and llama-iq3s high a1 start
+
+- Worker ended `done` at 19:33:10Z (exit 0). Wall 58 min 57 s. Loop ok (0.38).
+- Verified: bundle ok, branch `-run49-xhigh-a2-redo` at `e34b6937` matches. Session logs `thinkingLevel: xhigh` (202 changes). 239 tool calls, 4 failed, 0 compactions, peak 195,152 of 245,760.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-xhigh-a2-redo` (268 KB). Scan found no key text. llama-server stopped, key deleted. Sandbox reset, strict SSH OK.
+- llama-iq3s high a1 started 16:40 -03. Folder `llama-iq3s-high-a1`. Same llama-server build 13007 and row flags, fresh key. Warmup 200. Pi config from the llama a1 `models.json`. Worker suffix `-run49-high-a1`. Units `run49-llama-iq3s-high-a1`, `run49-worker-llama-iq3s-high-a1`, `run49-watch-llama-high-a1`, `run49-wake-llama-high-a1`.
+
 ### q4xl-mtp5 high a1 close (2026-12-11, 15:36 -03) and llama-iq3s xhigh a2-redo start
 
 - Worker ended `done` at 18:31:35Z (exit 0). Wall 31 min 19 s. Loop ok (0.38).
