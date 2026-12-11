@@ -1,14 +1,14 @@
 <script setup>
 import { computed } from 'vue'
-import { ENGINES } from './engines.js'
+import { ENGINES, engineId } from './engines.js'
 
-const props = defineProps({ server: { type: String, required: true } })
+const props = defineProps({ server: { type: String, required: true }, variant: { type: String, default: '' } })
 
 const name = computed(() => (props.server === 'mlx' ? 'mlx_lm.server' : props.server))
 const engine = computed(() => {
   const e = ENGINES[name.value]
   if (!e) throw new Error(`EnginePill: unknown engine "${props.server}"`)
-  return e
+  return { ...e, id: engineId(name.value, props.variant) }
 })
 </script>
 

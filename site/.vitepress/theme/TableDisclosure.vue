@@ -27,7 +27,15 @@ onMounted(() => {
 
 function toggleRows() {
   expanded.value = !expanded.value
+  const tone = [...control.value.classList].filter((c) => /^dc-/.test(c))
+  const frame = [control.value.closest('tr'), ...rows]
   for (const row of rows) row.hidden = !expanded.value
+  frame.forEach((row, i) => {
+    row.classList.toggle('tg-open', expanded.value)
+    row.classList.toggle('tg-first', expanded.value && i === 0)
+    row.classList.toggle('tg-last', expanded.value && i === frame.length - 1)
+    for (const c of tone) row.classList.toggle(c, expanded.value)
+  })
 }
 </script>
 

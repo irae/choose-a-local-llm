@@ -18,6 +18,8 @@ const props = defineProps({
   hide: { type: String, default: '' },
   top: { type: Boolean, default: false },
   mark: { type: String, default: '' },
+  quiet: Boolean,
+  variant: { type: String, default: '' },
 })
 
 const MARKS = ['serving', 'best']
@@ -67,12 +69,12 @@ const hasPills = show('drafter') || show('offload') || show('adapter') || show('
       <a v-else-if="pageHref" class="ms-link" :href="pageHref">{{ title }}</a>
       <template v-else>{{ title }}</template>
       <span v-if="show('publisher')" class="ms-pub"><span class="ms-dot" aria-hidden="true">·</span><a class="ms-publisher" :href="card" target="_blank" rel="noreferrer">{{ publisher }}</a></span>
-      <span v-if="mark === 'serving'" class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>
+      <span v-if="mark === 'serving'" class="ms-pill ms-serving" :class="{ 'ms-quiet': quiet }" title="The config I serve for this model file on this hardware">serving</span>
       <span v-else-if="mark === 'best'" class="ms-pill ms-best" title="The best config for this model file on this hardware">best</span>
     </span>
     <span v-if="hasLead || hasPills" class="ms-sub">
       <span v-if="show('hardware')" class="ms-hardware">{{ hardware }}</span>
-      <EnginePill v-if="show('server')" :server="server" />
+      <EnginePill v-if="show('server')" :server="server" :variant="variant" />
       <span v-if="hasLead && hasPills" class="ms-divider" aria-hidden="true" />
       <span v-if="show('drafter')" class="ms-pill ms-drafter">{{ drafter }}</span>
       <span v-if="show('offload')" class="ms-pill ms-offload">{{ offload }}</span>

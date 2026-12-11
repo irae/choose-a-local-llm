@@ -72,6 +72,7 @@ const groups = pairMode
       key: g.key,
       name: machineName.get(g.machine) || g.machine,
       server: g.server,
+      variant: g.variant,
       publisher: [g.publisher, g.quant].filter(Boolean).join(' '),
       color: g.tone,
       arms: series.filter((s) => s.group === g.key).sort(armOrder),
@@ -83,7 +84,7 @@ const groups = pairMode
 const hasCreep = series.some((s) => s.creep)
 const hasServing = series.some((s) => s.serving)
 const showBest = !hasServing && series.some((s) => s.best)
-const engineTones = activeGroups.some((g) => g.tone.startsWith('dc-e-'))
+const byFile = activeGroups.some((g) => g.quant)
 const maxDepth = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])))
 const maxSpeed = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])))
 const xStep = maxDepth > 320 * 1024 ? 64 * 1024 : maxDepth > 160 * 1024 ? 32 * 1024 : 16 * 1024
@@ -182,7 +183,7 @@ onBeforeUnmount(() => observer?.disconnect())
           @blur="hoverGroup = null"
         >
           <svg v-if="pairMode" class="dc-line-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke-width="2.25" stroke-linecap="round" /></svg>
-          <span v-else class="dc-swatch" />{{ g.name }}<EnginePill v-if="pairMode" :server="g.server" /><span v-if="pairMode && g.publisher" class="dc-pub">{{ g.publisher }}</span>
+          <span v-else class="dc-swatch" />{{ g.name }}<EnginePill v-if="pairMode" :server="g.server" :variant="g.variant" /><span v-if="pairMode && g.publisher" class="dc-pub">{{ g.publisher }}</span>
         </button>
         <ul v-if="pairMode" class="dc-arms" :class="g.color">
           <li v-for="a in g.arms" :key="a.id" :class="{ 'is-served': a.served, 'is-serving': a.serving }" @mouseenter="hoverSeries = a.id" @mouseleave="hoverSeries = null">
@@ -235,7 +236,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'group' }}, to isolate it.</template>
     </p>
     <figcaption class="dc-key">
-      <template v-if="pairMode"><template v-if="engineTones">Each hardware, engine, and uploader group has its own shade of the engine colour.</template><template v-else>Each model file has its own shade of the model colour; one file on two machines keeps one shade.</template> Dash pattern and marker shape tell lines of one colour apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template><template v-else-if="showBest"> A best tag marks the best config of a model file.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
+      <template v-if="pairMode"><template v-if="!byFile">Each hardware, engine, and uploader group has its own shade of the engine colour.</template><template v-else>Each model file takes its engine colour, or another colour when a file above it already uses that engine; one file on two machines keeps one colour.</template> Dash pattern and marker shape tell lines of one colour apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template><template v-else-if="showBest"> A best tag marks the best config of a model file.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
       <template v-else><template v-if="hasServing">The heaviest lines are the configs I serve. </template>Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; dashed lines are † earlier-method curves</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
     </figcaption>
   </figure>

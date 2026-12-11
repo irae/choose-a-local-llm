@@ -20,7 +20,7 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-unsloth-ud-q4kxl" top /> 💀 | ***96k*** | ****7.31*** → ***7.31***, speed* | *pending* | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
+| <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" variant="mac" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-unsloth-ud-q4kxl" top /> 💀 | ***96k*** | ****7.31*** → ***7.31***, speed* | *pending* | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
 
 💀 llama.cpp Metal runs this looped model below the 8 tok/s floor on M1 Max; oMLX serves it instead. [Details](/models/inkling-2-mini).
 

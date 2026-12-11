@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, globSync } from 'node:fs'
 import { dirname, basename } from 'node:path'
 import { execSync } from 'node:child_process'
-import { engineGroupColors, engineGroupKey, MODEL_HUES, MODEL_SHADES } from '../site/.vitepress/theme/engines.js'
+import { engineGroupColors, engineGroupKey, ENGINES, fileColors, MODEL_HUES, MODEL_SHADES } from '../site/.vitepress/theme/engines.js'
 
 const CHECK = process.argv.includes('--check')
 const WRITE_PRESETS = process.argv.includes('--write-presets')
@@ -82,6 +82,13 @@ const HARDWARE_RANK = new Map(
   ]),
 )
 const hardwareRank = (h) => HARDWARE_RANK.get(h) ?? 999
+const MAC_HARDWARE = new Set(RAW_SETUPS.filter((s) => /macOS/.test(s.data.hardware || '')).map((s) => s.data.hardwareSlug))
+const engineVariant = (server, machine) => (MAC_HARDWARE.has(machine) && ENGINES[server]?.variants?.mac ? 'mac' : '')
+const servingCfg = (spec) => ['base', 'quant', 'publisher', 'server', 'drafter', 'kv', 'adapter', 'offload'].map((k) => spec?.[k] || '').join('|')
+const SERVING_CFGS = new Set(
+  RAW_SETUPS.flatMap((s) => s.data.rows.filter((r) => r.serving && r.spec).map((r) => `${s.data.hardwareSlug}|${servingCfg(r.spec)}`)),
+)
+const rowMark = (r) => (r?.serving || (r?.spec && SERVING_CFGS.has(`${r.hardwareSlug}|${servingCfg(r.spec)}`)) ? 'serving' : r?.best ? 'best' : '')
 const DEFAULT_HARDWARE_ID = HARDWARE_IDS.includes('kamaji') ? 'kamaji' : HARDWARE_IDS[0]
 
 function hardwareOf(r) {
@@ -279,7 +286,7 @@ const MARK_PILLS = {
 }
 const markOf = (r) => (r?.serving ? 'serving' : r?.best ? 'best' : '')
 
-function specTag(spec, { hide = '', label = '', repo = '', top = false, mark = '', hardware = '', modelPage = '' } = {}) {
+function specTag(spec, { hide = '', label = '', repo = '', top = false, mark = '', hardware = '', modelPage = '', machine = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
     if (!spec?.[k]) throw new Error(`spec ${label || JSON.stringify(spec)}: missing ${k}`)
@@ -294,6 +301,7 @@ function specTag(spec, { hide = '', label = '', repo = '', top = false, mark = '
     `base="${spec.base}"`,
     `quant="${spec.quant}"`,
     `server="${spec.server}"`,
+    engineVariant(spec.server, machine) ? `variant="${engineVariant(spec.server, machine)}"` : '',
     `publisher="${spec.publisher}"`,
     `repo="${card}"`,
     spec.drafter ? `drafter="${spec.drafter}"` : '',
@@ -329,8 +337,8 @@ function mendelCellParts(r) {
   return { value: m[1], note: m[2] || '', pill: `mendel-${r.mendelTest || 'blind'}` }
 }
 
-function mendelKey(spec, slots) {
-  return [...['base', 'quant', 'publisher', 'server', 'drafter', 'kv', 'effort', 'adapter'].map((k) => spec[k] || ''), slots].join('|')
+function mendelKey(spec, slots, effort = true) {
+  return [...['base', 'quant', 'publisher', 'server', 'drafter', 'kv', ...(effort ? ['effort'] : []), 'adapter'].map((k) => spec[k] || ''), slots].join('|')
 }
 
 function rowSlots(row) {
@@ -400,6 +408,7 @@ function mendelCell(r, { global = false, linkModel = true } = {}) {
   return specTag(mendelSpec(r), {
     label: r.model,
     mark: markRun(r),
+    machine: HARDWARE_SLUG[setup],
     hardware: global ? HARDWARE_SLUG[setup] : '',
     modelPage: linkModel && slug ? `/models/${slug}` : '',
   })
@@ -521,15 +530,13 @@ function siteRowFor(run) {
 }
 
 function markRun(run) {
-  const key = mendelKey(mendelSpec(run), runSlots(run))
-  return markOf(
-    mendelSiteRows.find(
-      (row) =>
-        markOf(row) &&
-        (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
-        mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row)) === key,
-    ),
-  )
+  const spec = mendelSpec(run)
+  const slots = runSlots(run)
+  const match = (row, effort) =>
+    (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
+    mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row), effort) === mendelKey(spec, slots, effort)
+  if (mendelSiteRows.some((row) => row.serving && match(row, false))) return 'serving'
+  return markOf(mendelSiteRows.find((row) => row.best && match(row, true)))
 }
 
 const mendelCapped = (r) => Math.min(Number(r.score_total), (100 * r.libraries_done) / 8)
@@ -575,14 +582,16 @@ function tablePair(model, machine, spec) {
     quant: bin?.spec.quant || label,
     file: bin?.id || `${slug}|${publisher}|${server}|${label}`,
     key: engineGroupKey(machine, server, publisher),
+    variant: engineVariant(server, machine),
+    kv: spec.kv || (spec.arm || '').replace(/`/g, '').match(/(\S+) KV/)?.[1]?.replace('unquantized', 'f16') || '',
   }
 }
 
 function tableRow(line, model, machine, spec, mark) {
-  return { ...tablePair(model, machine, spec), line, mark }
+  return { ...tablePair(model, machine, spec), line, mark, cfg: spec?.arm ? `${model}|${machine}|${spec.arm}` : `${model}|${machine}|${servingCfg(spec)}` }
 }
 
-function groupOf(r, scheme, i) {
+function groupOf(r, scheme, i, byKv = false) {
   const hue = `dc-m-${Math.max(0, MODEL_ORDER.indexOf(r.model)) % MODEL_HUES}`
   const machine = HARDWARE_NAME_BY_SLUG.get(r.machine) || r.machine
   const parts = {
@@ -593,22 +602,30 @@ function groupOf(r, scheme, i) {
     flat: [r.server, r.publisher, r.quant],
   }[scheme]
   if (!parts) throw new Error(`unknown table grouping "${scheme}"`)
-  const name = [modelTitleOf(r.model), machine, ...parts].filter(Boolean).join(', ')
+  const kv = byKv && scheme !== 'flat' && r.kv ? [`${r.kv} KV`] : []
+  const name = [modelTitleOf(r.model), machine, ...parts, ...kv].filter(Boolean).join(', ')
+  const kvKey = byKv && r.kv ? `|${r.kv}` : ''
   const shade = (n) => `${hue} dc-s-${n % MODEL_SHADES}`
   if (scheme === 'engine') {
     const tone = engineColors.get(r.model)?.get(r.key)
     if (!tone) throw new Error(`No engine shade for ${r.model}: ${r.key}`)
-    return { key: `${r.model}|${r.key}`, tone, name }
+    return { key: `${r.model}|${r.key}${kvKey}`, tone, name }
   }
-  if (scheme === 'file') return { key: `${r.model}|${r.machine}|${r.file}`, tone: shade(fileRanks.get(r.model).get(r.file)), name }
-  if (scheme === 'uploader') return { key: `${r.model}|${r.machine}|${r.publisher}`, tone: shade(uploaderRanks.get(r.model).get(r.publisher)), name }
-  if (scheme === 'model') return { key: `${r.model}|${r.machine}`, tone: shade(0), name }
+  if (scheme === 'file') return { key: `${r.model}|${r.machine}|${r.file}${kvKey}`, tone: fileTones.get(r.model).get(`${r.machine}|${r.file}`), name }
+  if (scheme === 'uploader') return { key: `${r.model}|${r.machine}|${r.publisher}${kvKey}`, tone: shade(uploaderRanks.get(r.model).get(r.publisher)), name }
+  if (scheme === 'model') return { key: `${r.model}|${r.machine}${kvKey}`, tone: shade(0), name }
   return { key: `row-${i}`, tone: shade(0), name }
 }
 
 function renderGroupedTable(header, rows, scheme) {
   if (!rows.length) return header
-  const info = rows.map((r, i) => groupOf(r, scheme, i))
+  const info = rows.map((r, i) => groupOf(r, scheme, i, true))
+  const shaded = new Set()
+  for (const r of rows) {
+    if (r.mark !== 'serving') continue
+    if (shaded.has(r.cfg)) r.line = r.line.replace(/mark="serving"(?! quiet)/, 'mark="serving" quiet').replace('class="ms-pill ms-serving"', 'class="ms-pill ms-serving ms-quiet"')
+    else shaded.add(r.cfg)
+  }
   const groups = Map.groupBy(rows, (r, i) => info[i].key)
   const lead = (group) => group.find((r) => r.mark === 'serving') || group.find((r) => r.mark) || group[0]
   const leads = new Map([...groups.values()].map((group) => [lead(group), group]))
@@ -786,6 +803,7 @@ function renderBinaryMendel(blindRows, guidedRows, match, group) {
         label: r.model,
         mark,
         hardware,
+        machine: hardware,
         modelPage: slug ? `/models/${slug}` : '',
       }),
       `${test}-${esc(r.prompt_version)}`,
@@ -952,7 +970,8 @@ function renderTable(
       label: r.id,
       repo: repoOf(r),
       top: top.composite.has(r),
-      mark: markOf(r),
+      mark: rowMark(r),
+      machine: r.hardwareSlug,
       hardware: hardware ? r.hardwareSlug : '',
       modelPage: linkModel && modelSlug ? `/models/${modelSlug}` : '',
       hide,
@@ -975,7 +994,7 @@ function renderTable(
       mdCell,
       wall(r, top.wall.has(r)),
     ]
-    return tableRow(`| ${cells.join(' | ')} |`, modelSlug, r.hardwareSlug, r.spec, markOf(r))
+    return tableRow(`| ${cells.join(' | ')} |`, modelSlug, r.hardwareSlug, r.spec, rowMark(r))
   })
   const legend =
     footnotes && anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
@@ -1130,10 +1149,10 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
   const specOf = (r) => {
     const hardware = showHardware ? r.data.hardwareSlug : ''
     const modelPage = linkModel ? `/models/${r.slug}` : ''
-    if (r.spec) return specTag(r.spec, { label: r.model, hardware, modelPage })
+    if (r.spec) return specTag(r.spec, { label: r.model, hardware, modelPage, machine: r.data.hardwareSlug })
     const row = r.data.rows.find((x) => x.id === r.row)
     if (!row) throw new Error(`EvalPlus run "${r.model}" names no row and no spec`)
-    return specTag(row.spec, { label: row.id, repo: repoOf(row), mark: markOf(row), hardware, modelPage })
+    return specTag(row.spec, { label: row.id, repo: repoOf(row), mark: rowMark(row), hardware, modelPage, machine: r.data.hardwareSlug })
   }
   const top = topSet(runs.filter(fastRun), (r) => parseFloat(r.base))
   const body = runs.map((r) => {
@@ -1141,7 +1160,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     const think = r.think ? String(r.think) : r.mode === 'thinking off' ? 'none' : '—'
     const matched = rowOf(r)
     const line = `| ${specOf(r)} | ${think}${fastRun(r) ? '' : '†'} | ${r.budget} | ${scoreTag(`${r.base}/${r.plus}`, completion(r.empty) === '—' ? '' : `${completion(r.empty)} completion`, top.has(r))} | ${r.emptyCause ?? '† unproven'} | ${r.forced ?? '—'} | ${matched ? `<TokCell shallow="${matched.tokShallow}" deep="${matched.tokDeep}" />` : '—'} | ${hm(r.wall)} |`
-    return tableRow(line, r.slug, r.data.hardwareSlug, r.spec || matched.spec, r.spec ? '' : markOf(matched))
+    return tableRow(line, r.slug, r.data.hardwareSlug, r.spec || matched.spec, r.spec ? '' : rowMark(matched))
   })
   const legend = runs.some((r) => !fastRun(r))
     ? ['', '† not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.']
@@ -1313,11 +1332,12 @@ function renderDecodeSummary(datas) {
     const label = specTag(r.spec, {
       label: r.id,
       repo: repoOf(r),
-      mark: markOf(r),
+      mark: rowMark(r),
+      machine: r.hardwareSlug,
       hardware: r.hardwareSlug,
       modelPage: `/models/${r.slug}`,
     })
-    return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, markOf(r))
+    return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, rowMark(r))
   })
   const legend = anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
   return [...renderGroupedTable(header, body, 'flat'), ...legend].join('\n')
@@ -1627,6 +1647,7 @@ const tableEntries = [
 const engineColors = new Map()
 const fileRanks = new Map()
 const uploaderRanks = new Map()
+const fileTones = new Map()
 for (const [model, entries] of Map.groupBy(tableEntries, (p) => p.model)) {
   const chartKeys = new Set(entries.filter((p) => p.chart).map((p) => p.key))
   engineColors.set(model, engineGroupColors(new Map(entries.map((p) => [p.key, p])).values(), hardwareRank, chartKeys))
@@ -1645,6 +1666,23 @@ for (const [model, entries] of Map.groupBy(tableEntries, (p) => p.model)) {
         x.file.localeCompare(y.file, 'en'),
     )
   fileRanks.set(model, new Map(files.map((f, i) => [f.file, i])))
+  const units = [...Map.groupBy(entries, (p) => `${p.machine}|${p.file}`).entries()]
+    .map(([unit, list]) => ({
+      file: unit,
+      server: list[0].server,
+      variant: list[0].variant,
+      publisher: list[0].publisher,
+      marked: list.some((p) => p.marked),
+      rank: hardwareRank(list[0].machine),
+    }))
+    .sort(
+      (x, y) =>
+        Number(y.marked) - Number(x.marked) ||
+        x.rank - y.rank ||
+        x.publisher.localeCompare(y.publisher, 'en', { sensitivity: 'base' }) ||
+        x.file.localeCompare(y.file, 'en'),
+    )
+  fileTones.set(model, fileColors(units))
   const uploaders = new Map()
   files.forEach((f, i) => uploaders.has(f.publisher) || uploaders.set(f.publisher, i))
   uploaderRanks.set(model, uploaders)
@@ -1662,6 +1700,7 @@ const curveGroup = (model, machine, c) => {
       model,
       machine,
       server: pair.server,
+      variant: pair.variant,
       publisher: pair.publisher,
       quant: scheme === 'file' ? pair.quant : '',
       tone: g.tone,

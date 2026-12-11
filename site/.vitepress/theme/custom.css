@@ -90,6 +90,11 @@
   --e-basalt-2: #3d4a56;
   --e-basalt-3: #5f7d94;
   --e-basalt: var(--e-basalt-0);
+  --e-llama-mac-0: #857100;
+  --e-llama-mac-1: #a98f00;
+  --e-llama-mac-2: #6e5d00;
+  --e-llama-mac-3: #99831c;
+  --e-llama-mac: var(--e-llama-mac-0);
   --eng-ink: #ffffff;
 }
 
@@ -159,6 +164,11 @@
   --e-basalt-2: #cbd5de;
   --e-basalt-3: #93aec4;
   --e-basalt: var(--e-basalt-0);
+  --e-llama-mac-0: #e6d052;
+  --e-llama-mac-1: #d6bd2e;
+  --e-llama-mac-2: #f0e07f;
+  --e-llama-mac-3: #cdb94a;
+  --e-llama-mac: var(--e-llama-mac-0);
   --eng-ink: #10151b;
 }
 
@@ -556,6 +566,26 @@ button.table-disclosure:enabled:hover {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
+.vp-doc tbody tr.tg-open > td {
+  box-shadow: var(--tg-t, 0 0 #0000), var(--tg-b, 0 0 #0000), var(--tg-l, 0 0 #0000), var(--tg-r, 0 0 #0000);
+}
+
+.vp-doc tbody tr.tg-first > td {
+  --tg-t: inset 0 2px 0 0 var(--dc-c);
+}
+
+.vp-doc tbody tr.tg-last > td {
+  --tg-b: inset 0 -2px 0 0 var(--dc-c);
+}
+
+.vp-doc tbody tr.tg-open > td:first-child {
+  --tg-l: inset 2px 0 0 0 var(--dc-c);
+}
+
+.vp-doc tbody tr.tg-open > td:last-child {
+  --tg-r: inset -2px 0 0 0 var(--dc-c);
+}
+
 button.table-disclosure:disabled {
   color: var(--vp-c-border);
   cursor: default;
@@ -585,11 +615,11 @@ button.table-disclosure[aria-expanded='true'] svg {
    home page, and its first cell carries a "serving" tag, so the mark
    does not rely on colour alone. A "best" tag marks the best config of
    a model file; it shows only in a table with no serving row. */
-.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving) > td {
+.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving:not(.ms-quiet)) > td {
   background: var(--vp-c-brand-soft);
 }
 
-.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving):hover > td {
+.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving:not(.ms-quiet)):hover > td {
   background: color-mix(in srgb, var(--vp-c-brand-1) 15%, transparent);
 }
 
@@ -760,6 +790,7 @@ button.table-disclosure[aria-expanded='true'] svg {
 }
 
 .eng-llama { --t: var(--e-llama); }
+.eng-llama-mac { --t: var(--e-llama-mac); }
 .eng-strata { --t: var(--e-strata); }
 .eng-prism { --t: var(--e-prism); }
 .eng-mlx { --t: var(--e-mlx); }
@@ -1361,6 +1392,12 @@ button.table-disclosure[aria-expanded='true'] svg {
   --e-s2: var(--e-llama-2);
   --e-s3: var(--e-llama-3);
 }
+.dc-e-llama-mac {
+  --e-s0: var(--e-llama-mac-0);
+  --e-s1: var(--e-llama-mac-1);
+  --e-s2: var(--e-llama-mac-2);
+  --e-s3: var(--e-llama-mac-3);
+}
 .dc-e-strata {
   --e-s0: var(--e-strata-0);
   --e-s1: var(--e-strata-1);
@@ -1398,6 +1435,7 @@ button.table-disclosure[aria-expanded='true'] svg {
   --e-s3: var(--e-basalt-3);
 }
 .dc-e-llama,
+.dc-e-llama-mac,
 .dc-e-strata,
 .dc-e-prism,
 .dc-e-mlx,
