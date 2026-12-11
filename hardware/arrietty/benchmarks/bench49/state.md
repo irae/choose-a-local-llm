@@ -19,6 +19,14 @@
 
 ## Runner record
 
+### llama-iq3s high a1 close (2026-12-11, 17:30 -03) and llama-iq3s high a2 start
+
+- Worker ended `done` at 20:25:15Z (exit 0). Wall 50 min 19 s. Loop ok (0.42).
+- Verified: bundle ok, branch `-run49-high-a1` at `30e16fab` matches. Session logs `thinkingLevel: high` (190 changes). 237 tool calls, 13 failed, 0 compactions, peak 156,354 of 245,760.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-high-a1` (224 KB). Scan found no key text. Sandbox reset, strict SSH OK.
+- Deviation, server kept: the llama-server stays up between high a1 and high a2 (same config, runbook server lore). Its key is the same file. The a2 folder holds a copy of it (mode 600). Both key copies are deleted at the a2 close.
+- llama-iq3s high a2 started 17:30 -03. Folder `llama-iq3s-high-a2`. Worker suffix `-run49-high-a2`. Units `run49-worker-llama-iq3s-high-a2`, `run49-watch-llama-high-a2`, `run49-wake-llama-high-a2`, `run49-serverlog-llama-high-a2`, `run49-events-mirror-llama-high-a2`.
+
 ### llama-iq3s xhigh a2-redo close (2026-12-11, 16:40 -03) and llama-iq3s high a1 start
 
 - Worker ended `done` at 19:33:10Z (exit 0). Wall 58 min 57 s. Loop ok (0.38).
