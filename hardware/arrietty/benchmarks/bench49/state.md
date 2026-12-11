@@ -19,6 +19,14 @@
 
 ## Runner record
 
+### Key cleanup (2026-12-11, 17:45 -03, coordinator order)
+
+- Closed attempts: the `apiKey` value in `pi-agent/**/models.json` is now `"<removed>"` in 12 closed attempt folders (basalt high a1 and a2, ista xhigh a1 and a2, ista high a1, q4xl xhigh a1 and a2, q4xl high a1, llama xhigh a1, a2 and a2-redo, llama high a1). The running folder `llama-iq3s-high-a2` is not touched.
+- `api-key` files: all closed folders have none. `llama-iq3s-high-a1/api-key` stays until the llama high a2 close. The live server reads that file. The a2 folder has its own copy.
+- Evidence archive: 22 files hold 64-hex strings. They are the tarball SHA-256 and pnpm package digests. No file has an `apiKey` or `api-key` field.
+- Pause step, not yet done: delete `runs/run49/pi-template/` (its llama `apiKey` is the literal `no-key`, checked) and `runs/run49/wake-url` after the webhook task is disabled.
+- From now on, every attempt close also replaces `apiKey` in its `pi-agent/**/models.json` and deletes its `api-key`.
+
 ### llama-iq3s high a1 close (2026-12-11, 17:30 -03) and llama-iq3s high a2 start
 
 - Worker ended `done` at 20:25:15Z (exit 0). Wall 50 min 19 s. Loop ok (0.42).
