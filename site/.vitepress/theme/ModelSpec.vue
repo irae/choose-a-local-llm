@@ -17,9 +17,10 @@ const props = defineProps({
   modelPage: { type: String, default: '' },
   hide: { type: String, default: '' },
   top: { type: Boolean, default: false },
-  serving: { type: Boolean, default: false },
+  mark: { type: String, default: '' },
 })
 
+const MARKS = ['serving', 'best']
 const EFFORTS = ['off', 'on', 'low', 'medium', 'high', 'xhigh', 'max']
 const KVS = ['f16', 'q8_0', 'int8', 'q4_0', 'q4_0+bias']
 const FIELDS = ['quant', 'server', 'publisher', 'drafter', 'kv', 'effort', 'hardware']
@@ -39,6 +40,7 @@ for (const f of ['quant', 'server', 'publisher', 'kv', 'effort']) {
 }
 if (show('publisher') && !props.repo) throw new Error(`${name}: a publisher needs its repo`)
 if (props.repo && !/^[\w.-]+\/[\w.-]+$/.test(props.repo)) throw new Error(`${name}: repo "${props.repo}" is not owner/name`)
+if (props.mark && !MARKS.includes(props.mark)) throw new Error(`${name}: mark "${props.mark}" is not one of ${MARKS.join(', ')}`)
 if (props.kv && !KVS.includes(props.kv)) throw new Error(`${name}: kv "${props.kv}" is not one of ${KVS.join(', ')}`)
 if (props.effort && !EFFORTS.includes(props.effort)) throw new Error(`${name}: effort "${props.effort}" is not one of ${EFFORTS.join(', ')}`)
 if (props.drafter && !/^[a-z][a-z0-9]*(\/\d+)?$/.test(props.drafter)) {
@@ -65,7 +67,8 @@ const hasPills = show('drafter') || show('offload') || show('adapter') || show('
       <a v-else-if="pageHref" class="ms-link" :href="pageHref">{{ title }}</a>
       <template v-else>{{ title }}</template>
       <span v-if="show('publisher')" class="ms-pub"><span class="ms-dot" aria-hidden="true">·</span><a class="ms-publisher" :href="card" target="_blank" rel="noreferrer">{{ publisher }}</a></span>
-      <span v-if="serving" class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>
+      <span v-if="mark === 'serving'" class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>
+      <span v-else-if="mark === 'best'" class="ms-pill ms-best" title="The best config for this model file on this hardware">best</span>
     </span>
     <span v-if="hasLead || hasPills" class="ms-sub">
       <span v-if="show('hardware')" class="ms-hardware">{{ hardware }}</span>

@@ -433,7 +433,7 @@
       "evalplus": "0.976/0.945/100%",
       "mendel": "pending",
       "id": "bonsai2-ptq1-f16-xhigh",
-      "serving": true,
+      "best": true,
       "spec": {
         "base": "Ternary-Bonsai-2-27B",
         "quant": "PTQ1_0",
@@ -1845,7 +1845,7 @@
       "c": 139264,
       "cAt": 138240,
       "served": true,
-      "serving": true,
+      "best": true,
       "points": {
         "4096": 42.1,
         "24576": 37.3,

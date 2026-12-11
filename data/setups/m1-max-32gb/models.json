@@ -109,7 +109,7 @@
       "mendel": "pending",
       "mendelDrafter": "mtp/3",
       "id": "qwen38-gguf-xhigh",
-      "serving": true,
+      "best": true,
       "evalplusWall": 304.4,
       "spec": {
         "base": "Qwen3.8-27B",
@@ -169,7 +169,7 @@
       "evalplus": "0.976/0.945/100%",
       "mendel": "pending",
       "id": "qwen38-gguf-ista-nodrafter-xhigh",
-      "serving": true,
+      "best": true,
       "evalplusWall": 332,
       "spec": {
         "base": "Qwen3.8-27B",
@@ -227,7 +227,7 @@
       "evalplus": "0.976/0.945/100%",
       "mendel": "pending",
       "id": "qwen38-gguf-unsloth-iq3s-xhigh",
-      "serving": true,
+      "best": true,
       "added": "2026-09-14",
       "evalplusWall": 389,
       "spec": {
@@ -474,7 +474,7 @@
       "evalplus": "0.988/0.957/100%",
       "mendel": "pending",
       "id": "gemma26-gguf",
-      "serving": true,
+      "best": true,
       "evalplusWall": 117.1,
       "spec": {
         "base": "Gemma-4-26B-A4B",
@@ -865,7 +865,7 @@
       "evalplus": "0.988/0.939/100%",
       "mendel": "pending",
       "id": "bonsai2-ptq1-mac-xhigh",
-      "serving": true,
+      "best": true,
       "spec": {
         "base": "Ternary-Bonsai-2-27B",
         "quant": "PTQ1_0",
@@ -945,7 +945,7 @@
     },
     {
       "id": "inkling2-mini-omlx-oq4e-high",
-      "serving": true,
+      "best": true,
       "config": "Inkling-2-Mini, MLX, oQ4e (oMLX), unquantized KV, no drafter, effort high",
       "spec": {
         "base": "Inkling-2-Mini",
@@ -1829,7 +1829,7 @@
       "c": 262144,
       "cAt": 163858,
       "served": true,
-      "serving": true,
+      "best": true,
       "points": {
         "4114": 17.86,
         "24602": 16.05,
@@ -1894,7 +1894,7 @@
       "c": 65536,
       "cAt": 64512,
       "served": true,
-      "serving": true,
+      "best": true,
       "points": {
         "4096": 40.87,
         "32768": 33.26,

@@ -557,7 +557,7 @@ button.table-disclosure:enabled:hover {
 }
 
 button.table-disclosure:disabled {
-  opacity: 0.42;
+  color: var(--vp-c-border);
   cursor: default;
 }
 
@@ -581,15 +581,31 @@ button.table-disclosure[aria-expanded='true'] svg {
   background: color-mix(in srgb, var(--vp-c-brand-1) 4%, transparent);
 }
 
-/* Serving config: the one config per model file and hardware that I
-   serve. The row is shaded and its first cell carries a "serving" tag,
-   so the mark does not rely on colour alone. */
-.vp-doc tbody tr:has(.ms-serving) > td {
+/* Serving config: a config I serve. The row is shaded, except on the
+   home page, and its first cell carries a "serving" tag, so the mark
+   does not rely on colour alone. A "best" tag marks the best config of
+   a model file; it shows only in a table with no serving row. */
+.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving) > td {
   background: var(--vp-c-brand-soft);
 }
 
-.vp-doc tbody tr:has(.ms-serving):hover > td {
+.Layout:not(.page-home) .vp-doc tbody tr:has(.ms-serving):hover > td {
   background: color-mix(in srgb, var(--vp-c-brand-1) 15%, transparent);
+}
+
+.vp-doc table:has(.ms-serving) .ms-best {
+  display: none;
+}
+
+.vp-doc .ms-pill.ms-best {
+  margin-left: 0.45em;
+  font-size: 0.74em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  vertical-align: 0.08em;
+  color: var(--vp-c-text-3);
+  border-color: var(--vp-c-divider);
+  background: transparent;
 }
 
 .vp-doc .ms-pill.ms-serving {
@@ -1274,6 +1290,17 @@ button.table-disclosure[aria-expanded='true'] svg {
   letter-spacing: 0.03em;
   line-height: 1.45;
   color: var(--vp-c-brand-1);
+}
+
+.vp-doc .dc-best {
+  padding: 0 0.4em;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 3px;
+  font-size: 0.9em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: var(--vp-c-text-3);
 }
 
 .dc-arms svg {

@@ -51,7 +51,7 @@ const series = data.curves
   }))
   .sort((a, b) => Number(a.served) + Number(a.serving) - Number(b.served) - Number(b.serving))
 
-const armOrder = (a, b) => Number(b.serving) - Number(a.serving) || Number(b.served) - Number(a.served) || a.id - b.id
+const armOrder = (a, b) => Number(b.serving) - Number(a.serving) || Number(b.best) - Number(a.best) || Number(b.served) - Number(a.served) || a.id - b.id
 
 if (pairMode) {
   const used = new Map()
@@ -82,6 +82,7 @@ const groups = pairMode
 
 const hasCreep = series.some((s) => s.creep)
 const hasServing = series.some((s) => s.serving)
+const showBest = !hasServing && series.some((s) => s.best)
 const engineTones = activeGroups.some((g) => g.tone.startsWith('dc-e-'))
 const maxDepth = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])))
 const maxSpeed = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])))
@@ -136,6 +137,7 @@ const describe = (s) => {
     run: `${first[1]} tok/s at ${kLabel(first[0])} → ${last[1]} tok/s at ${kLabel(last[0])}`,
     served: s.served,
     serving: s.serving,
+    best: showBest && s.best,
   }
 }
 
@@ -188,7 +190,7 @@ onBeforeUnmount(() => observer?.disconnect())
               <line x1="1" x2="23" y1="5" y2="5" :stroke-width="a.serving ? 3.25 : a.served ? 2.25 : 1.4" :stroke-dasharray="a.dash || null" stroke-linecap="round" />
               <path class="dc-mk" :d="markerPath(a.shape, 12, 5)" />
             </svg>
-            {{ a.label }}<template v-if="a.creep"> †</template><template v-if="!a.served"> (not served)</template><span v-if="a.serving" class="dc-serving" title="The config I serve for this model file on this hardware">serving</span>
+            {{ a.label }}<template v-if="a.creep"> †</template><template v-if="!a.served"> (not served)</template><span v-if="a.serving" class="dc-serving" title="The config I serve for this model file on this hardware">serving</span><span v-else-if="showBest && a.best" class="dc-best" title="The best config for this model file on this hardware">best</span>
           </li>
         </ul>
       </li>
@@ -228,12 +230,12 @@ onBeforeUnmount(() => observer?.disconnect())
     </div>
     <p class="dc-readout" aria-live="polite">
       <template v-if="readout">
-        <b>{{ readout.who }}</b> {{ readout.arm }}<template v-if="readout.serving"> (the config I serve)</template><template v-else-if="readout.served"> (served)</template>: {{ readout.run }}
+        <b>{{ readout.who }}</b> {{ readout.arm }}<template v-if="readout.serving"> (the config I serve)</template><template v-else-if="readout.best"> (the best config for this file)</template><template v-else-if="readout.served"> (served)</template>: {{ readout.run }}
       </template>
       <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'group' }}, to isolate it.</template>
     </p>
     <figcaption class="dc-key">
-      <template v-if="pairMode"><template v-if="engineTones">Each hardware, engine, and uploader group has its own shade of the engine colour.</template><template v-else>Each model file has its own shade of the model colour; one file on two machines keeps one shade.</template> Dash pattern and marker shape tell lines of one colour apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
+      <template v-if="pairMode"><template v-if="engineTones">Each hardware, engine, and uploader group has its own shade of the engine colour.</template><template v-else>Each model file has its own shade of the model colour; one file on two machines keeps one shade.</template> Dash pattern and marker shape tell lines of one colour apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template><template v-else-if="showBest"> A best tag marks the best config of a model file.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
       <template v-else><template v-if="hasServing">The heaviest lines are the configs I serve. </template>Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; dashed lines are † earlier-method curves</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
     </figcaption>
   </figure>

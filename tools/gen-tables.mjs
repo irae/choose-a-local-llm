@@ -271,9 +271,13 @@ const compareModelByLastTest = (aSlug, bSlug) =>
   aSlug.localeCompare(bSlug, 'en')
 
 const CURVE_SERVERS = ['llama-server', 'strata', 'prism-llama', 'mlx_lm.server', 'omlx', 'lms', 'basalt']
-const SERVING_MARK = '<span class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>'
+const MARK_PILLS = {
+  serving: '<span class="ms-pill ms-serving" title="The config I serve for this model file on this hardware">serving</span>',
+  best: '<span class="ms-pill ms-best" title="The best config for this model file on this hardware">best</span>',
+}
+const markOf = (r) => (r?.serving ? 'serving' : r?.best ? 'best' : '')
 
-function specTag(spec, { hide = '', label = '', repo = '', top = false, serving = false, hardware = '', modelPage = '' } = {}) {
+function specTag(spec, { hide = '', label = '', repo = '', top = false, mark = '', hardware = '', modelPage = '' } = {}) {
   for (const k of ['base', 'quant', 'server', 'publisher', 'kv']) {
     if (k === 'server' && hide.split(',').includes('server')) continue
     if (!spec?.[k]) throw new Error(`spec ${label || JSON.stringify(spec)}: missing ${k}`)
@@ -300,7 +304,7 @@ function specTag(spec, { hide = '', label = '', repo = '', top = false, serving 
     modelPage ? `model-page="${modelPage}"` : '',
     hide ? `hide="${hide}"` : '',
     top ? 'top' : '',
-    serving ? 'serving' : '',
+    mark ? `mark="${mark}"` : '',
   ].filter(Boolean)
   return `<ModelSpec ${attrs.join(' ')} />`
 }
@@ -393,7 +397,7 @@ function mendelCell(r, { global = false, linkModel = true } = {}) {
   const setup = hardwareOf(r)
   return specTag(mendelSpec(r), {
     label: r.model,
-    serving: servingRun(r),
+    mark: markRun(r),
     hardware: global ? HARDWARE_SLUG[setup] : '',
     modelPage: linkModel && slug ? `/models/${slug}` : '',
   })
@@ -514,13 +518,15 @@ function siteRowFor(run) {
   )
 }
 
-function servingRun(run) {
+function markRun(run) {
   const key = mendelKey(mendelSpec(run), runSlots(run))
-  return mendelSiteRows.some(
-    (row) =>
-      row.serving &&
-      (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
-      mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row)) === key,
+  return markOf(
+    mendelSiteRows.find(
+      (row) =>
+        markOf(row) &&
+        (!row.hardwareId || row.hardwareId === hardwareOf(run)) &&
+        mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row)) === key,
+    ),
   )
 }
 
@@ -570,8 +576,8 @@ function tablePair(model, machine, spec) {
   }
 }
 
-function tableRow(line, model, machine, spec, serving) {
-  return { ...tablePair(model, machine, spec), line, serving }
+function tableRow(line, model, machine, spec, mark) {
+  return { ...tablePair(model, machine, spec), line, mark }
 }
 
 function groupOf(r, scheme, i) {
@@ -602,13 +608,16 @@ function renderGroupedTable(header, rows, scheme) {
   if (!rows.length) return header
   const info = rows.map((r, i) => groupOf(r, scheme, i))
   const groups = Map.groupBy(rows, (r, i) => info[i].key)
-  const leads = new Map([...groups.values()].map((group) => [group.find((r) => r.serving) || group[0], group]))
+  const lead = (group) => group.find((r) => r.mark === 'serving') || group.find((r) => r.mark) || group[0]
+  const leads = new Map([...groups.values()].map((group) => [lead(group), group]))
+  if ([...groups.values()].every((group) => group.length === 1)) return [...header, ...rows.map((r) => r.line)]
   const body = rows.flatMap((lead, id) => {
     const group = leads.get(lead)
     if (!group) return []
     const name = info[id].name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\|/g, '&#124;')
+    if (group.length === 1) return [`| <TableDisclosure group="${id + 1}" label="${name}" /> |${lead.line.slice(1)}`]
     return [lead, ...group.filter((r) => r !== lead)].map((r) => {
-      const label = r === lead ? ` label="${name}"${group.length > 1 ? ' toggle' : ''}` : ''
+      const label = r === lead ? ` label="${name}" toggle` : ''
       return `| <TableDisclosure group="${id + 1}" class="${info[id].tone}"${label} /> |${r.line.slice(1)}`
     })
   })
@@ -673,7 +682,7 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
     bugsCell,
     twoLines(stats),
   ]
-  return tableRow(`| ${cells.join(' | ')} |`, MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r), servingRun(r))
+  return tableRow(`| ${cells.join(' | ')} |`, MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r), markRun(r))
 }
 
 function mendelTable(rows, { test = false, global = false, linkModel = true, group = 'flat' } = {}) {
@@ -766,12 +775,12 @@ function renderBinaryMendel(blindRows, guidedRows, match, group) {
     const loop = r['telemetry.loop_flag'] === 'LOOP' ? esc(r['telemetry.loop_kind'] || 'yes') : ''
     const slug = MENDEL_SLUGS[r.model]
     const spec = mendelSpec(r)
-    const serving = servingRun(r)
+    const mark = markRun(r)
     const hardware = HARDWARE_SLUG[hardwareOf(r)]
     const cells = [
       specTag(spec, {
         label: r.model,
-        serving,
+        mark,
         hardware,
         modelPage: slug ? `/models/${slug}` : '',
       }),
@@ -787,7 +796,7 @@ function renderBinaryMendel(blindRows, guidedRows, match, group) {
       esc(r['telemetry.commits'] || '0'),
       loop,
     ]
-    return tableRow(`| ${cells.join(' | ')} |`, slug, hardware, spec, serving)
+    return tableRow(`| ${cells.join(' | ')} |`, slug, hardware, spec, mark)
   }
   const blind = tagged.filter((t) => t.test === 'blind').map(line)
   const guided = tagged.filter((t) => t.test === 'guided').map(line)
@@ -939,7 +948,7 @@ function renderTable(
       label: r.id,
       repo: repoOf(r),
       top: top.composite.has(r),
-      serving: Boolean(r.serving),
+      mark: markOf(r),
       hardware: hardware ? r.hardwareSlug : '',
       modelPage: linkModel && modelSlug ? `/models/${modelSlug}` : '',
       hide,
@@ -962,7 +971,7 @@ function renderTable(
       mdCell,
       wall(r, top.wall.has(r)),
     ]
-    return tableRow(`| ${cells.join(' | ')} |`, modelSlug, r.hardwareSlug, r.spec, r.serving)
+    return tableRow(`| ${cells.join(' | ')} |`, modelSlug, r.hardwareSlug, r.spec, markOf(r))
   })
   const legend =
     footnotes && anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
@@ -1120,7 +1129,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     if (r.spec) return specTag(r.spec, { label: r.model, hardware, modelPage })
     const row = r.data.rows.find((x) => x.id === r.row)
     if (!row) throw new Error(`EvalPlus run "${r.model}" names no row and no spec`)
-    return specTag(row.spec, { label: row.id, repo: repoOf(row), serving: Boolean(row.serving), hardware, modelPage })
+    return specTag(row.spec, { label: row.id, repo: repoOf(row), mark: markOf(row), hardware, modelPage })
   }
   const top = topSet(runs.filter(fastRun), (r) => parseFloat(r.base))
   const body = runs.map((r) => {
@@ -1128,7 +1137,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     const think = r.think ? String(r.think) : r.mode === 'thinking off' ? 'none' : '—'
     const matched = rowOf(r)
     const line = `| ${specOf(r)} | ${think}${fastRun(r) ? '' : '†'} | ${r.budget} | ${scoreTag(`${r.base}/${r.plus}`, completion(r.empty) === '—' ? '' : `${completion(r.empty)} completion`, top.has(r))} | ${r.emptyCause ?? '† unproven'} | ${r.forced ?? '—'} | ${matched ? `<TokCell shallow="${matched.tokShallow}" deep="${matched.tokDeep}" />` : '—'} | ${hm(r.wall)} |`
-    return tableRow(line, r.slug, r.data.hardwareSlug, r.spec || matched.spec, !r.spec && matched.serving)
+    return tableRow(line, r.slug, r.data.hardwareSlug, r.spec || matched.spec, r.spec ? '' : markOf(matched))
   })
   const legend = runs.some((r) => !fastRun(r))
     ? ['', '† not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.']
@@ -1195,7 +1204,8 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false, 
       const ka = groupKeyOf(a)
       const kb = groupKeyOf(b)
       if (ka !== kb) return groupBest.get(kb) - groupBest.get(ka) || ka.localeCompare(kb, 'en')
-      return Number(Boolean(b.serving)) - Number(Boolean(a.serving)) || Number(b.served) - Number(a.served) || shallowOf(b) - shallowOf(a)
+      const rank = (x) => ['', 'best', 'serving'].indexOf(markOf(x))
+      return rank(b) - rank(a) || Number(b.served) - Number(a.served) || shallowOf(b) - shallowOf(a)
     })
     .map((a) => {
       const creep = a.method === 'creep'
@@ -1212,19 +1222,20 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false, 
       parts.push(a.arm)
       if (a.c) parts.push(`alloc ${label(a.c)}`)
       if (creep && a.wired) parts.push(`wired ${a.wired}`)
-      const name = `${parts.join(', ')}${creep ? ' †' : ''}${a.serving ? ` ${SERVING_MARK}` : ''}`
+      const name = `${parts.join(', ')}${creep ? ' †' : ''}${markOf(a) ? ` ${MARK_PILLS[markOf(a)]}` : ''}`
       const cells = buckets.map((b) => {
         const hit = a.bins.get(b)
         if (!hit) return ''
         return curveCell(hit.value, { depth: mixed.has(b) || Math.abs(b - hit.depth) > 2048 ? pillDepth(hit.depth) : '', served: a.served })
       })
-      return tableRow(`| ${name} | ${cells.join(' | ')} |`, a.model, a.machine, a, a.serving)
+      return tableRow(`| ${name} | ${cells.join(' | ')} |`, a.model, a.machine, a, markOf(a))
     })
   const legend = [
     '',
     'The served arm of each config is in bold. `alloc` is the server setting or the last passing ladder rung. A pill gives the measured input depth when it differs from the column or between arms.',
   ]
   if (arms.some((a) => a.serving)) legend.push('', 'A shaded row tagged `serving` is the config I serve.')
+  else if (arms.some((a) => a.best)) legend.push('', 'A row tagged `best` is the best config for its model file on that hardware.')
   const chart = !buckets.length
     ? []
     : [includeModel ? `<DecodeChart machine="${arms[0].machine}" />` : `<DecodeChart model="${arms[0].model}" />`, '']
@@ -1298,11 +1309,11 @@ function renderDecodeSummary(datas) {
     const label = specTag(r.spec, {
       label: r.id,
       repo: repoOf(r),
-      serving: Boolean(r.serving),
+      mark: markOf(r),
       hardware: r.hardwareSlug,
       modelPage: `/models/${r.slug}`,
     })
-    return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, r.serving)
+    return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, markOf(r))
   })
   const legend = anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
   return [...renderGroupedTable(header, body, 'flat'), ...legend].join('\n')
@@ -1516,21 +1527,24 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
     if (!CURVE_SERVERS.includes(c.server)) throw new Error(`${file}: curves "${c.arm}" needs server, one of ${CURVE_SERVERS.join(', ')}`)
     if (!c.publisher) throw new Error(`${file}: curves "${c.arm}" needs publisher`)
   }
-  const servingRows = new Map()
-  for (const r of data.rows.filter((x) => x.serving)) {
-    if (r.hidden || r.retired || r.abandoned) throw new Error(`${file}: serving row ${r.id} is hidden, retired, or abandoned`)
+  const markedRows = new Map()
+  for (const r of data.rows.filter((x) => x.serving || x.best)) {
+    if (r.serving && r.best) throw new Error(`${file}: row ${r.id} is both serving and best; keep one`)
+    if (r.hidden || r.retired || r.abandoned) throw new Error(`${file}: ${markOf(r)} row ${r.id} is hidden, retired, or abandoned`)
     const k = binaryKey(r.spec)
-    if (servingRows.has(k)) throw new Error(`${file}: rows ${servingRows.get(k)} and ${r.id} both serve ${k}; keep one serving row per model file`)
-    servingRows.set(k, r.id)
+    if (markedRows.has(k)) throw new Error(`${file}: rows ${markedRows.get(k)} and ${r.id} are both marked for ${k}; keep one serving or best row per model file`)
+    markedRows.set(k, r.id)
   }
-  const servingCurves = new Map()
-  for (const c of (data.curves || []).filter((x) => x.serving)) {
-    if (!c.served) throw new Error(`${file}: serving curve "${c.arm}" must also be served`)
+  const markedCurves = new Map()
+  for (const c of (data.curves || []).filter((x) => x.serving || x.best)) {
+    const mark = markOf(c)
+    if (c.serving && c.best) throw new Error(`${file}: curve "${c.arm}" is both serving and best; keep one`)
+    if (!c.served) throw new Error(`${file}: ${mark} curve "${c.arm}" must also be served`)
     const k = `${c.model}|${c.server}|${c.publisher}`
-    if (servingCurves.has(k)) throw new Error(`${file}: curves "${servingCurves.get(k)}" and "${c.arm}" are both serving in chart group ${k}`)
-    servingCurves.set(k, c.arm)
-    const row = data.rows.find((r) => r.serving && r.spec.server === c.server && r.spec.publisher === c.publisher && rowModelSlug(data, r) === c.model)
-    if (!row) throw new Error(`${file}: serving curve "${c.arm}" has no serving row of the same model, server, and publisher`)
+    if (markedCurves.has(k)) throw new Error(`${file}: curves "${markedCurves.get(k)}" and "${c.arm}" are both marked in chart group ${k}`)
+    markedCurves.set(k, c.arm)
+    const row = data.rows.find((r) => markOf(r) === mark && r.spec.server === c.server && r.spec.publisher === c.publisher && rowModelSlug(data, r) === c.model)
+    if (!row) throw new Error(`${file}: ${mark} curve "${c.arm}" has no ${mark} row of the same model, server, and publisher`)
   }
   checkRows(data.rows, data.hardwareSlug)
   for (const r of data.rows) {
@@ -1596,10 +1610,10 @@ const MODEL_ORDER = [...new Set([...curveModels, ...[...MODEL_META.keys()].sort(
 
 const tableEntries = [
   ...setupsAll.flatMap((d) =>
-    (d.curves || []).filter((c) => Object.keys(c.points || {}).length).map((c) => ({ ...tablePair(c.model, d.hardwareSlug, c), chart: true, serving: Boolean(c.serving) })),
+    (d.curves || []).filter((c) => Object.keys(c.points || {}).length).map((c) => ({ ...tablePair(c.model, d.hardwareSlug, c), chart: true, marked: Boolean(markOf(c)) })),
   ),
   ...setupsAll.flatMap((d) => [
-    ...d.rows.filter((r) => !r.retired).map((r) => ({ ...tablePair(rowModelSlug(d, r), d.hardwareSlug, r.spec), serving: Boolean(r.serving) })),
+    ...d.rows.filter((r) => !r.retired).map((r) => ({ ...tablePair(rowModelSlug(d, r), d.hardwareSlug, r.spec), marked: Boolean(markOf(r)) })),
     ...(d.evalplusRuns || []).map((r) => tablePair(r.slug, d.hardwareSlug, r.spec || d.rows.find((x) => x.id === r.row).spec)),
   ]),
   ...[...modelsAll.values()].flat().map((r) => tablePair(r.modelSlug, r.hardwareSlug, r.spec)),
@@ -1616,12 +1630,12 @@ for (const [model, entries] of Map.groupBy(tableEntries, (p) => p.model)) {
     .map((list) => ({
       file: list[0].file,
       publisher: list[0].publisher,
-      serving: list.some((p) => p.serving),
+      marked: list.some((p) => p.marked),
       rank: Math.min(...list.map((p) => hardwareRank(p.machine))),
     }))
     .sort(
       (x, y) =>
-        Number(y.serving) - Number(x.serving) ||
+        Number(y.marked) - Number(x.marked) ||
         x.rank - y.rank ||
         x.publisher.localeCompare(y.publisher, 'en', { sensitivity: 'base' }) ||
         x.file.localeCompare(y.file, 'en'),
@@ -1668,6 +1682,7 @@ const decodeCurves = {
       c: c.c || null,
       served: Boolean(c.served),
       serving: Boolean(c.serving),
+      best: Boolean(c.best),
       creep: c.method === 'creep',
       points: [
         ...Object.entries(c.points || {})
@@ -1886,7 +1901,7 @@ const bestPerModel = [...modelsAll]
     const complete = rows.filter(isComplete)
     return { ...sortRows(complete.length ? complete : rows)[0], modelSlug: slug }
   })
-writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true }))
+writeBlock('site/index.md', 'home-best-per-model', renderTable(bestPerModel, { memory: false, hardware: true, group: 'flat' }))
 
 // 5. Models index & canonical model pages
 const activeModelRows = [...modelsAll].filter(([slug]) => !isArchivedModel(slug)).flatMap(([, rows]) => rows)
