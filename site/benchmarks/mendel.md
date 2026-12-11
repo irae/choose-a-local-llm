@@ -16,7 +16,7 @@ My hardware is for my own work, so I do not rerun every model when a tool or the
 
 ## Key takeaways
 
-- **Local models match frontier cloud models on the blind task.** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) jesdga `NVFP4` on Basalt scores **95%**, and ISTA `IQ3_XXS` on Strata scores **92.5%**. The best cloud models score 93.5%† (`kimi-k3`) and 92.5%† (`grok-4.6`). One ISTA Qwen4 quant ranges from 51% to 94% across effort and drafter settings.
+- **Local models match frontier cloud models on the blind task.** [Qwen4-35B-A3B](/models/qwen4-35b-a3b) ISTA `IQ3_XXS` on Strata scores up to **97%**, and jesdga `NVFP4` on Basalt up to **95%**, over three attempts each. The best cloud models score 93.5%† (`kimi-k3`) and 92.5%† (`grok-4.6`). One ISTA Qwen4 quant ranges from 51% to 97% across effort, drafter and repeat attempts.
 - **Thinking budgets are safe for agents.** In six runs with `--reasoning-budget 8192`, the budget fired once, on a Gemma-4-12B loop.
 
 ## Local models, blind, current prompt
