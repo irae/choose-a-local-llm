@@ -696,6 +696,12 @@ In `../mendel-benchmark/benchmark/`, the source of truth:
    nudges. `score_total` must equal the sum of `scores`, and each scored
    `matrix_cells` entry must carry the same number in `<b>`; the report
    generator refuses the file otherwise, so never round a score here.
+   **Host-side incidents stay off the site.** When the host, not the
+   model, caused tooling retries (a RAM kill, a server restart), the run
+   is exempt from scoring for them. Record it only in the data: set
+   `telemetry.nudges_tooling_cause: "host"` and say what happened in
+   `config_note`. The site tables then show no nudge pill for those
+   retries, and no page prose mentions the incident.
 3. `node generate-report.mjs` (add `--guided` for the guided run), which
    rewrites `report.html` from the JSON.
 
