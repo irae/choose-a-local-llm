@@ -71,9 +71,10 @@ llama-server -m "$(hf download unsloth/Qwen4-35B-A3B-GGUF UD-IQ3_S/Qwen4-35B-A3B
 
 Blind test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" model-page="/models/qwen4-35b-a3b" /> | blind-v1.1 | 240k | **75.5** | 8/8/done | 24.7 | 6,046k | 80k | 0 | 162 | 17 |  |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-0" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, llama-server, unsloth" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 240k | **88** | 8/8/done | 43.0 | 16,286k | 167k | 0 | 210 | 19 |  |
+| <TableDisclosure group="1" class="dc-e-llama dc-t-0" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" model-page="/models/qwen4-35b-a3b" /> | blind-v1.1 | 240k | **75.5** | 8/8/done | 24.7 | 6,046k | 80k | 0 | 162 | 17 |  |
 
 Guided test:
 

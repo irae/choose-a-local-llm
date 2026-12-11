@@ -163,6 +163,7 @@ const MENDEL_SLUGS = {
   'qwen4-35b-a3b-ud-q4xl-strata-mtp5 (Unsloth UD-Q4_K_XL, Strata int8 KV, MTP K5, xhigh, arrietty)': 'qwen4-35b-a3b',
   'qwen4-35b-a3b-ud-q4xl-strata-mtp5 (Unsloth UD-Q4_K_XL, Strata int8 KV, MTP K5, high, arrietty)': 'qwen4-35b-a3b',
   'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': 'qwen4-35b-a3b',
+  'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, xhigh, arrietty)': 'qwen4-35b-a3b',
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': 'inkling-2-mini',
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': 'qwen3.8-27b',
 }
@@ -219,6 +220,7 @@ const MENDEL_SPECS = {
   'qwen4-35b-a3b-ud-q4xl-strata-mtp5 (Unsloth UD-Q4_K_XL, Strata int8 KV, MTP K5, xhigh, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-Q4_K_XL', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: 'mtp/5', server: 'strata', kv: 'int8', effort: 'xhigh' },
   'qwen4-35b-a3b-ud-q4xl-strata-mtp5 (Unsloth UD-Q4_K_XL, Strata int8 KV, MTP K5, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-Q4_K_XL', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: 'mtp/5', server: 'strata', kv: 'int8', effort: 'high' },
   'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'high' },
+  'qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, xhigh, arrietty)': { base: 'Qwen4-35B-A3B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen4-35B-A3B-GGUF', drafter: '', server: 'llama-server', kv: 'q8_0', effort: 'xhigh' },
   'inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, kamaji)': { base: 'Inkling-2-Mini', quant: 'oQ4e', publisher: 'mlx-community', repo: 'mlx-community/Inkling-2-Mini-oQ4e-mtp', drafter: '', server: 'omlx', kv: 'f16', effort: 'high' },
   'qwen3.8-27b-iq3s (unsloth UD-IQ3_S, xhigh, kamaji)': { base: 'Qwen3.8-27B', quant: 'UD-IQ3_S', publisher: 'unsloth', repo: 'unsloth/Qwen3.8-27B-GGUF', drafter: '' },
 }
