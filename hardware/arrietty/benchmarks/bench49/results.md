@@ -11,6 +11,7 @@ scoring, one independent scorer per attempt.
 | qwen4-ud-iq3s-q8-moecache8g | a1 | complete (end_reason complete) | 42 min 57 s | 210 (4) | 0 | 167,249 | qwen4-35b-a3b-ud-iq3s-q8-xhigh-blind-v1.2-issue-13-run49-a1 @ 36bbd642 | - (awaiting scoring) |
 | qwen4-ud-q4xl-strata-int8-mtp5 | a2 | complete (try2; end_reason complete) | 26 min 39 s (wall) | 210 (12) | 0 | 163,399 | qwen4-35b-a3b-ud-q4xl-strata-mtp5-xhigh-blind-v1.2-issue-13-run49-a2-try2 @ 658f6c42 | - (awaiting scoring) |
 | qwen4-ista-iq3xxs-strata-int8-df2-s4 | a2 | complete (end_reason complete) | 28 min 16 s | 179 (7) | 0 | 157,400 | qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-xhigh-blind-v1.2-issue-13-run49-a2 @ 8a250748 | - (awaiting scoring) |
-| qwen4-basalt-nvfp4-df2-s6-high | a2 | running (started 13:58 -03) | - | - | - | - | - | - |
+| qwen4-basalt-nvfp4-df2-s6-high | a2 | complete (end_reason complete) | 23 min 11 s | 187 (9) | 0 | 147,201 | qwen4-35b-a3b-basalt-nvfp4-df2-high-blind-v1.2-issue-13-run49-a2 @ 8de0ab69 | - (awaiting scoring) |
+| qwen4-ista-iq3xxs-strata-int8-df2-s4 | high a1 | running (started 14:31 -03) | - | - | - | - | - | - |
 | qwen4-ud-iq3s-q8-moecache8g | a2 | void (pi thinking off: no effort applied, coordinator decision) | 39 min 45 s (wall) | 226 (5) | 0 | 132,772 | qwen4-35b-a3b-ud-iq3s-q8-xhigh-blind-v1.2-issue-13-run49-a2 @ fc1add23 | void |
 | qwen4-ud-iq3s-q8-moecache8g | a2-redo | queued (end of round 2) | - | - | - | - | - | - |

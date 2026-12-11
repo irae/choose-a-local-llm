@@ -19,6 +19,13 @@
 
 ## Runner record
 
+### basalt-high a2 close (2026-12-11, 14:31 -03) and ista-df2 high a1 start
+
+- Worker ended `done` at 17:26:13Z (exit 0). Wall 23 min 11 s. Loop ok (0.38).
+- Verified: bundle ok, branch `-run49-a2` at `8de0ab69` matches. Session logs `thinkingLevel: high` (141 changes). 187 tool calls, 9 failed, 0 compactions, peak 147,201 of 479,232.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/basalt-high-a2`. Scan found no key text. Basalt stopped, key deleted. Sandbox reset, strict SSH OK.
+- ista-df2 high a1 started 14:31 -03. Fresh Strata server (same config, same `serve.sh` shape, new key). Engine env `STRATA_ROUTE_TAIL_SKIP=0`, prefill 2048, warmup 200. Worker copy uses the ista xhigh a1 `models.json` (`reasoning: true`, thinking map). First session logs `thinkingLevel: high`. Branch suffix `-run49-high-a1`. Units `run49-ista-df2-high-a1`, `run49-worker-ista-df2-high-a1`, `run49-watch-ista-df2-high-a1`, `run49-wake-ista-df2-high-a1`.
+
 ### Owner message (14:30 -03): ista xhigh a2 done, high next
 
 - `ista-df2` xhigh a2 is done (closed at 14:01). The owner asked to finish it first, so this is recorded.
