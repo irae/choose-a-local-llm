@@ -19,6 +19,11 @@
 
 ## Runner record
 
+### Order change (owner, 14:01 -03, commit e8dc94d6)
+
+- The rounds are replaced. Target: three valid scored blind v1.2 attempts per config and effort, then stop. Phase 1 next: ista high a1, q4xl high a1, llama xhigh a2-redo, llama high a1, llama high a2, basalt xhigh a1. Phase 2: basalt xhigh a2, basalt high a2, llama high a3, llama xhigh a3, q4xl high a2, ista high a2. Basalt high a2 is running now (it is on phase 2; it finishes first).
+- Effort folders: `<block>-<effort>-a<N>`. For `high`, the same server and the same pi config as `xhigh`; only the worker effort changes.
+
 ### ista-df2-xhigh a2 close (2026-12-11, 14:01 -03) and basalt-high a2 start
 
 - Worker ended `done` at 17:00:04Z (exit 0). Wall 28 min 16 s. Loop ok (0.37).
