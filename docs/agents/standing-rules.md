@@ -387,10 +387,12 @@ and report the path.
   parameter table (provider, model id, `contextWindow` from the
   measured window, the keep budget from the window curve, no
   `maxTokens` and no `reserveTokens`, the thinking map mapped down by
-  `docs/agents/planning.md`, "A pi thinking map maps down"), records the entry in `state.md`, and runs. The
-  coordinator writes the final entry into the owner's file at
-  close-out. On a machine with the repo, `npm run pi:models` writes
-  every entry from `data/setups/*/models.json`; a row carries its entry
+  `docs/agents/planning.md`, "A pi thinking map maps down"), records the entry in `state.md`, and runs.
+  **The owner's file holds no local models** (owner, 2026-12-11). Only
+  the agent under test gets a model, the one it tests, in its run-local
+  config. Nobody writes local entries into `~/.pi/agent` at close-out or
+  any other time; `npm run pi:models` in user mode runs only when the
+  owner asks for it in words. A row carries its entry
   in a `pi` block (`provider`, `id`, `contextWindow`, `maxTokens`),
   the largest window wins when two rows share a model, and no other
   field of an existing entry is touched. No pi config, the owner's or

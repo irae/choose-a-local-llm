@@ -48,8 +48,10 @@ measures each metric is rule 13.
    the generated tables and file pages (`npm run docs:tables`), the
    affected prose on `site/models/<slug>.md` and
    `site/setups/<hardware-slug>/index.md` ([site-writer.md](./site-writer.md)),
-   and the harness config (`npm run pi:models` writes the pi entries from
-   the same `models.json`; `--dry-run` and `--check` show the drift
+   and the row's `pi` block. The owner's `~/.pi/agent` holds no local
+   models and is not a surface to sync (owner, 2026-12-11): run
+   `npm run pi:models` in user mode only when the owner asks in words
+   (it writes the pi entries from the same `models.json`; `--dry-run` and `--check` show the drift
    first, and it never touches a field it does not own; it writes only
    the rows of the machine it runs on, points the `llama` provider at
    the router service on port 8888, whichever build is up, and writes

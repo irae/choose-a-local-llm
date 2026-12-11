@@ -226,8 +226,9 @@ The consequences:
   planning bug.
 - The owner's harness file, `~/.pi/agent/models.json`, is not the
   place for a run's derived values. The run's pinned config is (the
-  worker and the smoke build one per run). The coordinator writes the
-  final values into the owner's file at close-out, with the site.
+  worker and the smoke build one per run). The owner's file holds no
+  local models (owner, 2026-12-11); nobody writes run values into it
+  unless the owner asks in words.
 - A gate compares a threshold from the method (46K for the Mendel
   task, 0.800 for EvalPlus) with the newest measurement. Thresholds
   are rules and may be fixed; the measured side never is.
@@ -419,8 +420,8 @@ committed measurement, the block that measures it comes first.
    When the run ends, the runner updates `state.md`
    with a clean handing-over section, and the coordinator adds the
    run's findings to `hardware/<hardware-id>/benchmarks/INDEX.md`,
-   and writes the run's final derived values into the owner's harness
-   file and the site in the same pass. The site part follows
+   and writes the run's final derived values into the site. It does not
+   touch the owner's harness file (owner, 2026-12-11). The site part follows
    `docs/agents/site-writer.md` and `docs/agents/site-reviewer.md`,
    regenerating tables with `npm run docs:tables` and checking parity
    with `npm run docs:check`.

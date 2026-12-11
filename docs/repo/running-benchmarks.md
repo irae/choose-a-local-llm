@@ -14,7 +14,7 @@
 - **HumanEval+ (fast mode):** `benchmarks/run-humaneval.sh` runs EvalPlus with `reasoning-budget=8192`, `max_tokens=16384`, temperature `0`, and `benchmarks/thinking-budget.py` audits forced/empty counts. Start `benchmarks/run-watch.sh` alongside scoring runs to log memory and catch silent server deaths.
 - **Agent coding (Mendel):** Gate full runs with `benchmarks/mendel-smoke.sh` and `benchmarks/loop-check.py`. Full runs execute in the sibling `mendel` benchmark repo and mirror `results*.{csv,json}` and `report*.html` into `benchmarks/mendel/`.
 - **Evidence archival:** Run `tools/archive-evidence.sh` before deleting a run worktree so session logs survive under `~/.local/share/choose-a-local-llm/evidence/`.
-- **Harness sync:** `npm run pi:models` syncs `contextWindow` and compaction settings into `~/.pi/agent/` from `data/setups/*/models.json`.
+- **Harness sync (on request only):** `~/.pi/agent/` holds no local models. Each agent under test gets a run-local config with its one model (`npm run pi:models -- --run-dir <dir> --id <pi id>`). User mode (`npm run pi:models`) writes `~/.pi/agent/` and runs only when the owner asks.
 
 ## Building & Verifying the Website
 
