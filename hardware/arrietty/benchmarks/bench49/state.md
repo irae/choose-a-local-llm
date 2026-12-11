@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### q4xl-mtp5-xhigh a2 close (2026-12-11, 13:28 -03) and ista-df2-xhigh a2 start
+
+- a2 worker ended `done` at 16:26:58Z (exit 0), try2 (try1 failed before Pi started on the owner file). Wall 26 min 39 s. Loop ok (0.38).
+- Verified: bundle ok, branch `-run49-a2-try2` at `658f6c42` matches. Session logs `thinkingLevel: xhigh`. 210 tool calls, 12 failed, 0 compactions, peak context 163,399 of 192,512.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/q4xl-mtp5-xhigh-a2`. Scan found no key text. Strata server stopped, key deleted. Sandbox reset, strict SSH OK.
+- Deviation, config: the run-worker copy now copies the a1 `models.json` (`MENDEL_FIXED_MODELS`) over the generated one. It aborts unless `reasoning` is true and the thinking map is present. The same a1 source is in `ista-df2-xhigh-a2` and will be in later attempts.
+- ista-df2-xhigh a2 first worker aborted on the `-run49-a1` branch check. Retry unit `run49-worker-ista-df2-xhigh-a2b` with `-run49-a2`. First try kept in `ista-df2-xhigh-a2/try1/`.
+- Wake: `run49-wake-ista-df2-xhigh-a2b` armed. The first wake unit fired on the failed try, as designed.
+
 ### Coordinator fixes (2026-12-11, 13:05 -03)
 
 - Wake: T3 webhook task `scheduled-task:f819a36f-b3a7-49ed-95f7-546390859fb5` bound to this thread. URL in `$RUN_DIR/wake-url` (mode 600). Test POST returned 202. Per-attempt wake unit `run49-wake-<block>-a<N>` runs `$RUN_DIR/wake.sh` (run-local copy of the runbook loop).
