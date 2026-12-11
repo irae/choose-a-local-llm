@@ -20,7 +20,7 @@ generated: true
 
 | <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|---|--:|--:|--:|--:|--:|--:|
-| <TableDisclosure group="1" class="dc-e-llama dc-t-0" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" top /> | **104k** | <TokCell shallow="14.3" deep="9.6" cap="mem" top-shallow top-deep /> | **24.1 GB** | <ScoreCell value="0.988/0.927†" sub="100% completion" top /> | <ScoreCell value="37.5" note="38%" pill="mendel-blind" top /> | <span title="HumanEval+ 3h11 · Agent coding 1h00"><b>4h10</b></span> |
+| <TableDisclosure group="1" class="dc-m-5 dc-s-3" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat, AD-IQ3_S" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" top /> | **104k** | <TokCell shallow="14.3" deep="9.6" cap="mem" top-shallow top-deep /> | **24.1 GB** | <ScoreCell value="0.988/0.927†" sub="100% completion" top /> | <ScoreCell value="37.5" note="38%" pill="mendel-blind" top /> | <span title="HumanEval+ 3h11 · Agent coding 1h00"><b>4h10</b></span> |
 
 ## Serve presets
 
@@ -57,7 +57,7 @@ llama-server -hf AtomicChat/Qwen3.8-27B-GGUF:AD-IQ3_S \
 
 | <span class="visually-hidden">Row variants</span> | config | think | budget | Scores | empties | forced | tok/s | wall |
 |---|---|--:|--:|--:|--:|--:|--:|--:|
-| <TableDisclosure group="1" class="dc-e-llama dc-t-0" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" /> | —† | 8886 | <ScoreCell value="0.988/0.927" sub="100% completion" /> | none | — | <TokCell shallow="14.3" deep="9.6" /> | 3h11 |
+| <TableDisclosure group="1" class="dc-m-5 dc-s-3" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat, AD-IQ3_S" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" /> | —† | 8886 | <ScoreCell value="0.988/0.927" sub="100% completion" /> | none | — | <TokCell shallow="14.3" deep="9.6" /> | 3h11 |
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
@@ -67,4 +67,4 @@ Blind test:
 
 | <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <TableDisclosure group="1" class="dc-e-llama dc-t-0" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" model-page="/models/qwen3.8-27b" /> | blind-v1.1 | 96k | **37.5** | 3/8/partial | 59.8 | 7,025k | 70k | 0 | 189 | 7 |  |
+| <TableDisclosure group="1" class="dc-m-5 dc-s-3" label="Qwen3.8-27B, M1 Max 32 GB, llama-server, AtomicChat, AD-IQ3_S" /> | <ModelSpec base="Qwen3.8-27B" quant="AD-IQ3_S" server="llama-server" publisher="AtomicChat" repo="AtomicChat/Qwen3.8-27B-GGUF" drafter="mtp/3" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-atomicchat-ad-iq3s" model-page="/models/qwen3.8-27b" /> | blind-v1.1 | 96k | **37.5** | 3/8/partial | 59.8 | 7,025k | 70k | 0 | 189 | 7 |  |

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, globSync } from 'node:fs'
 import { dirname, basename } from 'node:path'
 import { execSync } from 'node:child_process'
-import { engineGroupColors, engineGroupKey } from '../site/.vitepress/theme/engines.js'
+import { engineGroupColors, engineGroupKey, MODEL_HUES, MODEL_SHADES } from '../site/.vitepress/theme/engines.js'
 
 const CHECK = process.argv.includes('--check')
 const WRITE_PRESETS = process.argv.includes('--write-presets')
@@ -543,31 +543,73 @@ function twoLines(pills) {
   return rest.length ? `${line(first)}<br>${line(rest)}` : line(first)
 }
 
+function fileOf(model, publisher, server, quant) {
+  const quants = (b) => [b.spec.quant, ...(b.quantAliases || [])]
+  const same = BINARIES.filter((b) => b.model === model && b.spec.publisher === publisher && (b.spec.server === 'mlx' ? 'mlx_lm.server' : b.spec.server) === server)
+  return (
+    same.find((b) => quants(b).includes(quant)) ||
+    same.find((b) => quants(b).some((q) => quant.includes(q))) ||
+    (same.length === 1 ? same[0] : null)
+  )
+}
+
 function tablePair(model, machine, spec) {
   const server = spec.server === 'mlx' ? 'mlx_lm.server' : spec.server
   const publisher = spec.publisher || ''
-  return { model: model || MODEL_SLUG_BY_BASE.get(spec.base) || spec.base, machine, server, publisher, key: engineGroupKey(machine, server, publisher) }
+  const slug = model || MODEL_SLUG_BY_BASE.get(spec.base) || spec.base
+  const label = spec.quant || curveLabel(spec.arm || '').split(' · ')[0]
+  const bin = fileOf(slug, publisher, server, label)
+  return {
+    model: slug,
+    machine,
+    server,
+    publisher,
+    quant: bin?.spec.quant || label,
+    file: bin?.id || `${slug}|${publisher}|${server}|${label}`,
+    key: engineGroupKey(machine, server, publisher),
+  }
 }
 
 function tableRow(line, model, machine, spec, serving) {
   return { ...tablePair(model, machine, spec), line, serving }
 }
 
-function renderGroupedTable(header, rows) {
+function groupOf(r, scheme, i) {
+  const hue = `dc-m-${Math.max(0, MODEL_ORDER.indexOf(r.model)) % MODEL_HUES}`
+  const machine = HARDWARE_NAME_BY_SLUG.get(r.machine) || r.machine
+  const parts = {
+    engine: [r.server, r.publisher],
+    file: [r.server, r.publisher, r.quant],
+    uploader: [r.publisher],
+    model: [],
+    flat: [r.server, r.publisher, r.quant],
+  }[scheme]
+  if (!parts) throw new Error(`unknown table grouping "${scheme}"`)
+  const name = [modelTitleOf(r.model), machine, ...parts].filter(Boolean).join(', ')
+  const shade = (n) => `${hue} dc-s-${n % MODEL_SHADES}`
+  if (scheme === 'engine') {
+    const tone = engineColors.get(r.model)?.get(r.key)
+    if (!tone) throw new Error(`No engine shade for ${r.model}: ${r.key}`)
+    return { key: `${r.model}|${r.key}`, tone, name }
+  }
+  if (scheme === 'file') return { key: `${r.model}|${r.machine}|${r.file}`, tone: shade(fileRanks.get(r.model).get(r.file)), name }
+  if (scheme === 'uploader') return { key: `${r.model}|${r.machine}|${r.publisher}`, tone: shade(uploaderRanks.get(r.model).get(r.publisher)), name }
+  if (scheme === 'model') return { key: `${r.model}|${r.machine}`, tone: shade(0), name }
+  return { key: `row-${i}`, tone: shade(0), name }
+}
+
+function renderGroupedTable(header, rows, scheme) {
   if (!rows.length) return header
-  const groups = Map.groupBy(rows, (r) => `${r.model}|${r.key}`)
+  const info = rows.map((r, i) => groupOf(r, scheme, i))
+  const groups = Map.groupBy(rows, (r, i) => info[i].key)
   const leads = new Map([...groups.values()].map((group) => [group.find((r) => r.serving) || group[0], group]))
   const body = rows.flatMap((lead, id) => {
     const group = leads.get(lead)
     if (!group) return []
-    const machine = decodeCurves.machines.find((m) => m.slug === lead.machine)?.name || lead.machine
-    const name = [modelTitleOf(lead.model), machine, lead.server, lead.publisher].filter(Boolean).join(', ')
-      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\|/g, '&#124;')
-    const color = modelColors.get(lead.model)?.get(lead.key)
-    if (!color) throw new Error(`No table shade for ${lead.model}: ${lead.key}`)
+    const name = info[id].name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\|/g, '&#124;')
     return [lead, ...group.filter((r) => r !== lead)].map((r) => {
       const label = r === lead ? ` label="${name}"${group.length > 1 ? ' toggle' : ''}` : ''
-      return `| <TableDisclosure group="${id + 1}" class="${color}"${label} /> |${r.line.slice(1)}`
+      return `| <TableDisclosure group="${id + 1}" class="${info[id].tone}"${label} /> |${r.line.slice(1)}`
     })
   })
   return [
@@ -634,7 +676,7 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
   return tableRow(`| ${cells.join(' | ')} |`, MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r), servingRun(r))
 }
 
-function mendelTable(rows, { test = false, global = false, linkModel = true } = {}) {
+function mendelTable(rows, { test = false, global = false, linkModel = true, group = 'flat' } = {}) {
   const header = [
     `| Model / Config |${test ? ' Test |' : ''} Score | Wall | Ctx / speed | Out/Total | Ctx use | Bugs | Stats |`,
     `|---|${test ? '---|' : ''}--:|--:|--:|--:|--:|---|---|`,
@@ -650,7 +692,7 @@ function mendelTable(rows, { test = false, global = false, linkModel = true } = 
     tokDeep: topSet(ordered, (r) => parseFloat(siteRowFor(r)?.tokDeep)),
   }
   const body = ordered.map((r) => mendelRow(r, { test: test ? r.test : '', top, global, linkModel }))
-  return renderGroupedTable(header, body).join('\n')
+  return renderGroupedTable(header, body, group).join('\n')
 }
 
 function renderMendelStale(blindAll, guidedAll) {
@@ -663,7 +705,7 @@ function renderMendelStale(blindAll, guidedAll) {
     ...stale(guidedAll).map((r) => ({ ...r, test: 'guided' })),
   ]
   if (!rows.length) return 'No stale row.'
-  return mendelTable(rows, { test: true, global: true })
+  return mendelTable(rows, { test: true, global: true, group: 'flat' })
 }
 
 function renderMendelCloud(rows) {
@@ -679,7 +721,7 @@ function renderMendelCloud(rows) {
   return [...header, ...body].join('\n')
 }
 
-function renderBinaryMendel(blindRows, guidedRows, match) {
+function renderBinaryMendel(blindRows, guidedRows, match, group) {
   const tagged = [
     ...blindRows.map((r) => ({ r, test: 'blind' })),
     ...guidedRows.map((r) => ({ r, test: 'guided' })),
@@ -750,8 +792,8 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
   const blind = tagged.filter((t) => t.test === 'blind').map(line)
   const guided = tagged.filter((t) => t.test === 'guided').map(line)
   const parts = []
-  if (blind.length) parts.push('Blind test:', '', ...renderGroupedTable(header, blind))
-  if (guided.length) parts.push(...(blind.length ? [''] : []), 'Guided test:', '', ...renderGroupedTable(header, guided))
+  if (blind.length) parts.push('Blind test:', '', ...renderGroupedTable(header, blind, group))
+  if (guided.length) parts.push(...(blind.length ? [''] : []), 'Guided test:', '', ...renderGroupedTable(header, guided, group))
   return parts.join('\n')
 }
 
@@ -842,7 +884,7 @@ function topSet(rows, read, { lower = false } = {}) {
 
 function renderTable(
   rows,
-  { footnotes = true, sort = true, memory = true, hardware = false, hide = '', linkModel = true, pageLink = (r) => r.abandoned.page } = {},
+  { footnotes = true, sort = true, memory = true, hardware = false, hide = '', linkModel = true, pageLink = (r) => r.abandoned.page, group = 'uploader' } = {},
 ) {
   const header = [
     `| Model / Config | Ctx | tok/s |${memory ? ' Memory<br>(at max ctx) |' : ''} HumanEval+ | Coding | Wall |`,
@@ -932,7 +974,7 @@ function renderTable(
     seenPages.add(page)
     legend.push('', `${r.abandoned.marker || '💀'} ${r.abandoned.reason} [Details](${page}).`)
   }
-  return [...renderGroupedTable(header, body), ...legend].join('\n')
+  return [...renderGroupedTable(header, body, group), ...legend].join('\n')
 }
 
 function applyBlock(content, startMark, endMark, block, target) {
@@ -1041,7 +1083,7 @@ function fastRun(r) {
   return r.think === 8192 || r.mode === 'thinking off'
 }
 
-function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = true, match = null, fast = 'all', linkModel = true, excludeArchived = false } = {}) {
+function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = true, match = null, fast = 'all', linkModel = true, excludeArchived = false, group = 'uploader' } = {}) {
   const header = [
     '| config | think | budget | Scores | empties | forced | tok/s | wall |',
     '|---|--:|--:|--:|--:|--:|--:|--:|',
@@ -1091,7 +1133,7 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
   const legend = runs.some((r) => !fastRun(r))
     ? ['', '† not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.']
     : []
-  return [...renderGroupedTable(header, body), ...legend].join('\n')
+  return [...renderGroupedTable(header, body, group), ...legend].join('\n')
 }
 
 const CURVE_BUCKETS = [
@@ -1115,7 +1157,7 @@ function curveCell(value, { depth = '', served = false } = {}) {
   return cell
 }
 
-function renderCurvesTable(arms, { includeMachine = true, includeModel = false } = {}) {
+function renderCurvesTable(arms, { includeMachine = true, includeModel = false, group = 'model' } = {}) {
   if (!arms.length) return 'No decode curve recorded yet.'
   const label = (d) => `${Math.round(d / 1024)}K`
   const pillDepth = (d) => `${(d / 1024).toFixed(1)}K`
@@ -1193,21 +1235,21 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
     )
   }
   const header = [`| arm | ${buckets.map(label).join(' | ')} |`, `|---|${buckets.map(() => '--:').join('|')}|`]
-  return [...chart, ...renderGroupedTable(header, rows), ...legend].join('\n')
+  return [...chart, ...renderGroupedTable(header, rows, group), ...legend].join('\n')
 }
 
 function renderModelCurve(slug, datas) {
   const arms = datas.flatMap((data) =>
     (data.curves || []).filter((c) => c.model === slug).map((c) => ({ ...c, machine: data.hardwareSlug })),
   )
-  return renderCurvesTable(arms, { includeMachine: true, includeModel: false })
+  return renderCurvesTable(arms, { includeMachine: true, includeModel: false, group: schemeOf(slug) })
 }
 
 function renderDecodeCurves(datas) {
   return datas
     .map((data) => {
       const arms = (data.curves || []).map((c) => ({ ...c, machine: data.hardwareSlug }))
-      return [`### ${data.hardwareName} (\`${data.hardwareSlug}\`)`, '', renderCurvesTable(arms, { includeMachine: false, includeModel: true })].join('\n')
+      return [`### ${data.hardwareName} (\`${data.hardwareSlug}\`)`, '', renderCurvesTable(arms, { includeMachine: false, includeModel: true, group: 'model' })].join('\n')
     })
     .join('\n\n')
 }
@@ -1263,7 +1305,7 @@ function renderDecodeSummary(datas) {
     return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, r.serving)
   })
   const legend = anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
-  return [...renderGroupedTable(header, body), ...legend].join('\n')
+  return [...renderGroupedTable(header, body, 'flat'), ...legend].join('\n')
 }
 
 function buildSiteStats(datas) {
@@ -1531,7 +1573,7 @@ const stats = buildSiteStats(setupsAll)
 syncFile('site/.vitepress/data/site-stats.json', `${JSON.stringify(stats, null, 2)}\n`)
 
 // 1b. decode-curves.json feeds the DecodeChart component.
-// Colour is not stored here. DecodeChart maps each (hardware, engine, uploader) pair to an engine shade.
+// Each model-chart curve names its legend group; the group carries the colour of the model page grouping.
 // "quant · kv · extras": the arm text without engine or publisher parentheses and without "no drafter".
 const curveLabel = (arm) =>
   arm
@@ -1546,25 +1588,74 @@ const curveLabel = (arm) =>
     })
     .join(' · ')
 const modelTitleOf = (slug) => [...MODEL_SLUG_BY_BASE.entries()].find(([, s]) => s === slug)?.[0] || slug
-const pairCounts = new Map()
-for (const d of setupsAll) {
-  for (const c of d.curves || []) {
-    const k = engineGroupKey(d.hardwareSlug, c.server, c.publisher)
-    pairCounts.set(k, (pairCounts.get(k) || 0) + 1)
-  }
+const MODEL_SCHEME = { 'qwen4-35b-a3b': 'engine' }
+const schemeOf = (slug) => MODEL_SCHEME[slug] || 'file'
+const HARDWARE_NAME_BY_SLUG = new Map(setupsAll.map((d) => [d.hardwareSlug, d.hardwareName]))
+const curveModels = [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))].sort(compareModelByLastTest)
+const MODEL_ORDER = [...new Set([...curveModels, ...[...MODEL_META.keys()].sort(compareModelByLastTest)])]
+
+const tableEntries = [
+  ...setupsAll.flatMap((d) =>
+    (d.curves || []).filter((c) => Object.keys(c.points || {}).length).map((c) => ({ ...tablePair(c.model, d.hardwareSlug, c), chart: true, serving: Boolean(c.serving) })),
+  ),
+  ...setupsAll.flatMap((d) => [
+    ...d.rows.filter((r) => !r.retired).map((r) => ({ ...tablePair(rowModelSlug(d, r), d.hardwareSlug, r.spec), serving: Boolean(r.serving) })),
+    ...(d.evalplusRuns || []).map((r) => tablePair(r.slug, d.hardwareSlug, r.spec || d.rows.find((x) => x.id === r.row).spec)),
+  ]),
+  ...[...modelsAll.values()].flat().map((r) => tablePair(r.modelSlug, r.hardwareSlug, r.spec)),
+  ...[...blindRunsAll, ...guidedRunsAll, ...setupsAll.flatMap((d) => [...d.mendelBlindRaw, ...d.mendelGuidedRaw])]
+    .map((r) => tablePair(MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r))),
+]
+const engineColors = new Map()
+const fileRanks = new Map()
+const uploaderRanks = new Map()
+for (const [model, entries] of Map.groupBy(tableEntries, (p) => p.model)) {
+  const chartKeys = new Set(entries.filter((p) => p.chart).map((p) => p.key))
+  engineColors.set(model, engineGroupColors(new Map(entries.map((p) => [p.key, p])).values(), hardwareRank, chartKeys))
+  const files = [...Map.groupBy(entries, (p) => p.file).values()]
+    .map((list) => ({
+      file: list[0].file,
+      publisher: list[0].publisher,
+      serving: list.some((p) => p.serving),
+      rank: Math.min(...list.map((p) => hardwareRank(p.machine))),
+    }))
+    .sort(
+      (x, y) =>
+        Number(y.serving) - Number(x.serving) ||
+        x.rank - y.rank ||
+        x.publisher.localeCompare(y.publisher, 'en', { sensitivity: 'base' }) ||
+        x.file.localeCompare(y.file, 'en'),
+    )
+  fileRanks.set(model, new Map(files.map((f, i) => [f.file, i])))
+  const uploaders = new Map()
+  files.forEach((f, i) => uploaders.has(f.publisher) || uploaders.set(f.publisher, i))
+  uploaderRanks.set(model, uploaders)
 }
-const pairKeys = [...pairCounts]
-  .sort((a, b) => hardwareRank(a[0].split('|')[0]) - hardwareRank(b[0].split('|')[0]) || b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
-  .map(([k]) => k)
+
+const chartGroups = new Map()
+const curveGroup = (model, machine, c) => {
+  const pair = tablePair(model, machine, c)
+  const scheme = schemeOf(model)
+  const g = groupOf(pair, scheme)
+  if (!chartGroups.has(g.key)) {
+    const order = scheme === 'engine' ? [...engineColors.get(model).keys()].indexOf(pair.key) : fileRanks.get(model).get(pair.file)
+    chartGroups.set(g.key, {
+      key: g.key,
+      model,
+      machine,
+      server: pair.server,
+      publisher: pair.publisher,
+      quant: scheme === 'file' ? pair.quant : '',
+      tone: g.tone,
+      order: hardwareRank(machine) * 1000 + order,
+    })
+  }
+  return g.key
+}
 const decodeCurves = {
-  models: [...new Set(setupsAll.flatMap((d) => (d.curves || []).map((c) => c.model)))]
-    .map((slug) => ({ slug, title: modelTitleOf(slug) }))
-    .sort((a, b) => compareModelByLastTest(a.slug, b.slug)),
+  models: curveModels.map((slug) => ({ slug, title: modelTitleOf(slug) })),
   machines: setupsAll.map((d) => ({ slug: d.hardwareSlug, name: d.hardwareName })),
-  pairs: pairKeys.map((key) => {
-    const [machine, server, publisher] = key.split('|')
-    return { key, machine, server, publisher }
-  }),
+  groups: [],
   curves: setupsAll.flatMap((d) =>
     (d.curves || []).map((c) => ({
       model: c.model,
@@ -1573,7 +1664,7 @@ const decodeCurves = {
       label: curveLabel(c.arm),
       server: c.server,
       publisher: c.publisher,
-      pair: engineGroupKey(d.hardwareSlug, c.server, c.publisher),
+      group: curveGroup(c.model, d.hardwareSlug, c),
       c: c.c || null,
       served: Boolean(c.served),
       serving: Boolean(c.serving),
@@ -1590,23 +1681,11 @@ const decodeCurves = {
     })),
   ),
 }
+decodeCurves.groups = [...chartGroups.values()]
+  .filter((g) => decodeCurves.curves.some((c) => c.group === g.key && c.points.length))
+  .sort((x, y) => x.order - y.order || x.key.localeCompare(y.key, 'en'))
+  .map(({ order, ...g }) => g)
 syncFile('site/.vitepress/data/decode-curves.json', `${JSON.stringify(decodeCurves)}\n`)
-
-const modelColors = new Map()
-for (const [model, pairs] of Map.groupBy([
-  ...decodeCurves.curves.filter((c) => c.points.length).map((c) => ({ ...tablePair(c.model, c.machine, c), chart: true })),
-  ...setupsAll.flatMap((d) => [
-    ...d.rows.filter((r) => !r.retired).map((r) => tablePair(rowModelSlug(d, r), d.hardwareSlug, r.spec)),
-    ...(d.evalplusRuns || []).map((r) => tablePair(r.slug, d.hardwareSlug, r.spec || d.rows.find((x) => x.id === r.row).spec)),
-  ]),
-  ...[...modelsAll.values()].flat().map((r) => tablePair(r.modelSlug, r.hardwareSlug, r.spec)),
-  ...[...blindRunsAll, ...guidedRunsAll, ...setupsAll.flatMap((d) => [...d.mendelBlindRaw, ...d.mendelGuidedRaw])]
-    .map((r) => tablePair(MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r))),
-], (p) => p.model)) {
-  const chartKeys = new Set(pairs.filter((p) => p.chart).map((p) => p.key))
-  const unique = new Map(pairs.map((p) => [p.key, p]))
-  modelColors.set(model, engineGroupColors(unique.values(), hardwareRank, chartKeys))
-}
 
 // 2. Always auto-generate site/files/index.md and site/files/<id>.md (100% data-driven)
 function generateFilePages(datas) {
@@ -1679,7 +1758,7 @@ function generateFilePages(datas) {
 
     const configParts = []
     if (live.length) {
-      configParts.push(renderTable(live, { footnotes: false, sort: false, hardware: true, linkModel: false }))
+      configParts.push(renderTable(live, { footnotes: false, sort: false, hardware: true, linkModel: false, group: schemeOf(b.model) }))
     } else if (!b.statusNote && !retired.length) {
       configParts.push('No active configuration row.')
     }
@@ -1729,8 +1808,8 @@ function generateFilePages(datas) {
       presetParts.push('No served command recorded for this file.')
     }
 
-    const evalplus = renderEvalplusTable(datas, { match: same, hardware: true, linkModel: false })
-    const mendel = renderBinaryMendel(blindRaw, guidedRaw, (r) => same(mendelSpec(r)))
+    const evalplus = renderEvalplusTable(datas, { match: same, hardware: true, linkModel: false, group: schemeOf(b.model) })
+    const mendel = renderBinaryMendel(blindRaw, guidedRaw, (r) => same(mendelSpec(r)), schemeOf(b.model))
 
     const doc = [
       '---',
@@ -1822,8 +1901,8 @@ function renderModelAgent(slug) {
   const guided = mine(guidedRunsAll)
   if (!blind.length && !guided.length) return 'No agent run yet.'
   const out = []
-  if (blind.length) out.push('Blind test:', '', mendelTable(blind, { global: true, linkModel: false }), '')
-  if (guided.length) out.push('Guided test:', '', mendelTable(guided, { global: true, linkModel: false }), '')
+  if (blind.length) out.push('Blind test:', '', mendelTable(blind, { global: true, linkModel: false, group: schemeOf(slug) }), '')
+  if (guided.length) out.push('Guided test:', '', mendelTable(guided, { global: true, linkModel: false, group: schemeOf(slug) }), '')
   out.push('Older prompt versions of these runs are on [the agent coding page](/benchmarks/mendel#older-prompt-versions).')
   return out.join('\n')
 }
@@ -1840,7 +1919,7 @@ function renderModelCompare(slug) {
   return [
     `Every config of both models ranked together. Sibling model: [${siblingName}](/models/${sibling}).`,
     '',
-    renderTable(rows, { memory: false, hardware: true, footnotes: false }),
+    renderTable(rows, { memory: false, hardware: true, footnotes: false, group: schemeOf(slug) }),
   ].join('\n')
 }
 
@@ -1854,13 +1933,13 @@ for (const [slug, rows] of modelsAll) {
       .map((r) => `Retired (${data.hardwareName}): ${r.config} — ${r.retired.reason} ([archive](${r.retired.details})).`)
   })
   const configsBlock = [
-    renderTable(rows, { memory: false, hardware: true, linkModel: false }),
+    renderTable(rows, { memory: false, hardware: true, linkModel: false, group: schemeOf(slug) }),
     ...retiredLines.map((l) => `\n${l}`),
   ].join('\n')
 
   writeBlock(target, 'model-configs', configsBlock)
   writeBlock(target, 'model-curves', renderModelCurve(slug, setupsAll))
-  writeBlock(target, 'model-evalplus', renderEvalplusTable(setupsAll, { slug, hardware: true, linkModel: false }))
+  writeBlock(target, 'model-evalplus', renderEvalplusTable(setupsAll, { slug, hardware: true, linkModel: false, group: schemeOf(slug) }))
   writeBlock(target, 'model-mendel', renderModelAgent(slug))
   const fileLines = BINARIES.filter((b) => b.model === slug).map((b) => {
     const machines = [...b.setups]
@@ -1878,7 +1957,7 @@ for (const [slug, rows] of modelsAll) {
 writeBlock('site/benchmarks/index.md', 'compute-ledger', renderComputeLedger(stats))
 writeBlock('site/benchmarks/decode-speed.md', 'decode-summary', renderDecodeSummary(setupsAll))
 writeBlock('site/benchmarks/decode-speed.md', 'decode-curves', renderDecodeCurves(setupsAll))
-writeBlock('site/benchmarks/evalplus.md', 'evalplus-fast', renderEvalplusTable(setupsAll, { fast: 'only' }))
+writeBlock('site/benchmarks/evalplus.md', 'evalplus-fast', renderEvalplusTable(setupsAll, { fast: 'only', group: 'flat' }))
 writeBlock('site/benchmarks/mendel.md', 'mendel-local', mendelTable(currentPromptVersion(blindRunsAll), { global: true }))
 writeBlock('site/benchmarks/mendel.md', 'mendel-cloud', renderMendelCloud(cloudBlind))
 writeBlock('site/benchmarks/mendel.md', 'mendel-guided', mendelTable(currentPromptVersion(guidedRunsAll), { global: true }))

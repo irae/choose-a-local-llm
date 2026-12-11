@@ -20,7 +20,7 @@ generated: true
 
 | <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|---|--:|--:|--:|--:|--:|--:|
-| <TableDisclosure group="1" class="dc-e-llama dc-t-2" label="Inkling-2-Mini, M1 Max 32 GB, llama-server, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-unsloth-ud-q4kxl" top /> 💀 | ***96k*** | ****7.31*** → ***7.31***, speed* | *pending* | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
+| <TableDisclosure group="1" class="dc-m-1 dc-s-3" label="Inkling-2-Mini, M1 Max 32 GB, llama-server, unsloth, UD-Q4_K_XL" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q4_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/inkling2-mini-unsloth-ud-q4kxl" top /> 💀 | ***96k*** | ****7.31*** → ***7.31***, speed* | *pending* | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
 
 💀 llama.cpp Metal runs this looped model below the 8 tok/s floor on M1 Max; oMLX serves it instead. [Details](/models/inkling-2-mini).
 

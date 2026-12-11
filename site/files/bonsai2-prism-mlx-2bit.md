@@ -20,7 +20,7 @@ generated: true
 
 | <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|---|--:|--:|--:|--:|--:|--:|
-| <TableDisclosure group="1" class="dc-e-mlx dc-t-0" label="Ternary-Bonsai-2-27B, M1 Max 32 GB, mlx_lm.server, prism-ml" /> | <ModelSpec base="Ternary-Bonsai-2-27B" quant="MLX 2-bit" server="mlx" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-mlx-2bit" adapter="bonsai2-mlx-server.py" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/bonsai2-prism-mlx-2bit" top /> | **28k** | <TokCell shallow="21.47" deep="10.45" cap="mem" top-shallow top-deep /> | **15.7 GB** | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
+| <TableDisclosure group="1" class="dc-m-9 dc-s-2" label="Ternary-Bonsai-2-27B, M1 Max 32 GB, mlx_lm.server, prism-ml, MLX 2-bit" /> | <ModelSpec base="Ternary-Bonsai-2-27B" quant="MLX 2-bit" server="mlx" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-mlx-2bit" adapter="bonsai2-mlx-server.py" kv="f16" effort="on" hardware="m1-max-32gb" page="/files/bonsai2-prism-mlx-2bit" top /> | **28k** | <TokCell shallow="21.47" deep="10.45" cap="mem" top-shallow top-deep /> | **15.7 GB** | <ScoreCell value="not run" /> | <ScoreCell value="not run" /> | — |
 
 ## Serve presets
 
