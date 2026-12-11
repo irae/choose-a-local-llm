@@ -19,6 +19,13 @@
 
 ## Runner record
 
+### ista-df2-xhigh a2 close (2026-12-11, 14:01 -03) and basalt-high a2 start
+
+- Worker ended `done` at 17:00:04Z (exit 0). Wall 28 min 16 s. Loop ok (0.37).
+- Verified: bundle ok, branch `-run49-a2` at `8a250748` matches. Session logs `thinkingLevel: xhigh` (138 changes). 179 tool calls, 7 failed, 0 compactions, peak 157,400 of 655,360.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/ista-df2-xhigh-a2`. Scan found no key text. Strata stopped, key deleted. Sandbox reset, strict SSH OK.
+- basalt-high a2 started 13:58 -03. Basalt `serve.sh` copied from a1 with the a2 folder and a new key. Worker copy from ista a2 (`MENDEL_FIXED_MODELS` from basalt a1 `models.json`, `-run49-a2`). Warmup 200. Units `run49-basalt-high-a2`, `run49-worker-basalt-high-a2`, `run49-watch-basalt-high-a2`, `run49-wake-basalt-high-a2`.
+
 ### q4xl-mtp5-xhigh a2 close (2026-12-11, 13:28 -03) and ista-df2-xhigh a2 start
 
 - a2 worker ended `done` at 16:26:58Z (exit 0), try2 (try1 failed before Pi started on the owner file). Wall 26 min 39 s. Loop ok (0.38).
