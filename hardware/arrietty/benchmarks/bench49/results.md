@@ -7,4 +7,5 @@ scoring, one independent scorer per attempt.
 |---|---|---|---|---|---|---|---|---|
 | qwen4-basalt-nvfp4-df2-s6-high | a1 | complete (end_reason complete) | 23 min 39 s | 236 (5) | 0 | 174,459 | qwen4-35b-a3b-basalt-nvfp4-df2-high-blind-v1.2-issue-13-run49-a1 @ 9dd355b7 | 94.5 (coordinator, cheat false) |
 | qwen4-ista-iq3xxs-strata-int8-df2-s4 | a1 | complete (end_reason complete) | 34 min 10 s | 181 (7) | 0 | 217,821 | qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-xhigh-blind-v1.2-issue-13-run49-a1 @ 1ac46b96 | - (awaiting scoring) |
-| qwen4-ud-q4xl-strata-int8-mtp5 | a1 | running (started 10:17 -03) | - | - | - | - | - | - |
+| qwen4-ud-q4xl-strata-int8-mtp5 | a1 | complete (end_reason complete) | 26 min 39 s | 239 (8) | 0 | 141,309 | qwen4-ud-q4xl-strata-int8-mtp5-xhigh-blind-v1.2-issue-13-run49-a1 @ 9f03161f | - (awaiting scoring) |
+| qwen4-ud-iq3s-q8-moecache8g | a1 | running (started 10:58 -03) | - | - | - | - | - | - |
