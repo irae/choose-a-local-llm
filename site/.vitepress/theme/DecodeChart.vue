@@ -2,7 +2,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import data from '../data/decode-curves.json'
 import EnginePill from './EnginePill.vue'
-import { ENGINES, ENGINE_SHADES } from './engines.js'
+import { MODEL_HUES } from './engines.js'
 
 const props = defineProps({
   model: { type: String, default: '' },
@@ -20,40 +20,13 @@ const byModel = Boolean(props.machine)
 const groupKey = (c) => (byModel ? c.model : c.machine)
 const groupOrder = byModel ? data.models.map((m) => m.slug) : data.machines.map((m) => m.slug)
 const groupName = (k) => (byModel ? modelTitle.get(k) : machineName.get(k)) || k
-const colorOf = (k) => (byModel ? groupOrder.indexOf(k) % 8 : [0, 2, 3, 4][groupOrder.indexOf(k) % 4])
+const colorOf = (k) => `dc-m-${groupOrder.indexOf(k) % MODEL_HUES} dc-s-0`
 
-// A model chart has one legend group per hardware, engine, and uploader.
-// Groups of one engine step through that engine's shades, in hardware display
-// order then uploader order. Arms of one group differ by dash pattern and
-// marker. A machine chart keeps one colour per model.
 const pairMode = !byModel
-const machineRank = new Map(data.machines.map((m, i) => [m.slug, i]))
-const activePairs = pairMode
-  ? data.pairs
-      .filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
-      .sort((a, b) => (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99))
+const activeGroups = pairMode
+  ? data.groups.filter((g) => data.curves.some((c) => c.model === props.model && c.points.length && c.group === g.key))
   : []
-const pairColorMap = new Map()
-if (pairMode) {
-  const cmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })
-  const byEngine = new Map()
-  for (const p of activePairs) {
-    const id = ENGINES[p.server]?.id || 'llama'
-    const list = byEngine.get(id)
-    if (list) list.push(p)
-    else byEngine.set(id, [p])
-  }
-  for (const [id, pairs] of byEngine) {
-    const ordered = [...pairs].sort(
-      (a, b) =>
-        (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99) ||
-        cmp(a.publisher || '', b.publisher || '') ||
-        cmp(a.key, b.key),
-    )
-    ordered.forEach((p, i) => pairColorMap.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`))
-  }
-}
-const pairClass = (key) => pairColorMap.get(key) || 'dc-e-llama dc-t-0'
+const pairClass = (key) => activeGroups.find((g) => g.key === key)?.tone || 'dc-e-llama dc-t-0'
 const DASHES = ['', '8 4', '2 4', '10 3 2 3', '5 3', '14 4 2 4']
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'cross', 'flip']
 const markerPath = (shape, x, y) => {
@@ -73,38 +46,43 @@ const series = data.curves
   .map((c, i) => ({
     ...c,
     id: i,
-    group: pairMode ? c.pair : groupKey(c),
-    color: pairMode ? pairClass(c.pair) : `dc-c-${colorOf(groupKey(c))}`,
+    group: pairMode ? c.group : groupKey(c),
+    color: pairMode ? pairClass(c.group) : colorOf(groupKey(c)),
   }))
   .sort((a, b) => Number(a.served) + Number(a.serving) - Number(b.served) - Number(b.serving))
 
 const armOrder = (a, b) => Number(b.serving) - Number(a.serving) || Number(b.served) - Number(a.served) || a.id - b.id
 
 if (pairMode) {
-  const armsOf = (k) => series.filter((s) => s.group === k).sort(armOrder)
-  for (const k of new Set(series.map((s) => s.group))) armsOf(k).forEach((s, i) => {
-    s.dash = DASHES[i % DASHES.length]
-    s.shape = SHAPES[i % SHAPES.length]
-  })
+  const used = new Map()
+  for (const g of activeGroups) {
+    for (const s of series.filter((x) => x.group === g.key).sort(armOrder)) {
+      const i = used.get(g.tone) || 0
+      s.dash = DASHES[i % DASHES.length]
+      s.shape = SHAPES[i % SHAPES.length]
+      used.set(g.tone, i + 1)
+    }
+  }
 }
 
 if (!series.length) throw new Error(`DecodeChart: no curves for ${props.model || props.machine}`)
 
 const groups = pairMode
-  ? activePairs.map((p) => ({
-      key: p.key,
-      name: machineName.get(p.machine) || p.machine,
-      server: p.server,
-      publisher: p.publisher,
-      color: pairClass(p.key),
-      arms: series.filter((s) => s.group === p.key).sort(armOrder),
+  ? activeGroups.map((g) => ({
+      key: g.key,
+      name: machineName.get(g.machine) || g.machine,
+      server: g.server,
+      publisher: [g.publisher, g.quant].filter(Boolean).join(' '),
+      color: g.tone,
+      arms: series.filter((s) => s.group === g.key).sort(armOrder),
     }))
   : groupOrder
       .filter((k) => series.some((s) => s.group === k))
-      .map((k) => ({ key: k, name: groupName(k), color: `dc-c-${colorOf(k)}` }))
+      .map((k) => ({ key: k, name: groupName(k), color: colorOf(k) }))
 
 const hasCreep = series.some((s) => s.creep)
 const hasServing = series.some((s) => s.serving)
+const engineTones = activeGroups.some((g) => g.tone.startsWith('dc-e-'))
 const maxDepth = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])))
 const maxSpeed = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])))
 const xStep = maxDepth > 320 * 1024 ? 64 * 1024 : maxDepth > 160 * 1024 ? 32 * 1024 : 16 * 1024
@@ -252,10 +230,10 @@ onBeforeUnmount(() => observer?.disconnect())
       <template v-if="readout">
         <b>{{ readout.who }}</b> {{ readout.arm }}<template v-if="readout.serving"> (the config I serve)</template><template v-else-if="readout.served"> (served)</template>: {{ readout.run }}
       </template>
-      <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'hardware, engine, and uploader group' }}, to isolate it.</template>
+      <template v-else-if="series.length > 1">Point at a line, or pick a {{ byModel ? 'model' : 'group' }}, to isolate it.</template>
     </p>
     <figcaption class="dc-key">
-      <template v-if="pairMode">Groups that share an engine use four shades of that engine, in hardware then uploader order. Dash pattern and marker shape tell arms of one group apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
+      <template v-if="pairMode"><template v-if="engineTones">Each hardware, engine, and uploader group has its own shade of the engine colour.</template><template v-else>Each model file has its own shade of the model colour; one file on two machines keeps one shade.</template> Dash pattern and marker shape tell lines of one colour apart.<template v-if="hasServing"> The heaviest solid line, tagged serving, is the config I serve.</template> Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; † marks an earlier-method curve</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
       <template v-else><template v-if="hasServing">The heaviest lines are the configs I serve. </template>Heavy lines are served configs; light lines are other arms<template v-if="hasCreep">; dashed lines are † earlier-method curves</template>. Shaded band: below the {{ FLOOR }} tok/s floor.</template>
     </figcaption>
   </figure>

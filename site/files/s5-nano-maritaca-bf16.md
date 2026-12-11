@@ -18,9 +18,9 @@ generated: true
 
 ## Served configurations
 
-| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
-|---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" /> | **204k** | <TokCell shallow="45.68" deep="26.41" cap="mem" top-shallow top-deep /> | **15.5 GiB** | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="HumanEval+ 3h42 · Agent coding —">3h42†</span> |
+| <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|---|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-m-2 dc-s-0" label="S5-nano, RTX 5060 Ti 16 GB, llama-server, maritaca-ai, BF16" /> | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" /> | **204k** | <TokCell shallow="45.68" deep="26.41" cap="mem" top-shallow top-deep /> | **15.5 GiB** | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | <ScoreCell value="0" note="0%" pill="failed-smoke" /> | <span title="HumanEval+ 3h42 · Agent coding —">3h42†</span> |
 
 ## Serve presets
 
@@ -39,9 +39,9 @@ llama-server -m "$(hf download maritaca-ai/S5-nano-GGUF S5-nano-BF16.gguf --revi
 
 ## HumanEval+ runs
 
-| config | think | budget | Scores | empties | forced | tok/s | wall |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" /> | 8192 | 16384 | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | none | 31/164 | <TokCell shallow="45.68" deep="26.41" /> | 3h42 |
+| <span class="visually-hidden">Row variants</span> | config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-m-2 dc-s-0" label="S5-nano, RTX 5060 Ti 16 GB, llama-server, maritaca-ai, BF16" /> | <ModelSpec base="S5-nano" quant="BF16" server="llama-server" publisher="maritaca-ai" repo="maritaca-ai/S5-nano-GGUF" kv="f16" effort="on" hardware="rtx-5060ti-16gb" page="/files/s5-nano-maritaca-bf16" /> | 8192 | 16384 | <ScoreCell value="0.841/0.774" sub="100% completion" top /> | none | 31/164 | <TokCell shallow="45.68" deep="26.41" /> | 3h42 |
 
 ## Agent coding runs
 

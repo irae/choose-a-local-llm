@@ -25,6 +25,7 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 ## 2b. Owner Rules
 
 - [ ] The owner-locked intro in `site/index.md` and the first two paragraphs of `README.md` are unchanged unless the owner approved the change. Report problems in them to the owner; do not fix them.
+- [ ] Each changed grouping follows [site-writer.md](./site-writer.md) §6: the table matches the page decision, and a serving row leads its group on each machine.
 - [ ] Prose follows [site-writer.md](./site-writer.md) §7: first person, "agent coding" instead of "Mendel", percentages, `†` for previous prompt revisions, no Pi version caveats, llama-benchy credit.
 
 ## 3. Compute Ledger Consistency
