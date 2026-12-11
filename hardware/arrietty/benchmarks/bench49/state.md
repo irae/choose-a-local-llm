@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### llama-iq3s high a2 close (2026-12-11, 18:33 -03) and basalt-xhigh a1 start
+
+- Worker ended `done` at 21:18:17Z (exit 0). Wall 51 min 41 s. Loop ok (0.42). One model nudge at 21:12:45Z (stop with uncommitted typescript changes, 716 output tokens). Pi continued.
+- Verified: bundle ok, branch `-run49-high-a2` at `0a371ad0` matches. Session logs `thinkingLevel: high` (176 changes). 214 tool calls, 11 failed, 0 compactions, peak 172,714 of 245,760.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-high-a2` (224 KB). Scan found no key field.
+- Keys: llama server stopped (the last llama attempt on this config). Both `llama-iq3s-high-a1/api-key` and `llama-iq3s-high-a2/api-key` deleted. `apiKey` set to `<removed>` in a2 `pi-agent`. Sandbox reset (coordinator command), strict SSH OK.
+- basalt-xhigh a1 started 18:33 -03. Folder `basalt-xhigh-a1`. Server from the basalt a2 `serve.sh` with the folder changed. Warmup 200. Worker suffix `-run49-xhigh-a1` (the first try failed on my sed of the suffix, before the server started). Fixed models from `basalt-high-a1` pi config (reasoning true, map, window 479,232). Engine check: session logs `thinkingLevel: xhigh` (44 changes so far). Units `run49-basalt-xhigh-a1`, `run49-worker-basalt-xhigh-a1`, `run49-watch-basalt-xhigh-a1`, `run49-wake-basalt-xhigh-a1`.
+- Basalt high a1: the run49 `basalt-high-a1` folder has the key cleaned already (checked in the cleanup entry below).
+
 ### Key cleanup (2026-12-11, 17:45 -03, coordinator order)
 
 - Closed attempts: the `apiKey` value in `pi-agent/**/models.json` is now `"<removed>"` in 12 closed attempt folders (basalt high a1 and a2, ista xhigh a1 and a2, ista high a1, q4xl xhigh a1 and a2, q4xl high a1, llama xhigh a1, a2 and a2-redo, llama high a1). The running folder `llama-iq3s-high-a2` is not touched.
