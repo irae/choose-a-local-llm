@@ -53,12 +53,14 @@ The editor chooses the grouping of each page by similarity: put runs together wh
 | Grouping | Group | Colour | Use on |
 | --- | --- | --- | --- |
 | `engine` | model, hardware, engine, uploader | engine hue, one shade per group | Qwen4 model page and Qwen4 file pages |
-| `file` | model, model file | model hue, one shade per file | every other model page and its file pages |
+| `file` | model, model file | engine colour of the top file per engine, another colour for the rest | every other model page and its file pages |
 | `uploader` | model, uploader | model hue, one shade per uploader | `/models/`, setup pages |
 | `model` | model | model hue | decode-speed matrices, to match the machine charts |
 | `flat` | none: every row stays visible | model hue | `/`, ranked leaderboards (`/benchmarks/evalplus`, `/benchmarks/mendel`) and the decode-speed summary |
 
-A group never spans two machines. Each machine keeps its own lead row, and the same model file on two machines keeps one colour. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
+A group never spans two machines, and a table group never mixes KV types: `f16` rows and `int8` rows of one model file form separate groups. Charts keep one group per model file, so a chart line can stand for several table groups. Each machine keeps its own lead row. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
+
+An expanded group gets a border in its group colour, the colour of its chevron, around the lead row and the revealed rows. A collapsed group has no border.
 
 A table with no group of more than one row has no chevron column. In a table with groups, a single-row group keeps a placeholder chevron so the rows align. The placeholder uses one fixed low-contrast colour, never a group colour. The home page table has no grouping, no chevrons and no row shading.
 
@@ -66,7 +68,7 @@ A table with no group of more than one row has no chevron column. In a table wit
 
 A row or decode curve in `data/setups/<slug>/models.json` can carry `serving` or `best`, never both. Each model file on a machine has at most one marked row.
 
-- **`serving`:** a config I serve. Only the owner adds this mark. The row gets a shaded background and a `serving` pill.
+- **`serving`:** a config I serve. Only the owner adds this mark. Every row of that config shows the `serving` pill, whatever its effort level: `high` and `xhigh` attempts and repeated attempts all match. Only the topmost row of each config in a table gets the shaded background, so an expanded group shows one shaded row.
 - **`best`:** the best config of a model file on that machine. The row leads its group and shows a quiet `best` pill. In a table that also has a `serving` row, a `best` row renders as an ordinary row. Decode charts follow the same rule for their tags.
 
 To change the grouping of a model page, edit `MODEL_SCHEME`.
@@ -75,7 +77,7 @@ To change the grouping of a model page, edit `MODEL_SCHEME`.
 
 Each model has a hue, `--dc-0` through `--dc-9`, in the order of the machine charts. The classes are `dc-m-<n>` for the hue and `dc-s-0` through `dc-s-4` for the shade. Files and uploaders take shades in this order: a file with a `serving` or `best` row first, then hardware display order, then uploader name.
 
-Each engine has four shades of one hue. Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
+Each engine has four shades of one hue. Take the engine id from `site/.vitepress/theme/engines.js`. The ids are `llama`, `llama-mac` (llama-server on the M1 Max), `strata`, `prism`, `mlx`, `omlx`, `lms`, and `basalt`.
 
 | Engine | Hue family |
 | --- | --- |
@@ -86,10 +88,15 @@ Each engine has four shades of one hue. Take the engine id from `site/.vitepress
 | `omlx` | olive |
 | `lms` | blue |
 | `basalt` | slate |
+| `llama-mac` | mustard |
 
 Name the shades `--e-<id>-0` through `--e-<id>-3`. `--e-<id>` is shade 0, the pill colour. Define all four shades for light mode and for dark mode. Keep each shade in that engine's hue family. The classes are `dc-e-<id>` and `dc-t-<shade>`.
 
-A model chart (`DecodeChart model`) uses the groups and colours of its model page. Lines of one colour differ by dash pattern and marker shape. A machine chart gives each model its hue.
+A model chart (`DecodeChart model`) uses the groups and colours of its model page, so a chart line and the chevron of its table group share one colour. Lines of one colour differ by dash pattern and marker shape.
+
+On an `engine` page each group takes a shade of its engine colour, the same colour as the engine pill. On a `file` page the groups, in `serving`/`best`, hardware, uploader order, take their engine colour while no group above them uses that engine. A later group on an engine already in use takes another hue: red first, then blue, orange, teal, pink, and gold, skipping any hue that an engine on the page already uses. The same file on two machines can have two colours, one per engine pill.
+
+A machine chart gives each model its hue.
 
 To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>-3`, `--e-<id>`, `.eng-<id>`, and `.dc-e-<id>` in `custom.css`. A new curve does not need a colour edit.
 
