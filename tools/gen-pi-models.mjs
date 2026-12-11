@@ -5,11 +5,11 @@
 //   node tools/gen-pi-models.mjs [--check] [--dry-run] [--target <file>] [--settings <file>] [--setup <id>]
 //   node tools/gen-pi-models.mjs --run-dir <dir> --id <pi id> [--window <N>] [--keep <N>] [--as <run id>] [--setup <id>]
 //
-// User mode (no --run-dir): only this machine's rows
-// (`data/setups/<hardware-slug>/models.json`, or `--setup`) become entries; the
-// other machines' rows are removed when the tool wrote them. A row gets an
-// entry when it carries a `pi` block: `{provider, id, contextWindow}`. Two
-// rows of one id collapse to one entry, the largest window wins. The tool
+// User mode (no --run-dir): run only at the owner's request. Only this
+// machine's rows (`data/setups/<hardware-slug>/models.json`, or `--setup`)
+// become entries. The tool removes rows it wrote for other machines. A
+// row gets an entry when it carries a `pi` block: `{provider, id,
+// contextWindow}`. When two rows share an id, the largest window wins. The tool
 // sets `contextWindow`, removes `maxTokens` always (the row's value is the
 // benchmark cap; daily work needs pi's default; docs/agents/common-rules.md,
 // rule 7), and points the `llama` provider at the router service
@@ -38,12 +38,11 @@
 //
 // `--run-dir <dir> --id <pi id>` writes an isolated `models.json` and
 // `settings.json` under `<dir>` for one model only, for the
-// simulator(mendel) worker and `benchmarks/mendel-smoke.sh`: a run-dir
-// config never writes `~/.pi/agent/*`; it reads the user's `models.json`
-// only to copy the selected provider's non-secret connection fields and
-// an existing entry's shape (thinking map, compat, cost) for the same
-// model family. `--window <N>` overrides
-// the row's `contextWindow` (for example a depth-sweep window); the keep
+// simulator(mendel) worker and `benchmarks/mendel-smoke.sh`. It does not
+// read `~/.pi/agent`. The row's `spec.base` selects its model shape from
+// `data/pi-model-shapes.json`. A missing shape, reasoning flag, thinking
+// map or local provider stops the tool before it writes.
+// `--window <N>` overrides the row's `contextWindow`; the keep
 // curve above then applies to that window. `--keep <N>` forces the keep
 // value instead of the curve (a run's explicit env override). `--as <run
 // id>` writes the entry under a run-only id, for example
@@ -125,10 +124,10 @@ function weightsOnDisk(src) {
 }
 
 const runDir = opt('--run-dir', null)
-if (runDir) {
+if (args.includes('--run-dir')) {
   const id = opt('--id', null)
-  if (!id) {
-    console.error('--run-dir needs --id <pi id>')
+  if (!runDir || runDir.startsWith('--') || !id || id.startsWith('--')) {
+    console.error('usage: --run-dir <dir> --id <pi id>')
     process.exit(2)
   }
   const dataFile = resolveDataFile(setup)
@@ -142,38 +141,37 @@ if (runDir) {
     console.error(`no pi id "${id}" in ${dataFile}`)
     process.exit(1)
   }
-  const provider = found.pi.provider
-  const userTarget = opt('--target', `${homedir()}/.pi/agent/models.json`)
-  const userConfig = existsSync(userTarget) ? JSON.parse(readFileSync(userTarget, 'utf8')) : {}
-  const userEntries = Object.values(userConfig.providers || {}).flatMap((p) => p.models || [])
+  const { provider } = found.pi
+  const base = found.spec?.base
+  const shapeFile = 'data/pi-model-shapes.json'
+  const shape = JSON.parse(readFileSync(shapeFile, 'utf8'))[base]
+  const map = shape?.thinkingLevelMap
+  const levels = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
+  const completeMap = levels.every((level) => {
+    const value = map?.[level]
+    return value === null || (typeof value === 'string' && value !== '')
+  })
+  if (typeof shape?.reasoning !== 'boolean' || !completeMap) {
+    console.error(`no complete Pi shape for ${provider}/${id} (spec.base: ${base ?? 'missing'}). Set reasoning and the full thinkingLevelMap in ${shapeFile}.`)
+    process.exit(1)
+  }
+  const providerBlock = {
+    ...ROUTERS,
+    strata: { ...ROUTERS.llama, name: 'strata' },
+    mlx: { ...ROUTERS.llama, name: 'mlx', baseUrl: 'http://127.0.0.1:8081/v1' },
+  }[provider]
+  if (!providerBlock) {
+    console.error(`no run-local Pi provider config for ${provider}/${id}`)
+    process.exit(1)
+  }
+
   const windowOpt = opt('--window', null)
   const contextWindow = windowOpt ? Number(windowOpt) : found.pi.contextWindow
-  const asId = opt('--as', null)
-  const runId = asId || id
-
-  const templateOf = (modelId) => {
-    const full = userEntries.filter((m) => m.thinkingLevelMap)
-    return full.find((m) => m.id === modelId) || full.find((m) => family(m.id) === family(modelId)) || null
-  }
-  const template = templateOf(id)
-  const entry = template ? { ...structuredClone(template), id: runId, name: template.name } : { id: runId }
-  if (asId) entry.name = `${runId} (${provider})`
-  entry.contextWindow = contextWindow
+  const runId = opt('--as', null) || id
+  const entry = { ...shape, id: runId, name: `${runId} (${provider})`, contextWindow }
   delete entry.maxTokens
-  delete entry.generatedBy
-
-  const configuredProvider = userConfig.providers?.[provider] || {}
-  const providerBlock = Object.fromEntries(
-    ['name', 'baseUrl', 'api', 'compat']
-      .filter((field) => configuredProvider[field] != null)
-      .map((field) => [field, configuredProvider[field]]),
-  )
-  Object.assign(providerBlock, ROUTERS[provider] || {})
-  if (provider === 'strata' && providerBlock.baseUrl === 'http://127.0.0.1:8888/v1' && !providerBlock.apiKey) {
-    providerBlock.apiKey = 'no-key'
-  }
-  providerBlock.models = [entry]
-  const runModels = { providers: { [provider]: providerBlock } }
+  delete entry.reserveTokens
+  const runModels = { providers: { [provider]: { ...providerBlock, models: [entry] } } }
 
   const keepOpt = opt('--keep', null)
   const keep = keepOpt ? Number(keepOpt) : keepRecentFor(contextWindow)

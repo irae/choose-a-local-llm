@@ -252,26 +252,22 @@ test_a_healthy_session_has_no_compaction() {
     rm -rf "$CASE_DIR"
 }
 
-# A pi on PATH that runs nothing, and a HOME with a models.json to pin.
-# The smoke then builds its fixture and its pinned config, and stops at
-# the missing session log.
+# A pi on PATH that runs nothing, and a HOME with invalid JSON in
+# models.json. The smoke builds its pinned config without reading it, and
+# stops at the missing session log.
 fake_pi_home() {
     FAKE_HOME=$(mktemp -d "${TMPDIR:-/tmp}/mendel-smoke-home.XXXXXX")
     mkdir -p "$FAKE_HOME/.pi/agent" "$FAKE_HOME/bin"
     printf '#!/bin/sh\nexit 0\n' > "$FAKE_HOME/bin/pi"
     chmod +x "$FAKE_HOME/bin/pi"
-    cat > "$FAKE_HOME/.pi/agent/models.json" <<'JSONEOF'
-{"providers":{"llama":{"baseUrl":"http://127.0.0.1:8081/v1","api":"openai-completions",
-"models":[{"id":"test-model","contextWindow":49152,"maxTokens":8192}]}}}
-JSONEOF
+    printf 'not JSON\n' > "$FAKE_HOME/.pi/agent/models.json"
 }
 
 # A throwaway copy of this repo's shape, just enough for
 # `tools/gen-pi-models.mjs --run-dir` to run from: the generator itself,
-# loop-check.py, a copy of mendel-smoke.sh so its own repo root ($0's
-# parent) resolves to this copy, and one site row under the setup id
-# this test host resolves to (so no test depends on the real machine's
-# hostname or the real site data).
+# the model shapes, loop-check.py, a copy of mendel-smoke.sh so its own
+# repo root ($0's parent) resolves to this copy, and one site row under
+# the setup id this test host resolves to.
 fake_choose_repo() {
     local base="$1" repo host
     repo="$base/repo"
@@ -279,9 +275,10 @@ fake_choose_repo() {
     mkdir -p "$repo/benchmarks" "$repo/tools" "$repo/data/setups/$host"
     cp "$SMOKE" "$repo/benchmarks/mendel-smoke.sh"
     cp "$ROOT/tools/gen-pi-models.mjs" "$repo/tools/gen-pi-models.mjs"
+    cp "$ROOT/data/pi-model-shapes.json" "$repo/data/pi-model-shapes.json"
     cp "$ROOT/benchmarks/loop-check.py" "$repo/benchmarks/loop-check.py"
     cat > "$repo/data/setups/$host/models.json" <<JSONEOF
-{"hardwareId":"$host","hardwareSlug":"$host","rows":[{"pi":{"provider":"llama","id":"test-model","contextWindow":49152}}]}
+{"hardwareId":"$host","hardwareSlug":"$host","rows":[{"spec":{"base":"Qwen4-35B-A3B"},"pi":{"provider":"llama","id":"test-model","contextWindow":49152,"maxTokens":8192}}]}
 JSONEOF
     echo "$repo"
 }
@@ -300,6 +297,12 @@ test_the_window_lands_in_the_pinned_config() {
         "$(cat "$CASE_DIR/pi-agent/models.json")" '"id": "test-model-tb8192"'
     assert_contains "and the window" \
         "$(cat "$CASE_DIR/pi-agent/models.json")" '"contextWindow": 28672'
+    assert_contains "the repo's model shape enables reasoning" \
+        "$(cat "$CASE_DIR/pi-agent/models.json")" '"reasoning": true'
+    assert_contains "and maps medium down to low" \
+        "$(cat "$CASE_DIR/pi-agent/models.json")" '"medium": "low"'
+    assert_missing "no maxTokens is written" \
+        "$(cat "$CASE_DIR/pi-agent/models.json")" "maxTokens"
     assert_missing "no reserveTokens is ever written" \
         "$(cat "$CASE_DIR/pi-agent/settings.json")" "reserveTokens"
     assert_contains "the pinned settings carry the forced keep budget" \

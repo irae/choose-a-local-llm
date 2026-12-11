@@ -393,13 +393,14 @@ and report the path.
   config. Nobody writes local entries into `~/.pi/agent` at close-out or
   any other time; `npm run pi:models` in user mode runs only when the
   owner asks for it in words. A row carries its entry
-  in a `pi` block (`provider`, `id`, `contextWindow`, `maxTokens`),
-  the largest window wins when two rows share a model, and no other
-  field of an existing entry is touched. No pi config, the owner's or
-  a run's, sets `maxTokens` or `reserveTokens`
-  (`docs/agents/common-rules.md`, rule 7). A run's config comes
-  from `npm run pi:models -- --run-dir <dir> --id <pi id>`, never from
-  a copy of the owner's file.
+  in a `pi` block (`provider`, `id`, `contextWindow`). The largest
+  window wins when two rows share a model. User mode leaves other
+  fields of an existing model entry alone, except `maxTokens`.
+  No pi config, the owner's or a run's, sets `maxTokens` or `reserveTokens`
+  (`docs/agents/common-rules.md`, rule 7). A run's config comes from
+  `npm run pi:models -- --run-dir <dir> --id <pi id>`. It uses the
+  row's `spec.base` to select its shape from `data/pi-model-shapes.json`.
+  It fails before writing if the shape is missing or incomplete.
 - **No `backlog/` item without an explicit owner request** (owner
   rule, 2026-09-07, mandatory). The backlog is the owner's queue, not
   a place to park findings. Where a finding goes instead:
@@ -517,8 +518,8 @@ and report the path.
   publishing and every shared-file change happen on `master` after the
   merge. This does not freeze a run's harness parameters: the run's
   derived values go into the pinned pi config the run tools build
-  per run, and the coordinator writes the final values into the
-  owner's `models.json` at close-out.
+  per run. At close-out the coordinator records the final values in
+  the row, not the owner's pi config.
 - **When master moves a run folder, rename it on the run branch first.**
   On the run branch, `git mv` the run folder to the same new path,
   commit, then merge `master`. Both sides renamed the same path, so the

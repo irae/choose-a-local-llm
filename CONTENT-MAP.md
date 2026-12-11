@@ -157,8 +157,10 @@ after changing sources. Never hand-edit a generated block or file page.
 - **New configuration:** Add a stable `id`, matching `config` prefix and
   file spec, serving command, `added`, and measured cells to `rows[]`.
   Use a state word for `mendel`. Check the model, file, and setup pages,
-  and the decode summary if the row is selected. Run `npm run pi:models`
-  if the row has a `pi` block and needs a local harness entry.
+  and the decode summary if the row is selected. If the row needs a
+  harness entry, use `npm run pi:models -- --run-dir <dir> --id <pi id>`.
+  The row's `spec.base` selects the shape in `data/pi-model-shapes.json`.
+  Run user mode only when the owner asks.
 - **New EvalPlus score:** Add the run to `evalplusRuns[]` with `slug`,
   `row` or `spec`, mode, budget, scores, empties, and time. For a fast-mode
   row score, update `evalplus`, `evalplusWall`, and `stale` on applicable
