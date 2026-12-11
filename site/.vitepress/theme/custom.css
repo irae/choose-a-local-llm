@@ -57,8 +57,6 @@
   --e-llama-1: #ac65e3;
   --e-llama-2: #6959da;
   --e-llama-3: #996df0;
-  --e-llama-4: #6132a0;
-  --e-llama-5: #8e3d9e;
   --e-llama: var(--e-llama-0);
   --e-strata-0: #c83500;
   --e-strata-1: #de6200;
@@ -126,8 +124,6 @@
   --e-llama-1: #bd7bf3;
   --e-llama-2: #aeadfe;
   --e-llama-3: #af8cfe;
-  --e-llama-4: #d4bbfe;
-  --e-llama-5: #e388df;
   --e-llama: var(--e-llama-0);
   --e-strata-0: #fe987c;
   --e-strata-1: #f4741e;
@@ -1333,8 +1329,6 @@ button.table-disclosure[aria-expanded='true'] svg {
   --e-s1: var(--e-llama-1);
   --e-s2: var(--e-llama-2);
   --e-s3: var(--e-llama-3);
-  --e-s4: var(--e-llama-4);
-  --e-s5: var(--e-llama-5);
 }
 .dc-e-strata {
   --e-s0: var(--e-strata-0);
@@ -1385,8 +1379,6 @@ button.table-disclosure[aria-expanded='true'] svg {
 .dc-t-1 { --dc-c: var(--e-s1); }
 .dc-t-2 { --dc-c: var(--e-s2); }
 .dc-t-3 { --dc-c: var(--e-s3); }
-.dc-t-4 { --dc-c: var(--e-s4); }
-.dc-t-5 { --dc-c: var(--e-s5); }
 
 .dc-c-0 { --dc-c: var(--dc-0); }
 .dc-c-1 { --dc-c: var(--dc-1); }
