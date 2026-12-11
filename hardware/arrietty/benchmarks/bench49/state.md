@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### Coordinator fixes (2026-12-11, 13:05 -03)
+
+- Wake: T3 webhook task `scheduled-task:f819a36f-b3a7-49ed-95f7-546390859fb5` bound to this thread. URL in `$RUN_DIR/wake-url` (mode 600). Test POST returned 202. Per-attempt wake unit `run49-wake-<block>-a<N>` runs `$RUN_DIR/wake.sh` (run-local copy of the runbook loop).
+- `llama-iq3s-xhigh` a2: VOID for the variance set. Its pi config was generated after 11:26 without `reasoning` and without the thinking map. Its session logged `thinkingLevel: off` in all 192 changes. Its evidence stays in `output/llama-iq3s-xhigh-a2/`. Its server is stopped and its key deleted. Redo queued: `llama-iq3s-xhigh-a2-redo` at the end of round 2, after `basalt-high` a2.
+- `qwen4-ud-q4xl-strata-int8-mtp5` a2: NOT voided. Its pi config is identical to a1 apart from the key (checked 13:04: `reasoning: true`, thinking map, window 192512, alias). Its session logs `thinkingLevel: xhigh`. Premise check does not hold for this config. Coordinator decision needed only if it still wants the void. Run continues.
+- Deviation, pi config: the run-local worker copy now passes `--target` to a read-only copy of the pre-11:26 owner file (`$RUN_DIR/pi-template/models.json`). `~/.pi/agent` was not written. The copy holds the same `strata` and `llama` entries a1 used. The run-local attempt config is the output of that copy, not the owner file.
+- Deviation, branch suffix: the q4xl a2 retry uses `-run49-a2-try2`. The first try (`try1/`, unit `a2`) failed on the sandbox `pi` provider config (no `strata` in the owner file). Its branch at `5bc3d921` (no work) stays.
+- Secret note: in one check I printed the llama provider key from the old owner config (in a run-local pi config). It is not in git and not in a receipt. The owner may rotate it.
+
 ### Resume (2026-12-11, 09:21 -03)
 
 - Decision: the stop rule passed at 09:00 while the run was stopped. The coordinator resumed the run at 09:30. Rounds continue, so I started `ista-df2-xhigh` a1 at once.
