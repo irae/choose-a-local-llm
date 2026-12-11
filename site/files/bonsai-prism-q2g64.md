@@ -125,9 +125,9 @@ LLAMA_ATTN_ROT_DISABLE=1 ~/prism-llama/llama-server \
 
 Blind test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="q4_0+bias" effort="on" hardware="m1-max-32gb" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" /> | blind-v1.1 | 64k | **12.5** (raw 60.5) | 1/8/done | 43.1 | 1,718k | 51k | 0 | 76 | 2 |  |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-prism dc-t-0" label="Ternary-Bonsai-27B, M1 Max 32 GB, prism-llama, prism-ml" /> | <ModelSpec base="Ternary-Bonsai-27B" quant="Q2_g64" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-27B-gguf" kv="q4_0+bias" effort="on" hardware="m1-max-32gb" page="/files/bonsai-prism-q2g64" model-page="/models/bonsai-27b" /> | blind-v1.1 | 64k | **12.5** (raw 60.5) | 1/8/done | 43.1 | 1,718k | 51k | 0 | 76 | 2 |  |
 
 Guided test:
 

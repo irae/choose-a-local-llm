@@ -543,44 +543,37 @@ function twoLines(pills) {
   return rest.length ? `${line(first)}<br>${line(rest)}` : line(first)
 }
 
-function tableRow(line, model, machine, spec, serving) {
+function tablePair(model, machine, spec) {
   const server = spec.server === 'mlx' ? 'mlx_lm.server' : spec.server
   const publisher = spec.publisher || ''
-  return { line, model, machine, server, publisher, serving, key: engineGroupKey(machine, server, publisher) }
+  return { model: model || MODEL_SLUG_BY_BASE.get(spec.base) || spec.base, machine, server, publisher, key: engineGroupKey(machine, server, publisher) }
+}
+
+function tableRow(line, model, machine, spec, serving) {
+  return { ...tablePair(model, machine, spec), line, serving }
 }
 
 function renderGroupedTable(header, rows) {
+  if (!rows.length) return header
   const groups = Map.groupBy(rows, (r) => `${r.model}|${r.key}`)
-  if ([...groups.values()].every((group) => group.length === 1)) {
-    return [...header, ...rows.map((r) => r.line)]
-  }
-
-  const modelColors = new Map()
-  for (const [model, entries] of Map.groupBy(rows, (r) => r.model)) {
-    const chartKeys = new Set(decodeCurves.curves.filter((c) => c.model === model && c.points.length).map((c) => c.pair))
-    const pairs = new Map(decodeCurves.pairs.filter((p) => chartKeys.has(p.key)).map((p) => [p.key, p]))
-    for (const r of entries) pairs.set(r.key, r)
-    modelColors.set(model, engineGroupColors(pairs.values(), hardwareRank, chartKeys))
-  }
-
-  const controls = new Map()
-  let id = 0
-  for (const group of groups.values()) {
-    const lead = group.find((r) => r.serving) || group[0]
+  const leads = new Map([...groups.values()].map((group) => [group.find((r) => r.serving) || group[0], group]))
+  const body = rows.flatMap((lead, id) => {
+    const group = leads.get(lead)
+    if (!group) return []
     const machine = decodeCurves.machines.find((m) => m.slug === lead.machine)?.name || lead.machine
     const name = [modelTitleOf(lead.model), machine, lead.server, lead.publisher].filter(Boolean).join(', ')
       .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\|/g, '&#124;')
-    const color = modelColors.get(lead.model).get(lead.key)
-    id++
-    for (const r of group) {
+    const color = modelColors.get(lead.model)?.get(lead.key)
+    if (!color) throw new Error(`No table shade for ${lead.model}: ${lead.key}`)
+    return [lead, ...group.filter((r) => r !== lead)].map((r) => {
       const label = r === lead ? ` label="${name}"${group.length > 1 ? ' toggle' : ''}` : ''
-      controls.set(r, `<TableDisclosure group="${id}" class="${color}"${label} />`)
-    }
-  }
+      return `| <TableDisclosure group="${id + 1}" class="${color}"${label} /> |${r.line.slice(1)}`
+    })
+  })
   return [
     `| <span class="visually-hidden">Row variants</span> |${header[0].slice(1)}`,
     `|---|${header[1].slice(1)}`,
-    ...rows.map((r) => `| ${controls.get(r)} |${r.line.slice(1)}`),
+    ...body,
   ]
 }
 
@@ -927,7 +920,7 @@ function renderTable(
       mdCell,
       wall(r, top.wall.has(r)),
     ]
-    return tableRow(`| ${cells.join(' | ')} |`, modelSlug || r.spec.base, r.hardwareSlug, r.spec, r.serving)
+    return tableRow(`| ${cells.join(' | ')} |`, modelSlug, r.hardwareSlug, r.spec, r.serving)
   })
   const legend =
     footnotes && anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
@@ -1598,6 +1591,22 @@ const decodeCurves = {
   ),
 }
 syncFile('site/.vitepress/data/decode-curves.json', `${JSON.stringify(decodeCurves)}\n`)
+
+const modelColors = new Map()
+for (const [model, pairs] of Map.groupBy([
+  ...decodeCurves.curves.filter((c) => c.points.length).map((c) => ({ ...tablePair(c.model, c.machine, c), chart: true })),
+  ...setupsAll.flatMap((d) => [
+    ...d.rows.filter((r) => !r.retired).map((r) => tablePair(rowModelSlug(d, r), d.hardwareSlug, r.spec)),
+    ...(d.evalplusRuns || []).map((r) => tablePair(r.slug, d.hardwareSlug, r.spec || d.rows.find((x) => x.id === r.row).spec)),
+  ]),
+  ...[...modelsAll.values()].flat().map((r) => tablePair(r.modelSlug, r.hardwareSlug, r.spec)),
+  ...[...blindRunsAll, ...guidedRunsAll, ...setupsAll.flatMap((d) => [...d.mendelBlindRaw, ...d.mendelGuidedRaw])]
+    .map((r) => tablePair(MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r))),
+], (p) => p.model)) {
+  const chartKeys = new Set(pairs.filter((p) => p.chart).map((p) => p.key))
+  const unique = new Map(pairs.map((p) => [p.key, p]))
+  modelColors.set(model, engineGroupColors(unique.values(), hardwareRank, chartKeys))
+}
 
 // 2. Always auto-generate site/files/index.md and site/files/<id>.md (100% data-driven)
 function generateFilePages(datas) {

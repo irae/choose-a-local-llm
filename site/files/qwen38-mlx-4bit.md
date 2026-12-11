@@ -44,9 +44,9 @@ mlx_lm.server --model mlx-community/Qwen3.8-27B-4bit \
 
 ## HumanEval+ runs
 
-| config | think | budget | Scores | empties | forced | tok/s | wall |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" /> | —† | 8192 | <ScoreCell value="0.982/0.939" sub="100% completion" /> | none | — | <TokCell shallow="17.3" deep="14.8" /> | 3h32 |
+| <span class="visually-hidden">Row variants</span> | config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-e-mlx dc-t-0" label="Qwen3.8-27B, M1 Max 32 GB, mlx_lm.server, mlx-community" /> | <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="medium" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" /> | —† | 8192 | <ScoreCell value="0.982/0.939" sub="100% completion" /> | none | — | <TokCell shallow="17.3" deep="14.8" /> | 3h32 |
 
 † not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.
 
@@ -61,6 +61,6 @@ Blind test:
 
 Guided test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" model-page="/models/qwen3.8-27b" /> | guided-v2.1 | 26k | **75** (raw 84) | 6/8/partial | 153.8 | 1,123k | 23k | 0 | 95 | 6 |  |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-mlx dc-t-0" label="Qwen3.8-27B, M1 Max 32 GB, mlx_lm.server, mlx-community" /> | <ModelSpec base="Qwen3.8-27B" quant="4-bit" server="mlx_lm.server" publisher="mlx-community" repo="mlx-community/Qwen3.8-27B-4bit" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/qwen38-mlx-4bit" model-page="/models/qwen3.8-27b" /> | guided-v2.1 | 26k | **75** (raw 84) | 6/8/partial | 153.8 | 1,123k | 23k | 0 | 95 | 6 |  |

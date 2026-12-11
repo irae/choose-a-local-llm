@@ -18,9 +18,9 @@ generated: true
 
 ## Served configurations
 
-| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
-|---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" top /> | **64k** | <TokCell shallow="58.40" deep="47.40" cap="mem" top-shallow top-deep /> | **15.1 GiB** | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | <ScoreCell value="83†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h46 · Agent coding 0h56"><b>2h42</b></span> |
+| <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|---|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-1" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, llama-server, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" top /> | **64k** | <TokCell shallow="58.40" deep="47.40" cap="mem" top-shallow top-deep /> | **15.1 GiB** | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | <ScoreCell value="83†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h46 · Agent coding 0h56"><b>2h42</b></span> |
 
 ## Serve presets
 
@@ -57,20 +57,20 @@ llama-server -m "$(hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkl
 
 ## HumanEval+ runs
 
-| config | think | budget | Scores | empties | forced | tok/s | wall |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" /> | 8192 | 16384 | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | 4 budget | 12/164 | <TokCell shallow="58.40" deep="47.40" /> | 1h46 |
+| <span class="visually-hidden">Row variants</span> | config | think | budget | Scores | empties | forced | tok/s | wall |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-1" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, llama-server, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" /> | 8192 | 16384 | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | 4 budget | 12/164 | <TokCell shallow="58.40" deep="47.40" /> | 1h46 |
 
 ## Agent coding runs
 
 Blind test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 60k | **83** | 8/8/done | 56.2 | 8,245k | 46k | 6 | 260 | 18 |  |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-1" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, llama-server, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | blind-v1.1 | 60k | **83** | 8/8/done | 56.2 | 8,245k | 46k | 6 | 260 | 18 |  |
 
 Guided test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 60k | **84.5** | 8/8/done | 212.9 | 21,871k | 58k | 27 | 639 | 11 |  |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-1" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, llama-server, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | guided-v3.0 | 60k | **84.5** | 8/8/done | 212.9 | 21,871k | 58k | 27 | 639 | 11 |  |

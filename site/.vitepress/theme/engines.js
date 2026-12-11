@@ -1,8 +1,7 @@
 // Monograms are plain letters, not the engines' logos. `mlx` is the old data
-// name of mlx_lm.server. `id` is the suffix of the `--e-<id>-0..3` tokens.
-export const ENGINE_SHADES = 4
+// name of mlx_lm.server. `id` identifies the engine's shade tokens.
 export const ENGINES = {
-  'llama-server': { id: 'llama', mark: 'll' },
+  'llama-server': { id: 'llama', mark: 'll', shades: 6 },
   strata: { id: 'strata', mark: 'St' },
   'prism-llama': { id: 'prism', mark: 'pr' },
   'mlx_lm.server': { id: 'mlx', mark: 'mx' },
@@ -25,9 +24,10 @@ export function engineGroupColors(pairs, machineRank, chartKeys = new Set()) {
       cmp(a.key, b.key),
   )
   for (const p of ordered) {
-    const id = ENGINES[p.server]?.id || 'llama'
+    const { id, shades = 4 } = ENGINES[p.server] || ENGINES['llama-server']
     const i = counts.get(id) || 0
-    colors.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`)
+    if (i >= shades) throw new Error(`Not enough ${id} palette shades for ${p.key}`)
+    colors.set(p.key, `dc-e-${id} dc-t-${i}`)
     counts.set(id, i + 1)
   }
   return colors
