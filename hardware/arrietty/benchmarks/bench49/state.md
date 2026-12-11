@@ -27,6 +27,24 @@
 - Measured from the session: 236 tool calls, 5 failed, 0 compactions, peak context 174,459 tokens, wall 23 min 39 s (04:33:44Z to 04:57:23Z). Loop verdict ok (worst ratio 0.45).
 - Basalt scratch: the API key file was already gone. The Basalt units are inactive. The GPU was free at 09:20.
 
+### ista-df2-xhigh a1 close (2026-12-11, 10:17 -03)
+
+- Worker ended `done` at 12:57:58Z (exit 0). Wall 34 min 10 s. Loop verdict ok (worst ratio 0.32).
+- Verified: bundle okay. Branch `…-run49-a1` at `1ac46b96` matches the worker record.
+- Measured: 181 tool calls, 7 failed, 0 compactions, peak context 217,821 tokens. Window 655,360.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/ista-df2-xhigh-a1` (264 KB). Scan found no API key text.
+- Sandbox reset with the coordinator command after evidence check. Strict SSH works and the home is clean. Host key refreshed into `~/.ssh/known_hosts`. Sandbox Pi is now 1.9.1.
+- Deviation: none beyond the run-worker copy and watcher notes already recorded.
+- Ista server stopped. Its key file is deleted.
+
+### q4xl-mtp5-xhigh a1 (`qwen4-ud-q4xl-strata-int8-mtp5`, pi id `qwen4-35b-a3b-ud-q4xl-strata-mtp5`, effort xhigh)
+
+- Folder: `$RUN_DIR/output/q4xl-mtp5-xhigh-a1/`. Config from the run 45 `cfg/config.json`, with the log path changed and `--spec-min-p 0.5` added to args. The run 45 engine line carried `--spec-min-p 0.5`. Serve path is the control `strata serve --profile`, with `--host 0.0.0.0` and the attempt key. Unit `run49-q4xl-mtp5-xhigh-a1`.
+- Env: `STRATA_ROUTE_TAIL_SKIP=0` verified in the engine child (pid 76278). Warmup 200, discarded.
+- Pi window 192,512.
+- Deviation: the config adds `--spec-min-p 0.5` in args, not in the profile keys. It matches run 45's engine command line.
+- Units: `run49-worker-q4xl-mtp5-xhigh-a1`, `run49-watch-q4xl-mtp5-xhigh-a1`, `run49-serverlog-q4xl-a1`, `run49-events-mirror-q4xl-a1`.
+
 ### ista-df2-xhigh a1 (`qwen4-ista-iq3xxs-strata-int8-df2-s4`, pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, effort xhigh)
 
 - Folder: `$RUN_DIR/output/ista-df2-xhigh-a1/`.
