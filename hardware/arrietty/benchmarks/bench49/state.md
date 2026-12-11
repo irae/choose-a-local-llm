@@ -19,6 +19,13 @@
 
 ## Runner record
 
+### ista-df2 high a1 close (2026-12-11, 15:00 -03) and q4xl-mtp5 high a1 start
+
+- Worker ended `done` at 17:57:19Z (exit 0). Wall 26 min 50 s. Loop ok (0.28).
+- Verified: bundle ok, branch `-run49-high-a1` at `507721ed`. Session logs `thinkingLevel: high` (174 changes). 220 tool calls, 11 failed, 0 compactions, peak 183,028 of 655,360.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/ista-df2-high-a1` (228 KB). Scan found no key text. Strata stopped, key deleted. Sandbox reset, strict SSH OK.
+- q4xl-mtp5 high a1 started 15:00 -03. Folder `q4xl-mtp5-high-a1`. Config from the q4xl a2 `config.json` (log path fixed, `--spec-min-p 0.5`). `serve.sh` from q4xl a2 with the new folder. Warmup 200. `STRATA_ROUTE_TAIL_SKIP=0` in the engine child. Worker copy with `MENDEL_FIXED_MODELS` from q4xl xhigh a1 `models.json`. Units `run49-q4xl-mtp5-high-a1`, `run49-worker-q4xl-mtp5-high-a1`, `run49-watch-q4xl-mtp5-high-a1`, `run49-wake-q4xl-mtp5-high-a1`.
+
 ### basalt-high a2 close (2026-12-11, 14:31 -03) and ista-df2 high a1 start
 
 - Worker ended `done` at 17:26:13Z (exit 0). Wall 23 min 11 s. Loop ok (0.38).
