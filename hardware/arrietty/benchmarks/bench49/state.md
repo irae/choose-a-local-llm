@@ -18,3 +18,23 @@
 - **Host at planning:** GPU idle (2 MiB used), port 8888 free.
 
 ## Runner record
+
+### Resume (2026-12-11, 09:21 -03)
+
+- Decision: the stop rule passed at 09:00 while the run was stopped. The coordinator resumed the run at 09:30. Rounds continue, so I started `ista-df2-xhigh` a1 at once.
+- Heartbeat: scheduled task `scheduled-task:5f3b10b4-73a5-406e-8d33-ab1aa0b62b69` was updated to the new GPU rule. It stays on a 20-minute interval.
+- `basalt-high` a1: closed on the host. Archived to `~/.local/share/choose-a-local-llm/evidence/run49/basalt-high-a1` (228 KB, no key text found). Score 94.5 from the coordinator. The sandbox was already clean. No reset was needed before ista a1.
+- Measured from the session: 236 tool calls, 5 failed, 0 compactions, peak context 174,459 tokens, wall 23 min 39 s (04:33:44Z to 04:57:23Z). Loop verdict ok (worst ratio 0.45).
+- Basalt scratch: the API key file was already gone. The Basalt units are inactive. The GPU was free at 09:20.
+
+### ista-df2-xhigh a1 (`qwen4-ista-iq3xxs-strata-int8-df2-s4`, pi id `qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, effort xhigh)
+
+- Folder: `$RUN_DIR/output/ista-df2-xhigh-a1/`.
+- Server: Strata 0.1.77 control `strata serve --profile config.json` (engine 0.2.29, from the run46 config). Unit `run49-ista-df2-xhigh-a1`. Guard v6 (sha `e663927b…`) beside it. Host IP 192.168.1.216 and port 8888, with the API key file.
+- Config from run46 `config.json` (`--kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048`, DFlash2 `--spec 4 --draft-cap 4 --draft-conf 0.35`). Only the engine log path changed.
+- Env: `STRATA_ROUTE_TAIL_SKIP=0` and `STRATA_ADAPT_FETCH=0`. Verified in the engine child environment (pid 16831).
+- Pi window 655,360 (site row). Health: unauthenticated request 401. Warmup returned 200 and was discarded.
+- Prefill: the engine log shows `prefill 2048`.
+- Deviation, run-worker: same run-local copy as basalt a1 (key step added, branch `-run49-a1`).
+- Deviation, watcher: the events mirror first used a glob that matched nothing. I restarted it with a wait loop (unit `run49-events-mirror-ista-a1b`). The watcher probe still sends no key. `RUNWATCH_GPU_PROCESS=strata`.
+- Units: `run49-worker-ista-df2-xhigh-a1`, `run49-watch-ista-df2-xhigh-a1`, `run49-serverlog-ista-a1`, `run49-events-mirror-ista-a1b`.
