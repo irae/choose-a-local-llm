@@ -37,6 +37,21 @@
 - Deviation: none beyond the run-worker copy and watcher notes already recorded.
 - Ista server stopped. Its key file is deleted.
 
+### q4xl-mtp5-xhigh a1 close (2026-12-11, 10:58 -03)
+
+- Worker ended `done` at 13:39:56Z (exit 0). Wall 26 min 39 s. Loop verdict ok (worst ratio 0.32).
+- Verified: bundle ok. Branch at `9f03161f` matches the worker record.
+- Measured: 239 tool calls, 8 failed, 0 compactions, peak context 141,309 tokens. Window 192,512.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/q4xl-mtp5-xhigh-a1` (204 KB). Scan found no API key text.
+- Strata server stopped. Its key file is deleted. The GPU was free.
+- Sandbox reset with the coordinator command. Strict SSH works and the home is clean. Host key refreshed.
+
+### llama-iq3s-xhigh a1 (`qwen4-ud-iq3s-q8-moecache8g`, pi id `qwen4-35b-a3b-ud-iq3s-q8`, effort xhigh)
+
+- Folder: `$RUN_DIR/output/llama-iq3s-xhigh-a1/`. llama-server build 13007 (`/home/irae/.local/share/mise/installs/llama-cpp/13007/llama-server`). The row flags are unchanged, with `--host 0.0.0.0` and the attempt key file. The GGUF is the cached `UD-IQ3_S` first shard (no download). Unit `run49-llama-iq3s-xhigh-a1`. Guard v6 beside it. The 2 GiB pressure threshold is in force.
+- Pi window 245,760. Warmup 200, discarded.
+- Units: `run49-worker-llama-iq3s-xhigh-a1`, `run49-watch-llama-iq3s-xhigh-a1`, `run49-serverlog-llama-a1`, `run49-events-mirror-llama-a1`.
+
 ### q4xl-mtp5-xhigh a1 (`qwen4-ud-q4xl-strata-int8-mtp5`, pi id `qwen4-35b-a3b-ud-q4xl-strata-mtp5`, effort xhigh)
 
 - Folder: `$RUN_DIR/output/q4xl-mtp5-xhigh-a1/`. Config from the run 45 `cfg/config.json`, with the log path changed and `--spec-min-p 0.5` added to args. The run 45 engine line carried `--spec-min-p 0.5`. Serve path is the control `strata serve --profile`, with `--host 0.0.0.0` and the attempt key. Unit `run49-q4xl-mtp5-xhigh-a1`.
