@@ -35,14 +35,14 @@ My desktop Linux CUDA workstation (Blackwell, compute capability 12.0) runs `lla
 | <TableDisclosure group="2" class="dc-m-0 dc-s-1" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, jesdga" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="high" page="/files/qwen4-basalt-nvfp4" model-page="/models/qwen4-35b-a3b" top mark="serving" /> | 482k | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.957/0.896" sub="100% completion" /> | <ScoreCell value="95" pill="mendel-blind" top /> | <span title="HumanEval+ 0h10 · Agent coding 0h35"><b>0h45</b></span> |
 | <TableDisclosure group="2" class="dc-m-0 dc-s-1" /> | <ModelSpec base="Qwen4-35B-A3B" quant="NVFP4" server="basalt" publisher="jesdga" repo="jesdga/Qwen4-35B-A3B-Basalt" drafter="dflash2/6" offload="auto expert cache" kv="int8" effort="xhigh" page="/files/qwen4-basalt-nvfp4" model-page="/models/qwen4-35b-a3b" top /> | 482k | <TokCell shallow="178.0" deep="91.2" cap="mem" top-shallow top-deep /> | <ScoreCell value="0.957/0.890" sub="100% completion" /> | <ScoreCell value="89.5" pill="mendel-blind" top /> | <span title="HumanEval+ 0h14 · Agent coding 0h27"><b>0h40</b></span> |
 | <TableDisclosure group="5" class="dc-m-0 dc-s-2" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, unsloth" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="xhigh" page="/files/qwen4-unsloth-ud-q4kxl-strata" model-page="/models/qwen4-35b-a3b" top /> | 193k | <TokCell shallow="93.8" deep="51.5" cap="mem" /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="92.5" pill="mendel-blind" top /> | <span title="HumanEval+ 0h29 · Agent coding 0h43"><b>1h12</b></span> |
+| <TableDisclosure group="5" class="dc-m-0 dc-s-2" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" page="/files/qwen4-unsloth-ud-iq3s" model-page="/models/qwen4-35b-a3b" top /> | 260k | <TokCell shallow="69.30" deep="24.52" cap="mem" /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="92" pill="mendel-blind" top /> | <span title="HumanEval+ 0h38 · Agent coding 0h49"><b>1h27</b></span> |
 | <TableDisclosure group="5" class="dc-m-0 dc-s-2" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="6 GiB RAM pool" kv="int8" effort="high" page="/files/qwen4-unsloth-ud-iq3s-strata" model-page="/models/qwen4-35b-a3b" top /> | 260k | <TokCell shallow="59.45" deep="72.5" cap="mem" /> | <ScoreCell value="0.976/0.927" sub="100% completion" top /> | <ScoreCell value="87.5" pill="mendel-blind" top /> | <span title="HumanEval+ 0h31 · Agent coding 0h30"><b>1h01</b></span> |
 | <TableDisclosure group="5" class="dc-m-0 dc-s-2" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_XL" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" drafter="mtp/5" offload="3391 requested cache slots" kv="int8" effort="high" page="/files/qwen4-unsloth-ud-q4kxl-strata" model-page="/models/qwen4-35b-a3b" top /> | 193k | <TokCell shallow="93.8" deep="51.5" cap="mem" /> | <ScoreCell value="0.982/0.921" sub="100% completion" top /> | <ScoreCell value="86.5" pill="mendel-blind" top /> | <span title="HumanEval+ 0h23 · Agent coding 0h17"><b>0h40</b></span> |
 | <TableDisclosure group="5" class="dc-m-0 dc-s-2" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" page="/files/qwen4-unsloth-ud-q4km-strata" model-page="/models/qwen4-35b-a3b" /> | 142k | <TokCell shallow="64.0" deep="75.0" cap="mem" /> | <ScoreCell value="0.945/0.896" sub="100% completion" /> | <ScoreCell value="85.05" pill="mendel-guided" /> | <span title="HumanEval+ 0h40 · Agent coding 1h05"><b>1h45</b></span> |
-| <TableDisclosure group="5" class="dc-m-0 dc-s-2" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" page="/files/qwen4-unsloth-ud-iq3s" model-page="/models/qwen4-35b-a3b" /> | 260k | <TokCell shallow="69.30" deep="24.52" cap="mem" /> | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="81.9†" pill="mendel-guided" /> | <span title="HumanEval+ 0h38 · Agent coding 0h58"><b>1h36</b></span> |
-| <TableDisclosure group="10" class="dc-m-1 dc-s-0" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, ISTA-DASLab" toggle /> | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" top mark="serving" /> | 128k | <TokCell shallow="67.84" deep="44.95" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="89†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h30 · Agent coding 0h41">2h11</span> |
-| <TableDisclosure group="10" class="dc-m-1 dc-s-0" /> | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | 96k | <TokCell shallow="66.48" deep="44.41" cap="mem" /> | <ScoreCell value="0.970/0.933" sub="99% completion" top /> | <ScoreCell value="86.5†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h37 · Agent coding 0h45">2h21</span> |
-| <TableDisclosure group="11" label="Qwen3.8-27B, RTX 5060 Ti 16 GB, ISTA-DASLab" /> | <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="q8_0" effort="xhigh" page="/files/qwen38-ista-iq3s-mtp" model-page="/models/qwen3.8-27b" top mark="serving" /> | 65k | <TokCell shallow="29.43" deep="21.13" cap="mem" /> | <ScoreCell value="0.976/0.933" sub="100% completion" top /> | <ScoreCell value="91†" pill="mendel-blind" top /> | <span title="HumanEval+ 2h55 · Agent coding 1h15">4h10</span> |
-| <TableDisclosure group="12" label="Arete-27B, RTX 5060 Ti 16 GB, bartowski" /> | <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" page="/files/arete-bartowski-q3km" model-page="/models/arete-27b" top /> | 64k | <TokCell shallow="27.60" deep="20.07" cap="mem" /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="91†" pill="mendel-blind" top /> | <span title="HumanEval+ 3h24 · Agent coding 1h36">5h00</span> |
+| <TableDisclosure group="11" class="dc-m-1 dc-s-0" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, ISTA-DASLab" toggle /> | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" top mark="serving" /> | 128k | <TokCell shallow="67.84" deep="44.95" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="99% completion" top /> | <ScoreCell value="89†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h30 · Agent coding 0h41">2h11</span> |
+| <TableDisclosure group="11" class="dc-m-1 dc-s-0" /> | <ModelSpec base="Inkling-2-Mini" quant="IQ3_S" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF" kv="f16" effort="high" page="/files/inkling2-mini-ista-iq3s" model-page="/models/inkling-2-mini" /> | 96k | <TokCell shallow="66.48" deep="44.41" cap="mem" /> | <ScoreCell value="0.970/0.933" sub="99% completion" top /> | <ScoreCell value="86.5†" pill="mendel-blind" top /> | <span title="HumanEval+ 1h37 · Agent coding 0h45">2h21</span> |
+| <TableDisclosure group="12" label="Qwen3.8-27B, RTX 5060 Ti 16 GB, ISTA-DASLab" /> | <ModelSpec base="Qwen3.8-27B" quant="IQ3_S-mtp" server="llama-server" publisher="ISTA-DASLab" repo="ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF" kv="q8_0" effort="xhigh" page="/files/qwen38-ista-iq3s-mtp" model-page="/models/qwen3.8-27b" top mark="serving" /> | 65k | <TokCell shallow="29.43" deep="21.13" cap="mem" /> | <ScoreCell value="0.976/0.933" sub="100% completion" top /> | <ScoreCell value="91†" pill="mendel-blind" top /> | <span title="HumanEval+ 2h55 · Agent coding 1h15">4h10</span> |
+| <TableDisclosure group="13" label="Arete-27B, RTX 5060 Ti 16 GB, bartowski" /> | <ModelSpec base="Arete-27B" quant="Q3_K_M" server="llama-server" publisher="bartowski" repo="bartowski/NousResearch_Arete-27B-GGUF" kv="q8_0" effort="xhigh" page="/files/arete-bartowski-q3km" model-page="/models/arete-27b" top /> | 64k | <TokCell shallow="27.60" deep="20.07" cap="mem" /> | <ScoreCell value="0.976/0.951" sub="100% completion" top /> | <ScoreCell value="91†" pill="mendel-blind" top /> | <span title="HumanEval+ 3h24 · Agent coding 1h36">5h00</span> |
 | <TableDisclosure group="16" label="Inkling-2-Mini, RTX 5060 Ti 16 GB, unsloth" /> | <ModelSpec base="Inkling-2-Mini" quant="UD-Q3_K_XL" server="llama-server" publisher="unsloth" repo="unsloth/Inkling-2-Mini-GGUF" kv="q8_0" effort="high" page="/files/inkling2-mini-unsloth-ud-q3kxl" model-page="/models/inkling-2-mini" /> | 64k | <TokCell shallow="58.40" deep="47.40" cap="mem" /> | <ScoreCell value="0.963/0.927" sub="98% completion" top /> | <ScoreCell value="83†" pill="mendel-blind" /> | <span title="HumanEval+ 1h46 · Agent coding 0h56">2h42</span> |
 | <TableDisclosure group="17" class="dc-m-9 dc-s-0" label="Ternary-Bonsai-2-27B, RTX 5060 Ti 16 GB, prism-ml" toggle /> | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PTQ1_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="f16" effort="xhigh" page="/files/bonsai2-prism-ptq1" model-page="/models/bonsai-2-27b" mark="best" /> | 135k | <TokCell shallow="42.1" deep="22.4" cap="mem" /> | <ScoreCell value="0.976/0.945" sub="100% completion" top /> | <ScoreCell value="82†" pill="mendel-blind" /> | <span title="HumanEval+ 2h05 · Agent coding 1h28">3h33</span> |
 | <TableDisclosure group="17" class="dc-m-9 dc-s-0" /> | <ModelSpec base="Ternary-Bonsai-2-27B" quant="PQ2_0" server="prism-llama" publisher="prism-ml" repo="prism-ml/Ternary-Bonsai-2-27B-gguf" kv="f16" effort="xhigh" page="/files/bonsai2-prism-pq2" model-page="/models/bonsai-2-27b" /> | 119k | <TokCell shallow="46.3" deep="25.1" cap="mem" /> | <ScoreCell value="0.982/0.945" sub="100% completion" top /> | <ScoreCell value="77†" pill="mendel-blind" /> | <span title="HumanEval+ 2h01 · Agent coding 1h15">3h16</span> |
@@ -111,6 +111,26 @@ My desktop Linux CUDA workstation (Blackwell, compute capability 12.0) runs `lla
 ### Official `llama-server` presets
 
 ```ini
+[qwen4-35b-a3b-ud-iq3s-q8]
+hf-repo = unsloth/Qwen4-35B-A3B-GGUF
+hf-file = UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf
+no-mmproj = true
+parallel = 1
+n-gpu-layers = 999
+fit = off
+cpu-moe = true
+moe-cache-mib = 8192
+flash-attn = on
+ctx-size = 262144
+load-mode = mmap
+lazy-mode = on
+ot = per_layer_token_embd=CPU
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning-budget = 8192
+reasoning-budget-message = Thinking budget reached. Give the final answer now.
+
 [inkling-2-mini-ista-iq3s-q8]
 hf-repo = ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
 hf-file = Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
@@ -165,26 +185,6 @@ n-gpu-layers = 999
 fit = off
 flash-attn = on
 ctx-size = 98304
-jinja = true
-reasoning-budget = 8192
-reasoning-budget-message = Thinking budget reached. Give the final answer now.
-
-[qwen4-35b-a3b-ud-iq3s-q8]
-hf-repo = unsloth/Qwen4-35B-A3B-GGUF
-hf-file = UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf
-no-mmproj = true
-parallel = 1
-n-gpu-layers = 999
-fit = off
-cpu-moe = true
-moe-cache-mib = 8192
-flash-attn = on
-ctx-size = 262144
-load-mode = mmap
-lazy-mode = on
-ot = per_layer_token_embd=CPU
-cache-type-k = q8_0
-cache-type-v = q8_0
 jinja = true
 reasoning-budget = 8192
 reasoning-budget-message = Thinking budget reached. Give the final answer now.
