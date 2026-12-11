@@ -19,6 +19,12 @@
 
 ## Runner record
 
+### basalt-xhigh a1 host RAM event (2026-12-11, 18:26 -03)
+
+- 18:25:23 to 18:25:44: a `tap` test run (pid 720231, `wait-for-mendel-socket.sh`) and its five `Mendel Daemon` children took about 3.7 GB host RAM. Basalt answered `RAM critical (0 MiB free)` and its engine was killed by SIGTERM (the Basalt RAM guard). Pi got stream errors on those turns. The engine restarted itself (weights placed again at 18:25:37, GPU 14.8 GB). Pi resumed at 21:26 UTC: 5,467 events in 60 s, `end=stop`.
+- The watch unit exited 42 (basalt at 0 MiB, under 1 GB). The wake unit fired on that. Restarted one watcher, `run49-watch-basalt-xhigh-a1b`, and a new wake unit, `run49-wake-basalt-xhigh-a1b`.
+- The `tap` run and `Mendel Daemon` processes are not Run 49 units. Not touched. Memory backoff: re-check every 10 minutes (available RAM now 9.7 GB, swap free 3.5 GB).
+
 ### llama-iq3s high a2 close (2026-12-11, 18:33 -03) and basalt-xhigh a1 start
 
 - Worker ended `done` at 21:18:17Z (exit 0). Wall 51 min 41 s. Loop ok (0.42). One model nudge at 21:12:45Z (stop with uncommitted typescript changes, 716 output tokens). Pi continued.
