@@ -19,6 +19,22 @@
 
 ## Runner record
 
+### PAUSED for owner review after phase 1 (2026-12-11, 18:50 -03)
+
+- Paused for owner review after phase 1 (two valid attempts of every config and effort). Phase 2 is not started. The owner will say when to resume, and may cancel phase 2.
+- Heartbeat `scheduled-task:5f3b10b4-73a5-406e-8d33-ab1aa0b62b69` disabled. Wake webhook `scheduled-task:f819a36f-b3a7-49ed-95f7-546390859fb5` disabled.
+- `runs/run49/pi-template/` and `runs/run49/wake-url` deleted (after the webhook task was disabled).
+- Units: stopped the eight leftover `run49-serverlog-*` (`journalctl -f`) mirrors. No Run 49 unit is running. Reset 9 failed unit records. GPU 2 MiB, port 8888 closed.
+- Key check: no `api-key` file remains under `runs/run49/output`. The `apiKey` value is `<removed>` in every closed `pi-agent` config.
+
+### basalt-xhigh a1 close (2026-12-11, 18:46 -03): phase 1 complete, run paused for owner review
+
+- Worker ended `done` at 21:44:55Z (exit 0). Wall 23 min 39 s. Loop ok (0.38). Model nudges 0. Tooling nudges 4, all from the RAM stream errors above.
+- Verified: bundle ok, branch `-run49-xhigh-a1` at `48322290` matches. Session logs `thinkingLevel: xhigh` (146 changes). 191 tool calls, 8 failed, 0 compactions, peak 190,823 of 479,232.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/basalt-xhigh-a1` (236 KB). Scan found no key field. Basalt stopped. Key deleted, `apiKey` set to `<removed>`. Sandbox reset, strict SSH OK.
+- Phase 1 is now complete for every config and effort: basalt high 2, basalt xhigh 1, ista xhigh 2, ista high 1, q4xl xhigh 2, q4xl high 1, llama xhigh 2 (one redo), llama high 2. Counts are valid attempts only.
+- Next: owner review. The owner ordered phase 2 held (see below).
+
 ### basalt-xhigh a1 host RAM event (2026-12-11, 18:26 -03)
 
 - 18:25:23 to 18:25:44: a `tap` test run (pid 720231, `wait-for-mendel-socket.sh`) and its five `Mendel Daemon` children took about 3.7 GB host RAM. Basalt answered `RAM critical (0 MiB free)` and its engine was killed by SIGTERM (the Basalt RAM guard). Pi got stream errors on those turns. The engine restarted itself (weights placed again at 18:25:37, GPU 14.8 GB). Pi resumed at 21:26 UTC: 5,467 events in 60 s, `end=stop`.

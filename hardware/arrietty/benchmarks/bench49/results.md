@@ -17,6 +17,6 @@ scoring, one independent scorer per attempt.
 | qwen4-ud-iq3s-q8-moecache8g | a2-redo (xhigh) | complete (end_reason complete) | 58 min 57 s | 239 (4) | 0 | 195,152 | qwen4-35b-a3b-ud-iq3s-q8-xhigh-blind-v1.2-issue-13-run49-xhigh-a2-redo @ e34b6937 | - (awaiting scoring) |
 | qwen4-ud-iq3s-q8-moecache8g | high a1 | complete (end_reason complete) | 50 min 19 s | 237 (13) | 0 | 156,354 | qwen4-35b-a3b-ud-iq3s-q8-high-blind-v1.2-issue-13-run49-high-a1 @ 30e16fab | - (awaiting scoring) |
 | qwen4-ud-iq3s-q8-moecache8g | high a2 | complete (end_reason complete; 1 model nudge) | 51 min 41 s | 214 (11) | 0 | 172,714 | qwen4-35b-a3b-ud-iq3s-q8-high-blind-v1.2-issue-13-run49-high-a2 @ 0a371ad0 | - (awaiting scoring) |
-| qwen4-basalt-nvfp4-df2-s6-xhigh | a1 | running (started 18:33 -03) | - | - | - | - | - | - |
+| qwen4-basalt-nvfp4-df2-s6-xhigh | a1 | complete (end_reason complete; 4 tooling nudges from RAM stream errors) | 23 min 39 s | 191 (8) | 0 | 190,823 | qwen4-35b-a3b-basalt-nvfp4-df2-xhigh-blind-v1.2-issue-13-run49-xhigh-a1 @ 48322290 | - (awaiting scoring) |
 | qwen4-ud-iq3s-q8-moecache8g | a2 | void (pi thinking off: no effort applied, coordinator decision) | 39 min 45 s (wall) | 226 (5) | 0 | 132,772 | qwen4-35b-a3b-ud-iq3s-q8-xhigh-blind-v1.2-issue-13-run49-a2 @ fc1add23 | void |
 | qwen4-ud-iq3s-q8-moecache8g | a2-redo | queued (end of round 2) | - | - | - | - | - | - |
