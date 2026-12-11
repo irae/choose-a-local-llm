@@ -10,3 +10,25 @@ export const ENGINES = {
   lms: { id: 'lms', mark: 'lm' },
   basalt: { id: 'basalt', mark: 'Ba' },
 }
+
+export const engineGroupKey = (machine, server, publisher) => `${machine}|${server}|${publisher}`
+
+export function engineGroupColors(pairs, machineRank, chartKeys = new Set()) {
+  const cmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })
+  const colors = new Map()
+  const counts = new Map()
+  const ordered = [...pairs].sort(
+    (a, b) =>
+      Number(chartKeys.has(b.key)) - Number(chartKeys.has(a.key)) ||
+      machineRank(a.machine) - machineRank(b.machine) ||
+      cmp(a.publisher || '', b.publisher || '') ||
+      cmp(a.key, b.key),
+  )
+  for (const p of ordered) {
+    const id = ENGINES[p.server]?.id || 'llama'
+    const i = counts.get(id) || 0
+    colors.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`)
+    counts.set(id, i + 1)
+  }
+  return colors
+}

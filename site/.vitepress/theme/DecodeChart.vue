@@ -2,7 +2,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import data from '../data/decode-curves.json'
 import EnginePill from './EnginePill.vue'
-import { ENGINES, ENGINE_SHADES } from './engines.js'
+import { engineGroupColors } from './engines.js'
 
 const props = defineProps({
   model: { type: String, default: '' },
@@ -33,26 +33,7 @@ const activePairs = pairMode
       .filter((p) => data.curves.some((c) => c.model === props.model && c.points.length && c.pair === p.key))
       .sort((a, b) => (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99))
   : []
-const pairColorMap = new Map()
-if (pairMode) {
-  const cmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })
-  const byEngine = new Map()
-  for (const p of activePairs) {
-    const id = ENGINES[p.server]?.id || 'llama'
-    const list = byEngine.get(id)
-    if (list) list.push(p)
-    else byEngine.set(id, [p])
-  }
-  for (const [id, pairs] of byEngine) {
-    const ordered = [...pairs].sort(
-      (a, b) =>
-        (machineRank.get(a.machine) ?? 99) - (machineRank.get(b.machine) ?? 99) ||
-        cmp(a.publisher || '', b.publisher || '') ||
-        cmp(a.key, b.key),
-    )
-    ordered.forEach((p, i) => pairColorMap.set(p.key, `dc-e-${id} dc-t-${i % ENGINE_SHADES}`))
-  }
-}
+const pairColorMap = engineGroupColors(activePairs, (machine) => machineRank.get(machine) ?? 99)
 const pairClass = (key) => pairColorMap.get(key) || 'dc-e-llama dc-t-0'
 const DASHES = ['', '8 4', '2 4', '10 3 2 3', '5 3', '14 4 2 4']
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'cross', 'flip']

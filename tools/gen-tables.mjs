@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, globSync } from 'node:fs'
 import { dirname, basename } from 'node:path'
 import { execSync } from 'node:child_process'
+import { engineGroupColors, engineGroupKey } from '../site/.vitepress/theme/engines.js'
 
 const CHECK = process.argv.includes('--check')
 const WRITE_PRESETS = process.argv.includes('--write-presets')
@@ -542,6 +543,47 @@ function twoLines(pills) {
   return rest.length ? `${line(first)}<br>${line(rest)}` : line(first)
 }
 
+function tableRow(line, model, machine, spec, serving) {
+  const server = spec.server === 'mlx' ? 'mlx_lm.server' : spec.server
+  const publisher = spec.publisher || ''
+  return { line, model, machine, server, publisher, serving, key: engineGroupKey(machine, server, publisher) }
+}
+
+function renderGroupedTable(header, rows) {
+  const groups = Map.groupBy(rows, (r) => `${r.model}|${r.key}`)
+  if ([...groups.values()].every((group) => group.length === 1)) {
+    return [...header, ...rows.map((r) => r.line)]
+  }
+
+  const modelColors = new Map()
+  for (const [model, entries] of Map.groupBy(rows, (r) => r.model)) {
+    const chartKeys = new Set(decodeCurves.curves.filter((c) => c.model === model && c.points.length).map((c) => c.pair))
+    const pairs = new Map(decodeCurves.pairs.filter((p) => chartKeys.has(p.key)).map((p) => [p.key, p]))
+    for (const r of entries) pairs.set(r.key, r)
+    modelColors.set(model, engineGroupColors(pairs.values(), hardwareRank, chartKeys))
+  }
+
+  const controls = new Map()
+  let id = 0
+  for (const group of groups.values()) {
+    const lead = group.find((r) => r.serving) || group[0]
+    const machine = decodeCurves.machines.find((m) => m.slug === lead.machine)?.name || lead.machine
+    const name = [modelTitleOf(lead.model), machine, lead.server, lead.publisher].filter(Boolean).join(', ')
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\|/g, '&#124;')
+    const color = modelColors.get(lead.model).get(lead.key)
+    id++
+    for (const r of group) {
+      const label = r === lead ? ` label="${name}"${group.length > 1 ? ' toggle' : ''}` : ''
+      controls.set(r, `<TableDisclosure group="${id}" class="${color}"${label} />`)
+    }
+  }
+  return [
+    `| <span class="visually-hidden">Row variants</span> |${header[0].slice(1)}`,
+    `|---|${header[1].slice(1)}`,
+    ...rows.map((r) => `| ${controls.get(r)} |${r.line.slice(1)}`),
+  ]
+}
+
 function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } = {}) {
   const t = r.telemetry
   const k = (v) => (v == null || v === '' ? '—' : `${Math.round(Number(v) / 1000)}k`)
@@ -596,7 +638,7 @@ function mendelRow(r, { test = '', top = {}, global = false, linkModel = true } 
     bugsCell,
     twoLines(stats),
   ]
-  return `| ${cells.join(' | ')} |`
+  return tableRow(`| ${cells.join(' | ')} |`, MENDEL_SLUGS[r.model], HARDWARE_SLUG[hardwareOf(r)], mendelSpec(r), servingRun(r))
 }
 
 function mendelTable(rows, { test = false, global = false, linkModel = true } = {}) {
@@ -615,7 +657,7 @@ function mendelTable(rows, { test = false, global = false, linkModel = true } = 
     tokDeep: topSet(ordered, (r) => parseFloat(siteRowFor(r)?.tokDeep)),
   }
   const body = ordered.map((r) => mendelRow(r, { test: test ? r.test : '', top, global, linkModel }))
-  return [...header, ...body].join('\n')
+  return renderGroupedTable(header, body).join('\n')
 }
 
 function renderMendelStale(blindAll, guidedAll) {
@@ -688,11 +730,14 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
     const state = r.invalid === 'True' ? 'invalid' : r['telemetry.commits'] === '0' ? 'model-failed' : r.partial === 'True' ? 'partial' : 'done'
     const loop = r['telemetry.loop_flag'] === 'LOOP' ? esc(r['telemetry.loop_kind'] || 'yes') : ''
     const slug = MENDEL_SLUGS[r.model]
-    return `| ${[
-      specTag(mendelSpec(r), {
+    const spec = mendelSpec(r)
+    const serving = servingRun(r)
+    const hardware = HARDWARE_SLUG[hardwareOf(r)]
+    const cells = [
+      specTag(spec, {
         label: r.model,
-        serving: servingRun(r),
-        hardware: HARDWARE_SLUG[hardwareOf(r)],
+        serving,
+        hardware,
         modelPage: slug ? `/models/${slug}` : '',
       }),
       `${test}-${esc(r.prompt_version)}`,
@@ -706,13 +751,14 @@ function renderBinaryMendel(blindRows, guidedRows, match) {
       esc(r['telemetry.tool_calls'] || '0'),
       esc(r['telemetry.commits'] || '0'),
       loop,
-    ].join(' | ')} |`
+    ]
+    return tableRow(`| ${cells.join(' | ')} |`, slug, hardware, spec, serving)
   }
   const blind = tagged.filter((t) => t.test === 'blind').map(line)
   const guided = tagged.filter((t) => t.test === 'guided').map(line)
   const parts = []
-  if (blind.length) parts.push('Blind test:', '', ...header, ...blind)
-  if (guided.length) parts.push(...(blind.length ? [''] : []), 'Guided test:', '', ...header, ...guided)
+  if (blind.length) parts.push('Blind test:', '', ...renderGroupedTable(header, blind))
+  if (guided.length) parts.push(...(blind.length ? [''] : []), 'Guided test:', '', ...renderGroupedTable(header, guided))
   return parts.join('\n')
 }
 
@@ -881,7 +927,7 @@ function renderTable(
       mdCell,
       wall(r, top.wall.has(r)),
     ]
-    return `| ${cells.join(' | ')} |`
+    return tableRow(`| ${cells.join(' | ')} |`, modelSlug || r.spec.base, r.hardwareSlug, r.spec, r.serving)
   })
   const legend =
     footnotes && anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
@@ -893,7 +939,7 @@ function renderTable(
     seenPages.add(page)
     legend.push('', `${r.abandoned.marker || '💀'} ${r.abandoned.reason} [Details](${page}).`)
   }
-  return [...header, ...body, ...legend].join('\n')
+  return [...renderGroupedTable(header, body), ...legend].join('\n')
 }
 
 function applyBlock(content, startMark, endMark, block, target) {
@@ -1046,12 +1092,13 @@ function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = t
     if (!r.budget) throw new Error(`EvalPlus run "${r.model}" has no budget`)
     const think = r.think ? String(r.think) : r.mode === 'thinking off' ? 'none' : '—'
     const matched = rowOf(r)
-    return `| ${specOf(r)} | ${think}${fastRun(r) ? '' : '†'} | ${r.budget} | ${scoreTag(`${r.base}/${r.plus}`, completion(r.empty) === '—' ? '' : `${completion(r.empty)} completion`, top.has(r))} | ${r.emptyCause ?? '† unproven'} | ${r.forced ?? '—'} | ${matched ? `<TokCell shallow="${matched.tokShallow}" deep="${matched.tokDeep}" />` : '—'} | ${hm(r.wall)} |`
+    const line = `| ${specOf(r)} | ${think}${fastRun(r) ? '' : '†'} | ${r.budget} | ${scoreTag(`${r.base}/${r.plus}`, completion(r.empty) === '—' ? '' : `${completion(r.empty)} completion`, top.has(r))} | ${r.emptyCause ?? '† unproven'} | ${r.forced ?? '—'} | ${matched ? `<TokCell shallow="${matched.tokShallow}" deep="${matched.tokDeep}" />` : '—'} | ${hm(r.wall)} |`
+    return tableRow(line, r.slug, r.data.hardwareSlug, r.spec || matched.spec, !r.spec && matched.serving)
   })
   const legend = runs.some((r) => !fastRun(r))
     ? ['', '† not fast mode: a thinking budget other than 8192, or none. Kept for the record; only fast-mode rows compare across models.']
     : []
-  return [...header, ...body, ...legend].join('\n')
+  return [...renderGroupedTable(header, body), ...legend].join('\n')
 }
 
 const CURVE_BUCKETS = [
@@ -1136,7 +1183,7 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
         if (!hit) return ''
         return curveCell(hit.value, { depth: mixed.has(b) || Math.abs(b - hit.depth) > 2048 ? pillDepth(hit.depth) : '', served: a.served })
       })
-      return `| ${name} | ${cells.join(' | ')} |`
+      return tableRow(`| ${name} | ${cells.join(' | ')} |`, a.model, a.machine, a, a.serving)
     })
   const legend = [
     '',
@@ -1152,7 +1199,8 @@ function renderCurvesTable(arms, { includeMachine = true, includeModel = false }
       '† measured with the earlier context-creep tool rather than `llama-benchy` on real code text. The two methods are not directly comparable.',
     )
   }
-  return [...chart, `| arm | ${buckets.map(label).join(' | ')} |`, `|---|${buckets.map(() => '--:').join('|')}|`, ...rows, ...legend].join('\n')
+  const header = [`| arm | ${buckets.map(label).join(' | ')} |`, `|---|${buckets.map(() => '--:').join('|')}|`]
+  return [...chart, ...renderGroupedTable(header, rows), ...legend].join('\n')
 }
 
 function renderModelCurve(slug, datas) {
@@ -1219,10 +1267,10 @@ function renderDecodeSummary(datas) {
       hardware: r.hardwareSlug,
       modelPage: `/models/${r.slug}`,
     })
-    return `| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`
+    return tableRow(`| ${label} | ${tok} | ${cell(r, 'maxCtx')} |`, r.slug, r.hardwareSlug, r.spec, r.serving)
   })
   const legend = anyStale ? ['', '† from an earlier serving config or method; re-run pending.'] : []
-  return [...header, ...body, ...legend].join('\n')
+  return [...renderGroupedTable(header, body), ...legend].join('\n')
 }
 
 function buildSiteStats(datas) {
@@ -1508,7 +1556,7 @@ const modelTitleOf = (slug) => [...MODEL_SLUG_BY_BASE.entries()].find(([, s]) =>
 const pairCounts = new Map()
 for (const d of setupsAll) {
   for (const c of d.curves || []) {
-    const k = `${d.hardwareSlug}|${c.server}|${c.publisher}`
+    const k = engineGroupKey(d.hardwareSlug, c.server, c.publisher)
     pairCounts.set(k, (pairCounts.get(k) || 0) + 1)
   }
 }
@@ -1532,7 +1580,7 @@ const decodeCurves = {
       label: curveLabel(c.arm),
       server: c.server,
       publisher: c.publisher,
-      pair: `${d.hardwareSlug}|${c.server}|${c.publisher}`,
+      pair: engineGroupKey(d.hardwareSlug, c.server, c.publisher),
       c: c.c || null,
       served: Boolean(c.served),
       serving: Boolean(c.serving),

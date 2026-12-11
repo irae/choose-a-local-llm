@@ -54,7 +54,7 @@ Blind test:
 
 Guided test:
 
-| config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
-|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/gemma12-lmstudio-mlx-4bit" model-page="/models/gemma-4-12b-it" /> | guided-v3.0 | 160k | **0** (raw 30) | 0/8/model-failed | 46.0 | 306k | 30k | 0 | 21 | 0 |  |
-| <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/gemma12-lmstudio-mlx-4bit" model-page="/models/gemma-4-12b-it" /> | guided-v3.0 | 160k | **0** (raw 29.5) | 0/8/model-failed | 99.0 | 1,971k | 45k | 3 | 130 | 0 | tool call |
+| <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
+|---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
+| <TableDisclosure group="1" class="dc-e-lms dc-t-0" label="Gemma-4-12B, M1 Max 32 GB, lms, lmstudio-community" toggle /> | <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="high" hardware="m1-max-32gb" page="/files/gemma12-lmstudio-mlx-4bit" model-page="/models/gemma-4-12b-it" /> | guided-v3.0 | 160k | **0** (raw 30) | 0/8/model-failed | 46.0 | 306k | 30k | 0 | 21 | 0 |  |
+| <TableDisclosure group="1" class="dc-e-lms dc-t-0" /> | <ModelSpec base="Gemma-4-12B" quant="4-bit" server="lms" publisher="lmstudio-community" repo="lmstudio-community/gemma-4-12B-it-MLX-4bit" kv="f16" effort="low" hardware="m1-max-32gb" page="/files/gemma12-lmstudio-mlx-4bit" model-page="/models/gemma-4-12b-it" /> | guided-v3.0 | 160k | **0** (raw 29.5) | 0/8/model-failed | 99.0 | 1,971k | 45k | 3 | 130 | 0 | tool call |
