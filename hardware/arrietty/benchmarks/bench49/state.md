@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### RESUMED for phase 2 (2026-12-11, 22:31 UTC / 19:31 -03, owner order)
+
+- Owner: resume and run phase 2 to three valid attempts per config and effort, then close the run.
+- Phase 2 list now: basalt xhigh a2 (running), llama high a3, llama xhigh a3, q4xl high a2, ista high a2. Basalt high is skipped: it already has three valid attempts (95, 94.5, 85.5).
+- Heartbeat `scheduled-task:5f3b10b4-73a5-406e-8d33-ab1aa0b62b69` re-enabled. Wake webhook recreated as `scheduled-task:787d132d-db8a-42a8-bca3-89eb39927cc4`, URL in `$RUN_DIR/wake-url` (mode 600), test POST 202. The old webhook task (`f819a36f`) is deleted.
+- Pi config rule: each attempt's `models.json` is copied from the a1 config of its config (`reasoning: true`, thinking map) and the key is set by the worker key step. Verified in each first session.
+- basalt xhigh a2 started 19:31 -03. Folder `basalt-xhigh-a2`. Server `run49-basalt-xhigh-a2` (key file new). Worker suffix `-run49-xhigh-a2`. First session logs `thinkingLevel: xhigh` (49 changes). Warmup 200.
+- Host RAM at start: 3.9 GB available, 0.2 GB free, swap in use. The Basalt guard floor is 1 GB. The earlier RAM kill came from a tap/Mendel test run. Watch at each wakeup.
+
 ### PAUSED for owner review after phase 1 (2026-12-11, 18:50 -03)
 
 - Paused for owner review after phase 1 (two valid attempts of every config and effort). Phase 2 is not started. The owner will say when to resume, and may cancel phase 2.
