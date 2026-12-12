@@ -282,3 +282,11 @@ Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
 - **Partial folders.** `output/r2-q4xl-mtp5-xhigh-clean` holds 4 answers from a clean rerun that I started and stopped on your order. It is not a block. Keep it as evidence or delete it at the coordinator's discretion.
 - **Units.** No run50 units are active. The GPU is at 2 MiB, and port 8888 is free.
 - **Retry sweep.** None needed.
+
+## Round 3: Basalt third EvalPlus run
+
+- **Start (2026-12-12, 19:53 -03).** Owner: "If GPU is idle, run it. Re-use run50." The GPU was idle (2 MiB), port 8888 free, no run50 units. Heartbeat re-enabled (`f3599817`). Webhook enabled (`2df030f1`). The wake URL file is restored (mode 600, not in git).
+- **Settings.** Round 1 Basalt serve script (`tools/serve-basalt.sh`, Basalt 0.7.2, `--expert-cache auto`, `--drafter dflash2 --spec 6`, loopback, no key). Request fields with the block's effort and `reasoning_budget_tokens` 8192, cap 16384. Each block on a fresh server with the same warmup.
+- **Chain.** `run50-r3-master` runs `r3-basalt-xhigh`, then `r3-basalt-high`. Scratch in `tools/r3-master.sh`. Log: `r3-master.log`. The host memory gate is 22 GiB available before each server start.
+- **Effort evidence.** Basalt writes no effort line. The effort evidence is the warmup usage (round 1 shows the same 35 completion tokens).
+- **Block 1 started 19:53:36** (`r3-basalt-xhigh`, fresh server ready 19:53:12). Warmup: `finish stop`, prompt 26, completion 35.
