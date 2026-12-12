@@ -19,6 +19,14 @@
 
 ## Runner record
 
+### basalt xhigh a2 close (2026-12-11, 22:50 -03) and llama-iq3s high a3 start
+
+- Worker ended `done` at 01:48:39Z (2026-12-12 UTC). Wall about 17 min. Loop ok (0.38). Tooling nudges 0, model nudges 0, no RAM errors.
+- Verified: bundle ok, branch `-run49-xhigh-a2` at `4bf3b10a` matches. Session logs `thinkingLevel: xhigh` (159 changes). 194 tool calls, 8 failed, 0 compactions, peak 123,288 of 479,232.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/basalt-xhigh-a2` (184 KB). Scan found no key field. Basalt stopped, key deleted, `apiKey` set to `<removed>`. Sandbox reset, strict SSH OK, home clean. Two leftover `journalctl` / event mirror units stopped at close.
+- llama-iq3s high a3 started 22:50 -03. Folder `llama-iq3s-high-a3`. Server from the high a1 `serve.sh` with the folder changed (the a2 folder has no `serve.sh`, it reused the a1 server). Same llama-server build 13007 and row flags. Warmup 200. Worker suffix `-run49-high-a3`. Pi config from the llama xhigh a1 `models.json` (reasoning true, map, window 245760). First session logs `thinkingLevel: high` (30 changes). Units `run49-llama-iq3s-high-a3`, `run49-worker-llama-iq3s-high-a3`, `run49-watch-llama-high-a3`, `run49-wake-llama-high-a3`, `run49-serverlog-llama-high-a3`, `run49-events-mirror-llama-high-a3`. The server stays up for `llama-iq3s` xhigh a3 next.
+- Host RAM at start: 21 GB available, 0.2 GB free, 23.8 GB cache.
+
 ### RESUMED for phase 2 (2026-12-11, 22:31 UTC / 19:31 -03, owner order)
 
 - Owner: resume and run phase 2 to three valid attempts per config and effort, then close the run.
