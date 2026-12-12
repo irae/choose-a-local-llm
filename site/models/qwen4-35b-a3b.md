@@ -4,9 +4,8 @@ Mixture-of-experts model from Qwen (`35B` total, `3B` active) with an n-gram emb
 
 ## Findings
 
-- **I serve two Strata configs on the RTX 5060 Ti 16 GB.** [ISTA IQ3_XXS](/files/qwen4-ista-iq3xxs-strata) (DFlash2 width 4, `int8` KV, `xhigh`) scores up to **97%** on agent coding (blind) and **93.0%** on HumanEval+. It decodes 104.8 to 153.5 tok/s up to `659k`. Unsloth [`UD-Q4_K_XL`](/files/qwen4-unsloth-ud-q4kxl-strata) (MTP K5, `int8` KV, `high`) scores up to **94%** and **95.1%**, but stops at `193k`.
-- **Very good and very fast, but not stable.** The [repeat runs](#repeat-runs) show how much scores move, and why I do not serve Basalt.
-- **Other configs.** ISTA `int8` without a drafter reaches `702k`, at 60.8 tok/s deep. With `f16` KV it stops at `383k`.
+- **I serve two Strata configs on the RTX 5060 Ti 16 GB, and I have not chosen between them.** [ISTA IQ3_XXS](/files/qwen4-ista-iq3xxs-strata) (DFlash2 width 4, `int8` KV, `xhigh`) scores up to **97%** on agent coding (blind) and **93.0%** on HumanEval+. It decodes 104.8 to 153.5 tok/s up to `659k`. Unsloth [`UD-Q4_K_XL`](/files/qwen4-unsloth-ud-q4kxl-strata) (MTP K5, `int8` KV, `high`) scores up to **94%** and **95.1%**, but stops at `193k`.
+- **Very good and very fast, but not stable.** The [repeat runs](#repeat-runs) show how much scores move.
 - **Memory.** Attention KV stays in VRAM, and the engram table stays on NVMe. The [Qwen4 experts placement study](/studies/qwen4-experts-placement) has the prefill and cache-sizing curves.
 
 ## Configurations
@@ -55,7 +54,7 @@ A shaded row tagged `serving` is the config I serve.
 
 ## Repeat runs
 
-I ran four configs three times per effort level on blind agent coding, and twice on HumanEval+. The best model available at scoring time scored each attempt alone. Other tables show each config's best attempt.
+I ran four configs three times per effort level on blind agent coding, and twice on HumanEval+. The best model available at scoring time scored each attempt alone.
 
 <!-- gen:model-repeats:start -->
 Agent coding (blind), every attempt in order, and the mean. Rows sort by their better mean:
@@ -84,8 +83,8 @@ HumanEval+ (base/plus), earlier reading and retry. Configs sort by their best re
 - **`xhigh` is steadier.** Three configs stay within 2.5 to 4.5 points at `xhigh`. Basalt does not.
 - **HumanEval+ moves too.** Even at temperature 0, a retry moved the score by up to 1.8 points. I treat smaller gaps between configs as noise.
 - **In real work.** Qwen4 is very good and very fast, but I expect it to need more review rounds. I will test that as I work with it.
-- **Basalt is faster, and I do not serve it.** [Basalt NVFP4](/files/qwen4-basalt-nvfp4) is the fastest build, at 178.0 tok/s shallow and 91.2 tok/s at `482k` in short probes. It scores 84% to 95%, and its HumanEval+ dropped on both retries. Drafting changed its greedy text ([drafter comparison](/benchmarks/decode-speed#drafters-on-qwen4-35b-a3b)). Faster and unstable is not good enough. I stay with Strata for now, or I try new engines.
-- **Unsloth `UD-Q4_K_XL` on Strata is probably what I would go with.** Its `xhigh` attempts are the steadiest, 90% to 92.5%, and its HumanEval+ readings are the highest, 93.3% to 95.1%.
+- **Basalt is faster, and I do not serve it.** [Basalt NVFP4](/files/qwen4-basalt-nvfp4) is the fastest build, at 178.0 tok/s shallow and 91.2 tok/s at `482k` in short probes. It scores 84% to 95%, and its HumanEval+ dropped on both retries. Faster and unstable is not good enough. I stay with Strata for now, or I try new engines.
+- **I have not chosen between the two Strata configs.** Unsloth `UD-Q4_K_XL` gives steady quality, with the steadiest `xhigh` attempts and the highest HumanEval+ readings. ISTA `IQ3_XXS` has a longer context and much more speed. It also averages 94% against 91% at `xhigh` on agent coding. That task is a JavaScript codebase, and I work with JavaScript most often. I will try both and decide later.
 
 ## HumanEval+
 
