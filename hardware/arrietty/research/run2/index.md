@@ -6,6 +6,6 @@ researcher checks items off here and writes results in `results.md`.
 One job on the GPU at a time; nothing else runs on the GPU during this
 run.
 
-- [ ] `evalplus-determinism` — make a fast-mode EvalPlus run repeat
+- [x] `evalplus-determinism` — make a fast-mode EvalPlus run repeat
   exactly on Basalt, Strata and llama.cpp, or show why it cannot
   (`../evalplus-determinism.md`).
