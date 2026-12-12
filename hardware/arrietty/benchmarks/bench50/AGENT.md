@@ -45,6 +45,49 @@ Post one short status line per wakeup in your own thread
 Send the coordinator only completed block receipts or blocking questions.
 Name each block by config short id and effort.
 
+## Round 2: deterministic configs (owner, 2026-12-12; read first)
+
+Round 1 (above) is closed and merged. Research run 2
+(`../../research/run2/results.md` on branch `research2`, and
+`../../research/evalplus-determinism-online.md`) found settings that make
+EvalPlus repeat byte for byte on the smoke set for three configs. The owner
+ordered a new round with them. **These readings replace every earlier
+EvalPlus score of these configs on the site.** Basalt is out of this round.
+
+Blocks, in order (folders `$RUN_DIR/output/r2-<block>/`):
+
+- r2-ista-df2-xhigh
+- r2-ista-df2-high
+- r2-q4xl-mtp5-xhigh
+- r2-q4xl-mtp5-high
+- r2-llama-iq3s-xhigh
+- r2-llama-iq3s-high
+- retry-sweep
+
+**Deterministic settings (fixed; a mismatch is stop and ask):**
+- `qwen4-ista-iq3xxs-strata-int8-df2-s4`: the round 1 serve script and
+  profile, plus `export STRATA_DETERMINISTIC=1` (`STRATA_ADAPT_FETCH=0`
+  is already set). Verify both in the engine child environment.
+- `qwen4-ud-q4xl-strata-int8-mtp5`: the round 1 serve script and profile,
+  plus `export STRATA_DETERMINISTIC=1 STRATA_ADAPT_FETCH=0`. Verify both in
+  the engine child environment.
+- `qwen4-ud-iq3s-q8-moecache8g`: the round 1 llama-server command,
+  unchanged (it already repeats), with `--reasoning-budget 8192`.
+- The research scripts that produced the proof are in
+  `~/.cache/choose-a-local-llm/runs/research2/smoke/tools/` (`serve.sh` arm
+  `D`); use them as a reference for the exact env.
+
+**Every block starts on a fresh server:** stop the server, confirm the GPU
+and port 8888 are free, start it again, and send the same discarded warmup
+before the EvalPlus run. Do this between `xhigh` and `high` of one config
+too: no server carries history from one block to the next.
+
+Request fields, client and records are unchanged from round 1 (`EXTRA` with
+the block's effort and `reasoning_budget_tokens` 8192, 16384 output cap,
+`benchmarks/thinking-budget.py` for forced and empty counts). Add a
+"Round 2" section to `results.md` and `state.md`; keep round 1 as it is.
+Close as in round 1, then send one receipt table for the six blocks.
+
 ## Order
 
 Engines carry over between blocks (one server per config, `xhigh` then
