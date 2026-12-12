@@ -1,0 +1,185 @@
+# Run 50 state
+
+## Coordinator notes (2026-12-12)
+
+- **Approval:** the owner approved this run on 2026-12-11: after Run 49
+  reached three agent coding attempts per config and effort, retry
+  EvalPlus once at `high` and once at `xhigh` on the same four configs, as
+  a new run with a new runner.
+- **Run 49 closed** at 02:40 -03 on 2026-12-12; GPU and port 8888 free,
+  sandbox reset (not used by this run).
+- **Lesson carried over:** a test suite or a second heavy process on this
+  host can make systemd-oomd kill a Strata server holding ~23 GB.
+
+## Runner record
+
+## Runner record (runner started 2026-12-12, about 03:00 -03)
+
+- **Start.** Read AGENT.md, checklist, status lines, common rules, server lore, evidence retention, Quality. Branch `run50` verified. Heartbeat armed (20 min, bound to this thread). Event webhook armed (bound to this thread). Its URL is in `$RUN_DIR/wake-url` (mode 600), never in git.
+- **Preflight (Linux, no machine file).** macOS checks: not applicable, no sysctl touched. MemAvailable 23097 MiB, swap 3755 of 8191 MiB used, GPU 2 of 16311 MiB, port 8888 free. `tools/preflight.sh --disk-only` on the run50 path: all `ok`.
+- **Versions.** Basalt 0.7.2 (`bin/basalt`). Strata 0.1.77 (engine and control). llama-server build 13007, commit 8f50b1db9. EvalPlus from `~/.local/bin`. Guard v6 SHA-256 matches `e663927b…c19a`.
+- **Decision 1: serving.** Each config serves the Run 49 files and flags, with `--host 127.0.0.1 --port 8888` and no API key. Run 49 bound `0.0.0.0` with a key file; that is removed. Only one flag is added: `--reasoning-budget 8192` on llama-server, as the runbook says.
+- **Decision 2: Basalt alias.** Run 49 Basalt answered as `Qwen4-35B-A3B`. Run 50 passes `--alias qwen4-35b-a3b-basalt-nvfp4-df2`, the runbook alias (Run 45 used the same flag).
+- **Decision 3: Strata effort.** `config.json` of Run 49 carries `"effort": "xhigh"`. Its engine log says a request effort sets the level. The chain checks the `thinking level:` line of each new request against the block effort. A mismatch stops that block.
+- **Decision 4: chain.** `run50-master` runs the eight blocks in the runbook order, one server at a time. Each block has its own units: `run50-guard-<block>`, `run50-watch-<block>`, `run50-evalplus-<block>`, `run50-wake-<block>`. The server is `run50-srv-<config>`.
+- **Host incident 1 (basalt-xhigh start).** Swap rose from 3755 to 4622 MiB (+867 MiB) while the Basalt server loaded. MemAvailable fell from 23 GB to about 4.2 GB and then stayed flat for two minutes. Speed numbers are not measured in this run. The score is judged on whether the swap grows during the block.
+- **Open check (basalt).** Basalt writes no `effort` line to its server log. The effort evidence is the warmup usage in `warmup-result.json` only. Check at close.
+
+### basalt-xhigh — running
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, `Qwen4-35B-A3B-NVFP4.basalt` at revision `4fb875b2`, `--max-context 483328 --kv int8 --ple-io direct --expert-cache auto --drafter dflash2 --spec 6 --max-running 1`. Fast mode: temperature 0, budget 8192, cap 16384, effort `xhigh`. Started 03:01 -03.
+
+Warmup: `finish stop`, prompt 26 tokens, completion 35 tokens, reasoning 32 tokens (discarded). Codegen at 32/164 at 03:05.
+Files: `output/basalt-xhigh/codegen.log`, `output/basalt-xhigh/server.log`, `output/basalt-xhigh/guard/`.
+Deviation: none yet.
+
+### basalt-xhigh — closed 03:14 -03
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, same server as basalt-high. Effort `xhigh`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.939 |
+| HumanEval plus | 0.878 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/116, /145, /163; budget message `I have thought about this long enough; time to give my answer.`) |
+| earlier xhigh | 0.957/0.890 |
+
+Files: `output/basalt-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `server.log`, `guard/`, `run-mem.log`, `watch.log`).
+Deviation: none. Host: swap grew 3755 to 4622 MiB during server load, then stayed at 4386 to 4389 MiB through the block. MemAvailable fell to about 2.2 GB at one sample (guard stop is 2048 MiB) and recovered to about 4.1 GB. The guard did not stop.
+
+### basalt-high — closed 03:25 -03
+
+Same server as basalt-xhigh (not restarted). Effort `high`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 1/164 (HumanEval/145, budget message as above) |
+| earlier high | 0.957/0.896 |
+| active wall | 10.3 min |
+
+Files: `output/basalt-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`). The server log is `output/basalt-xhigh/server.log`, shared by both efforts.
+Deviation: none. Swap stayed flat at 4351 to 4389 MiB. MemAvailable stayed between about 1.4 and 4.1 GB; the guard did not stop.
+Basalt has no effort line in its log. Effort evidence is the warmup usage only. Open for the coordinator to read.
+
+### ista-df2-xhigh — closed 03:46 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, ISTA trunk and pack, DFlash2 width 4, `--kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048`, `STRATA_ROUTE_TAIL_SKIP=0` and `STRATA_ADAPT_FETCH=0`. Fast mode, effort `xhigh`. Server started 03:24:51, ready 03:25:11.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.896 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/92, /116, /145) |
+| earlier xhigh | 0.951/0.890 |
+| codegen wall | 19.9 min |
+
+Files: `output/ista-df2-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `engine.log`, `server.log`, `env-check.txt`, `guard/`, `run-mem.log`, `watch.log`).
+Env: both engine child processes show `STRATA_ROUTE_TAIL_SKIP=0` (`env-check.txt`).
+Effort: the Strata log shows the budget (`budget 8192 (max 16384)`) but no `thinking level` line. Run 49 ISTA logs have none either. Open for the coordinator.
+Expert reads: the engine log says `expert arena read through the file cache` at generate start. Run 49 ISTA logs carry the same line. No counter for expert file reads was found in the log. Open for the coordinator.
+Swap flat at 4074 to 4117 MiB. Guard did not stop.
+Deviation: none in the run.
+
+### ista-df2-high — closed 04:03 -03
+
+Same server as ista-df2-xhigh (not restarted). Effort `high`, fast mode. Engine log is in `output/ista-df2-xhigh/engine.log`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.957 |
+| HumanEval plus | 0.915 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/36, /116) |
+| earlier high | 0.963/0.902 |
+| codegen wall | 16.4 min |
+
+Files: `output/ista-df2-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`).
+Env: `env-check.txt` from the warmup shows `STRATA_ROUTE_TAIL_SKIP=0` in both engine children.
+Open, as xhigh: no `thinking level` line in the Strata log.
+Deviation: none. Swap 3838 to 4353 MiB, flat. The guard did not stop.
+Server stop at 04:02:57: GPU and port 8888 free.
+
+### q4xl-mtp5-xhigh — closed 04:29 -03
+
+`qwen4-35b-a3b-ud-q4xl-strata-mtp5`, Strata 0.1.77, UD-Q4_K_XL trunk and pack, MTP K5, `--kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048 --resident-experts`, `STRATA_ROUTE_TAIL_SKIP=0`. Server ready 04:03:32, after an expert load of about one to two minutes. Fast mode, effort `xhigh`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.982 |
+| HumanEval plus | 0.921 |
+| empty | 0/164 |
+| forced | 1/164 (HumanEval/145) |
+| earlier xhigh | 0.970/0.909 |
+| codegen wall | 24.9 min |
+
+Files: `output/q4xl-mtp5-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `engine.log`, `server.log`, `env-check.txt`, `guard/`, `run-mem.log`, `watch.log`).
+Env: the engine process carries `STRATA_ROUTE_TAIL_SKIP=0`. The control process does too. A third line in the env check was a short-lived `pgrep` child, not an engine.
+Effort: no `thinking level` line after the warmup. Open, as the other Strata blocks.
+Host: the server holds about 23 GB of host RAM. Swap flat at 3823 to 3979 MiB. MemFree fell to about 0.4 GB at one sample (the guard stops on MemAvailable below 2 GB, not MemFree). MemAvailable stayed at about 5.7 GB or more. The guard did not stop. Recorded as a note, not an incident.
+Deviation: none in the run.
+
+### q4xl-mtp5-high — closed 04:55 -03
+
+Same server as q4xl-mtp5-xhigh (not restarted). Effort `high`, fast mode. Engine log is in `output/q4xl-mtp5-xhigh/engine.log`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.902 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/36, /39, /127) |
+| earlier high | 0.982/0.921 |
+| codegen wall | 26.2 min |
+
+Files: `output/q4xl-mtp5-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`).
+Open, as xhigh: no `thinking level` line in the Strata log.
+Deviation: none. Swap flat at 3819 to 3965 MiB. Server stop at 04:55:37: GPU and port 8888 free.
+
+### llama-iq3s-xhigh — closed 05:36 -03
+
+`qwen4-35b-a3b-ud-iq3s-q8`, llama-server build 13007 (`system_fingerprint b13007-8f50b1db9`), UD-IQ3_S, `-c 262144`, `--cpu-moe --moe-cache-mib 8192`, q8_0 KV, `--reasoning-budget 8192` (in the loaded args). Fast mode, effort `xhigh`. Server ready 04:55:52.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.957 |
+| HumanEval plus | 0.896 |
+| empty | 0/164 |
+| forced | 0/164 |
+| earlier xhigh | none (site row has no xhigh score) |
+| codegen wall | 39.2 min |
+
+Files: `output/llama-iq3s-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `server.log`, `warmup-result.json`, `guard/`, `run-mem.log`, `watch.log`).
+Effort: the warmup response carries `reasoning_content`, so thinking is on. No effort line in the llama log. Open, as the other engines.
+Forced 0: no answer reached the budget message. Watch the high block too.
+**Deviation (swap):** system swap was 3820 MiB at the start and 3921 MiB at 60 min into the block (guard sample). It rose to 4953 MiB in the last ten minutes (`pswpout` +0.9 GB). MemAvailable stayed at 16 to 22 GB. The guard did not stop. Speed numbers are not taken from this block. The EvalPlus score is kept, with this deviation recorded.
+
+### llama-iq3s-high — closed 06:14 -03
+
+Same server as llama-iq3s-xhigh (not restarted). Effort `high`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.970 |
+| HumanEval plus | 0.909 |
+| empty | 0/164 |
+| forced | 0/164 |
+| output cap | 1 completion at 16384 tokens (HumanEval/123), full code in content, not forced, not empty |
+| earlier high | 0.970/0.909 (same) |
+| codegen wall | 37.4 min |
+
+Files: `output/llama-iq3s-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`). Server log is in `output/llama-iq3s-xhigh/server.log`.
+Swap: 4821 MiB at 05:37, 5165 MiB at 05:57, 4995 MiB at close. Flat, with a slow rise. Not a judged deviation on this block beyond the note in the xhigh entry. MemAvailable stayed at about 16 GB. The guard did not stop.
+Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
+
+## Run close (06:14 -03)
+
+- **Blocks:** all eight closed in the runbook order. Each has a row in `results.md` and a close entry above.
+- **retry-sweep:** no items needed the coordinator or the owner. No block was retried. No retry-sweep run.
+- **Units:** every `run50-*` unit is inactive. Nothing left running. GPU and port 8888 free.
+- **Open items for the coordinator:** (1) no `thinking level` / `effort` line appears in any Basalt, Strata or llama server log, so effort is confirmed only from the request and the warmup usage. (2) Strata logs `expert arena read through the file cache` at generate start, as Run 49 did; no expert-read counter was found. (3) Swap deviation on llama-iq3s-xhigh, about 1 GB in its last ten minutes.
+- **Evidence:** `$RUN_DIR/output/<block>/`; `results.md` holds the table.
