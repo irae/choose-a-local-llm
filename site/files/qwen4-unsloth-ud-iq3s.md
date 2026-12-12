@@ -18,9 +18,10 @@ generated: true
 
 ## Served configurations
 
-| Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
-|---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | **14.9 GB** | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="92" pill="mendel-blind" top /> | <span title="HumanEval+ 0h38 · Agent coding 0h49"><b>1h27</b></span> |
+| <span class="visually-hidden">Row variants</span> | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
+|---|---|--:|--:|--:|--:|--:|--:|
+| <TableDisclosure group="1" class="dc-e-llama dc-t-0" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, llama-server, unsloth, q8_0 KV" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | **14.9 GB** | <ScoreCell value="0.970/0.909" sub="100% completion" top /> | <ScoreCell value="92" pill="mendel-blind" top /> | <span title="HumanEval+ 0h38 · Agent coding 0h49"><b>1h27</b></span> |
+| <TableDisclosure group="1" class="dc-e-llama dc-t-0" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="llama-server" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="cpu-moe, 8 GiB cache" kv="q8_0" effort="xhigh" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s" top /> | **260k** | <TokCell shallow="69.30" deep="24.52" cap="mem" top-shallow top-deep /> | **14.9 GB** | <ScoreCell value="not run" /> | <ScoreCell value="89.5" pill="mendel-blind" top /> | <span title="HumanEval+ — · Agent coding 0h57">0h57†</span> |
 
 ## Serve presets
 
