@@ -33,7 +33,7 @@ Warmup: `finish stop`, prompt 26 tokens, completion 35 tokens, reasoning 32 toke
 Files: `output/basalt-xhigh/codegen.log`, `output/basalt-xhigh/server.log`, `output/basalt-xhigh/guard/`.
 Deviation: none yet.
 
-### basalt-xhigh — closed 03:20 -03
+### basalt-xhigh — closed 03:14 -03
 
 `qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, same server as basalt-high. Effort `xhigh`, fast mode.
 
@@ -46,4 +46,21 @@ Deviation: none yet.
 | earlier xhigh | 0.957/0.890 |
 
 Files: `output/basalt-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `server.log`, `guard/`, `run-mem.log`, `watch.log`).
-Deviation: none in the run. Host: swap grew 3755 to 4622 MiB during server load, then stayed at 4386 to 4389 MiB through the block. MemAvailable fell to about 2.2 GB at one sample (guard stop is 2048 MiB) and recovered to about 4.1 GB. The guard did not stop.
+Deviation: none. Host: swap grew 3755 to 4622 MiB during server load, then stayed at 4386 to 4389 MiB through the block. MemAvailable fell to about 2.2 GB at one sample (guard stop is 2048 MiB) and recovered to about 4.1 GB. The guard did not stop.
+
+### basalt-high — closed 03:25 -03
+
+Same server as basalt-xhigh (not restarted). Effort `high`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 1/164 (HumanEval/145, budget message as above) |
+| earlier high | 0.957/0.896 |
+| active wall | 10.3 min |
+
+Files: `output/basalt-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`). The server log is `output/basalt-xhigh/server.log`, shared by both efforts.
+Deviation: none. Swap stayed flat at 4351 to 4389 MiB. MemAvailable stayed between about 1.4 and 4.1 GB; the guard did not stop.
+Basalt has no effort line in its log. Effort evidence is the warmup usage only. Open for the coordinator to read.
