@@ -59,12 +59,12 @@ Blocks, in order (folders `$RUN_DIR/output/r2-<block>/`):
 - r2-ista-df2-xhigh
 - r2-ista-df2-xhigh-b
 - r2-ista-df2-high
-- r2-ista-df2-high-b
 - r2-q4xl-mtp5-xhigh
-- r2-q4xl-mtp5-xhigh-b
 - r2-q4xl-mtp5-high
-- r2-q4xl-mtp5-high-b
 - retry-sweep
+
+**Owner change (2026-12-12 ~16:00):** only the ISTA `xhigh` pair proves the
+full suite repeats. Every other combination runs once.
 
 **Owner change (2026-12-12 15:45):** llama is out of round 2: its row
 already repeats (research run 2), so it proves nothing new. Each Strata
