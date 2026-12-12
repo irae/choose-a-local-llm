@@ -231,3 +231,19 @@ Same config and settings as `r2-ista-df2-xhigh`, on a fresh server (started 16:0
 
 **Pair check (`r2-ista-df2-xhigh` against `-b`): identical.** Raw samples byte for byte (164 lines, 385712 bytes). Base/plus 0.951/0.890 in both. Forced and empty counts identical (4 and 0, same ids). Evidence: `output/r2-ista-df2-xhigh-b/pair-compare.txt`. The guard did not stop. No determinism failure, so the run continues.
 Next: `r2-ista-df2-high` (started 16:30:22).
+
+### r2-ista-df2-high — closed 16:52 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, deterministic switches on. Fast mode, effort `high`, fresh server (started 16:30:22). Run once, as the owner's list.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.945 |
+| HumanEval plus | 0.884 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/36, /81) |
+| earlier high | 0.963/0.902 |
+| codegen wall | 20.9 min (sum of wall_s) |
+
+Env check ok (both engine processes, `deterministic mode ON`). Guard v6 did not stop. Effort: no `thinking level` line in the Strata log (open, as before). Deviation: none.
+Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
