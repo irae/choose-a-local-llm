@@ -1760,6 +1760,21 @@
     },
     {
       "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.957",
+      "plus": "0.915",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "2/164",
+      "wall": 16.4,
+      "row": "qwen4-ista-iq3xxs-strata-int8-df2-s4-high",
+      "retry": "Run 50"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
       "model": "Qwen4-35B-A3B (GGUF UD-Q4_K_XL, unsloth, Strata, int8 KV, MTP K5, 196,608 allocated)",
       "mode": "effort xhigh",
       "think": 8192,
