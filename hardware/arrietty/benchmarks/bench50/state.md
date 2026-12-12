@@ -247,3 +247,11 @@ Next: `r2-ista-df2-high` (started 16:30:22).
 
 Env check ok (both engine processes, `deterministic mode ON`). Guard v6 did not stop. Effort: no `thinking level` line in the Strata log (open, as before). Deviation: none.
 Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
+
+### r2-q4xl-mtp5-xhigh — incident 17:24, requeued
+
+- **What happened.** At 17:23:57 three other-project processes started on this host (`Mendel Daemon`, `Mendel transforms Helper`, `Mendel deps Helper`, about 4 GB RSS, 40 to 55% CPU each). Host MemAvailable fell to 631 MiB at 17:24:34. Guard v6 stopped the q4xl server by SIGTERM (drain, exit 0, `reason: sigterm`). The guard threshold is MemAvailable below 2048 MiB for 10 seconds. No OOM kill; systemd-oomd logged nothing.
+- **Samples kept.** The block had 160 of 164 samples (HumanEval/0 to /159), all `finish_reason: stop`, no empty solutions, no error lines. Nothing was written after the stop.
+- **Action.** The dead EvalPlus attempt is stopped. The chain `run50-r2-master5` is requeued: it waits until MemAvailable is at least 23552 MiB (the q4xl server needs about 23 GB), re-checks every 10 minutes, then resumes `r2-q4xl-mtp5-xhigh` in the same folder on a fresh server, and then runs `r2-q4xl-mtp5-high`.
+- **Owner.** The user killed the competing processes at about 17:27. The block is not restarted from scratch. Its first 160 samples come from the first server and the last 4 from the resumed server, so the block is a resumed block, not a clean fresh-server block. Compare it with that in mind.
+- **Log note.** The first line of `r2-master.log` for master5 says "adopts r2-ista-df2-xhigh". That is a leftover label from the script copy. Nothing is adopted.
