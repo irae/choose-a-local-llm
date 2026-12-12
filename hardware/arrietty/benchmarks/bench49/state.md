@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### q4xl-mtp5 high a2 FAILED try1 (2026-12-12, 01:35 -03): server killed by systemd-oomd; retry try2 started
+
+- Incident: the Strata server (unit `run49-q4xl-mtp5-high-a2`) was killed at 01:33 with `oom-kill`. `systemd-oomd` killed 86 processes in the unit. Its memory peak was 23.3 GB. It was reading a 66,160-token prompt at the time. The guard saw `free 1356 MB` at 01:33:23. Before the kill, host MemAvailable was about 7.6 GB. The other host processes were the operator's Pi and T3 sessions (about 160 MB, 140 MB and 670 MB). I did not stop them.
+- Sandbox Pi run kept going with `ECONNREFUSED` (tool errors). It was not finished, so it is not a finished Pi session. I stopped the failed try's units, copied its evidence to the host (events 33 MB, meta, runner log, session jsonl 980 KB, all byte-matched), then reset the sandbox.
+- Kept in `q4xl-mtp5-high-a2/try1/`: `sandbox-out/` (meta, runner log and session, gzipped; the raw events file was dropped), host logs and the pi config (key set to `<removed>`). The raw events dump, 33 MB, is not kept, per evidence-retention.
+- try2 started 01:43 -03. Same server script and config, new key, same worker suffix `-run49-high-a2` (no branch exists yet). Memory before start: 22.9 GB available. At try2 start: 7.1 GB available, the engine RSS 23.6 GB (14.5 GB shared). I am watching MemAvailable each wakeup.
+- Units: `run49-q4xl-mtp5-high-a2-try2`, `run49-worker-q4xl-mtp5-high-a2-try2`, `run49-watch-q4xl-high-a2-try2`, `run49-wake-q4xl-high-a2-try2`, `run49-serverlog-q4xl-high-a2-try2`, `run49-events-mirror-q4xl-high-a2-try2`.
+- Memory backoff rule: the only host consumer that is ours is the engine. No competing run process. Watch PSI and MemAvailable; if the server dies again, record try3 as the same retry rule.
+
 ### llama-iq3s xhigh a3 close (2026-12-12, 01:10 -03): llama config complete; q4xl-mtp5 high a2 start
 
 - Worker ended `done` at 04:04:51Z (exit 0). Wall about 86 min. Loop ok (0.35). One compaction (the first in this run). No nudges.
