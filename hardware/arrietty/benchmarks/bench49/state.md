@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### llama-iq3s xhigh a3 close (2026-12-12, 01:10 -03): llama config complete; q4xl-mtp5 high a2 start
+
+- Worker ended `done` at 04:04:51Z (exit 0). Wall about 86 min. Loop ok (0.35). One compaction (the first in this run). No nudges.
+- Verified: bundle ok, branch `-run49-xhigh-a3` at `2bda18a8` matches. Session logs `thinkingLevel: xhigh` (219 changes). 257 tool calls, 4 failed, 1 compaction, peak 229,635 of 245,760.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-xhigh-a3` (308 KB). Scan found no key field.
+- Keys: both llama `api-key` files deleted (high a3 and xhigh a3). `apiKey` set to `<removed>` in the xhigh a3 `pi-agent`. The llama server (`run49-llama-iq3s-high-a3`) stopped. GPU 2 MiB, port 8888 closed. Sandbox reset, strict SSH OK.
+- llama-iq3s has three valid attempts in each effort: high a1, a2, a3 and xhigh a1, a2-redo, a3.
+- q4xl-mtp5 high a2 started 01:10 -03. Folder `q4xl-mtp5-high-a2`. Strata server (fresh, same config as q4xl high a1, `--spec-min-p 0.5` in args). Engine env `STRATA_ROUTE_TAIL_SKIP=0`, prefill 2048. Warmup 200. Pi config from the q4xl xhigh a1 `models.json` (reasoning true, map, window 192512). First session logs `thinkingLevel: high` (27 changes). Worker suffix `-run49-high-a2`. Units `run49-q4xl-mtp5-high-a2`, `run49-worker-q4xl-mtp5-high-a2`, `run49-watch-q4xl-high-a2`, `run49-wake-q4xl-high-a2`, `run49-serverlog-q4xl-high-a2`, `run49-events-mirror-q4xl-high-a2`.
+
 ### llama-iq3s high a3 close (2026-12-11, 23:40 -03) and llama-iq3s xhigh a3 start
 
 - Worker ended `done` at 02:36:48Z (2026-12-12 UTC). Wall 44 min 36 s. Loop ok (0.42). One model nudge at 02:34:48Z (stop with TASKS.md unchecked; the runner sent the continue message, the model finished). No tooling nudges, no RAM errors.
