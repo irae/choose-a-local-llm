@@ -1813,6 +1813,21 @@
       "forced": "0/164",
       "wall": 9.81,
       "row": "qwen4-basalt-nvfp4-df2-s6-high"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (NVFP4, jesdga, Basalt, int8 KV, DFlash2 width 6, 483,328 allocated)",
+      "mode": "effort high",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.951",
+      "plus": "0.890",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "1/164",
+      "wall": 10.3,
+      "row": "qwen4-basalt-nvfp4-df2-s6-high",
+      "retry": "Run 50"
     }
   ],
   "mendelWalls": {
