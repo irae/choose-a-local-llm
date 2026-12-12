@@ -44,7 +44,7 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 
 ## 5. Word-Budget & Boundary Audit
 
-- [ ] Prose word counts (outside generated blocks, tables, and fenced code) stay within the caps in [site-writer.md](./site-writer.md).
+- [ ] Prose word counts (outside generated blocks, tables, and fenced code) stay within the caps in [site-writer.md](./site-writer.md). The home page (`site/index.md`) has no cap: the owner approved its length; never flag it.
 - [ ] Zero model names, vendor forks, or Hub repos appear in `site/method/*.md`.
 - [ ] Zero machine hostnames or internal agent SOPs (`state.md`, `HANDOFF.md`, `run-watch.sh`, `preflight.sh`, worktree rules) appear anywhere in `site/`.
 

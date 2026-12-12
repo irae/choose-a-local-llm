@@ -32,7 +32,7 @@ Word caps apply to prose outside generated blocks, tables, and fenced code:
 
 | Path | Max prose words |
 |---|--:|
-| `site/index.md` | 350 |
+| `site/index.md` | none: exempt, owner-approved length (owner, 2026-12-11) |
 | `site/setups/<slug>/index.md` | 450 |
 | `site/setups/<slug>/archive.md` | 600 |
 | `site/models/index.md` | 120 |
