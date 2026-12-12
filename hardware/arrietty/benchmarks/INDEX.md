@@ -6,6 +6,17 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench50 round 2, 2026-12-12 ([results](bench50/results.md), [state](bench50/state.md))
+
+- With `STRATA_DETERMINISTIC=1` (plus `STRATA_ADAPT_FETCH=0`) and a fresh
+  server per block, the ISTA `IQ3_XXS-GSQ-RCO` DFlash2 `xhigh` EvalPlus
+  repeated **byte for byte** on the full 164 problems: 0.951/0.890 twice.
+- Single deterministic readings: ISTA `high` 0.945/0.884; Unsloth
+  UD-Q4_K_XL MTP5 `xhigh` 0.945/0.896 and `high` 0.957/0.902. Both
+  UD-Q4_K_XL blocks were resumed after a stop, so their last problems ran
+  on a restarted server.
+- Deterministic readings sit at or below the earlier non-deterministic ones.
+
 ## bench50, 2026-12-12 ([results](bench50/results.md), [state](bench50/state.md))
 
 - Fast-mode EvalPlus retried once per effort on the four Run 49 Qwen4
