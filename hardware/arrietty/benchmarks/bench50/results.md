@@ -20,3 +20,4 @@ Round 2 replaces the round 1 EvalPlus readings of the ISTA and q4xl configs on t
 | Config id | Effort | Base/plus | Forced | Empty | Wall | Engine | Notes |
 |---|---|---|---|---|---|---|---|
 | qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2 | xhigh | 0.951/0.890 | 4 | 0 | 23.7 min codegen (sum of wall_s) | Strata 0.1.77 | Round 2, first of the ISTA xhigh pair. Earlier xhigh 0.951/0.890. Forced ids 32, 76, 103, 145. Evidence: output/r2-ista-df2-xhigh/ |
+| qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2 | xhigh (repeat, -b) | 0.951/0.890 | 4 | 0 | 23.7 min codegen (sum of wall_s) | Strata 0.1.77 | Round 2, second of the ISTA xhigh pair. Pair with r2-ista-df2-xhigh: raw samples identical (164 lines, 385712 bytes); base/plus identical; forced/empty identical. Evidence: output/r2-ista-df2-xhigh-b/ (pair-compare.txt). |

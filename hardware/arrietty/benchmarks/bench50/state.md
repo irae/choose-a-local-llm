@@ -216,3 +216,18 @@ Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
 
 Files: `output/r2-ista-df2-xhigh/`. Env check: both engine processes carry the three switches, and the engine log says `deterministic mode ON`. The first request shows `budget 8192 (max 16384)`. Guard v6 did not stop. The warmup reasoning count is 49 tokens (same as the next block's warmup). Effort: no `thinking level` line in the Strata log (open, as round 1). The `ready.json` file is not in the block folder (readiness was checked through `/v1/models`).
 Deviation: none. Next: `r2-ista-df2-xhigh-b` (started 16:06), then the pair check.
+
+### r2-ista-df2-xhigh-b — closed 16:30 -03 (pair check: identical)
+
+Same config and settings as `r2-ista-df2-xhigh`, on a fresh server (started 16:05:44 to 16:05:59). Effort `xhigh`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 4/164 (HumanEval/32, /76, /103, /145) |
+| codegen wall | 23.7 min (sum of wall_s) |
+
+**Pair check (`r2-ista-df2-xhigh` against `-b`): identical.** Raw samples byte for byte (164 lines, 385712 bytes). Base/plus 0.951/0.890 in both. Forced and empty counts identical (4 and 0, same ids). Evidence: `output/r2-ista-df2-xhigh-b/pair-compare.txt`. The guard did not stop. No determinism failure, so the run continues.
+Next: `r2-ista-df2-high` (started 16:30:22).
