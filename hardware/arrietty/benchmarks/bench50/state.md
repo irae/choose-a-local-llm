@@ -139,3 +139,21 @@ Same server as q4xl-mtp5-xhigh (not restarted). Effort `high`, fast mode. Engine
 Files: `output/q4xl-mtp5-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`).
 Open, as xhigh: no `thinking level` line in the Strata log.
 Deviation: none. Swap flat at 3819 to 3965 MiB. Server stop at 04:55:37: GPU and port 8888 free.
+
+### llama-iq3s-xhigh — closed 05:36 -03
+
+`qwen4-35b-a3b-ud-iq3s-q8`, llama-server build 13007 (`system_fingerprint b13007-8f50b1db9`), UD-IQ3_S, `-c 262144`, `--cpu-moe --moe-cache-mib 8192`, q8_0 KV, `--reasoning-budget 8192` (in the loaded args). Fast mode, effort `xhigh`. Server ready 04:55:52.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.957 |
+| HumanEval plus | 0.896 |
+| empty | 0/164 |
+| forced | 0/164 |
+| earlier xhigh | none (site row has no xhigh score) |
+| codegen wall | 39.2 min |
+
+Files: `output/llama-iq3s-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `server.log`, `warmup-result.json`, `guard/`, `run-mem.log`, `watch.log`).
+Effort: the warmup response carries `reasoning_content`, so thinking is on. No effort line in the llama log. Open, as the other engines.
+Forced 0: no answer reached the budget message. Watch the high block too.
+**Deviation (swap):** system swap was 3820 MiB at the start and 3921 MiB at 60 min into the block (guard sample). It rose to 4953 MiB in the last ten minutes (`pswpout` +0.9 GB). MemAvailable stayed at 16 to 22 GB. The guard did not stop. Speed numbers are not taken from this block. The EvalPlus score is kept, with this deviation recorded.
