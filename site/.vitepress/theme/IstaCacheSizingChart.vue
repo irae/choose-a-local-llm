@@ -139,7 +139,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <div class="pc-head pc-head-sizing">
       <div class="pc-head-row">
         <EnginePill server="strata" />
-        <h3>ISTA IQ3_XXS GPU expert cache sizing at fixed 260K (8 matched p2048 points)</h3>
+        <h3>ISTA IQ3_XXS-GSQ-RCO GPU expert cache sizing at fixed 260K (8 matched p2048 points)</h3>
       </div>
       <span class="pc-units">
         Full 11.28 GiB pinned RAM arena, native FP16 KV, BF16 n-gram, xhigh effort, independent left and right axes (overlay, not stacked)

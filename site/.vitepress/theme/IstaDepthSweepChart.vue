@@ -112,7 +112,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <div class="pc-head pc-head-sizing">
       <div class="pc-head-row">
         <EnginePill server="strata" />
-        <h3>ISTA IQ3_XXS FP16 depth sweep at fixed 3.430 GiB cache (16 verified points)</h3>
+        <h3>ISTA IQ3_XXS-GSQ-RCO FP16 depth sweep at fixed 3.430 GiB cache (16 verified points)</h3>
       </div>
       <span class="pc-units">
         Locked 3,115 GPU expert slots, full 11.28 GiB pinned RAM arena, FP16 KV, p2048, xhigh 128-token speed probes, separate thinking-off exact recall
@@ -170,7 +170,7 @@ onBeforeUnmount(() => observer?.disconnect())
             :height="height"
             :viewBox="`0 0 ${speedW} ${height}`"
             role="img"
-            aria-label="Dual-axis overlay of ISTA IQ3_XXS FP16 cold prefill and decode throughput across 16 measured depths from 4,082 to 382,965 input tokens at fixed 3.430 GiB actual GPU expert cache. Prefill peaks at 2,098.8 tok/s at 16,380 tokens and holds 1,696.7 tok/s at 382,965 tokens. Decode peaks at 104.4 tok/s and holds 85.8 tok/s at 382,965 tokens. All 16 points passed thinking-off exact recall. Allocation 393,216 was not run."
+            aria-label="Dual-axis overlay of ISTA IQ3_XXS-GSQ-RCO FP16 cold prefill and decode throughput across 16 measured depths from 4,082 to 382,965 input tokens at fixed 3.430 GiB actual GPU expert cache. Prefill peaks at 2,098.8 tok/s at 16,380 tokens and holds 1,696.7 tok/s at 382,965 tokens. Decode peaks at 104.4 tok/s and holds 85.8 tok/s at 382,965 tokens. All 16 points passed thinking-off exact recall. Allocation 393,216 was not run."
           >
             <g class="dc-grid">
               <line
@@ -318,7 +318,7 @@ onBeforeUnmount(() => observer?.disconnect())
             :height="height"
             :viewBox="`0 0 ${vramW} ${height}`"
             role="img"
-            aria-label="Minimum free VRAM across 16 measured depths of ISTA IQ3_XXS FP16 at fixed 3.430 GiB cache. Free VRAM holds 2,989 MiB across the ten 262,144-allocated rungs through 260,082 tokens, then steps down linearly to 407 MiB at allocation 385,024. The next 393,216 allocation projected 269 MiB free, below the 300 MiB floor, and was not run."
+            aria-label="Minimum free VRAM across 16 measured depths of ISTA IQ3_XXS-GSQ-RCO FP16 at fixed 3.430 GiB cache. Free VRAM holds 2,989 MiB across the ten 262,144-allocated rungs through 260,082 tokens, then steps down linearly to 407 MiB at allocation 385,024. The next 393,216 allocation projected 269 MiB free, below the 300 MiB floor, and was not run."
           >
             <g class="dc-grid">
               <line

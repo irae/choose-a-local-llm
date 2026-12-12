@@ -18,10 +18,10 @@
   {
     "id": "qwen38-ista-iq3s-mtp",
     "model": "qwen3.8-27b",
-    "title": "Qwen3.8-27B IQ3_S-mtp (ISTA-DASLab)",
+    "title": "Qwen3.8-27B IQ3_S-GSQ-RCO-mtp (ISTA-DASLab)",
     "spec": {
       "base": "Qwen3.8-27B",
-      "quant": "IQ3_S-mtp",
+      "quant": "IQ3_S-GSQ-RCO-mtp",
       "publisher": "ISTA-DASLab",
       "server": "llama-server"
     },
@@ -424,10 +424,10 @@
   {
     "id": "inkling2-mini-ista-iq3s",
     "model": "inkling-2-mini",
-    "title": "Inkling-2-Mini IQ3_S (ISTA GSQ-RCO)",
+    "title": "Inkling-2-Mini IQ3_S-GSQ-RCO (ISTA-DASLab)",
     "spec": {
       "base": "Inkling-2-Mini",
-      "quant": "IQ3_S",
+      "quant": "IQ3_S-GSQ-RCO",
       "publisher": "ISTA-DASLab",
       "server": "llama-server"
     },
@@ -560,10 +560,10 @@
   {
     "id": "qwen4-ista-iq3xxs-strata",
     "model": "qwen4-35b-a3b",
-    "title": "Qwen4-35B-A3B IQ3_XXS (ISTA-DASLab, Strata)",
+    "title": "Qwen4-35B-A3B IQ3_XXS-GSQ-RCO (ISTA-DASLab, Strata)",
     "spec": {
       "base": "Qwen4-35B-A3B",
-      "quant": "IQ3_XXS",
+      "quant": "IQ3_XXS-GSQ-RCO",
       "publisher": "ISTA-DASLab",
       "server": "strata"
     },

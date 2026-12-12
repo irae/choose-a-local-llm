@@ -163,7 +163,7 @@
       }
     },
     {
-      "config": "Qwen3.8-27B, GGUF, IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, no drafter, effort xhigh",
+      "config": "Qwen3.8-27B, GGUF, IQ3_S-GSQ-RCO-mtp (ISTA), q8_0 KV, no drafter, effort xhigh",
       "maxCtx": "65k",
       "gatedBy": "mem",
       "tokShallow": "29.43",
@@ -176,7 +176,7 @@
       "evalplusWall": 175,
       "spec": {
         "base": "Qwen3.8-27B",
-        "quant": "IQ3_S-mtp",
+        "quant": "IQ3_S-GSQ-RCO-mtp",
         "server": "llama-server",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
@@ -578,10 +578,10 @@
     },
     {
       "id": "inkling2-mini-ista-iq3s-high",
-      "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter, effort high",
+      "config": "Inkling-2-Mini, GGUF, IQ3_S-GSQ-RCO (ISTA), f16 KV, no drafter, effort high",
       "spec": {
         "base": "Inkling-2-Mini",
-        "quant": "IQ3_S",
+        "quant": "IQ3_S-GSQ-RCO",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
         "server": "llama-server",
@@ -610,10 +610,10 @@
     {
       "id": "inkling2-mini-ista-iq3s-q8-high",
       "serving": true,
-      "config": "Inkling-2-Mini, GGUF, IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter, effort high",
+      "config": "Inkling-2-Mini, GGUF, IQ3_S-GSQ-RCO (ISTA), q8_0 KV, no drafter, effort high",
       "spec": {
         "base": "Inkling-2-Mini",
-        "quant": "IQ3_S",
+        "quant": "IQ3_S-GSQ-RCO",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
         "server": "llama-server",
@@ -733,7 +733,7 @@
       "evalplusWall": 40.4
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
       "maxCtx": "383k",
       "gatedBy": "mem",
       "tokShallow": "98.9",
@@ -744,7 +744,7 @@
       "id": "qwen4-ista-iq3xxs-strata-f16",
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -764,7 +764,7 @@
       "evalplusWall": 37.9
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, high",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, f16 KV, full pinned RAM, 3.43 GiB cache, high",
       "maxCtx": "383k",
       "gatedBy": "mem",
       "tokShallow": "98.9",
@@ -775,7 +775,7 @@
       "id": "qwen4-ista-iq3xxs-strata-f16-high",
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -790,7 +790,7 @@
       "evalplusWall": 28.6
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, 2725 requested cache slots, xhigh",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, int8 KV, 2725 requested cache slots, xhigh",
       "maxCtx": "702k",
       "gatedBy": "mem",
       "tokShallow": "84.8",
@@ -801,7 +801,7 @@
       "id": "qwen4-ista-iq3xxs-strata-int8-xhigh",
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -822,7 +822,7 @@
       }
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, 2725 requested cache slots, high",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, int8 KV, 2725 requested cache slots, high",
       "maxCtx": "702k",
       "gatedBy": "mem",
       "tokShallow": "84.8",
@@ -833,7 +833,7 @@
       "id": "qwen4-ista-iq3xxs-strata-int8-high",
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -854,7 +854,7 @@
       }
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
       "maxCtx": "659k",
       "gatedBy": "mem",
       "tokShallow": "123.9",
@@ -867,7 +867,7 @@
       "serving": true,
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -887,7 +887,7 @@
       }
     },
     {
-      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, high",
+      "config": "Qwen4-35B-A3B, GGUF, IQ3_XXS-GSQ-RCO, Strata, int8 KV, DFlash2 width 4, 2725 requested cache slots, high",
       "maxCtx": "659k",
       "gatedBy": "mem",
       "tokShallow": "123.9",
@@ -899,7 +899,7 @@
       "id": "qwen4-ista-iq3xxs-strata-int8-df2-s4-high",
       "spec": {
         "base": "Qwen4-35B-A3B",
-        "quant": "IQ3_XXS",
+        "quant": "IQ3_XXS-GSQ-RCO",
         "server": "strata",
         "publisher": "ISTA-DASLab",
         "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -1243,7 +1243,7 @@
       "wall": 217.6,
       "emptyCause": "\u2020 unproven",
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, q8_0 KV)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, q8_0 KV)",
       "mode": "effort xhigh",
       "row": "qwen38-ista-xhigh",
       "budget": 20500,
@@ -1337,7 +1337,7 @@
     },
     {
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, q8_0 KV)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, q8_0 KV)",
       "mode": "effort xhigh",
       "row": "qwen38-ista-xhigh",
       "think": 30000,
@@ -1351,7 +1351,7 @@
     },
     {
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, q8_0 KV)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, q8_0 KV)",
       "mode": "effort xhigh",
       "row": "qwen38-ista-xhigh",
       "think": 8192,
@@ -1585,7 +1585,7 @@
     },
     {
       "slug": "inkling-2-mini",
-      "model": "Inkling-2-Mini (GGUF IQ3_S, ISTA-DASLab, f16 KV)",
+      "model": "Inkling-2-Mini (GGUF IQ3_S-GSQ-RCO, ISTA-DASLab, f16 KV)",
       "mode": "effort high",
       "row": "inkling2-mini-ista-iq3s-high",
       "think": 8192,
@@ -1613,7 +1613,7 @@
     },
     {
       "slug": "inkling-2-mini",
-      "model": "Inkling-2-Mini (GGUF IQ3_S, ISTA-DASLab, q8_0 KV, 32K)",
+      "model": "Inkling-2-Mini (GGUF IQ3_S-GSQ-RCO, ISTA-DASLab, q8_0 KV, 32K)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
@@ -1699,7 +1699,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, f16 KV, 383K)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, f16 KV, 383K)",
       "mode": "effort xhigh",
       "think": 8192,
       "budget": 16384,
@@ -1713,7 +1713,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, f16 KV, 383K)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, f16 KV, 383K)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
@@ -1727,7 +1727,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
@@ -1740,7 +1740,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, 704,512 allocated)",
       "mode": "effort xhigh",
       "think": 8192,
       "budget": 16384,
@@ -1754,7 +1754,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
       "mode": "effort xhigh",
       "think": 8192,
       "budget": 16384,
@@ -1768,7 +1768,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
       "mode": "effort xhigh",
       "think": 8192,
       "budget": 16384,
@@ -1783,7 +1783,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
@@ -1797,7 +1797,7 @@
     },
     {
       "slug": "qwen4-35b-a3b",
-      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
+      "model": "Qwen4-35B-A3B (GGUF IQ3_XXS-GSQ-RCO, ISTA-DASLab, Strata, int8 KV, DFlash2 width 4, 663,552 allocated)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
@@ -2144,7 +2144,7 @@
     },
     {
       "model": "qwen3.8-27b",
-      "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, no drafter",
+      "arm": "IQ3_S-GSQ-RCO-mtp (ISTA), q8_0 KV, no drafter",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 65536,
@@ -2161,7 +2161,7 @@
     },
     {
       "model": "qwen3.8-27b",
-      "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 1",
+      "arm": "IQ3_S-GSQ-RCO-mtp (ISTA), q8_0 KV, MTP n-max 1",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 57344,
@@ -2177,7 +2177,7 @@
     },
     {
       "model": "qwen3.8-27b",
-      "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 2",
+      "arm": "IQ3_S-GSQ-RCO-mtp (ISTA), q8_0 KV, MTP n-max 2",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 57344,
@@ -2193,7 +2193,7 @@
     },
     {
       "model": "qwen3.8-27b",
-      "arm": "IQ3_S-mtp (ISTA GSQ-RCO), q8_0 KV, MTP n-max 3",
+      "arm": "IQ3_S-GSQ-RCO-mtp (ISTA), q8_0 KV, MTP n-max 3",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 49152,
@@ -2346,7 +2346,7 @@
     },
     {
       "model": "inkling-2-mini",
-      "arm": "IQ3_S (ISTA GSQ-RCO), f16 KV, no drafter",
+      "arm": "IQ3_S-GSQ-RCO (ISTA), f16 KV, no drafter",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 98304,
@@ -2363,7 +2363,7 @@
     },
     {
       "model": "inkling-2-mini",
-      "arm": "IQ3_S (ISTA GSQ-RCO), q8_0 KV, no drafter",
+      "arm": "IQ3_S-GSQ-RCO (ISTA), q8_0 KV, no drafter",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 131072,
@@ -2496,7 +2496,7 @@
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "IQ3_XXS (ISTA-DASLab, Strata), f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
+      "arm": "IQ3_XXS-GSQ-RCO (ISTA-DASLab, Strata), f16 KV, full pinned RAM, 3.43 GiB cache, xhigh",
       "server": "strata",
       "publisher": "ISTA-DASLab",
       "c": 385024,
@@ -2525,7 +2525,7 @@
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, 2725 requested cache slots, drafting off",
+      "arm": "IQ3_XXS-GSQ-RCO (ISTA-DASLab, Strata), int8 KV, 2725 requested cache slots, drafting off",
       "server": "strata",
       "publisher": "ISTA-DASLab",
       "c": 704512,
@@ -2553,7 +2553,7 @@
     },
     {
       "model": "qwen4-35b-a3b",
-      "arm": "IQ3_XXS (ISTA-DASLab, Strata), int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
+      "arm": "IQ3_XXS-GSQ-RCO (ISTA-DASLab, Strata), int8 KV, DFlash2 width 4, 2725 requested cache slots, xhigh",
       "server": "strata",
       "publisher": "ISTA-DASLab",
       "c": 663552,

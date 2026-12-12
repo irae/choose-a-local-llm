@@ -125,7 +125,7 @@
       "note": "Best overall local coding agent (93/100 blind, 0 critical, 3 compactions); fast-mode EvalPlus 0.982/0.951 (9/164 forced). Served without drafter."
     },
     {
-      "config": "Qwen3.8-27B, GGUF IQ3_S-mtp (ISTA GSQ-RCO), MTP, f16 KV, effort medium",
+      "config": "Qwen3.8-27B, GGUF IQ3_S-GSQ-RCO-mtp (ISTA), MTP, f16 KV, effort medium",
       "maxCtx": "128k",
       "gatedBy": "mem",
       "tokShallow": "15.1",
@@ -137,7 +137,7 @@
       "evalplusWall": 191.6,
       "spec": {
         "base": "Qwen3.8-27B",
-        "quant": "IQ3_S-mtp",
+        "quant": "IQ3_S-GSQ-RCO-mtp",
         "server": "llama-server",
         "publisher": "ISTA-DASLab",
         "drafter": "mtp/3",
@@ -160,7 +160,7 @@
       }
     },
     {
-      "config": "Qwen3.8-27B, GGUF IQ3_S-mtp (ISTA GSQ-RCO), no drafter, f16 KV, effort xhigh",
+      "config": "Qwen3.8-27B, GGUF IQ3_S-GSQ-RCO-mtp (ISTA), no drafter, f16 KV, effort xhigh",
       "maxCtx": "147k",
       "gatedBy": "speed",
       "tokShallow": "14.1",
@@ -173,7 +173,7 @@
       "evalplusWall": 332,
       "spec": {
         "base": "Qwen3.8-27B",
-        "quant": "IQ3_S-mtp",
+        "quant": "IQ3_S-GSQ-RCO-mtp",
         "server": "llama-server",
         "publisher": "ISTA-DASLab",
         "drafter": "",
@@ -191,7 +191,7 @@
       }
     },
     {
-      "config": "Qwen3.8-27B, GGUF IQ3_S-mtp (ISTA GSQ-RCO), no drafter, f16 KV, effort low",
+      "config": "Qwen3.8-27B, GGUF IQ3_S-GSQ-RCO-mtp (ISTA), no drafter, f16 KV, effort low",
       "maxCtx": "147k",
       "gatedBy": "speed",
       "tokShallow": "14.1",
@@ -203,7 +203,7 @@
       "evalplusWall": 147,
       "spec": {
         "base": "Qwen3.8-27B",
-        "quant": "IQ3_S-mtp",
+        "quant": "IQ3_S-GSQ-RCO-mtp",
         "server": "llama-server",
         "publisher": "ISTA-DASLab",
         "drafter": "",
@@ -1058,7 +1058,7 @@
       "wall": 191.6,
       "emptyCause": "1 budget",
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, f16 KV)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, f16 KV)",
       "mode": "effort medium",
       "row": "qwen38-gguf-ista-iq3s",
       "budget": 8192,
@@ -1091,7 +1091,7 @@
       "wall": 147,
       "emptyCause": "1 budget",
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, f16 KV, no drafter)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, f16 KV, no drafter)",
       "mode": "effort low",
       "row": "qwen38-gguf-ista-nodrafter-low",
       "budget": 8192,
@@ -1103,7 +1103,7 @@
       "wall": 583.2,
       "emptyCause": "5 budget",
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, f16 KV, no drafter)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, f16 KV, no drafter)",
       "mode": "effort xhigh",
       "row": "qwen38-gguf-ista-nodrafter-xhigh",
       "budget": 30000,
@@ -1375,7 +1375,7 @@
     },
     {
       "slug": "qwen3.8-27b",
-      "model": "Qwen3.8-27B (GGUF IQ3_S-mtp, ISTA GSQ-RCO, f16 KV, no drafter)",
+      "model": "Qwen3.8-27B (GGUF IQ3_S-GSQ-RCO-mtp, ISTA, f16 KV, no drafter)",
       "mode": "effort xhigh",
       "row": "qwen38-gguf-ista-nodrafter-xhigh",
       "think": 8192,
@@ -1795,7 +1795,7 @@
     },
     {
       "model": "qwen3.8-27b",
-      "arm": "IQ3_S-mtp (ISTA GSQ-RCO), f16 KV, no drafter",
+      "arm": "IQ3_S-GSQ-RCO-mtp (ISTA), f16 KV, no drafter",
       "server": "llama-server",
       "publisher": "ISTA-DASLab",
       "c": 163840,

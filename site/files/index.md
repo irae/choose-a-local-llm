@@ -15,14 +15,14 @@ This page lists every tested model weight file, 35 files across 10 models. It is
 | [UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf](/files/qwen4-unsloth-ud-iq3s-strata) | `UD-IQ3_S` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf](/files/qwen4-unsloth-ud-q4km-strata) | `UD-Q4_K_M` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf](/files/qwen4-unsloth-ud-q4kxl-strata) | `UD-Q4_K_XL` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
-| [Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf](/files/qwen4-ista-iq3xxs-strata) | `IQ3_XXS` | ISTA-DASLab | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf](/files/qwen4-ista-iq3xxs-strata) | `IQ3_XXS-GSQ-RCO` | ISTA-DASLab | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen4-35B-A3B-NVFP4.basalt](/files/qwen4-basalt-nvfp4) | `NVFP4` | jesdga | `basalt` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 
 ## [Inkling-2-Mini](/models/inkling-2-mini)
 
 | File | Quant | Publisher | Server | Tested On |
 |---|---|---|---|---|
-| [Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf](/files/inkling2-mini-ista-iq3s) | `IQ3_S` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf](/files/inkling2-mini-ista-iq3s) | `IQ3_S-GSQ-RCO` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q3kxl) | `UD-Q3_K_XL` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file](/files/inkling2-mini-unsloth-ud-q4kxl) | `UD-Q4_K_XL` | unsloth | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [(MLX folder)](/files/inkling2-mini-omlx-oq4e) | `oQ4e` | mlx-community | `omlx` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
@@ -53,7 +53,7 @@ This page lists every tested model weight file, 35 files across 10 models. It is
 | File | Quant | Publisher | Server | Tested On |
 |---|---|---|---|---|
 | [Qwen3.8-27B-Q4_K_M.gguf](/files/qwen38-bartowski-q4km) | `Q4_K_M` | bartowski | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
-| [Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf](/files/qwen38-ista-iq3s-mtp) | `IQ3_S-mtp` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/), [M1 Max 32 GB](/setups/m1-max-32gb/) |
+| [Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf](/files/qwen38-ista-iq3s-mtp) | `IQ3_S-GSQ-RCO-mtp` | ISTA-DASLab | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/), [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [Qwen3.8-27B-UD-IQ3_S.gguf](/files/qwen38-unsloth-ud-iq3s) | `UD-IQ3_S` | unsloth | `llama-server` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/), [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [AD-IQ3_S](/files/qwen38-atomicchat-ad-iq3s) | `AD-IQ3_S` | AtomicChat | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
 | [Qwen3.8-27B-UD-Q3_K_XL.gguf](/files/qwen38-unsloth-ud-q3kxl) | `UD-Q3_K_XL` | unsloth | `llama-server` | [M1 Max 32 GB](/setups/m1-max-32gb/) |
