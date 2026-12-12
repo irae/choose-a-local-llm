@@ -2,7 +2,7 @@
 
 Compact 4B-class reasoning model, `maritaca-ai/S5-nano-GGUF`, measured on the RTX 5060 Ti 16 GB with llama.cpp. It decodes quickly at long context. It has no completed agent score yet.
 
-## Verdict
+## Findings
 
 - **`Q8_0` passed the latest tool smoke.** The blind run was interrupted, and the guided setup ran out of disk before the agent started. `BF16` still has no passing smoke. Neither has an agent coding score.
 - **High speed and deep context.** `Q8_0` with `q8_0` KV reaches the full `261k` context cap (`-c 262144`, Pi window `258,048`). It decodes **77.37 tok/s** shallow and **30.59 tok/s** deep in `10.9 GiB` of VRAM. `BF16` with `f16` KV reaches `203,776` clean tokens (`-c 204800`, window `200,704`). It decodes **45.68 tok/s** shallow and **26.41 tok/s** deep in `15.5 GiB` of VRAM, and it is `37%` slower at 32K than `Q8_0` with `q8_0` KV.

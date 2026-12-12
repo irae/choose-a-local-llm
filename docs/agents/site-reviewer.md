@@ -27,7 +27,8 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 - [ ] The owner-locked intro in `site/index.md` and the first two paragraphs of `README.md` are unchanged unless the owner approved the change. Report problems in them to the owner; do not fix them.
 - [ ] Each changed grouping follows [site-writer.md](./site-writer.md) §6: the table matches the page decision, a `serving` or `best` row leads its group on each machine, and a table with no multi-row group has no chevron column.
 - [ ] A table group never mixes KV types, nor quants on an `engine` page. An expanded group shows left and right borders in its chevron colour (no top or bottom), and a collapsed group shows none. A chart line and the chevron of its table group share one colour; on a `file` page the top file per engine has the engine pill colour, and `llama-server` on the M1 Max uses the `llama-mac` colour.
-- [ ] Only the four owner-set configs in [site-writer.md](./site-writer.md) §7 carry `serving`; every other marked row or curve carries `best`. Every row of a serving config, at any effort level, is tagged `serving`, and only the topmost row of the config in a table is shaded; a `best` row is never shaded, and in a table with a `serving` row it renders as an ordinary row.
+- [ ] Only the owner-set configs in [site-writer.md](./site-writer.md) §7 carry `serving`; every other marked row or curve carries `best`. Every row of a serving config, at any effort level, is tagged `serving`, and only the topmost row of the config in a table is shaded; a `best` row is never shaded, and in a table with a `serving` row it renders as an ordinary row.
+- [ ] Each model page opens with `## Findings`; no heading says "Verdict".
 - [ ] Prose follows [site-writer.md](./site-writer.md) §7: first person, "agent coding" instead of "Mendel", percentages, `†` for previous prompt revisions, no Pi version caveats, llama-benchy credit.
 
 ## 3. Compute Ledger Consistency

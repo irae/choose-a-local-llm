@@ -924,6 +924,7 @@
       "evalplusWall": 29,
       "mendel": "pending",
       "id": "qwen4-ud-q4xl-strata-int8-mtp5",
+      "serving": true,
       "spec": {
         "base": "Qwen4-35B-A3B",
         "quant": "UD-Q4_K_XL",
@@ -1020,7 +1021,6 @@
       "evalplusWall": 9.81,
       "mendel": "pending",
       "id": "qwen4-basalt-nvfp4-df2-s6-high",
-      "serving": true,
       "spec": {
         "base": "Qwen4-35B-A3B",
         "quant": "NVFP4",
@@ -1145,7 +1145,13 @@
     "qwen4-35b-a3b": {
       "rowMatch": "Qwen4-35B-A3B,",
       "wave": "new",
-      "lastTested": "2026-12-10T01:58Z"
+      "lastTested": "2026-12-10T01:58Z",
+      "repeats": [
+        "qwen4-basalt-nvfp4-df2-s6",
+        "qwen4-ista-iq3xxs-strata-int8-df2-s4",
+        "qwen4-ud-q4xl-strata-int8-mtp5",
+        "qwen4-ud-iq3s-q8-moecache8g"
+      ]
     }
   },
   "evalplusRuns": [
@@ -1688,7 +1694,8 @@
       "emptyCause": "none",
       "forced": "0/164",
       "wall": 39.2,
-      "row": "qwen4-ud-iq3s-q8-moecache8g-xhigh"
+      "row": "qwen4-ud-iq3s-q8-moecache8g-xhigh",
+      "retry": "Run 50"
     },
     {
       "slug": "qwen4-35b-a3b",
@@ -2581,7 +2588,6 @@
       "c": 483328,
       "cAt": 481814,
       "served": true,
-      "serving": true,
       "points": {
         "4081": 178.0,
         "23478": 193.5,
@@ -2608,6 +2614,7 @@
       "c": 196608,
       "cAt": 193431,
       "served": true,
+      "serving": true,
       "points": {
         "4081": 93.8,
         "22283": 92.7,

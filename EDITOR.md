@@ -57,6 +57,9 @@ Highlights is the two-line details line.
 
 ## Words
 
+- Name the first section of a model page **Findings** (owner,
+  2026-12-12). Never use "Verdict" for it or for any other section:
+  the word is too strong for this site.
 - Say **"benchmark run"** if a run must be named at all, never "night run",
   "night agent", or "overnight". Prefer not naming it; see "Sharp
   conclusions, not stories" above.

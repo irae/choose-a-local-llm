@@ -386,13 +386,13 @@ body {
 
 /* Keyed to heading ids, so renaming one of these headings in site/
    drops its list back to plain bullets. */
-.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #verdict, #key-takeaways) + ul,
+.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #findings, #key-takeaways) + ul,
 .vp-doc > div > h2#four-empirical-laws + ol {
   list-style: none;
   padding-left: 0;
 }
 
-.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #verdict, #key-takeaways) + ul > li,
+.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #findings, #key-takeaways) + ul > li,
 .vp-doc > div > h2#four-empirical-laws + ol > li {
   position: relative;
   margin: 0;
@@ -400,12 +400,12 @@ body {
   border-left: 2px solid var(--vp-c-divider);
 }
 
-.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #verdict, #key-takeaways) + ul > li + li,
+.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #findings, #key-takeaways) + ul > li + li,
 .vp-doc > div > h2#four-empirical-laws + ol > li + li {
   margin-top: 0.35rem;
 }
 
-.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #verdict, #key-takeaways) + ul > li > strong:first-child,
+.vp-doc > div > h2:is(#winners-by-machine, #top-picks, #findings, #key-takeaways) + ul > li > strong:first-child,
 .vp-doc > div > h2#four-empirical-laws + ol > li > strong:first-child {
   display: block;
   margin-bottom: 0.2rem;

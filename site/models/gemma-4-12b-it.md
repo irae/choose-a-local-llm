@@ -2,7 +2,7 @@
 
 Dense 12B model with the highest HumanEval+ score on the site, **97.6%** with thinking on. It scores **0%**† on every RTX 5060 Ti agent run. On the M1 Max it reaches only **37.5%**† guided, with 3 of 8 libraries, and **0%**† blind.
 
-## Verdict
+## Findings
 
 - **Leader on single-turn coding, but unusable as an agent on the RTX 5060 Ti.** `UD-Q4_K_XL` with `f16` KV and thinking on reaches **97.6%** on fast-mode HumanEval+, with `34/164` forced answers. That is the top score measured. `NVFP4` with `f16` KV and thinking on scores **96.3%**, with `44/164` forced. Both fit the full `261k` trained window on 16 GB VRAM. They decode 47.4 and 49.6 tok/s shallow, and 32.2 and 33.1 tok/s deep. Yet every RTX guided agent coding run, with thinking on or off, ended **model-failed with zero commits**. Repetition loops stopped them: `520×` and `818×` repeated thought lines, or repeated failing tool calls.
 - **M1 Max 32 GB: `Q4_K_XL` with `f16` KV and thinking off.** It reaches `245k` at 25.0 tok/s shallow and 9.2 tok/s deep in `13.9 GB` of wired memory, and it scores 95.7% on HumanEval+. It supports multi-slot serving, clean at `2×82k` and `15.7 tok/s`. But it failed the blind agent coding run at **0%**†, with zero commits, and stopped at **37.5%**† guided, with 3 of 8 libraries and a text loop.

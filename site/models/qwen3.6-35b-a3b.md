@@ -6,7 +6,7 @@ This model is **archived**. [Qwen4-35B-A3B](/models/qwen4-35b-a3b) replaced it. 
 
 Sparse mixture-of-experts model with 35B total and 3B active parameters and an embedded MTP speculative head. [Qwen4-35B-A3B](/models/qwen4-35b-a3b) replaced it for coding agent work.
 
-## Verdict
+## Findings
 
 - **RTX 5060 Ti 16 GB: `UD-Q4_K_XL` with `--n-cpu-moe 21`, `mtp/2`, `q8_0` KV and thinking on.** It proved that partial CPU offload of MoE experts works cleanly on 16 GB VRAM. It decodes 61.16 tok/s shallow and 45.42 tok/s at `97k`, and it scores **95.4%** on fast-mode HumanEval+, with `12/164` forced answers. The guided agent coding run scored **48.5%**†, with 6 of 8 libraries, and ended on a loop at library 7.
 - **M1 Max 32 GB: `UD-Q4_K_XL` with `q8_0` KV, `mtp/3` and thinking on.** It scored **83%**† guided and **63%**† blind, both with 8 of 8 libraries, and **95.7%** on fast-mode HumanEval+, with `17/164` forced answers. It has an `82k` window at 43.7 tok/s shallow and 13.0 tok/s deep. With `f16` KV and no drafter, it decodes 50.5 tok/s shallow and 33.6 tok/s deep in a `66k` window and scored 50%† blind. With `f16` KV and `mtp/3`, it decodes 69.1 tok/s shallow and 52.6 tok/s deep in a `41k` window.

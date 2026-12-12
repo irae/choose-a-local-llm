@@ -104,7 +104,9 @@ To add an engine, add its id in `engines.js`. Add `--e-<id>-0` through `--e-<id>
 
 These rules come from the owner. They win over older guidance in this file.
 
-- **Serving configs.** Four configs are `serving`: the two Qwen4 rows on the RTX 5060 Ti 16 GB (ISTA `IQ3_XXS` on Strata and `NVFP4` on Basalt), Inkling 2 Mini ISTA `IQ3_S` with `q8_0` KV, and Qwen3.8 ISTA `IQ3_S-mtp` with `xhigh` effort. Every other marked row is `best`. Do not add or move a `serving` mark without the owner.
+- **Serving configs.** Four configs are `serving`: the two Qwen4 rows on Strata on the RTX 5060 Ti 16 GB (ISTA `IQ3_XXS` with DFlash2 and Unsloth `UD-Q4_K_XL` with MTP), Inkling 2 Mini ISTA `IQ3_S` with `q8_0` KV, and Qwen3.8 ISTA `IQ3_S-mtp` with `xhigh` effort. Every other marked row is `best`. Do not add or move a `serving` mark without the owner.
+- **Basalt.** Qwen4 `NVFP4` on Basalt is not `serving` (owner, 2026-12-12): it is faster but unstable across repeat runs. Do not call it a pick.
+- **Findings, not verdict.** The first section of a model page is `## Findings`. Do not use the word "Verdict" in a heading or as a section name: it is too strong for this site.
 - **Owner-locked intro.** The two paragraphs under the H1 of `site/index.md` (also the first two paragraphs of `README.md`) are the owner's text. Do not edit them. Flag an inconsistency in them to the owner instead.
 - **First person.** Editorial prose speaks as the owner: "I", "my". Do not write "we" or "our".
 - **Naming.** Editorial prose says "agent coding" (score, task, challenge, run). "Mendel" is the internal name of the task, its runs and the runner and coordinator work. Use it sparingly in public prose. Call the codebase "an open source codebase of mine" and link it. The `/benchmarks/mendel` URL stays.

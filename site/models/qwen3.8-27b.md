@@ -2,7 +2,7 @@
 
 Dense 27B reasoning model. It is the top dense coding agent on both tested machines and still has the top blind score on the M1 Max.
 
-## Verdict
+## Findings
 
 - **RTX 5060 Ti 16 GB: ISTA `IQ3_S-mtp` with `q8_0` KV, no drafter and `xhigh` effort.** It is the top dense 27B on 16 GB VRAM, at **91%**† blind, tied with [Arete-27B](/models/arete-27b), and **85%**† guided. Both runs finished 8 of 8 libraries with a `65k` context and a `61,440`-token Pi window. It decodes 29.43 tok/s shallow and 21.13 tok/s at `65k`, and it scores **95.4%** on HumanEval+. I serve it without the MTP drafter for about 1.2 GB of VRAM headroom, because `mtp/2` crashed 3 times under desktop contention.
 - **M1 Max 32 GB: `Q4_K_M` and 3-bit builds with `f16` KV and `xhigh` effort.** bartowski `Q4_K_M` leads local blind scoring at **93%**†. That run served the model with an `mtp/3` drafter. It finished 8 of 8 libraries with 0 critical bugs, 1 medium bug and 3 compactions in 213 min. Under an `8192` thinking budget it scored 91%†. It scores **96.6%** on HumanEval+ with `9/164` forced answers, and it reaches `72k` at 12.4 tok/s shallow and 9.7 tok/s deep without a drafter. The 3-bit builds, ISTA `IQ3_S-mtp` and unsloth `UD-IQ3_S`, double the context to `147k` near the 8 tok/s floor. Both score **96.0%** on HumanEval+. ISTA scores **80.5%**† blind and 87%† under the `8192` budget. Unsloth scored **90.5%**† blind, but that run merged `master` mid-run, so it is not strictly comparable on the base. Its guided run reached 62.5%†, partial at the 300-minute cap.

@@ -2,7 +2,7 @@
 
 Looped mixture-of-experts model from Thinking Machines, with `26.4B` total and `3.4B` active parameters. Layers 6 to 17 run three times per token at any Pi effort. My agent runs used `high`.
 
-## Verdict
+## Findings
 
 - **On the RTX 5060 Ti 16 GB, use ISTA `IQ3_S` with `q8_0` KV.** It fits `128k` fully on the GPU and decodes **67.84 tok/s** shallow and **44.95 tok/s** at `128k`. It scores **96.3%** on HumanEval+ at `-c 32768`, and **93.5%**† guided and **89%**† blind on agent coding. The first guided attempt scored 79.5%† after it missed the async-glob bug. The second attempt caught the bug with a test before its commit. ISTA `f16` reaches `96k` and scores 92%† guided, 86.5%† blind and 95.1% on HumanEval+. Unsloth `UD-Q3_K_XL` with `q8_0` KV reaches `64k` and scores 84.5%† guided and 83%† blind. Its guided run needed 27 compactions in 213 min, against 2 compactions in 49 min for ISTA `q8_0`. Both trail ISTA `q8_0`.
 - **On the M1 Max 32 GB, use oMLX, not `llama.cpp`.** `oQ4e` decodes **40.87 tok/s** shallow and **29.90 tok/s** at `64k`, with no swap growth. `llama.cpp` on Metal stayed below the `8 tok/s` floor, at `7.31 tok/s`. `oQ4e` scored **72%**† guided with a `61,440`-token Pi window. It left legacy rimraf references, deleted the debug manifest on exit and wrote outside its task worktree. The final branch was verified separately. It has no blind or HumanEval+ run yet.

@@ -2,7 +2,7 @@
 
 Dense 27B reasoning model, `NousResearch_Arete-27B` in bartowski `Q3_K_M`, measured on the RTX 5060 Ti 16 GB with llama.cpp.
 
-## Verdict
+## Findings
 
 - **Strong quality gate and the lowest forced-answer rate among 27Bs.** Fast-mode HumanEval+ at `xhigh`, with an `8192` thinking budget and a `16384` output cap, scored **96.3%** with `0` empty answers. Only **7/164** answers were forced, the lowest forced rate of any 27B reasoning model tested.
 - **Earlier speed sweep.** On b12110, `q8_0` KV with no drafter at `-c 65536` held **27.60 tok/s** shallow and **20.07 tok/s** at `64,512` tokens, at `15.4 GiB` peak VRAM.

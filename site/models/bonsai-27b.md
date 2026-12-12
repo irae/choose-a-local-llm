@@ -6,7 +6,7 @@ This model is **archived**. [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) replace
 
 First-generation 27B ternary model with 8 GB of weights. [Ternary-Bonsai-2-27B](/models/bonsai-2-27b) replaced it for coding agent work.
 
-## Verdict
+## Findings
 
 - **Replaced by Bonsai-2.** Its small size gave a `131k` context with `f16` KV and `2×48k` multi-slot serving on the M1 Max 32 GB. But the first generation struggled with multi-turn agent coding. MLX 2-bit reached only **37.5%**† blind and PrismML `q4_0+bias` **31.5%**† guided. Both stalled at 3 of 8 libraries at the 300-minute cap. PrismML with `f16` KV ended at **12.5%**† guided, with 1 of 8 libraries, 376 tool calls and 74 tool errors.
 - **Single-turn quality.** On the PrismML fork with `Q2_g64` and `q4_0+bias` KV, fast-mode HumanEval+ scores **93.3%**, with `4/164` forced and `0` empty answers. Bonsai-2 scores 96.0% to 96.6%. MLX 2-bit scored 91.8% before fast mode with thinking on, and 91.5% with thinking off.

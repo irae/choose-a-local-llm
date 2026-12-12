@@ -2,7 +2,7 @@
 
 Sparse mixture-of-experts model with 26B total and 4B active parameters. It has the widest complete agent context window on the M1 Max 32 GB and strong single-turn quality, but only mid-tier agent reliability.
 
-## Verdict
+## Findings
 
 - **RTX 5060 Ti 16 GB: `NVFP4Q8` with `--n-cpu-moe 7`, `f16` KV and thinking on.** With 7 expert layers offloaded to the CPU, it decodes 58.8 tok/s shallow and 45.6 tok/s at `97k`. It scores **97.0%** on fast-mode HumanEval+, with `19/164` forced answers. The guided agent coding run scored **37.5%**†, with 3 of 8 libraries, and stopped on a repetition loop.
 - **M1 Max 32 GB: `UD-Q4_K_XL` with `f16` KV, `mtp/2` and thinking on.** It has the longest usable agent window on the M1 Max, `197k` at `-c 212992`. It decodes 60.1 tok/s shallow and 19.1 tok/s deep and scores **97.3%** on fast-mode HumanEval+, with `19/164` forced answers. Its agent runs complete cleanly at **47.5%**† blind, with 8 of 8 libraries, and **57%**† guided, with 7 of 8. Under an 8192 thinking budget the guided score was **56%**†. It also supports 2 parallel slots, clean at `2×82k` with 66.6 tok/s shallow and 33.6 tok/s deep.
