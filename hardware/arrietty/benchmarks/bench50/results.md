@@ -4,3 +4,4 @@ Fast mode (temperature 0, 8192 reasoning budget, 16384 output cap).
 
 | Config id | Effort | Base/plus | Forced | Empty | Wall | Engine | Notes |
 |---|---|---|---|---|---|---|---|
+| qwen4-35b-a3b-basalt-nvfp4-df2 | xhigh | 0.939/0.878 | 3 | 0 | 11.8 min codegen (sum of wall_s) | Basalt 0.7.2 | Earlier xhigh 0.957/0.890. Forced count by thinking-budget.py with budget message. Evidence: output/basalt-xhigh/ |

@@ -12,3 +12,38 @@
   host can make systemd-oomd kill a Strata server holding ~23 GB.
 
 ## Runner record
+
+## Runner record (runner started 2026-12-12, about 03:00 -03)
+
+- **Start.** Read AGENT.md, checklist, status lines, common rules, server lore, evidence retention, Quality. Branch `run50` verified. Heartbeat armed (20 min, bound to this thread). Event webhook armed (bound to this thread). Its URL is in `$RUN_DIR/wake-url` (mode 600), never in git.
+- **Preflight (Linux, no machine file).** macOS checks: not applicable, no sysctl touched. MemAvailable 23097 MiB, swap 3755 of 8191 MiB used, GPU 2 of 16311 MiB, port 8888 free. `tools/preflight.sh --disk-only` on the run50 path: all `ok`.
+- **Versions.** Basalt 0.7.2 (`bin/basalt`). Strata 0.1.77 (engine and control). llama-server build 13007, commit 8f50b1db9. EvalPlus from `~/.local/bin`. Guard v6 SHA-256 matches `e663927b…c19a`.
+- **Decision 1: serving.** Each config serves the Run 49 files and flags, with `--host 127.0.0.1 --port 8888` and no API key. Run 49 bound `0.0.0.0` with a key file; that is removed. Only one flag is added: `--reasoning-budget 8192` on llama-server, as the runbook says.
+- **Decision 2: Basalt alias.** Run 49 Basalt answered as `Qwen4-35B-A3B`. Run 50 passes `--alias qwen4-35b-a3b-basalt-nvfp4-df2`, the runbook alias (Run 45 used the same flag).
+- **Decision 3: Strata effort.** `config.json` of Run 49 carries `"effort": "xhigh"`. Its engine log says a request effort sets the level. The chain checks the `thinking level:` line of each new request against the block effort. A mismatch stops that block.
+- **Decision 4: chain.** `run50-master` runs the eight blocks in the runbook order, one server at a time. Each block has its own units: `run50-guard-<block>`, `run50-watch-<block>`, `run50-evalplus-<block>`, `run50-wake-<block>`. The server is `run50-srv-<config>`.
+- **Host incident 1 (basalt-xhigh start).** Swap rose from 3755 to 4622 MiB (+867 MiB) while the Basalt server loaded. MemAvailable fell from 23 GB to about 4.2 GB and then stayed flat for two minutes. Speed numbers are not measured in this run. The score is judged on whether the swap grows during the block.
+- **Open check (basalt).** Basalt writes no `effort` line to its server log. The effort evidence is the warmup usage in `warmup-result.json` only. Check at close.
+
+### basalt-xhigh — running
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, `Qwen4-35B-A3B-NVFP4.basalt` at revision `4fb875b2`, `--max-context 483328 --kv int8 --ple-io direct --expert-cache auto --drafter dflash2 --spec 6 --max-running 1`. Fast mode: temperature 0, budget 8192, cap 16384, effort `xhigh`. Started 03:01 -03.
+
+Warmup: `finish stop`, prompt 26 tokens, completion 35 tokens, reasoning 32 tokens (discarded). Codegen at 32/164 at 03:05.
+Files: `output/basalt-xhigh/codegen.log`, `output/basalt-xhigh/server.log`, `output/basalt-xhigh/guard/`.
+Deviation: none yet.
+
+### basalt-xhigh — closed 03:20 -03
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, same server as basalt-high. Effort `xhigh`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.939 |
+| HumanEval plus | 0.878 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/116, /145, /163; budget message `I have thought about this long enough; time to give my answer.`) |
+| earlier xhigh | 0.957/0.890 |
+
+Files: `output/basalt-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `server.log`, `guard/`, `run-mem.log`, `watch.log`).
+Deviation: none in the run. Host: swap grew 3755 to 4622 MiB during server load, then stayed at 4386 to 4389 MiB through the block. MemAvailable fell to about 2.2 GB at one sample (guard stop is 2048 MiB) and recovered to about 4.1 GB. The guard did not stop.
