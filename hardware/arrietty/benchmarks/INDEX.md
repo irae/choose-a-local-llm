@@ -6,6 +6,22 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench50, 2026-12-12 ([results](bench50/results.md), [state](bench50/state.md))
+
+- Fast-mode EvalPlus retried once per effort on the four Run 49 Qwen4
+  configs (8 blocks, no failures). Base/plus, earlier then retry:
+  - `qwen4-basalt-nvfp4-df2-s6`: high 0.957/0.896 then 0.951/0.890; xhigh
+    0.957/0.890 then 0.939/0.878.
+  - `qwen4-ista-iq3xxs-strata-int8-df2-s4`: high 0.963/0.902 then
+    0.957/0.915; xhigh 0.951/0.890 then 0.963/0.896.
+  - `qwen4-ud-q4xl-strata-int8-mtp5`: high 0.982/0.921 then 0.963/0.902;
+    xhigh 0.970/0.909 then 0.982/0.921.
+  - `qwen4-ud-iq3s-q8-moecache8g`: high 0.970/0.909 repeated exactly; xhigh
+    0.957/0.896 (first reading).
+- At temperature 0 a repeat still moves by up to 3 problems (0.018).
+  Differences under about 0.02 between configs are noise.
+- No server logs the effort it applied; effort rests on the request.
+
 ## bench49, 2026-12-11 to 2026-12-12 ([results](bench49/results.md), [state](bench49/state.md))
 
 - Agent coding (blind v1.2, sandbox) repeated to **three valid attempts per
