@@ -58,7 +58,7 @@ The editor chooses the grouping of each page by similarity: put runs together wh
 | `model` | model | model hue | decode-speed matrices, to match the machine charts |
 | `flat` | none: every row stays visible | model hue | `/`, ranked leaderboards (`/benchmarks/evalplus`, `/benchmarks/mendel`) and the decode-speed summary |
 
-A group never spans two machines, and a table group never mixes KV types: `f16` rows and `int8` rows of one model file form separate groups. Charts keep one group per model file, so a chart line can stand for several table groups. Each machine keeps its own lead row. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
+A group never spans two machines, and a table group never mixes KV types: `f16` rows and `int8` rows of one model file form separate groups. On an `engine` page a table group also never mixes quants: one uploader's `UD-Q4_K_XL` and `UD-IQ3_S` on one engine are separate groups that share the engine colour. Charts keep one group per model file, so a chart line can stand for several table groups. Each machine keeps its own lead row. The lead row is the `serving` row, else the `best` row, else the topmost row. The other rows collapse under it.
 
 An expanded group gets left and right borders in its group colour, the colour of its chevron, along the lead row and the revealed rows; no top or bottom border. A collapsed group has no border.
 
