@@ -7,10 +7,10 @@ The ledger counts local HumanEval+ and agent coding runs from structured data. T
 <!-- gen:compute-ledger:start -->
 | Category | RTX 5060 Ti 16 GB | M1 Max 32 GB | Total |
 |---|--:|--:|--:|
-| **HumanEval+, net active GPU time** (78 runs) | 92.9h (52) | 139.2h (26) | **232.1h** |
-| *HumanEval+, gross effective wall time with spliced carry-over* | — | — | *248.3h* |
+| **HumanEval+, net active GPU time** (79 runs) | 93.6h (53) | 139.2h (26) | **232.8h** |
+| *HumanEval+, gross effective wall time with spliced carry-over* | — | — | *249.0h* |
 | **Agent coding, local, structured JSON** (101 runs) | 51.4h (59) | 89.3h (42) | **140.7h** |
-| **Verified JSON local subtotal (non-overlapping)** | **144.3h** | **228.5h** | **372.8h** |
+| **Verified JSON local subtotal (non-overlapping)** | **144.9h** | **228.5h** | **373.5h** |
 | Cloud agent coding baselines (25 runs) | — | — | 17.5h |
 
 Local agent coding telemetry across 101 JSON runs: **1171.7M** total tokens (**8.16M** output), **20,640** tool calls, **1246** commits. Dataset catalog: **10** models, **35** model files, **50** active configs, **60** decode curves.
