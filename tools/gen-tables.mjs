@@ -1998,11 +1998,13 @@ function renderModelRepeats(slug) {
     return { data, row, byEffort, means, best: Math.max(...means.values()) }
   }).sort((a, b) => b.best - a.best)
   const efforts = EFFORTS.filter((e) => agent.some((a) => a.byEffort.has(e)))
-  const agentLines = agent.map(({ data, row, byEffort, means, best }) => {
+  const topTwo = (values) => new Set([...new Set(values)].sort((a, b) => b - a).slice(0, 2))
+  const agentTop = topTwo(agent.flatMap((a) => [...a.means.values()]))
+  const agentLines = agent.map(({ data, row, byEffort, means }) => {
     const cells = efforts.flatMap((e) => {
       const runs = byEffort.get(e)
       if (!runs) return ['—', '—']
-      return [runs.map(mendelCapped).join(', '), scoreTag(means.get(e).toFixed(1), '', means.get(e) === best)]
+      return [runs.map(mendelCapped).join(', '), scoreTag(means.get(e).toFixed(1), '', agentTop.has(means.get(e)))]
     })
     return `| ${cell(data, row, { hide: 'effort' })} | ${cells.join(' | ')} |`
   })
@@ -2015,20 +2017,19 @@ function renderModelRepeats(slug) {
     const lines = EFFORTS.flatMap((e) => {
       const ofEffort = siblings.filter((r) => r.spec.effort === e)
       const runs = (data.evalplusRuns || []).filter((r) => fastRun(r) && ofEffort.some((x) => x.id === r.row))
-      if (!runs.length) return []
       const earlier = runs.filter((r) => !r.retry).at(-1)
       const retry = runs.filter((r) => r.retry).at(-1)
-      const best = Math.max(rank(earlier), rank(retry))
-      const score = (r) => (r ? scoreTag(`${r.base}/${r.plus}`, '', rank(r) === best) : 'none')
-      const change = !earlier || !retry
-        ? 'first reading'
-        : count(earlier.base) === count(retry.base) && count(earlier.plus) === count(retry.plus)
-          ? 'same'
-          : `${signed(count(retry.base) - count(earlier.base))} / ${signed(count(retry.plus) - count(earlier.plus))}`
-      return [{ best, line: `| ${cell(data, ofEffort[0])} | ${score(earlier)} | ${score(retry)} | ${change} |` }]
+      if (!earlier || !retry) return []
+      return [{ best: Math.max(rank(earlier), rank(retry)), data, cfg: ofEffort[0], earlier, retry }]
     }).sort((a, b) => b.best - a.best)
-    return { best: Math.max(...lines.map((l) => l.best)), lines: quietRepeats(lines.map((l) => l.line)) }
-  }).sort((a, b) => b.best - a.best)
+    return { best: Math.max(...lines.map((l) => l.best)), lines }
+  }).filter((g) => g.lines.length).sort((a, b) => b.best - a.best)
+  const evalTop = topTwo(evalGroups.flatMap((g) => g.lines.flatMap((l) => [rank(l.earlier), rank(l.retry)])))
+  const score = (r) => scoreTag(`${r.base}/${r.plus}`, '', evalTop.has(rank(r)))
+  const change = (a, b) =>
+    count(a.base) === count(b.base) && count(a.plus) === count(b.plus)
+      ? 'same'
+      : `${signed(count(b.base) - count(a.base))} / ${signed(count(b.plus) - count(a.plus))}`
 
   return [
     'Agent coding (blind), every attempt in order, and the mean. Rows sort by their better mean:',
@@ -2041,7 +2042,7 @@ function renderModelRepeats(slug) {
     '',
     '| Model / Config | Earlier | Retry | Change (problems out of 164) |',
     '|---|--:|--:|--:|',
-    ...evalGroups.flatMap((g) => g.lines),
+    ...evalGroups.flatMap((g) => quietRepeats(g.lines.map((l) => `| ${cell(l.data, l.cfg)} | ${score(l.earlier)} | ${score(l.retry)} | ${change(l.earlier, l.retry)} |`))),
   ].join('\n')
 }
 
