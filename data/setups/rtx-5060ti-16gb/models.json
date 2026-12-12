@@ -1788,6 +1788,21 @@
     {
       "slug": "qwen4-35b-a3b",
       "model": "Qwen4-35B-A3B (NVFP4, jesdga, Basalt, int8 KV, DFlash2 width 6, 483,328 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.939",
+      "plus": "0.878",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "3/164",
+      "wall": 11.8,
+      "row": "qwen4-basalt-nvfp4-df2-s6",
+      "retry": "Run 50"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (NVFP4, jesdga, Basalt, int8 KV, DFlash2 width 6, 483,328 allocated)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
