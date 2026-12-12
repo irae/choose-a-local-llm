@@ -120,5 +120,5 @@ Server stop at 04:02:57: GPU and port 8888 free.
 Files: `output/q4xl-mtp5-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `engine.log`, `server.log`, `env-check.txt`, `guard/`, `run-mem.log`, `watch.log`).
 Env: the engine process carries `STRATA_ROUTE_TAIL_SKIP=0`. The control process does too. A third line in the env check was a short-lived `pgrep` child, not an engine.
 Effort: no `thinking level` line after the warmup. Open, as the other Strata blocks.
-Host: the server holds about 23 GB of host RAM. Swap flat at 3823 to 3979 MiB. MemAvailable fell to about 0.4 GB at one sample (guard stop is 2 GB); the guard did not stop. Record as a host incident.
+Host: the server holds about 23 GB of host RAM. Swap flat at 3823 to 3979 MiB. MemFree fell to about 0.4 GB at one sample (the guard stops on MemAvailable below 2 GB, not MemFree). MemAvailable stayed at about 5.7 GB or more. The guard did not stop. Recorded as a note, not an incident.
 Deviation: none in the run.
