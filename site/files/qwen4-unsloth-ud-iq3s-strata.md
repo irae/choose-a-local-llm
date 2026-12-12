@@ -49,7 +49,7 @@ Blind test:
 
 | <span class="visually-hidden">Row variants</span> | config | prompt | window | score | completed | minutes | tokens | peak ctx | compactions | tool calls | commits | loop |
 |---|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|---|
-| <TableDisclosure group="1" class="dc-e-strata dc-t-1" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, strata, unsloth, int8 KV" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 240k | **87.5** | 8/8/done | 30.1 | 19,100k | 177k | 0 | 254 | 19 |  |
+| <TableDisclosure group="1" class="dc-e-strata dc-t-1" label="Qwen4-35B-A3B, RTX 5060 Ti 16 GB, strata, unsloth, UD-IQ3_S, int8 KV" toggle /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" model-page="/models/qwen4-35b-a3b" /> | blind-v1.2 | 240k | **87.5** | 8/8/done | 30.1 | 19,100k | 177k | 0 | 254 | 19 |  |
 | <TableDisclosure group="1" class="dc-e-strata dc-t-1" /> | <ModelSpec base="Qwen4-35B-A3B" quant="UD-IQ3_S" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" kv="int8" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-iq3s-strata" model-page="/models/qwen4-35b-a3b" /> | blind-v1.1 | 240k | **80.5** | 8/8/done | 23.5 | 11,478k | 117k | 0 | 194 | 19 |  |
 
 Guided test:

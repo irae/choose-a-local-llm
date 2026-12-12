@@ -609,7 +609,8 @@ function groupOf(r, scheme, i, byKv = false) {
   if (scheme === 'engine') {
     const tone = engineColors.get(r.model)?.get(r.key)
     if (!tone) throw new Error(`No engine shade for ${r.model}: ${r.key}`)
-    return { key: `${r.model}|${r.key}${kvKey}`, tone, name }
+    const quant = byKv && r.quant ? `|${r.quant}` : ''
+    return { key: `${r.model}|${r.key}${quant}${kvKey}`, tone, name: byKv && r.quant ? name.replace(`${r.publisher}`, `${r.publisher}, ${r.quant}`) : name }
   }
   if (scheme === 'file') return { key: `${r.model}|${r.machine}|${r.file}${kvKey}`, tone: fileTones.get(r.model).get(`${r.machine}|${r.file}`), name }
   if (scheme === 'uploader') return { key: `${r.model}|${r.machine}|${r.publisher}${kvKey}`, tone: shade(uploaderRanks.get(r.model).get(r.publisher)), name }
