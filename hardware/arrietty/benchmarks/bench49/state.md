@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### llama-iq3s high a3 close (2026-12-11, 23:40 -03) and llama-iq3s xhigh a3 start
+
+- Worker ended `done` at 02:36:48Z (2026-12-12 UTC). Wall 44 min 36 s. Loop ok (0.42). One model nudge at 02:34:48Z (stop with TASKS.md unchecked; the runner sent the continue message, the model finished). No tooling nudges, no RAM errors.
+- Verified: bundle ok, branch `-run49-high-a3` at `40f1c589` matches. Session logs `thinkingLevel: high` (179 changes). 206 tool calls, 5 failed, 0 compactions, peak 140,929 of 245,760.
+- Archived to `~/.local/share/choose-a-local-llm/evidence/run49/llama-iq3s-high-a3` (208 KB). Scan found no key field. The `apiKey` in `pi-agent` is `<removed>`. Sandbox reset, strict SSH OK, home clean.
+- Deviation, units: the mirror, watcher and log units did not stop on the first `systemctl stop`. A second stop worked. All run49 units are checked again before each start.
+- Server: the llama-server stays up (same config). Its key file is the high a3 `api-key`, and a copy is in the xhigh a3 folder. Both are deleted when xhigh a3 closes, and the server then stops.
+- llama-iq3s xhigh a3 started 23:40 -03. Folder `llama-iq3s-xhigh-a3`. Worker suffix `-run49-xhigh-a3`. Pi config from the llama xhigh a1 `models.json` (reasoning true, map, window 245760). First session logs `thinkingLevel: xhigh` (32 changes). Units `run49-worker-llama-iq3s-xhigh-a3`, `run49-watch-llama-xhigh-a3`, `run49-wake-llama-xhigh-a3`, `run49-serverlog-llama-xhigh-a3`, `run49-events-mirror-llama-xhigh-a3`.
+
 ### basalt xhigh a2 close (2026-12-11, 22:50 -03) and llama-iq3s high a3 start
 
 - Worker ended `done` at 01:48:39Z (2026-12-12 UTC). Wall about 17 min. Loop ok (0.38). Tooling nudges 0, model nudges 0, no RAM errors.
