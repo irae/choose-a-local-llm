@@ -255,3 +255,14 @@ Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
 - **Action.** The dead EvalPlus attempt is stopped. The chain `run50-r2-master5` is requeued: it waits until MemAvailable is at least 23552 MiB (the q4xl server needs about 23 GB), re-checks every 10 minutes, then resumes `r2-q4xl-mtp5-xhigh` in the same folder on a fresh server, and then runs `r2-q4xl-mtp5-high`.
 - **Owner.** The user killed the competing processes at about 17:27. The block is not restarted from scratch. Its first 160 samples come from the first server and the last 4 from the resumed server, so the block is a resumed block, not a clean fresh-server block. Compare it with that in mind.
 - **Log note.** The first line of `r2-master.log` for master5 says "adopts r2-ista-df2-xhigh". That is a leftover label from the script copy. Nothing is adopted.
+
+### r2-q4xl-mtp5-xhigh — closed 17:29 -03 (resumed; single reading)
+
+- **Crash, corrected.** The first server did not crash. At 17:23:57 three other-project processes (`Mendel Daemon`, `Mendel transforms Helper`, `Mendel deps Helper`) started on the host. Host MemAvailable fell to 631 MiB at 17:24:34. Guard v6 stopped the server with SIGTERM (drain, exit 0, `reason: sigterm`). The guard threshold is MemAvailable below 2048 MiB for 10 seconds. Strata printed "stopped unexpectedly" as a result. The watch wrote `SERVER DEAD: strata holds 0 MiB of VRAM` and exited (exit 42). No OOM kill. The user killed the competing processes.
+- **Samples before the stop.** HumanEval/0 to /159 (160 samples), all `stop`, no empty solutions, no error lines. Nothing was written after the stop.
+- **Resume.** The requeued chain `run50-r2-master5` waited for host memory. The gate was first 23552 MiB and was lowered to 22528 MiB (22 GiB) at 17:27. The first q4xl server peaked at about 20.7 GB (systemd cgroup peak), so 22 GiB leaves room. Then the chain started a fresh server (ready 17:27:37), ran the warmup, passed the env check, and ran EvalPlus in the same folder. EvalPlus resumed from the samples file.
+- **Which problems ran on the restarted server.** HumanEval/160, /161, /162, /163 (finish log 17:28 -03). The other 160 came from the first server.
+- **History difference.** The restarted server had only the warmup in its history. In a full run, each problem follows all earlier problems on the same server. So the last four answers do not carry the same history as a full run.
+- **Status.** This is a single resumed reading. It is not part of the repeat proof. It is not compared with any other block.
+- **Result.** Base 0.945, plus 0.896, forced 1 (HumanEval/145), empty 0. Codegen wall 31.4 min (sum of wall_s, both server runs).
+- **Next.** `r2-q4xl-mtp5-high` started 17:29:20 on a fresh server. This is the last block.
