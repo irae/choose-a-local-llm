@@ -103,3 +103,22 @@ Env: `env-check.txt` from the warmup shows `STRATA_ROUTE_TAIL_SKIP=0` in both en
 Open, as xhigh: no `thinking level` line in the Strata log.
 Deviation: none. Swap 3838 to 4353 MiB, flat. The guard did not stop.
 Server stop at 04:02:57: GPU and port 8888 free.
+
+### q4xl-mtp5-xhigh — closed 04:29 -03
+
+`qwen4-35b-a3b-ud-q4xl-strata-mtp5`, Strata 0.1.77, UD-Q4_K_XL trunk and pack, MTP K5, `--kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048 --resident-experts`, `STRATA_ROUTE_TAIL_SKIP=0`. Server ready 04:03:32, after an expert load of about one to two minutes. Fast mode, effort `xhigh`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.982 |
+| HumanEval plus | 0.921 |
+| empty | 0/164 |
+| forced | 1/164 (HumanEval/145) |
+| earlier xhigh | 0.970/0.909 |
+| codegen wall | 24.9 min |
+
+Files: `output/q4xl-mtp5-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `engine.log`, `server.log`, `env-check.txt`, `guard/`, `run-mem.log`, `watch.log`).
+Env: the engine process carries `STRATA_ROUTE_TAIL_SKIP=0`. The control process does too. A third line in the env check was a short-lived `pgrep` child, not an engine.
+Effort: no `thinking level` line after the warmup. Open, as the other Strata blocks.
+Host: the server holds about 23 GB of host RAM. Swap flat at 3823 to 3979 MiB. MemAvailable fell to about 0.4 GB at one sample (guard stop is 2 GB); the guard did not stop. Record as a host incident.
+Deviation: none in the run.
