@@ -122,3 +122,20 @@ Env: the engine process carries `STRATA_ROUTE_TAIL_SKIP=0`. The control process 
 Effort: no `thinking level` line after the warmup. Open, as the other Strata blocks.
 Host: the server holds about 23 GB of host RAM. Swap flat at 3823 to 3979 MiB. MemFree fell to about 0.4 GB at one sample (the guard stops on MemAvailable below 2 GB, not MemFree). MemAvailable stayed at about 5.7 GB or more. The guard did not stop. Recorded as a note, not an incident.
 Deviation: none in the run.
+
+### q4xl-mtp5-high — closed 04:55 -03
+
+Same server as q4xl-mtp5-xhigh (not restarted). Effort `high`, fast mode. Engine log is in `output/q4xl-mtp5-xhigh/engine.log`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.902 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/36, /39, /127) |
+| earlier high | 0.982/0.921 |
+| codegen wall | 26.2 min |
+
+Files: `output/q4xl-mtp5-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`).
+Open, as xhigh: no `thinking level` line in the Strata log.
+Deviation: none. Swap flat at 3819 to 3965 MiB. Server stop at 04:55:37: GPU and port 8888 free.
