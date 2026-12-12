@@ -84,3 +84,22 @@ Effort: the Strata log shows the budget (`budget 8192 (max 16384)`) but no `thin
 Expert reads: the engine log says `expert arena read through the file cache` at generate start. Run 49 ISTA logs carry the same line. No counter for expert file reads was found in the log. Open for the coordinator.
 Swap flat at 4074 to 4117 MiB. Guard did not stop.
 Deviation: none in the run.
+
+### ista-df2-high — closed 04:03 -03
+
+Same server as ista-df2-xhigh (not restarted). Effort `high`, fast mode. Engine log is in `output/ista-df2-xhigh/engine.log`.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.957 |
+| HumanEval plus | 0.915 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/36, /116) |
+| earlier high | 0.963/0.902 |
+| codegen wall | 16.4 min |
+
+Files: `output/ista-df2-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`).
+Env: `env-check.txt` from the warmup shows `STRATA_ROUTE_TAIL_SKIP=0` in both engine children.
+Open, as xhigh: no `thinking level` line in the Strata log.
+Deviation: none. Swap 3838 to 4353 MiB, flat. The guard did not stop.
+Server stop at 04:02:57: GPU and port 8888 free.
