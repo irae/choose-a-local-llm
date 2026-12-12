@@ -183,3 +183,102 @@ Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
 - **Units:** every `run50-*` unit is inactive. Nothing left running. GPU and port 8888 free.
 - **Open items for the coordinator:** (1) no `thinking level` / `effort` line appears in any Basalt, Strata or llama server log, so effort is confirmed only from the request and the warmup usage. (2) Strata logs `expert arena read through the file cache` at generate start, as Run 49 did; no expert-read counter was found. (3) Swap deviation on llama-iq3s-xhigh, about 1 GB in its last ten minutes.
 - **Evidence:** `$RUN_DIR/output/<block>/`; `results.md` holds the table.
+
+## Round 2: deterministic configs
+
+- **Start (2026-12-12, about 15:40 -03).** Round 1 stays as written above. Round 2 reads the runbook section "Round 2: deterministic configs". Heartbeat armed (20 min, bound to this thread). Event webhook armed (bound to this thread). Its URL is in `$RUN_DIR/wake-url` (mode 600), never in git.
+- **Preflight.** GPU 2 MiB of 16311 MiB, port 8888 free, MemAvailable about 24 GB, no `run50-*` unit active. Guard v6 SHA-256 matches `e663927b…c19a`.
+- **Decision 1: deterministic switches.** Research proof: `hardware/arrietty/research/run2/results.md` on branch `research2`. ISTA and q4xl repeat with `STRATA_DETERMINISTIC=1`. Basalt is out of this round. llama.cpp repeats without any new flag, so arm D (`--no-cache-prompt`) is not used.
+- **Decision 2: profile log path.** The round 1 Strata profiles point their `log` at round 1 folders. The round 2 serve script rewrites the path to each block folder, so round 1 engine logs are not touched. Profile content otherwise unchanged (same as the research profiles).
+- **Decision 3: fresh server per block.** Each block stops the server, confirms the GPU and port 8888 are free, starts it, and sends the same warmup (`Say OK.`, effort of the block).
+- **Decision 4: guard before the first request.** Round 2 starts guard v6 before the warmup. Round 1 started it after the warmup.
+- **Decision 5: env check.** For ISTA and q4xl, every Strata process with the switches must show `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0` and `STRATA_ROUTE_TAIL_SKIP=0`, and the engine log must say `deterministic mode ON`. A failed check stops that block and asks the coordinator.
+- **Open from round 1, carried:** Strata logs no `thinking level` line, so the effort of each Strata block is evidenced by the request field and the budget line (`budget 8192 (max 16384)`) only. Basalt is not in this round.
+- **Chain.** `run50-r2-master` (unit) runs the six blocks in the runbook order. Scratch in `$RUN_DIR/tools/` (`r2-master.sh`, `serve-r2.sh`). Log: `$RUN_DIR/r2-master.log`.
+- **Owner change (2026-12-12 15:45 -03, runbook `e17ca8c4`).** llama is out of round 2. Each Strata config and effort runs twice: the `-b` block is the second run on a fresh server with the same settings. Pairs: ista xhigh, ista high, q4xl xhigh, q4xl high. In each pair, the raw samples file is compared byte for byte, then base/plus, then forced and empty.
+- **Decision 6: chain change.** The running block `r2-ista-df2-xhigh` is not restarted. Its EvalPlus unit runs on. The old chain `run50-r2-master` is stopped, and `run50-r2-master2` adopts that block, then runs the new list. Old script kept as `tools/r2-master.sh`.
+- **Owner change (2026-12-12 15:50 -03).** Round 2 shortened to five blocks: only the ISTA xhigh pair repeats (`r2-ista-df2-xhigh` and `-b`); `r2-ista-df2-high`, `r2-q4xl-mtp5-xhigh` and `r2-q4xl-mtp5-high` run once; the other `-b` blocks are dropped. Chain is `run50-r2-master3`, which adopts the running block without stopping it.
+- **Owner rules for the rest of round 2 (2026-12-12 16:00 -03).** No block receipts and no per-step messages to the coordinator; heartbeat, status lines and records only. The coordinator is messaged only on a determinism failure (ISTA xhigh pair differs in raw samples, base/plus, or forced/empty counts) or when all five blocks are done. On a determinism failure the run stops at once: no further block, every Run 50 unit stopped, GPU freed, heartbeat and webhook disabled, `run50` committed and pushed, then one message.
+- **Decision 7: chain is `run50-r2-master4` (16:00 -03).** It replaces `run50-r2-master3` with the same list and adds the determinism stop. `tools/pair-compare.sh` writes a `VERDICT` line (identical, DIVERGE or INCOMPLETE); DIVERGE exits 5, and the chain then stops all Run 50 units, frees the GPU and posts one event to the wake URL. The heartbeat and webhook are then disabled by hand.
+
+### r2-ista-df2-xhigh — closed 16:05 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`. Fast mode, effort `xhigh`. Adopted block: the server was started at 15:41 by `r2-master.sh`, not restarted.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 4/164 (HumanEval/32, /76, /103, /145) |
+| earlier xhigh | 0.951/0.890 |
+| codegen wall | 23.7 min (sum of wall_s) |
+
+Files: `output/r2-ista-df2-xhigh/`. Env check: both engine processes carry the three switches, and the engine log says `deterministic mode ON`. The first request shows `budget 8192 (max 16384)`. Guard v6 did not stop. The warmup reasoning count is 49 tokens (same as the next block's warmup). Effort: no `thinking level` line in the Strata log (open, as round 1). The `ready.json` file is not in the block folder (readiness was checked through `/v1/models`).
+Deviation: none. Next: `r2-ista-df2-xhigh-b` (started 16:06), then the pair check.
+
+### r2-ista-df2-xhigh-b — closed 16:30 -03 (pair check: identical)
+
+Same config and settings as `r2-ista-df2-xhigh`, on a fresh server (started 16:05:44 to 16:05:59). Effort `xhigh`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 4/164 (HumanEval/32, /76, /103, /145) |
+| codegen wall | 23.7 min (sum of wall_s) |
+
+**Pair check (`r2-ista-df2-xhigh` against `-b`): identical.** Raw samples byte for byte (164 lines, 385712 bytes). Base/plus 0.951/0.890 in both. Forced and empty counts identical (4 and 0, same ids). Evidence: `output/r2-ista-df2-xhigh-b/pair-compare.txt`. The guard did not stop. No determinism failure, so the run continues.
+Next: `r2-ista-df2-high` (started 16:30:22).
+
+### r2-ista-df2-high — closed 16:52 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, deterministic switches on. Fast mode, effort `high`, fresh server (started 16:30:22). Run once, as the owner's list.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.945 |
+| HumanEval plus | 0.884 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/36, /81) |
+| earlier high | 0.963/0.902 |
+| codegen wall | 20.9 min (sum of wall_s) |
+
+Env check ok (both engine processes, `deterministic mode ON`). Guard v6 did not stop. Effort: no `thinking level` line in the Strata log (open, as before). Deviation: none.
+Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
+
+### r2-q4xl-mtp5-xhigh — incident 17:24, requeued
+
+- **What happened.** At 17:23:57 three other-project processes started on this host (`Mendel Daemon`, `Mendel transforms Helper`, `Mendel deps Helper`, about 4 GB RSS, 40 to 55% CPU each). Host MemAvailable fell to 631 MiB at 17:24:34. Guard v6 stopped the q4xl server by SIGTERM (drain, exit 0, `reason: sigterm`). The guard threshold is MemAvailable below 2048 MiB for 10 seconds. No OOM kill; systemd-oomd logged nothing.
+- **Samples kept.** The block had 160 of 164 samples (HumanEval/0 to /159), all `finish_reason: stop`, no empty solutions, no error lines. Nothing was written after the stop.
+- **Action.** The dead EvalPlus attempt is stopped. The chain `run50-r2-master5` is requeued: it waits until MemAvailable is at least 23552 MiB (the q4xl server needs about 23 GB), re-checks every 10 minutes, then resumes `r2-q4xl-mtp5-xhigh` in the same folder on a fresh server, and then runs `r2-q4xl-mtp5-high`.
+- **Owner.** The user killed the competing processes at about 17:27. The block is not restarted from scratch. Its first 160 samples come from the first server and the last 4 from the resumed server, so the block is a resumed block, not a clean fresh-server block. Compare it with that in mind.
+- **Log note.** The first line of `r2-master.log` for master5 says "adopts r2-ista-df2-xhigh". That is a leftover label from the script copy. Nothing is adopted.
+
+### r2-q4xl-mtp5-xhigh — closed 17:29 -03 (resumed; single reading)
+
+- **Crash, corrected.** The first server did not crash. At 17:23:57 three other-project processes (`Mendel Daemon`, `Mendel transforms Helper`, `Mendel deps Helper`) started on the host. Host MemAvailable fell to 631 MiB at 17:24:34. Guard v6 stopped the server with SIGTERM (drain, exit 0, `reason: sigterm`). The guard threshold is MemAvailable below 2048 MiB for 10 seconds. Strata printed "stopped unexpectedly" as a result. The watch wrote `SERVER DEAD: strata holds 0 MiB of VRAM` and exited (exit 42). No OOM kill. The user killed the competing processes.
+- **Samples before the stop.** HumanEval/0 to /159 (160 samples), all `stop`, no empty solutions, no error lines. Nothing was written after the stop.
+- **Resume.** The requeued chain `run50-r2-master5` waited for host memory. The gate was first 23552 MiB and was lowered to 22528 MiB (22 GiB) at 17:27. The first q4xl server peaked at about 20.7 GB (systemd cgroup peak), so 22 GiB leaves room. Then the chain started a fresh server (ready 17:27:37), ran the warmup, passed the env check, and ran EvalPlus in the same folder. EvalPlus resumed from the samples file.
+- **Which problems ran on the restarted server.** HumanEval/160, /161, /162, /163 (finish log 17:28 -03). The other 160 came from the first server.
+- **History difference.** The restarted server had only the warmup in its history. In a full run, each problem follows all earlier problems on the same server. So the last four answers do not carry the same history as a full run.
+- **Status.** This is a single resumed reading. It is not part of the repeat proof. It is not compared with any other block.
+- **Result.** Base 0.945, plus 0.896, forced 1 (HumanEval/145), empty 0. Codegen wall 31.4 min (sum of wall_s, both server runs).
+- **Next.** `r2-q4xl-mtp5-high` started 17:29:20 on a fresh server. This is the last block.
+
+### r2-q4xl-mtp5-high — closed 19:38 -03 (resumed; single reading)
+
+- **First run.** The block started 17:29:52 on a fresh server. HumanEval/0 to /17 were saved (18 answers). HumanEval/18 was in flight when the block was stopped by the owner's order at about 17:33. No answer was saved for it.
+- **Resume.** The owner said go at 19:07. The chain `run50-r2-master7` started a fresh server (ready 19:08:08), passed the warmup and the env check, and ran EvalPlus in the same folder. EvalPlus resumed at HumanEval/18.
+- **Which problems ran on which server.** HumanEval/0 to /17 on the first server. HumanEval/18 to /163 on the server started 19:08. Nothing was answered twice (164 unique IDs, no duplicates).
+- **Result.** Base 0.957, plus 0.902, forced 2 (HumanEval/84, /127), empty 0. Codegen wall 31.1 min (sum of wall_s, both server runs).
+- **Status.** Single resumed reading, not part of the repeat proof.
+
+## Round 2 close (19:38 -03)
+
+- **Blocks.** All five blocks closed: `r2-ista-df2-xhigh`, `r2-ista-df2-xhigh-b`, `r2-ista-df2-high`, `r2-q4xl-mtp5-xhigh`, `r2-q4xl-mtp5-high`. Two of them (block 4 and block 5) were resumed after a stop. Both are recorded above.
+- **Repeat proof.** The ISTA xhigh pair (`r2-ista-df2-xhigh` and `-b`) is identical: raw samples byte for byte, base/plus, forced and empty counts.
+- **Partial folders.** `output/r2-q4xl-mtp5-xhigh-clean` holds 4 answers from a clean rerun that I started and stopped on your order. It is not a block. Keep it as evidence or delete it at the coordinator's discretion.
+- **Units.** No run50 units are active. The GPU is at 2 MiB, and port 8888 is free.
+- **Retry sweep.** None needed.
