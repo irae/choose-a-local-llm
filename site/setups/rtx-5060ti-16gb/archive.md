@@ -8,6 +8,10 @@ The entries on this page are **retired or dropped**. Do not use them for current
 
 - **[Qwen3.6-35B-A3B](/models/qwen3.6-35b-a3b)** is archived because [Qwen4-35B-A3B](/models/qwen4-35b-a3b) beat it. Qwen4 is faster, at 98.9 tok/s shallow and 85.8 tok/s deep against 61.16 and 45.42 tok/s. It has more context, `702k` against `97k`. It also scores higher on agent coding, 94% blind and 94.5% guided against 48.5%† guided, partial.
 
+## Archived experiments
+
+- **[Qwen4 repeat runs, first version (2026-12-12)](/setups/rtx-5060ti-16gb/archive/qwen4-repeat-runs-v1)** is a frozen copy of the first repeat-run results for Qwen4-35B-A3B.
+
 ## Qwen3.8-27B OBLITERATED, retired {#qwen3-8-27b-obliterated}
 
 I retired it on 2026-09-20. Both GGUF files of `OBLITERATUS/Qwen3.8-27B-OBLITERATED` (revision `a58c3b5`) failed the usability and agent gates, so I removed them.
