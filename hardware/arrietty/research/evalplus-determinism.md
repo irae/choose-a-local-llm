@@ -3,6 +3,14 @@
 Filed 2026-12-12. Origin: the owner, after Run 50. Needs hardware: yes,
 the RTX 5060 Ti 16 GB, research run 2.
 
+## Answer so far (2026-12-13)
+
+On a 4-problem smoke at `xhigh`, with 2 runs per arm, three configs repeat byte for byte: ISTA
+and UD-Q4_K_XL on Strata with `STRATA_DETERMINISTIC=1`, and llama.cpp as it is. Basalt does not
+repeat with any switch tested. A full 164-problem repeat is not done yet. Details:
+[run2/results.md](run2/results.md) and
+[evalplus-determinism-online.md](evalplus-determinism-online.md).
+
 ## The owner's question (verbatim)
 
 > I was under the impression the same configs on EvalPlus, because of
@@ -21,7 +29,8 @@ the RTX 5060 Ti 16 GB, research run 2.
 - Run 50 (`../benchmarks/bench50/results.md`) repeated fast-mode EvalPlus
   (temperature 0, greedy, 8192 reasoning budget, 16384 cap) on four Qwen4
   configs and three engines. Repeats moved by up to 3 problems out of 164.
-  Only llama.cpp `qwen4-ud-iq3s-q8-moecache8g` high repeated exactly.
+  Only llama.cpp `qwen4-ud-iq3s-q8-moecache8g` high repeated exactly. (Correction 2026-12-13:
+  the scores matched. Nobody compared the bytes.)
 - Engines and configs: Basalt v0.7.2 (NVFP4, DFlash2 width 6), Strata
   v0.2.29 / build 0.1.77 (ISTA IQ3_XXS DFlash2 width 4; Unsloth
   UD-Q4_K_XL MTP K5), llama-server build 13007 (UD-IQ3_S, no drafter,

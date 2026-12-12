@@ -5,16 +5,36 @@ Web and source research only. No engine ran. Companion to
 [evalplus-determinism.md](evalplus-determinism.md) (the question and
 the hardware plan).
 
+## Correction 2026-12-13: the smoke result
+
+The local smoke ran after this page was written ([run2/results.md](run2/results.md)). Scope: 4
+problems, 2 runs per arm, effort `xhigh` only. It supersedes these items of the owner summary:
+
+- **Item 8 is wrong for Basalt.** ISTA, q4xl and llama.cpp repeat byte for byte. Basalt does
+  not. Its best setting (`--reproducible --expert-cache 6875 --diag-tier-frozen --prompt-cache 0
+  --spec 0`) repeats 3 of 4 problems and costs about 56% of speed.
+- **Item 2 failed.** `--reproducible --expert-cache 6875` did not repeat. Neither did the
+  `--diag-tier-frozen` fallback.
+- **Item 1 holds for Strata only.** The Strata switch fixed the drift, so timing decisions were
+  the cause there. The Basalt cause is not known.
+- **Item 3 cost:** measured about 15% (ISTA) and 14% (q4xl) of decode speed. This is inside the
+  5 to 25% estimate.
+- **Item 4:** `--no-cache-prompt` is not needed. The current row already repeats on the smoke.
+  The flag changes the text, so it is not free.
+- **Item 7:** the current llama.cpp row now has a byte-level repeat, on 4 problems.
+
+The items below stay as written. Read them with this correction.
+
 ## Owner summary
 
 1. **Greedy is already on.** The client sends `temperature` 0, `top_p` 0.95, `n` 1, `max_tokens` 16384. It sends no `seed` and no `top_k`. All three engines treat `temperature` 0 as argmax, so a seed changes nothing. The drift in Run 50 came from timing-based engine decisions and from a different server history, not from sampling.
-2. **Basalt:** add `--reproducible --expert-cache 6875` to the serve line. Fallback: also `--diag-tier-frozen`. Cost: unmeasured, expected small. Confidence: medium. The docs promise exactly this case: "greedy requests replayed one at a time from the same start".
+2. **Basalt:** (superseded: did not repeat, see the correction) add `--reproducible --expert-cache 6875` to the serve line. Fallback: also `--diag-tier-frozen`. Cost: unmeasured, expected small. Confidence: medium. The docs promise exactly this case: "greedy requests replayed one at a time from the same start".
 3. **Strata, both rows:** export `STRATA_DETERMINISTIC=1`. It sets `--pcie-frac 1`, `STRATA_SPEC_FIXED=1` and `STRATA_PREFILL_CPU_SHARE=0`. Keep `STRATA_ADAPT_FETCH=0` on the ISTA row. Cost: 3% decode on the vendor's A6000 test; expect 5 to 25% here (estimate, a 16 GB card pulls missed experts over PCIe). Confidence: medium. The vendor never measured DFlash2 on a small card.
 4. **llama.cpp build 13007:** no deterministic flag exists. The row should already repeat: one slot, no drafter, `--moe-cache-cpu-share` 0. Add `--no-cache-prompt`. Cost: about 0. Confidence: medium-high.
 5. **For every engine:** restart the server before each repeat. Send the same warmup request first. Send one request at a time, in the same order. Keep the effort and the 8192 budget fixed between repeats. Run 50 broke this: high ran on the server that had just run xhigh.
 6. **Owner's memory is right.** Qwen3.8-27B on llama.cpp (one slot, no drafter) repeated byte for byte: 156 of 156 non-forced problems between bench19 and bench28. The 8 problems that differ are exactly the 8 budget-forced ones.
 7. **Run 50's "llama.cpp repeated exactly" is a score match only.** No Qwen4 raw outputs of the earlier run exist on disk. Nobody compared bytes.
-8. **Can all three be deterministic? Likely yes.** llama.cpp is the surest. Basalt and Strata each have a vendor switch built for this. A smoke test must prove each one. Strata is the riskiest.
+8. (Superseded: Basalt did not repeat, see the correction.) **Can all three be deterministic? Likely yes.** llama.cpp is the surest. Basalt and Strata each have a vendor switch built for this. A smoke test must prove each one. Strata is the riskiest.
 
 ## Evidence
 

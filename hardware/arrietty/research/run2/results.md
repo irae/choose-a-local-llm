@@ -9,18 +9,22 @@ server (SHA-256 checked). Engines as installed: Basalt 0.7.2, Strata 0.1.77, lla
 
 ## Owner summary
 
-**Answer: all four deterministic: no.** Three of four repeat byte for byte with the settings
-below. Basalt does not, with any switch the online research named.
+**Three of the four configs repeat byte for byte on the smoke set. Basalt does not.** No switch
+that the online research named makes Basalt repeat.
 
-| Config | Deterministic | Final config |
+Scope: 4 problems, 2 runs per arm, effort `xhigh` only. The plan asked for 40 problems at `high`.
+This is a smoke result. It does not prove that a full 164-problem run repeats.
+
+| Config | Repeats on the smoke (D1 = D2) | Final config |
 |---|---|---|
-| `qwen4-ista-iq3xxs-strata-int8-df2-s4` | **yes** (D1 = D2, 4 of 4 problems) | Current row plus `export STRATA_DETERMINISTIC=1` (`STRATA_ADAPT_FETCH=0` was already set). Request unchanged. |
+| `qwen4-ista-iq3xxs-strata-int8-df2-s4` | **yes** (4 of 4 problems) | Current row plus `export STRATA_DETERMINISTIC=1` (`STRATA_ADAPT_FETCH=0` was already set). Request unchanged. |
 | `qwen4-ud-q4xl-strata-int8-mtp5` | **yes** (4 of 4) | Current row plus `export STRATA_DETERMINISTIC=1 STRATA_ADAPT_FETCH=0`. Request unchanged. |
-| `qwen4-ud-iq3s-q8-moecache8g` | **yes** (4 of 4), and the **current row already repeats** (A1 = A2) | Row plus `--reasoning-budget 8192`. Adding `--no-cache-prompt` also repeats but changes the text (see below). |
+| `qwen4-ud-iq3s-q8-moecache8g` | **yes** (4 of 4). The **current row already repeats** (A1 = A2). | The Run 50 serve script as is (row plus `--reasoning-budget 8192`). `--no-cache-prompt` also repeats, but it changes the text and is not needed (see below). |
 | `qwen4-basalt-nvfp4-df2-s6` | **no** | Not found. Best result: `--reproducible --expert-cache 6875 --diag-tier-frozen --prompt-cache 0 --spec 0` repeats 3 of 4 problems (53, 45, 34) and fails on 129. |
 
-Cost on the smoke (generation speed = completion tokens over request wall seconds; the token
-paths differ between A and D, so compare speed, not wall):
+Cost on the smoke. This is a rough figure from 2 runs of 4 problems. Generation speed is
+completion tokens over request wall seconds. A and D produce different text, so compare speed,
+not wall time.
 
 | Config | Current (A1, A2) | Deterministic (D1, D2) | Change |
 |---|---|---|---|
@@ -28,7 +32,7 @@ paths differ between A and D, so compare speed, not wall):
 | q4xl Strata | 97.7, 99.1 tok/s; 48.5, 48.7 s | 84.5, 84.5 tok/s; 53.9, 53.9 s | about -14% speed |
 | llama.cpp | 69.0, 70.2 tok/s; 68.8, 67.8 s | 70.1, 70.1 tok/s; 65.3, 65.3 s | none (A already repeats) |
 | Basalt `--reproducible` | 226.0, 231.8 tok/s; 39.6, 34.4 s | 243.0, 238.5 tok/s; 33.6, 34.7 s | none, but it does not repeat |
-| Basalt strongest (H) | as above | 100.3, 100.3 tok/s; 57.6, 57.0 s | about -57% speed, 3 of 4 repeat |
+| Basalt strongest (H) | as above | 100.3, 100.3 tok/s; 57.6, 57.0 s | about -56% speed, 3 of 4 repeat |
 
 ### Per config
 
@@ -45,7 +49,8 @@ paths differ between A and D, so compare speed, not wall):
   the cache-prompt default and a restart between. D1 and D2 (`--no-cache-prompt`) also match.
   D differs from A (3042 against 3220 tokens, problem 53: 363 against 918 tokens), so
   `--no-cache-prompt` is not free of effect: it changes which text comes out. It is not needed.
-  Recommendation: keep the row as is. Cost zero.
+  Recommendation: keep the row as is. Cost zero. Note: A1 = A2 covers 4 problems only. The Run 50
+  full-set match was a score match, not a byte match.
 - **Basalt.** Every Basalt arm diverged:
   - A1 against A2: problem 45 (reasoning byte 15), also 34 and 129.
   - D (`--reproducible --expert-cache 6875`): D1 against D2 differ at problem 45, content byte 237;
@@ -54,8 +59,11 @@ paths differ between A and D, so compare speed, not wall):
   - H (F plus `--prompt-cache 0 --spec 0`): problems 53, 45, 34 are identical (885, 269, 675
     tokens). Problem 129 differs: reasoning byte 64, 1750 against 1690 tokens. Speed falls to
     100 tok/s because the drafter is off.
-  - Likely cause: not the placement and not the drafter alone (H removed both and still
-    diverged). The remaining difference shows only on the long answer (about 1700 tokens), after
+  - H also changes the text of problem 53 (885 tokens, against 329 in D and F). So
+    `--prompt-cache 0` or `--spec 0` changes the output. This run cannot tell which one. The
+    vendor claim that drafting leaves greedy text unchanged is not confirmed here.
+  - Likely cause: not expert placement and not the drafter. H pins the cache, freezes the tier
+    and turns the drafter off, and it still diverges. The remaining difference shows only on the long answer (about 1700 tokens), after
     a stable start. That fits a GPU kernel whose rounding changes with sequence length or with a
     non-deterministic reduction in the decode path. Unproven. The server prints
     `temp=1.0 top_p=0.95 top_k=20` as its defaults; the requests carry `temperature` 0, and the
@@ -64,9 +72,10 @@ paths differ between A and D, so compare speed, not wall):
     restart (separates history from kernel), and `--prompt-cache 0 --spec 0` without
     `--reproducible`. Report to the vendor with the H logs.
 
-Recommendation: ISTA, q4xl and llama.cpp can each carry "one run per model" on the settings
-above. Basalt cannot yet. All three repeats are from a four-problem smoke; the plan's pass
-criterion asks for the full set twice before relying on it (not run, by instruction).
+Recommendation: use the settings above for ISTA, q4xl and llama.cpp. Do not rely on one run per
+model yet. The three repeats come from a 4-problem smoke at `xhigh`. The plan's next step is the
+full 164 problems twice per config, compared byte for byte (not run, by instruction). Basalt
+cannot carry one run per model on any setting tested here.
 
 ## Run table
 
