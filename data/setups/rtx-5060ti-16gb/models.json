@@ -1790,6 +1790,21 @@
     {
       "slug": "qwen4-35b-a3b",
       "model": "Qwen4-35B-A3B (GGUF UD-Q4_K_XL, unsloth, Strata, int8 KV, MTP K5, 196,608 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.982",
+      "plus": "0.921",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "1/164",
+      "wall": 24.9,
+      "row": "qwen4-ud-q4xl-strata-int8-mtp5",
+      "retry": "Run 50"
+    },
+    {
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF UD-Q4_K_XL, unsloth, Strata, int8 KV, MTP K5, 196,608 allocated)",
       "mode": "effort high",
       "think": 8192,
       "budget": 16384,
