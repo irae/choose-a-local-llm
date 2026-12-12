@@ -12,3 +12,10 @@ Fast mode (temperature 0, 8192 reasoning budget, 16384 output cap).
 | qwen4-35b-a3b-ud-q4xl-strata-mtp5 | high | 0.963/0.902 | 3 | 0 | 26.2 min codegen (sum of wall_s) | Strata 0.1.77 | Earlier high 0.982/0.921. Forced count by thinking-budget.py with budget message. Evidence: output/q4xl-mtp5-high/ |
 | qwen4-ud-iq3s-q8-moecache8g (llama) | xhigh | 0.957/0.896 | 0 | 0 | 39.2 min codegen (sum of wall_s) | llama-server build 13007 | No earlier xhigh score. Forced count by thinking-budget.py with budget message. Swap deviation, see state.md. Evidence: output/llama-iq3s-xhigh/ |
 | qwen4-ud-iq3s-q8-moecache8g (llama) | high | 0.970/0.909 | 0 | 0 | 37.4 min codegen (sum of wall_s) | llama-server build 13007 | Earlier high 0.970/0.909 (same). One completion hit the 16384 output cap (HumanEval/123), not the budget, not empty. Evidence: output/llama-iq3s-high/ |
+
+## Round 2: deterministic configs
+
+Round 2 replaces the round 1 EvalPlus readings of the ISTA and q4xl configs on the site. Llama.cpp keeps the round 1 command. Basalt is out of this round. Rows are filled as each block closes.
+
+| Config id | Effort | Base/plus | Forced | Empty | Wall | Engine | Notes |
+|---|---|---|---|---|---|---|---|

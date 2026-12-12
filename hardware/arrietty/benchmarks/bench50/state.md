@@ -183,3 +183,17 @@ Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
 - **Units:** every `run50-*` unit is inactive. Nothing left running. GPU and port 8888 free.
 - **Open items for the coordinator:** (1) no `thinking level` / `effort` line appears in any Basalt, Strata or llama server log, so effort is confirmed only from the request and the warmup usage. (2) Strata logs `expert arena read through the file cache` at generate start, as Run 49 did; no expert-read counter was found. (3) Swap deviation on llama-iq3s-xhigh, about 1 GB in its last ten minutes.
 - **Evidence:** `$RUN_DIR/output/<block>/`; `results.md` holds the table.
+
+## Round 2: deterministic configs
+
+- **Start (2026-12-12, about 15:40 -03).** Round 1 stays as written above. Round 2 reads the runbook section "Round 2: deterministic configs". Heartbeat armed (20 min, bound to this thread). Event webhook armed (bound to this thread). Its URL is in `$RUN_DIR/wake-url` (mode 600), never in git.
+- **Preflight.** GPU 2 MiB of 16311 MiB, port 8888 free, MemAvailable about 24 GB, no `run50-*` unit active. Guard v6 SHA-256 matches `e663927b…c19a`.
+- **Decision 1: deterministic switches.** Research proof: `hardware/arrietty/research/run2/results.md` on branch `research2`. ISTA and q4xl repeat with `STRATA_DETERMINISTIC=1`. Basalt is out of this round. llama.cpp repeats without any new flag, so arm D (`--no-cache-prompt`) is not used.
+- **Decision 2: profile log path.** The round 1 Strata profiles point their `log` at round 1 folders. The round 2 serve script rewrites the path to each block folder, so round 1 engine logs are not touched. Profile content otherwise unchanged (same as the research profiles).
+- **Decision 3: fresh server per block.** Each block stops the server, confirms the GPU and port 8888 are free, starts it, and sends the same warmup (`Say OK.`, effort of the block).
+- **Decision 4: guard before the first request.** Round 2 starts guard v6 before the warmup. Round 1 started it after the warmup.
+- **Decision 5: env check.** For ISTA and q4xl, every Strata process with the switches must show `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0` and `STRATA_ROUTE_TAIL_SKIP=0`, and the engine log must say `deterministic mode ON`. A failed check stops that block and asks the coordinator.
+- **Open from round 1, carried:** Strata logs no `thinking level` line, so the effort of each Strata block is evidenced by the request field and the budget line (`budget 8192 (max 16384)`) only. Basalt is not in this round.
+- **Chain.** `run50-r2-master` (unit) runs the six blocks in the runbook order. Scratch in `$RUN_DIR/tools/` (`r2-master.sh`, `serve-r2.sh`). Log: `$RUN_DIR/r2-master.log`.
+- **Owner change (2026-12-12 15:45 -03, runbook `e17ca8c4`).** llama is out of round 2. Each Strata config and effort runs twice: the `-b` block is the second run on a fresh server with the same settings. Pairs: ista xhigh, ista high, q4xl xhigh, q4xl high. In each pair, the raw samples file is compared byte for byte, then base/plus, then forced and empty.
+- **Decision 6: chain change.** The running block `r2-ista-df2-xhigh` is not restarted. Its EvalPlus unit runs on. The old chain `run50-r2-master` is stopped, and `run50-r2-master2` adopts that block, then runs the new list. Old script kept as `tools/r2-master.sh`.
