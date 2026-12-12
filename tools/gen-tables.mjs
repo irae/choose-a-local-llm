@@ -1114,15 +1114,26 @@ function fastRun(r) {
   return r.think === 8192 || r.mode === 'thinking off'
 }
 
+// The reading a config shows (owner, 2026-12-13): a deterministic run is the
+// only fast-mode reading of its row; any other row shows its lowest run
+// (lowest base, then lowest plus; the first run wins a tie).
+function shownEvalplusRun(runs) {
+  const det = runs.filter((r) => r.deterministic)
+  if (det.length) return det.at(-1)
+  return runs.reduce((a, b) => (parseFloat(b.base) < parseFloat(a.base) || (parseFloat(b.base) === parseFloat(a.base) && parseFloat(b.plus) < parseFloat(a.plus)) ? b : a))
+}
+
 function deriveEvalplus(data) {
   for (const row of data.rows) {
     const runs = (data.evalplusRuns || []).filter((r) => r.row === row.id && fastRun(r))
     if (!runs.length) continue
-    const best = runs.reduce((a, b) => (parseFloat(b.base) > parseFloat(a.base) || (parseFloat(b.base) === parseFloat(a.base) && parseFloat(b.plus) > parseFloat(a.plus)) ? b : a))
-    const m = /^(\d+)\/(\d+)$/.exec(best.empty || '')
+    if (runs.some((r) => r.deterministic) && runs.length > 1)
+      throw new Error(`row "${row.id}": a deterministic EvalPlus run replaces every other fast-mode run of its row; keep the old readings in the run records only`)
+    const shown = shownEvalplusRun(runs)
+    const m = /^(\d+)\/(\d+)$/.exec(shown.empty || '')
     const completion = m ? `${Math.round(((m[2] - m[1]) / m[2]) * 100)}%` : '—'
-    row.evalplus = `${best.base}/${best.plus}/${completion}`
-    if (best.wall != null) row.evalplusWall = best.wall
+    row.evalplus = `${shown.base}/${shown.plus}/${completion}`
+    if (shown.wall != null) row.evalplusWall = shown.wall
   }
 }
 
@@ -2010,26 +2021,30 @@ function renderModelRepeats(slug) {
   })
 
   const count = (v) => Math.round(parseFloat(v) * 164)
-  const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
   const rank = (r) => (r ? parseFloat(r.base) * 1000 + parseFloat(r.plus) : -1)
   const evalGroups = picks.map(({ data, row }) => {
     const siblings = data.rows.filter((r) => r.spec && !r.hidden && !r.retired && servingCfg(r.spec) === servingCfg(row.spec))
     const lines = EFFORTS.flatMap((e) => {
       const ofEffort = siblings.filter((r) => r.spec.effort === e)
       const runs = (data.evalplusRuns || []).filter((r) => fastRun(r) && ofEffort.some((x) => x.id === r.row))
-      const earlier = runs.filter((r) => !r.retry).at(-1)
-      const retry = runs.filter((r) => r.retry).at(-1)
-      if (!earlier || !retry) return []
-      return [{ best: Math.max(rank(earlier), rank(retry)), data, cfg: ofEffort[0], earlier, retry }]
+      if (!runs.length) return []
+      const shown = shownEvalplusRun(runs)
+      return [{ best: rank(shown), data, cfg: ofEffort[0], runs, shown }]
     }).sort((a, b) => b.best - a.best)
     return { best: Math.max(...lines.map((l) => l.best)), lines }
   }).filter((g) => g.lines.length).sort((a, b) => b.best - a.best)
-  const evalTop = topTwo(evalGroups.flatMap((g) => g.lines.flatMap((l) => [rank(l.earlier), rank(l.retry)])))
+  const evalTop = topTwo(evalGroups.flatMap((g) => g.lines.map((l) => rank(l.shown))))
   const score = (r) => scoreTag(`${r.base}/${r.plus}`, '', evalTop.has(rank(r)))
-  const change = (a, b) =>
-    count(a.base) === count(b.base) && count(a.plus) === count(b.plus)
-      ? 'same'
-      : `${signed(count(b.base) - count(a.base))} / ${signed(count(b.plus) - count(a.plus))}`
+  const runsCell = ({ runs, shown }) =>
+    shown.deterministic ? `${shown.identicalRuns || 1}, deterministic` : String(runs.length)
+  const readings = ({ runs, shown }) =>
+    (shown.deterministic ? Array(shown.identicalRuns || 1).fill(shown) : runs).map((r) => `${r.base}/${r.plus}`).join(', ')
+  const spread = ({ runs, shown }) => {
+    if (shown.deterministic) return shown.identicalRuns > 1 ? 'identical output' : '—'
+    if (runs.length < 2) return '—'
+    const range = (k) => Math.max(...runs.map((r) => count(r[k]))) - Math.min(...runs.map((r) => count(r[k])))
+    return range('base') || range('plus') ? `${range('base')} / ${range('plus')}` : 'same'
+  }
 
   return [
     'Agent coding (blind), every attempt in order, and the mean. Rows sort by their better mean:',
@@ -2038,11 +2053,11 @@ function renderModelRepeats(slug) {
     `|---|${efforts.map(() => '--:|--:').join('|')}|`,
     ...agentLines,
     '',
-    'HumanEval+ (base/plus), earlier reading and retry. Configs sort by their best reading:',
+    'HumanEval+ (base/plus). A deterministic config shows its one reading. Any other config shows its lowest reading. Spread counts problems out of 164, base / plus. Configs sort by the reading shown:',
     '',
-    '| Model / Config | Earlier | Retry | Change (problems out of 164) |',
-    '|---|--:|--:|--:|',
-    ...evalGroups.flatMap((g) => quietRepeats(g.lines.map((l) => `| ${cell(l.data, l.cfg)} | ${score(l.earlier)} | ${score(l.retry)} | ${change(l.earlier, l.retry)} |`))),
+    '| Model / Config | Runs | Every reading | Shown | Spread |',
+    '|---|--:|--:|--:|--:|',
+    ...evalGroups.flatMap((g) => quietRepeats(g.lines.map((l) => `| ${cell(l.data, l.cfg)} | ${runsCell(l)} | ${readings(l)} | ${score(l.shown)} | ${spread(l)} |`))),
   ].join('\n')
 }
 
