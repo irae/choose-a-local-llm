@@ -157,3 +157,29 @@ Files: `output/llama-iq3s-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`
 Effort: the warmup response carries `reasoning_content`, so thinking is on. No effort line in the llama log. Open, as the other engines.
 Forced 0: no answer reached the budget message. Watch the high block too.
 **Deviation (swap):** system swap was 3820 MiB at the start and 3921 MiB at 60 min into the block (guard sample). It rose to 4953 MiB in the last ten minutes (`pswpout` +0.9 GB). MemAvailable stayed at 16 to 22 GB. The guard did not stop. Speed numbers are not taken from this block. The EvalPlus score is kept, with this deviation recorded.
+
+### llama-iq3s-high — closed 06:14 -03
+
+Same server as llama-iq3s-xhigh (not restarted). Effort `high`, fast mode.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.970 |
+| HumanEval plus | 0.909 |
+| empty | 0/164 |
+| forced | 0/164 |
+| output cap | 1 completion at 16384 tokens (HumanEval/123), full code in content, not forced, not empty |
+| earlier high | 0.970/0.909 (same) |
+| codegen wall | 37.4 min |
+
+Files: `output/llama-iq3s-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`). Server log is in `output/llama-iq3s-xhigh/server.log`.
+Swap: 4821 MiB at 05:37, 5165 MiB at 05:57, 4995 MiB at close. Flat, with a slow rise. Not a judged deviation on this block beyond the note in the xhigh entry. MemAvailable stayed at about 16 GB. The guard did not stop.
+Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
+
+## Run close (06:14 -03)
+
+- **Blocks:** all eight closed in the runbook order. Each has a row in `results.md` and a close entry above.
+- **retry-sweep:** no items needed the coordinator or the owner. No block was retried. No retry-sweep run.
+- **Units:** every `run50-*` unit is inactive. Nothing left running. GPU and port 8888 free.
+- **Open items for the coordinator:** (1) no `thinking level` / `effort` line appears in any Basalt, Strata or llama server log, so effort is confirmed only from the request and the warmup usage. (2) Strata logs `expert arena read through the file cache` at generate start, as Run 49 did; no expert-read counter was found. (3) Swap deviation on llama-iq3s-xhigh, about 1 GB in its last ten minutes.
+- **Evidence:** `$RUN_DIR/output/<block>/`; `results.md` holds the table.
