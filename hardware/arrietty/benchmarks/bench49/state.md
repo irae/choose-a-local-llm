@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### q4xl-mtp5 high a2 close (2026-12-12, 02:01 -03, try2) and ista-df2 high a2 start
+
+- try2 worker ended `done` at 04:59:59Z (exit 0). Wall about 23 min. Loop ok (0.28). No nudges, no compactions, no RAM kills in try2.
+- Verified: bundle ok, branch `-run49-high-a2` at `f178c82b` matches. Session logs `thinkingLevel: high` (174 changes). 208 tool calls, 5 failed, 0 compactions, peak 139,076 of 192,512.
+- Archived try2 to `~/.local/share/choose-a-local-llm/evidence/run49/q4xl-mtp5-high-a2` (180 KB). Scan found no key field. Strata stopped, key deleted, `apiKey` set to `<removed>`. Sandbox reset, strict SSH OK, home clean.
+- Attempt-level result: the try1 incident above is recorded; the scored attempt is try2.
+- ista-df2 high a2 started 02:02 -03. Folder `ista-df2-high-a2`. Strata server from the ista high a1 `serve.sh` with the folder changed, same config, new key. Engine env `STRATA_ROUTE_TAIL_SKIP=0`, prefill 2048. Warmup 200. Memory before start: 24.8 GB available. Pi config from the ista xhigh a1 `models.json` (reasoning true, map, window 655360). Worker suffix `-run49-high-a2`. Units `run49-ista-df2-high-a2`, `run49-worker-ista-df2-high-a2`, `run49-watch-ista-high-a2`, `run49-wake-ista-high-a2`, `run49-serverlog-ista-high-a2`, `run49-events-mirror-ista-high-a2`.
+- This is the last phase 2 attempt.
+
 ### q4xl-mtp5 high a2 FAILED try1 (2026-12-12, 01:35 -03): server killed by systemd-oomd; retry try2 started
 
 - Incident: the Strata server (unit `run49-q4xl-mtp5-high-a2`) was killed at 01:33 with `oom-kill`. `systemd-oomd` killed 86 processes in the unit. Its memory peak was 23.3 GB. It was reading a 66,160-token prompt at the time. The guard saw `free 1356 MB` at 01:33:23. Before the kill, host MemAvailable was about 7.6 GB. The other host processes were the operator's Pi and T3 sessions (about 160 MB, 140 MB and 670 MB). I did not stop them.
