@@ -57,12 +57,21 @@ EvalPlus score of these configs on the site.** Basalt is out of this round.
 Blocks, in order (folders `$RUN_DIR/output/r2-<block>/`):
 
 - r2-ista-df2-xhigh
+- r2-ista-df2-xhigh-b
 - r2-ista-df2-high
+- r2-ista-df2-high-b
 - r2-q4xl-mtp5-xhigh
+- r2-q4xl-mtp5-xhigh-b
 - r2-q4xl-mtp5-high
-- r2-llama-iq3s-xhigh
-- r2-llama-iq3s-high
+- r2-q4xl-mtp5-high-b
 - retry-sweep
+
+**Owner change (2026-12-12 15:45):** llama is out of round 2: its row
+already repeats (research run 2), so it proves nothing new. Each Strata
+config and effort runs **twice** (`-b` is the second run, on a fresh
+server, same settings). The goal is to prove the full suite repeats: in
+each pair compare the raw samples file byte for byte, the base/plus, and
+the forced and empty counts, and record "identical" or where they differ.
 
 **Deterministic settings (fixed; a mismatch is stop and ask):**
 - `qwen4-ista-iq3xxs-strata-int8-df2-s4`: the round 1 serve script and
