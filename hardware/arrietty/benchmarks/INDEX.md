@@ -6,6 +6,25 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench49, 2026-12-11 to 2026-12-12 ([results](bench49/results.md), [state](bench49/state.md))
+
+- Agent coding (blind v1.2, sandbox) repeated to **three valid attempts per
+  config and effort** on four Qwen4 configs, each attempt scored by its own
+  top-tier scorer:
+  - `qwen4-basalt-nvfp4-df2-s6`: high 95, 94.5, 85.5; xhigh 89.5, 92, 84.
+  - `qwen4-ista-iq3xxs-strata-int8-df2-s4`: high 89.5, 89, 84.5; xhigh
+    92.5, 92.5, 97.
+  - `qwen4-ud-q4xl-strata-int8-mtp5`: high 86.5, 81.5, 94; xhigh 92.5, 90,
+    90.5.
+  - `qwen4-ud-iq3s-q8-moecache8g`: high 92, 82.5, 90; xhigh 88, 89.5, 91.5.
+- Repeats of one config differ by up to **12.5 points**. Most swings are a
+  single trap (C costs 6, B costs 5). `xhigh` is tighter than `high` on three
+  of four configs (2.5 to 4.5 points); Basalt is wide at both efforts.
+- Lessons: a pi config without a thinking map runs with thinking off (two
+  attempts voided); scorer test suites on the GPU host can trigger the host
+  memory guard (one server killed); an event wake on attempt end cut the
+  idle gap between attempts from 12-18 minutes to about 1.
+
 ## bench41, 2026-12-08 ([results](bench41/results.md), [state](bench41/state.md))
 
 - ISTA Qwen4 `IQ3_XXS` on Strata selected **3.430 GiB actual GPU expert
