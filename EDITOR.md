@@ -204,7 +204,10 @@ These rules bind every `reports/<model>.md` page:
   completion count) over 164, rounded to the nearest whole percent. A
   row that carries its score from another row under the shared-score
   rule also carries that row's completion. Write `base/plus/—` only
-  when no empty count exists anywhere for the score.
+  when no empty count exists anywhere for the score. When fast-mode
+  `evalplusRuns` name the row, the generator shows the best of them
+  (highest base, then plus) and its wall time instead of this field
+  (owner, 2026-12-12: always pick the best).
 
 ## Binary pages (`docs/binaries/<id>.md`)
 

@@ -939,7 +939,7 @@
       "hidden": false,
       "added": "2026-12-10",
       "command": "strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 MTP runtime> --spec 5 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --ple-io direct --resident-experts\n#   STRATA_ROUTE_TAIL_SKIP=0",
-      "note": "Strata v0.2.29, 196,608-token allocation limit; 262,144 did not start. EvalPlus xhigh 0.970/0.909; Mendel xhigh blind 92.5 (1 compaction at the 192,512 window).",
+      "note": "Strata v0.2.29, 196,608-token allocation limit; 262,144 did not start. Best EvalPlus xhigh 0.982/0.921; Mendel xhigh blind 92.5 (1 compaction at the 192,512 window).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4xl-strata-mtp5",
@@ -971,7 +971,7 @@
       "hidden": false,
       "added": "2026-12-10",
       "command": "strata serve --config qwen4-ud-q4xl-int8-mtp5.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md):\n#   --kv int8 --max-context 196608 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 MTP runtime> --spec 5 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --ple-io direct --resident-experts\n#   STRATA_ROUTE_TAIL_SKIP=0",
-      "note": "Strata v0.2.29, 196,608-token allocation limit. Speed probes ran at xhigh. EvalPlus high 0.982/0.921; Mendel high blind 86.5 (0 compactions).",
+      "note": "Strata v0.2.29, 196,608-token allocation limit. Speed probes ran at xhigh. Best EvalPlus high 0.982/0.921; best Mendel high blind 94 (0 compactions).",
       "pi": {
         "provider": "strata",
         "id": "qwen4-35b-a3b-ud-q4xl-strata-mtp5",

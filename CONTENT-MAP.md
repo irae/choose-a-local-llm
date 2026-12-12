@@ -54,7 +54,7 @@ is 8192 or `mode` is `thinking off`.
 | `gen:model-evalplus` | `site/models/<slug>.md` | `renderEvalplusTable` | all EvalPlus runs for that slug across setups |
 | `gen:model-mendel` | `site/models/<slug>.md` | `renderModelAgent` | the local JSON run pool, selected by prompt version and filtered to that `MENDEL_SLUGS` slug; blind and guided stay separate |
 | `gen:model-curves` | `site/models/<slug>.md` | `renderModelCurve` | arms with `model === slug` across setups; shows machine labels, a model chart, and a bucketed depth table |
-| `gen:model-repeats` | `site/models/<slug>.md` | `repeats` (from `renderModelRepeats`) | the rows named in `models.<slug>.repeats`; every current-prompt blind run of each config (any effort, cheat runs excluded) with the mean per effort, then each effort's fast-mode EvalPlus runs, the last run without `retry` as earlier and the last with `retry` as the retry; writes only if the page carries the marker pair |
+| `gen:model-repeats` | `site/models/<slug>.md` | `repeats` (from `renderModelRepeats`) | the rows named in `models.<slug>.repeats`; every current-prompt blind run of each config (any effort, cheat runs excluded) with the mean per effort, rows sorted by their better mean; then each effort's fast-mode EvalPlus runs, the last run without `retry` as earlier and the last with `retry` as the retry, configs sorted by their best reading (base, then plus); the best value of each row is marked `top`; writes only if the page carries the marker pair |
 | `gen:model-compare` | `site/models/<slug>.md` | `compare` (from `renderModelCompare`) | both models' configuration pools; writes only if a setup names a `compareWith` sibling with rows and the page carries the marker pair |
 | `gen:model-files` | `site/models/<slug>.md` | `fileLines` | file entries whose `model` is that slug; `setups` gives the display names, sorted by hardware order |
 | `gen:compute-ledger` | `site/benchmarks/index.md` | `renderComputeLedger` | `buildSiteStats`: net EvalPlus time (`ownWall` or `wall`), gross EvalPlus time (`wall`), local Mendel time and telemetry, and cloud Mendel wall time from both JSONs; includes catalog counts |
@@ -111,6 +111,10 @@ These outputs use whole files, not `gen:` markers.
 | Mendel machine and `branch` | select `mendelWalls` or fall back to `wall_clock_min`. The branch also supplies thinking effort; the model ID and branch supply slot count. |
 | Generated marker pairs | missing or malformed required pairs fail generation. The optional compare block may have neither marker. A start marker with an unknown name fails generation and the content-map check. |
 
+`deriveEvalplus` replaces a row's `evalplus` and `evalplusWall` with the
+best fast-mode `evalplusRuns` entry whose `row` names it (highest base,
+then plus), before any table, sort or file page reads the row.
+
 `deriveMendel` fills configuration Coding cells from valid local CSV
 runs on non-retired, non-abandoned builds after prompt selection. It
 prefers non-cheating runs, then more completed libraries, then higher
@@ -163,9 +167,11 @@ after changing sources. Never hand-edit a generated block or file page.
   The row's `spec.base` selects the shape in `data/pi-model-shapes.json`.
   Run user mode only when the owner asks.
 - **New EvalPlus score:** Add the run to `evalplusRuns[]` with `slug`,
-  `row` or `spec`, mode, budget, scores, empties, and time. For a fast-mode
-  row score, update `evalplus`, `evalplusWall`, and `stale` on applicable
-  rows. Check the setup and global fast-mode tables and the model and
+  `row` or `spec`, mode, budget, scores, empties, and time. A row with
+  fast-mode runs that name it shows the best of them (`deriveEvalplus`:
+  highest base, then plus, with its completion and `wall`), whatever its
+  `evalplus` field says. For a row without such a run, update `evalplus`,
+  `evalplusWall`, and `stale` on applicable rows. Check the setup and global fast-mode tables and the model and
   file run tables. Non-fast-mode runs still count in the compute ledger.
 - **New simulator(mendel) run:** Mirror the CSV, JSON, and HTML exports
   as described in `docs/repo/running-benchmarks.md`. Add both Mendel map

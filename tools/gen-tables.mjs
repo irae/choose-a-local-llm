@@ -1114,6 +1114,18 @@ function fastRun(r) {
   return r.think === 8192 || r.mode === 'thinking off'
 }
 
+function deriveEvalplus(data) {
+  for (const row of data.rows) {
+    const runs = (data.evalplusRuns || []).filter((r) => r.row === row.id && fastRun(r))
+    if (!runs.length) continue
+    const best = runs.reduce((a, b) => (parseFloat(b.base) > parseFloat(a.base) || (parseFloat(b.base) === parseFloat(a.base) && parseFloat(b.plus) > parseFloat(a.plus)) ? b : a))
+    const m = /^(\d+)\/(\d+)$/.exec(best.empty || '')
+    const completion = m ? `${Math.round(((m[2] - m[1]) / m[2]) * 100)}%` : '—'
+    row.evalplus = `${best.base}/${best.plus}/${completion}`
+    if (best.wall != null) row.evalplusWall = best.wall
+  }
+}
+
 function renderEvalplusTable(datas, { slug: onlySlug, hardware: showHardware = true, match = null, fast = 'all', linkModel = true, excludeArchived = false, group = 'uploader' } = {}) {
   const header = [
     '| config | think | budget | Scores | empties | forced | tok/s | wall |',
@@ -1570,6 +1582,7 @@ for (const { file, hardwareId, data } of RAW_SETUPS) {
     if (!row) throw new Error(`${file}: ${mark} curve "${c.arm}" has no ${mark} row of the same model, server, and publisher`)
   }
   checkRows(data.rows, data.hardwareSlug)
+  deriveEvalplus(data)
   for (const r of data.rows) {
     r.hardwareId = hardwareId
     r.hardwareSlug = data.hardwareSlug
@@ -1975,54 +1988,60 @@ function renderModelRepeats(slug) {
   const rowKey = (row, effort) => mendelKey({ ...row.spec, drafter: row.mendelDrafter ?? row.spec.drafter }, rowSlots(row), effort)
   const cell = (data, row, opts = {}) =>
     specTag(row.spec, { label: row.id, repo: repoOf(row), mark: rowMark(row), hardware: data.hardwareSlug, machine: data.hardwareSlug, ...opts })
+  const quietRepeats = (lines) => lines.map((line, i) => (i ? line.replace(/mark="serving"(?! quiet)/, 'mark="serving" quiet') : line))
+
+  const mean = (runs) => Number((runs.reduce((s, r) => s + mendelCapped(r), 0) / runs.length).toFixed(1))
   const agent = picks.map(({ data, row }) => {
     const runs = blind.filter((r) => hardwareOf(r) === data.hardwareId && mendelKey(mendelSpec(r), runSlots(r), false) === rowKey(row, false))
     const byEffort = Map.groupBy(runs, (r) => mendelSpec(r).effort)
-    return { data, row, byEffort }
-  })
+    const means = new Map([...byEffort].map(([e, rs]) => [e, mean(rs)]))
+    return { data, row, byEffort, means, best: Math.max(...means.values()) }
+  }).sort((a, b) => b.best - a.best)
   const efforts = EFFORTS.filter((e) => agent.some((a) => a.byEffort.has(e)))
-  const mean = (runs) => runs.reduce((s, r) => s + mendelCapped(r), 0) / runs.length
-  const best = Math.max(...agent.flatMap((a) => efforts.filter((e) => a.byEffort.has(e)).map((e) => Number(mean(a.byEffort.get(e)).toFixed(1)))))
-  const agentLines = agent.map(({ data, row, byEffort }) => {
+  const agentLines = agent.map(({ data, row, byEffort, means, best }) => {
     const cells = efforts.flatMap((e) => {
       const runs = byEffort.get(e)
       if (!runs) return ['—', '—']
-      const m = mean(runs).toFixed(1)
-      return [runs.map(mendelCapped).join(', '), Number(m) === best ? `**${m}**` : m]
+      return [runs.map(mendelCapped).join(', '), scoreTag(means.get(e).toFixed(1), '', means.get(e) === best)]
     })
     return `| ${cell(data, row, { hide: 'effort' })} | ${cells.join(' | ')} |`
   })
+
   const count = (v) => Math.round(parseFloat(v) * 164)
   const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
-  const evalLines = picks.flatMap(({ data, row }) => {
+  const rank = (r) => (r ? parseFloat(r.base) * 1000 + parseFloat(r.plus) : -1)
+  const evalGroups = picks.map(({ data, row }) => {
     const siblings = data.rows.filter((r) => r.spec && !r.hidden && !r.retired && servingCfg(r.spec) === servingCfg(row.spec))
-    return EFFORTS.flatMap((e) => {
+    const lines = EFFORTS.flatMap((e) => {
       const ofEffort = siblings.filter((r) => r.spec.effort === e)
       const runs = (data.evalplusRuns || []).filter((r) => fastRun(r) && ofEffort.some((x) => x.id === r.row))
       if (!runs.length) return []
       const earlier = runs.filter((r) => !r.retry).at(-1)
       const retry = runs.filter((r) => r.retry).at(-1)
-      const score = (r) => (r ? `${r.base}/${r.plus}` : 'none')
+      const best = Math.max(rank(earlier), rank(retry))
+      const score = (r) => (r ? scoreTag(`${r.base}/${r.plus}`, '', rank(r) === best) : 'none')
       const change = !earlier || !retry
         ? 'first reading'
         : count(earlier.base) === count(retry.base) && count(earlier.plus) === count(retry.plus)
           ? 'same'
           : `${signed(count(retry.base) - count(earlier.base))} / ${signed(count(retry.plus) - count(earlier.plus))}`
-      return [`| ${cell(data, ofEffort[0])} | ${score(earlier)} | ${score(retry)} | ${change} |`]
-    }).map((line, i) => (i ? line.replace(/mark="serving"(?! quiet)/, 'mark="serving" quiet') : line))
-  })
+      return [{ best, line: `| ${cell(data, ofEffort[0])} | ${score(earlier)} | ${score(retry)} | ${change} |` }]
+    }).sort((a, b) => b.best - a.best)
+    return { best: Math.max(...lines.map((l) => l.best)), lines: quietRepeats(lines.map((l) => l.line)) }
+  }).sort((a, b) => b.best - a.best)
+
   return [
-    'Agent coding (blind), every attempt in order, and the mean:',
+    'Agent coding (blind), every attempt in order, and the mean. Rows sort by their better mean:',
     '',
     `| Model / Config | ${efforts.map((e) => `${e} | mean`).join(' | ')} |`,
     `|---|${efforts.map(() => '--:|--:').join('|')}|`,
     ...agentLines,
     '',
-    'HumanEval+ (base/plus), earlier reading and retry:',
+    'HumanEval+ (base/plus), earlier reading and retry. Configs sort by their best reading:',
     '',
     '| Model / Config | Earlier | Retry | Change (problems out of 164) |',
     '|---|--:|--:|--:|',
-    ...evalLines,
+    ...evalGroups.flatMap((g) => g.lines),
   ].join('\n')
 }
 
