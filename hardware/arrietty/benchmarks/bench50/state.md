@@ -266,3 +266,19 @@ Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
 - **Status.** This is a single resumed reading. It is not part of the repeat proof. It is not compared with any other block.
 - **Result.** Base 0.945, plus 0.896, forced 1 (HumanEval/145), empty 0. Codegen wall 31.4 min (sum of wall_s, both server runs).
 - **Next.** `r2-q4xl-mtp5-high` started 17:29:20 on a fresh server. This is the last block.
+
+### r2-q4xl-mtp5-high — closed 19:38 -03 (resumed; single reading)
+
+- **First run.** The block started 17:29:52 on a fresh server. HumanEval/0 to /17 were saved (18 answers). HumanEval/18 was in flight when the block was stopped by the owner's order at about 17:33. No answer was saved for it.
+- **Resume.** The owner said go at 19:07. The chain `run50-r2-master7` started a fresh server (ready 19:08:08), passed the warmup and the env check, and ran EvalPlus in the same folder. EvalPlus resumed at HumanEval/18.
+- **Which problems ran on which server.** HumanEval/0 to /17 on the first server. HumanEval/18 to /163 on the server started 19:08. Nothing was answered twice (164 unique IDs, no duplicates).
+- **Result.** Base 0.957, plus 0.902, forced 2 (HumanEval/84, /127), empty 0. Codegen wall 31.1 min (sum of wall_s, both server runs).
+- **Status.** Single resumed reading, not part of the repeat proof.
+
+## Round 2 close (19:38 -03)
+
+- **Blocks.** All five blocks closed: `r2-ista-df2-xhigh`, `r2-ista-df2-xhigh-b`, `r2-ista-df2-high`, `r2-q4xl-mtp5-xhigh`, `r2-q4xl-mtp5-high`. Two of them (block 4 and block 5) were resumed after a stop. Both are recorded above.
+- **Repeat proof.** The ISTA xhigh pair (`r2-ista-df2-xhigh` and `-b`) is identical: raw samples byte for byte, base/plus, forced and empty counts.
+- **Partial folders.** `output/r2-q4xl-mtp5-xhigh-clean` holds 4 answers from a clean rerun that I started and stopped on your order. It is not a block. Keep it as evidence or delete it at the coordinator's discretion.
+- **Units.** No run50 units are active. The GPU is at 2 MiB, and port 8888 is free.
+- **Retry sweep.** None needed.
