@@ -200,3 +200,19 @@ Server stop at 06:13:57: GPU 2 MiB, port 8888 free.
 - **Owner change (2026-12-12 15:50 -03).** Round 2 shortened to five blocks: only the ISTA xhigh pair repeats (`r2-ista-df2-xhigh` and `-b`); `r2-ista-df2-high`, `r2-q4xl-mtp5-xhigh` and `r2-q4xl-mtp5-high` run once; the other `-b` blocks are dropped. Chain is `run50-r2-master3`, which adopts the running block without stopping it.
 - **Owner rules for the rest of round 2 (2026-12-12 16:00 -03).** No block receipts and no per-step messages to the coordinator; heartbeat, status lines and records only. The coordinator is messaged only on a determinism failure (ISTA xhigh pair differs in raw samples, base/plus, or forced/empty counts) or when all five blocks are done. On a determinism failure the run stops at once: no further block, every Run 50 unit stopped, GPU freed, heartbeat and webhook disabled, `run50` committed and pushed, then one message.
 - **Decision 7: chain is `run50-r2-master4` (16:00 -03).** It replaces `run50-r2-master3` with the same list and adds the determinism stop. `tools/pair-compare.sh` writes a `VERDICT` line (identical, DIVERGE or INCOMPLETE); DIVERGE exits 5, and the chain then stops all Run 50 units, frees the GPU and posts one event to the wake URL. The heartbeat and webhook are then disabled by hand.
+
+### r2-ista-df2-xhigh — closed 16:05 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`. Fast mode, effort `xhigh`. Adopted block: the server was started at 15:41 by `r2-master.sh`, not restarted.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 4/164 (HumanEval/32, /76, /103, /145) |
+| earlier xhigh | 0.951/0.890 |
+| codegen wall | 23.7 min (sum of wall_s) |
+
+Files: `output/r2-ista-df2-xhigh/`. Env check: both engine processes carry the three switches, and the engine log says `deterministic mode ON`. The first request shows `budget 8192 (max 16384)`. Guard v6 did not stop. The warmup reasoning count is 49 tokens (same as the next block's warmup). Effort: no `thinking level` line in the Strata log (open, as round 1). The `ready.json` file is not in the block folder (readiness was checked through `/v1/models`).
+Deviation: none. Next: `r2-ista-df2-xhigh-b` (started 16:06), then the pair check.
