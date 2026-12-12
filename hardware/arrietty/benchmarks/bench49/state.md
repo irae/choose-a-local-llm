@@ -19,6 +19,15 @@
 
 ## Runner record
 
+### RUN 49 CLOSED (2026-12-12, 02:40 -03)
+
+- Last attempt closed: `ista-df2` high a2, `done` at 05:33:22Z, loop ok (0.42), no nudges, no compactions, no RAM kills. Branch `…-high-a2` at `c830118c`, bundle ok, session `thinkingLevel: high`. 209 tool calls, 8 failed, peak 177,511 of 655,360. Archived to `~/.local/share/choose-a-local-llm/evidence/run49/ista-df2-high-a2` (220 KB). Key cleared, Strata stopped, sandbox reset, strict SSH OK.
+- Phase 2 is complete. Each config and effort now has three valid attempts in the coordinator's ledger. Basalt high was skipped (already three, owner list). Phase 2 attempts run: basalt xhigh a2, llama high a3, llama xhigh a3, q4xl high a2 (try2), ista high a2.
+- Incidents this stretch: (1) q4xl high a2 try1: systemd-oomd killed the Strata server at 01:33 (host memory pressure during a 66k-token prompt). Failed try kept in `q4xl-mtp5-high-a2/try1/`; sandbox reset before the retry. (2) Basalt xhigh a1: host RAM kill during a `tap` test run, recorded above. (3) Two stuck `journalctl` mirror units needed a second stop; checked before each start.
+- Close steps done: all Run 49 units stopped (none running, 0 failed). Heartbeat `scheduled-task:5f3b10b4-73a5-406e-8d33-ab1aa0b62b69` disabled. Wake webhook `scheduled-task:787d132d-db8a-42a8-bca3-89eb39927cc4` disabled. `runs/run49/wake-url` deleted. GPU 2 MiB, port 8888 closed. No `api-key` file left under `runs/run49/output`. `apiKey` is `<removed>` in every closed `pi-agent` config.
+- Scores: none added by the runner. Every counted attempt is `pending` until the coordinator scores it.
+- Final table: `results.md`.
+
 ### q4xl-mtp5 high a2 close (2026-12-12, 02:01 -03, try2) and ista-df2 high a2 start
 
 - try2 worker ended `done` at 04:59:59Z (exit 0). Wall about 23 min. Loop ok (0.28). No nudges, no compactions, no RAM kills in try2.
