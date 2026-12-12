@@ -8,6 +8,7 @@ Classify every finding as either a **blocking defect** (parity mismatch, dropped
 
 - [ ] Every score, context ceiling, tok/s, forced count, compaction count, wall time, and date in prose matches the generated table on that same page (or is explicitly marked `†` with its legacy era/source). Prose scores are percentages ([site-writer.md](./site-writer.md) §7): the agent coding score as `N%`, HumanEval+ as the mean of base and plus from counts out of 164.
 - [ ] No pre-fast-mode EvalPlus score, legacy context-creep ceiling, or superseded prompt result is stated as current fact.
+- [ ] HumanEval+ prose quotes the reading the generator shows: the deterministic run of a config, or the lowest run of an engine that cannot repeat ([site-writer.md](./site-writer.md) §7). A score from a run that a deterministic reading replaced is a **blocking defect**.
 
 ## 2. Cross-Page Parity & Single-Home Check
 

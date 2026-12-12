@@ -205,3 +205,60 @@ measures each metric is rule 13.
    scripts and never named the tool again. Owner
    requests for quick depth checks were likely read as a tool change. Ten
    Qwen4 curves in the dataset carry `method: probe`.
+
+14. **EvalPlus runs must repeat** (owner rules, 2026-12-13). Owner,
+   verbatim: "For a new engine to be adopted, we need to find a
+   deterministic way to run evalplus. Bassalt was exempt, but for
+   exempt engines by default we run it 3 times and keep the LOWER
+   score. This is to get to the worst scenario. If an engine beats
+   other agents on the lowest score it means it can do real work. Not
+   even the maintainer/user should override the step to find a
+   deterministic way and prove with the smoke." And: "For all
+   deterministic engines, we run 50 with them again. It replaces all
+   scores for EvalPlus for those engines."
+
+   - **Adoption gate.** A new engine is not adopted until it has a
+     deterministic EvalPlus config, proven on the smoke set
+     (`benchmarks/evalplus-smoke.py`, four problems). The proof is two
+     smoke runs, each on a fresh server with the same warmup, one
+     request at a time, the same effort and the `8192` budget. The raw
+     responses (content, reasoning and completion token count) must
+     match byte for byte on every problem. Pass/fail is not enough:
+     every scored config passes the four smoke problems. The repo tool
+     saves only the sanitized solutions; the 2026-12-13 proof used a
+     run-local copy that also saved the raw responses
+     (`evalplus-smoke-raw.py`, see the research record below). Until
+     the repo tool saves raw responses, a runbook names that copy as a
+     dated deviation (rule 13). Nobody waives
+     this step: not a runner, not a coordinator, not the owner. Rule 13
+     and the "coding smokes are for untested models" rule in
+     [planning](./planning.md) do not waive it either.
+   - **Deterministic config: one full run.** One 164-problem run in
+     the deterministic config is the reading. Its `evalplusRuns` entry
+     carries `"deterministic": true` (and `"identicalRuns": N` when N
+     full runs matched byte for byte). It replaces every earlier
+     EvalPlus reading of that row: delete the older entries from
+     `models.json`; they stay in the run records under `hardware/`.
+     The generator fails when a row has a deterministic run and any
+     other fast-mode run.
+   - **Exempt engine: three full runs, keep the lowest.** An engine with
+     no deterministic config (Basalt, for now) runs EvalPlus three times
+     per config and effort, each on a fresh server. All three go into
+     `evalplusRuns` without `deterministic`; the site shows the lowest
+     (lowest base, then lowest plus).
+   - **Known configs.**
+     - Strata: `STRATA_DETERMINISTIC=1` plus `STRATA_ADAPT_FETCH=0`,
+       with a fresh server per run. Costs about 15% of decode speed on
+       the RTX 5060 Ti, so it is an EvalPlus setting; speed cells use
+       the row's normal command. Full-suite proof: ISTA
+       `IQ3_XXS-GSQ-RCO` DFlash2 `xhigh` repeated byte for byte on all
+       164 problems
+       (`hardware/arrietty/benchmarks/bench50/results.md`, round 2).
+     - llama.cpp: one slot (`--parallel 1`), no drafter. It repeats as
+       is. Do not add `--no-cache-prompt`: it changes the text and is
+       not needed.
+     - Basalt v0.7.2: no setting repeats. The closest,
+       `--reproducible --expert-cache <pinned> --diag-tier-frozen
+       --prompt-cache 0 --spec 0`, repeated 3 of 4 smoke problems at
+       about 56% speed loss. Smoke evidence: branch `research2`,
+       `hardware/arrietty/research/run2/results.md`.

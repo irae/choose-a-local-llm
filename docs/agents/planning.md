@@ -96,6 +96,16 @@ competitors have a reading. Run 35 lost a night on llama.cpp at
 model, including Qwen4 on any run. This does not waive server warmup,
 configuration and depth qualification, or the full benchmark gates.
 
+**EvalPlus must repeat** (owner, 2026-12-13;
+[common rules](./common-rules.md), rule 14). A new engine's scout
+plans the determinism smoke: two smoke runs of the candidate
+deterministic config, each on a fresh server, compared byte for byte.
+No one waives it, the owner included, and the rule above does not
+waive it either. The full EvalPlus block of a deterministic config
+runs once, and its reading replaces every earlier one of that row.
+An exempt engine (Basalt, for now) gets three full EvalPlus runs per
+config and effort, each on a fresh server; the site keeps the lowest.
+
 ## Never plan repeated work (owner rule, 2026-12-09)
 
 **Before a block goes into a runbook, check that none of its steps

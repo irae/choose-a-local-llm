@@ -205,9 +205,15 @@ These rules bind every `reports/<model>.md` page:
   row that carries its score from another row under the shared-score
   rule also carries that row's completion. Write `base/plus/—` only
   when no empty count exists anywhere for the score. When fast-mode
-  `evalplusRuns` name the row, the generator shows the best of them
-  (highest base, then plus) and its wall time instead of this field
-  (owner, 2026-12-12: always pick the best).
+  `evalplusRuns` name the row, the generator shows one of them and its
+  wall time instead of this field (owner, 2026-12-13, replacing
+  "always pick the best" of 2026-12-12): the run marked
+  `"deterministic": true`, which must be the row's only fast-mode run,
+  or else the lowest run (lowest base, then plus). An engine with no
+  deterministic config runs EvalPlus three times, and the lowest
+  stands. A new engine needs a deterministic config, proven on the
+  smoke set, before adoption; nobody waives that step
+  (`docs/agents/common-rules.md`, rule 14).
 
 ## Binary pages (`docs/binaries/<id>.md`)
 

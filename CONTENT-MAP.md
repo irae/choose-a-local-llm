@@ -16,7 +16,7 @@ how the data reaches the site, not what the prose should say.
 | `data/setups/<hardware-slug>/models.json`, top level | `hardwareId`, `hardwareSlug`, `hardwareName`, `order`, machine facts, and `benchRuns` | setup order, machine labels and links, the public `hardware` attribute, and site statistics |
 | `data/setups/<hardware-slug>/models.json`, `rows[]` | served configurations: `id`, `config`, `spec`, `command`, `maxCtx`, `gatedBy`, `tokShallow`, `tokDeep`, `memory`, `evalplus`, `evalplusWall`, `simulatorWall`, `mendel` (a state word only), `mendelDrafter`, `stale`, `added`, `hidden`, `abandoned`, `retired`, `pi`, `serving`, `best` | configuration tables, serve presets, decode summary, and run-to-row matches for EvalPlus and Mendel; also `tools/gen-pi-models.mjs` |
 | `data/setups/<hardware-slug>/models.json`, `models.<slug>` | `rowMatch`, optional `extraRows`, `compareWith` and `repeats` (row ids), `archived`, `wave`, `lastTested` | model pages, active and archived tables, repeat-run tables, decode summary, and model ordering |
-| `data/setups/<hardware-slug>/models.json`, `evalplusRuns[]` | `slug`, `model`, `row` or `spec`, `mode`, `think`, `budget`, `base`, `plus`, `empty`, `emptyCause`, `forced`, `wall`, optional `ownWall` and `retry` (marks a retry reading) | EvalPlus tables and compute ledger |
+| `data/setups/<hardware-slug>/models.json`, `evalplusRuns[]` | `slug`, `model`, `row` or `spec`, `mode`, `think`, `budget`, `base`, `plus`, `empty`, `emptyCause`, `forced`, `wall`, optional `ownWall`, `retry` (marks a retry reading), `deterministic` (a run of a proven deterministic config; it must be its row's only fast-mode run) and `identicalRuns` (how many full runs of it matched byte for byte) | EvalPlus tables and compute ledger |
 | `data/setups/<hardware-slug>/models.json`, `curves[]` | `model`, `arm`, `server`, `publisher`, `method`, `points`, `served`, `c`, `wired`, `serving`, `best` | model and machine curve tables and charts |
 | `data/setups/<hardware-slug>/models.json`, `mendelWalls` | active minutes by run branch | Mendel Wall cells, derived row wall time, and compute ledger |
 | `data/binaries.json` | `id`, `model`, `title`, `spec`, `repo`, `file`, `revision`, `setups`, optional `quantAliases` and `statusNote` | file links in configuration cells, Model files lists, generated file pages, and the file count |
@@ -54,7 +54,7 @@ is 8192 or `mode` is `thinking off`.
 | `gen:model-evalplus` | `site/models/<slug>.md` | `renderEvalplusTable` | all EvalPlus runs for that slug across setups |
 | `gen:model-mendel` | `site/models/<slug>.md` | `renderModelAgent` | the local JSON run pool, selected by prompt version and filtered to that `MENDEL_SLUGS` slug; blind and guided stay separate |
 | `gen:model-curves` | `site/models/<slug>.md` | `renderModelCurve` | arms with `model === slug` across setups; shows machine labels, a model chart, and a bucketed depth table |
-| `gen:model-repeats` | `site/models/<slug>.md` | `repeats` (from `renderModelRepeats`) | the rows named in `models.<slug>.repeats`; every current-prompt blind run of each config (any effort, cheat runs excluded) with the mean per effort, rows sorted by their better mean; then each effort's fast-mode EvalPlus runs, the last run without `retry` as earlier and the last with `retry` as the retry, configs sorted by their best reading (base, then plus); the best value of each row is marked `top`; writes only if the page carries the marker pair |
+| `gen:model-repeats` | `site/models/<slug>.md` | `repeats` (from `renderModelRepeats`) | the rows named in `models.<slug>.repeats`; every current-prompt blind run of each config (any effort, cheat runs excluded) with the mean per effort, rows sorted by their better mean; then each effort's fast-mode EvalPlus runs: the run count, every reading, the shown reading (`shownEvalplusRun`) and the spread in problems, configs sorted by their shown reading (base, then plus); the best value of each row is marked `top`; writes only if the page carries the marker pair |
 | `gen:model-compare` | `site/models/<slug>.md` | `compare` (from `renderModelCompare`) | both models' configuration pools; writes only if a setup names a `compareWith` sibling with rows and the page carries the marker pair |
 | `gen:model-files` | `site/models/<slug>.md` | `fileLines` | file entries whose `model` is that slug; `setups` gives the display names, sorted by hardware order |
 | `gen:compute-ledger` | `site/benchmarks/index.md` | `renderComputeLedger` | `buildSiteStats`: net EvalPlus time (`ownWall` or `wall`), gross EvalPlus time (`wall`), local Mendel time and telemetry, and cloud Mendel wall time from both JSONs; includes catalog counts |
@@ -112,8 +112,12 @@ These outputs use whole files, not `gen:` markers.
 | Generated marker pairs | missing or malformed required pairs fail generation. The optional compare block may have neither marker. A start marker with an unknown name fails generation and the content-map check. |
 
 `deriveEvalplus` replaces a row's `evalplus` and `evalplusWall` with the
-best fast-mode `evalplusRuns` entry whose `row` names it (highest base,
-then plus), before any table, sort or file page reads the row.
+shown fast-mode `evalplusRuns` entry whose `row` names it
+(`shownEvalplusRun`): the run marked `deterministic`, else the lowest
+run (lowest base, then plus), before any table, sort or file page reads
+the row. It fails when a row has a deterministic run and any other
+fast-mode run (owner, 2026-12-13; `docs/agents/common-rules.md`,
+rule 14).
 
 `deriveMendel` fills configuration Coding cells from valid local CSV
 runs on non-retired, non-abandoned builds after prompt selection. It
@@ -167,9 +171,11 @@ after changing sources. Never hand-edit a generated block or file page.
   The row's `spec.base` selects the shape in `data/pi-model-shapes.json`.
   Run user mode only when the owner asks.
 - **New EvalPlus score:** Add the run to `evalplusRuns[]` with `slug`,
-  `row` or `spec`, mode, budget, scores, empties, and time. A row with
-  fast-mode runs that name it shows the best of them (`deriveEvalplus`:
-  highest base, then plus, with its completion and `wall`), whatever its
+  `row` or `spec`, mode, budget, scores, empties, and time. Mark a run
+  of a deterministic config `"deterministic": true` and delete the
+  row's older entries. A row with fast-mode runs that name it shows the
+  deterministic run, else the lowest (`deriveEvalplus`, with its
+  completion and `wall`), whatever its
   `evalplus` field says. For a row without such a run, update `evalplus`,
   `evalplusWall`, and `stale` on applicable rows. Check the setup and global fast-mode tables and the model and
   file run tables. Non-fast-mode runs still count in the compute ledger.
