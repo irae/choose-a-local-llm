@@ -64,3 +64,23 @@ Same server as basalt-xhigh (not restarted). Effort `high`, fast mode.
 Files: `output/basalt-high/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `unit.log`, `guard/`, `run-mem.log`, `watch.log`). The server log is `output/basalt-xhigh/server.log`, shared by both efforts.
 Deviation: none. Swap stayed flat at 4351 to 4389 MiB. MemAvailable stayed between about 1.4 and 4.1 GB; the guard did not stop.
 Basalt has no effort line in its log. Effort evidence is the warmup usage only. Open for the coordinator to read.
+
+### ista-df2-xhigh — closed 03:46 -03
+
+`qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2`, Strata 0.1.77, ISTA trunk and pack, DFlash2 width 4, `--kv int8 --max-context 663552 --expert-cache 2725 --prefill 2048`, `STRATA_ROUTE_TAIL_SKIP=0` and `STRATA_ADAPT_FETCH=0`. Fast mode, effort `xhigh`. Server started 03:24:51, ready 03:25:11.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.896 |
+| empty | 0/164 |
+| forced | 3/164 (HumanEval/92, /116, /145) |
+| earlier xhigh | 0.951/0.890 |
+| codegen wall | 19.9 min |
+
+Files: `output/ista-df2-xhigh/` (`codegen.log`, `evaluate.log`, `finish.jsonl`, `engine.log`, `server.log`, `env-check.txt`, `guard/`, `run-mem.log`, `watch.log`).
+Env: both engine child processes show `STRATA_ROUTE_TAIL_SKIP=0` (`env-check.txt`).
+Effort: the Strata log shows the budget (`budget 8192 (max 16384)`) but no `thinking level` line. Run 49 ISTA logs have none either. Open for the coordinator.
+Expert reads: the engine log says `expert arena read through the file cache` at generate start. Run 49 ISTA logs carry the same line. No counter for expert file reads was found in the log. Open for the coordinator.
+Swap flat at 4074 to 4117 MiB. Guard did not stop.
+Deviation: none in the run.
