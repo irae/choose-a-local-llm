@@ -290,3 +290,19 @@ Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
 - **Chain.** `run50-r3-master` runs `r3-basalt-xhigh`, then `r3-basalt-high`. Scratch in `tools/r3-master.sh`. Log: `r3-master.log`. The host memory gate is 22 GiB available before each server start.
 - **Effort evidence.** Basalt writes no effort line. The effort evidence is the warmup usage (round 1 shows the same 35 completion tokens).
 - **Block 1 started 19:53:36** (`r3-basalt-xhigh`, fresh server ready 19:53:12). Warmup: `finish stop`, prompt 26, completion 35.
+
+### r3-basalt-xhigh — closed 20:06 -03
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, round 1 serve script, fresh server (ready 19:53:12). Fast mode, effort `xhigh`, budget 8192, cap 16384.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.902 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/32, /118) |
+| earlier xhigh | 0.957/0.890 |
+| codegen wall | 12.3 min (sum of wall_s) |
+
+Warmup: `finish stop`, prompt 26, completion 35. Guard v6 did not stop. Deviation: none.
+Next: `r3-basalt-high`, fresh server ready 20:06:43, warmup `finish stop` (prompt 25, completion 19, which differs from xhigh's 35), EvalPlus running from 20:07:07.
