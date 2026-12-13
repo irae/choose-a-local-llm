@@ -17,7 +17,8 @@
 ## Derived values
 
 - `LARGEST=mtp5` (swift-scout-32k: MTP K5, 2,529 MiB free with everything loaded at 32,768).
-- `PLACEMENT=4096` (swift-placement: the rule's pick, 24K prefill 2,600.9 and decode 76.04 tok/s, 2,079 MiB minimum free).
+- `PLACEMENT=3391` (coordinator overrule 2, prior art; the first study-rule pick of 4096 is superseded, see the overrule records).
+- `F32=2529`, `F64=2111`, `SLOPE=0.012756` (MiB per token), `WINDOW=188416` at 3391 (swift-common-window-3391: check passed at 188,416; the 73,728 window of the 4096 run is superseded).
 - `F32=985`, `F64=567`, `SLOPE=0.012756` (MiB per token), `WINDOW=73728` (swift-common-window: check passed at 73,728).
 
 ## Runner record
@@ -40,6 +41,33 @@
 - Host RAM: MemAvailable 9.3 GB before the check, 9.1 GB after (23.6 GB at session start). The server's pinned experts (about 12.7 GiB) account for the drop. Recorded for the coordinator.
 - No back-off needed.
 - Deviation: none.
+
+### swift-common-window at PLACEMENT 3391 — closed 2026-12-13
+
+- Driver `run51-window3391` (`output/swift-common-window-3391/`). LARGEST = MTP K5, `--expert-cache 3391`.
+- Math: F32 2,529 MiB at 32,768 (same as the scout's reading), F64 2,111 MiB at 65,536. SLOPE 0.012756 MiB/token. WINDOW = 188,416.
+- Check at 188,416: recall pass on the first request (target 184,320). Minimum sampled free 503 MiB (floor 300). Swap free 2,778,768 → 2,779,612 kB (no loss). Non-zero expert-read line: the warmup only (start-up population), as before.
+- MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
+- No back-off. Deviation: none.
+
+### Coordinator overrules (2026-12-13)
+
+**Coordinator overrule 1: placement recheck (noise on single 24K cells).** The first pick (4096, study rule) rested on single 24K cells. 3391's 24K decode (65.72) looked low against its 4K decode (70.88). One recheck pair was run at `--expert-cache` 3391 and 4096, no drafter, `--max-context 32768`, same `llama-benchy` command, depths 24576 and 4096.
+
+| value | 24K pp, original / recheck / mean | 24K tg, original / recheck / mean | 4K pp, original / recheck / mean | 4K tg, original / recheck / mean |
+|--:|--:|--:|--:|--:|
+| 3391 | 2,394.7 / 2,395.0 / **2,394.9** | 65.72 / 73.23 / **69.5** | 2,039.7 / 2,124.5 / 2,082.1 | 70.88 / 74.66 / 72.8 |
+| 4096 | 2,600.9 / 2,566.0 / **2,583.5** | 76.04 / 64.50 / **70.3** | 2,241.8 / 2,257.1 / 2,249.5 | 71.01 / 82.27 / 76.6 |
+
+- Rule on the means: 3391 keeps 92.7% of the best 24K prefill and 98.9% of the best 24K decode, so it passes. 2725 (single readings, 88.8% on prefill) and 2048 fail. The study rule would pick **3391**.
+- Each value's 24K decode moved by about 11 to 15% between its two readings, so one cell is noise-sized. The means are the only numbers used.
+- Recheck evidence: `output/swift-placement-recheck/` (`recheck-driver.sh`, both cells rc 0, min sampled free 3,623 MiB for 3391 and 2,079 MiB for 4096).
+
+**Coordinator overrule 2: PLACEMENT=3391 by prior art (owner intent); overrule 1 recheck superseded.** `PLACEMENT=3391`, the prior-art value of Unsloth `UD-Q4_K_XL` on Strata (Runs 39, 44, 45), the same quant family. The placement curve stays in the record as information only, with no study-rule pick. Overrule 1's recheck is superseded: it was not used for the pick. Its cells are kept as evidence.
+
+- Re-measure at 3391 for the window: F32 2,529 MiB (the scout's MTP K5 at 32,768 with 3391 read the same, 2,529 MiB; the window driver re-measured it and got the same value). F64 2,111 MiB at 65,536. SLOPE 0.012756 MiB per token. Math: 65,536 + floor((2,111 − 450) / 0.012756) = 195,743, rounded down to 8,192 = 188,416.
+- The window check at 188,416 runs in `output/swift-common-window-3391/` (driver `run51-window3391`). Result below when it closes.
+- The climb restarts after the window closes: no-drafter reference first, then MTP and DFlash2 from K=2 (K=1 refused by the engine, as recorded), at the new WINDOW and PLACEMENT=3391. The first climb attempt (PLACEMENT 4096, WINDOW 73,728) is kept in `output/swift-drafter-climb/attempt1-killed/` and `attempt2-stopped-placement-recheck/`.
 
 ### swift-placement — closed 2026-12-13
 
