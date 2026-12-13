@@ -17,3 +17,21 @@
 ## Derived values
 
 ## Runner record
+
+### Session start (2026-12-13, runner)
+
+- Heartbeat: schedule `scheduled-task:2c3de053-9813-42c2-98fe-40db893dff7a`, 1,200,000 ms, bound to this thread. Webhook wake: `scheduled-task:f760eda8-3ee0-40e2-9a8d-707330f393df`, URL in `$RUN_DIR/wake-url` (mode 600, never in git); one test POST delivered.
+- Versions: `llama-benchy 0.4.0`; Strata engine `0.1.77`; `pi 1.8.0` (`/usr/bin/pi`, pacman package); mendel-benchmark `f0bb51a5`; local-llm-eval-tools `204acec`.
+- Preflight (Linux host, no machine file): `ok` for hf-cache, models-volume, disk-space (home 83%, models 86%, Strata 83% before eviction), evidence-bloat, gpu-free (no llama-server, no mlx_lm, no LM Studio, no Docker), little-snitch (port 8888 closed), reboot, gh-auth, claude-auth (487 h), llama-benchy. Not applicable on Linux, recorded and not acted on: apps (no machine file), login-items (macOS `mac-services.sh`), wired-limit (sysctl), memory sysctl page-size line.
+- Preflight `fix pi-version`: `1.8.0 -> 1.10.0` via `npm install -g`. Not run: `/usr/bin/pi` is a root-owned pacman package and the npm prefix is `/usr`, so the command needs root and would bypass pacman. Owner or coordinator action. No block before Mendel uses pi; Mendel blocks wait for it. Non-blocking; the GPU queue goes on.
+- Starting memory: MemAvailable 23,577,156 kB; swap 3,943 MiB used of 8 GiB (SwapFree 4,351,972 kB). Judged by growth.
+- GPU at start: RTX 5060 Ti, 2 MiB used, 15,909 MiB free, 0 % util. Port 8888 closed.
+- Deviation: none.
+
+### swift-prep (running)
+
+- Eviction (owner, 2026-12-13): deleted both old trunks and both old packs. Before and after listings: `output/swift-prep/eviction-before.txt`, `eviction-after.txt`. Strata disk 83% then 67%.
+- Source SHA-256: both shards match the table (`output/swift-prep/sha256-sources.txt`).
+- MTP runtime `ud-q4-k-xl-dec7/mtp-rt`: 5 of 5 files OK against `runtime.sha256`.
+- Build: detached unit `run51-prep` (`output/swift-prep/prep.sh`, log `prep.log`); wake unit `run51-wake-prep`.
+- Deviation: none.
