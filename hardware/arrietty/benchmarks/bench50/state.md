@@ -282,3 +282,49 @@ Next: `r2-q4xl-mtp5-xhigh` (started 16:52:20, env check ok at 16:52:52).
 - **Partial folders.** `output/r2-q4xl-mtp5-xhigh-clean` holds 4 answers from a clean rerun that I started and stopped on your order. It is not a block. Keep it as evidence or delete it at the coordinator's discretion.
 - **Units.** No run50 units are active. The GPU is at 2 MiB, and port 8888 is free.
 - **Retry sweep.** None needed.
+
+## Round 3: Basalt third EvalPlus run
+
+- **Start (2026-12-12, 19:53 -03).** Owner: "If GPU is idle, run it. Re-use run50." The GPU was idle (2 MiB), port 8888 free, no run50 units. Heartbeat re-enabled (`f3599817`). Webhook enabled (`2df030f1`). The wake URL file is restored (mode 600, not in git).
+- **Settings.** Round 1 Basalt serve script (`tools/serve-basalt.sh`, Basalt 0.7.2, `--expert-cache auto`, `--drafter dflash2 --spec 6`, loopback, no key). Request fields with the block's effort and `reasoning_budget_tokens` 8192, cap 16384. Each block on a fresh server with the same warmup.
+- **Chain.** `run50-r3-master` runs `r3-basalt-xhigh`, then `r3-basalt-high`. Scratch in `tools/r3-master.sh`. Log: `r3-master.log`. The host memory gate is 22 GiB available before each server start.
+- **Effort evidence.** Basalt writes no effort line. The effort evidence is the warmup usage (round 1 shows the same 35 completion tokens).
+- **Block 1 started 19:53:36** (`r3-basalt-xhigh`, fresh server ready 19:53:12). Warmup: `finish stop`, prompt 26, completion 35.
+
+### r3-basalt-xhigh — closed 20:06 -03
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, round 1 serve script, fresh server (ready 19:53:12). Fast mode, effort `xhigh`, budget 8192, cap 16384.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.963 |
+| HumanEval plus | 0.902 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/32, /118) |
+| earlier xhigh | 0.957/0.890 |
+| codegen wall | 12.3 min (sum of wall_s) |
+
+Warmup: `finish stop`, prompt 26, completion 35. Guard v6 did not stop. Deviation: none.
+Next: `r3-basalt-high`, fresh server ready 20:06:43, warmup `finish stop` (prompt 25, completion 19, which differs from xhigh's 35), EvalPlus running from 20:07:07.
+
+### r3-basalt-high — closed 20:18 -03
+
+`qwen4-35b-a3b-basalt-nvfp4-df2`, Basalt 0.7.2, round 1 serve script, fresh server (ready 20:06:43). Fast mode, effort `high`, budget 8192, cap 16384.
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.890 |
+| empty | 0/164 |
+| forced | 2/164 (HumanEval/145, /163) |
+| earlier high | 0.957/0.896 |
+| codegen wall | 10.9 min (sum of wall_s) |
+
+Warmup: `finish stop`, prompt 25, completion 19. Guard v6 did not stop. Deviation: none.
+
+## Round 3 close (20:19 -03)
+
+- **Blocks.** Both closed: `r3-basalt-xhigh` (0.963/0.902) and `r3-basalt-high` (0.951/0.890). No block could not run.
+- **Retry sweep.** None needed.
+- **Units.** No run50 units are active. The GPU is free and port 8888 is closed.
+- **Automation.** Heartbeat and webhook are disabled, and the wake URL file is removed at close.

@@ -45,6 +45,27 @@ Post one short status line per wakeup in your own thread
 Send the coordinator only completed block receipts or blocking questions.
 Name each block by config short id and effort.
 
+## Round 3: Basalt third EvalPlus run (owner, 2026-12-12 evening; read first)
+
+Rounds 1 and 2 are closed and merged. Basalt cannot run EvalPlus
+deterministically (research run 2), so under the adoption rule
+(`docs/agents/common-rules.md`, rule 14) it runs EvalPlus **3 times per
+effort and the site keeps the lowest**. Round 1 ran it twice per effort
+(the earlier reading plus `basalt-xhigh`/`basalt-high`). Round 3 adds the
+third run.
+
+Blocks, in order (folders `$RUN_DIR/output/r3-<block>/`):
+
+- r3-basalt-xhigh
+- r3-basalt-high
+- retry-sweep
+
+Settings: exactly the round 1 Basalt serve script and flags (the row's
+`command`, loopback, no key), the round 1 request fields with the block's
+effort. Start each block on a fresh server with the same warmup. Records:
+a "Round 3" section in `results.md` and `state.md`. Message the coordinator
+only when both blocks are done (one table) or if a block cannot run.
+
 ## Round 2: deterministic configs (owner, 2026-12-12; read first)
 
 Round 1 (above) is closed and merged. Research run 2
