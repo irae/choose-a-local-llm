@@ -159,21 +159,32 @@ read as "not created yet". `wake.sh` now remembers every unit it has
 seen active and treats a later non-active answer as ended, and it also
 fires on `close.txt` / `block-failed` in the block directory.
 
-### iq3s-int8-high — running
+### iq3s-int8-high
 
 `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ3_S` rev `85a5118`, trunk40 + pack
 `qwen4-ud-iq3-s`, one slot, int8 KV, ctx 262144, expert-cache 3072,
 `--resident-experts`, `--spec 2`, no drafter. Deterministic env as
 above; fast mode, effort `high`, budget 8192, cap 16384. Strata 0.1.77.
-Server ready 05:27:58, first request 05:28:04, VRAM free 4537 MiB,
-child env ok, `thinking level: high`.
+Server ready 05:27:58, first request 05:28:04, closed 06:02:28.
 
 | metric | value |
 |---|--:|
-| problems | 94/164 |
-| base/plus | - |
-| forced | - |
-| empty | - |
+| HumanEval base | 0.957 |
+| HumanEval plus | 0.909 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 0/164 |
+| active wall | 2041.7 s (34 min 2 s) |
+
+Baseline was 0.976/0.927 on the old non-deterministic reading. No
+forced answer (max reasoning 8044 tokens, under the 8192 budget).
+
+**Checks.** `thinking level: high`, `thinking: 25 of budget 8192 (max
+16384)` on the first EvalPlus request, child env ok on 2 engine
+processes, engine log `deterministic mode ON`, VRAM free 4537 MiB after
+the warmup, no `prompt buffers need` fallback line. Expert reads:
+5234.9 MB on the discarded warmup (host RAM population), 0.0 MB on the
+164 later requests.
 
 **Deviation (dated coordinator note in the runbook).** This row was
 measured on Strata v0.2.28 with `--mmap-experts --resident-budget-gib
@@ -183,3 +194,20 @@ v0.2.29 Unsloth config does. A drafter-free temperature-0 run depends
 on the weights and settings, not on where the experts sit.
 
 Files: `output/iq3s-int8-high/`.
+Deviation: the flags above.
+
+### iq3s-evict
+
+Server stop first returned while the unit was still running (the
+transient unit's stop timeout is 2 s); a second stop at 06:03:56 ended
+it, GPU 2 MiB, port 8888 free. `block.sh` now SIGKILLs a server unit
+that is still active 30 s after the stop. Deleted
+`trunks/Qwen4-35B-A3B-UD-IQ3_S-trunk40.gguf` and `packs/qwen4-ud-iq3-s/`;
+both folders empty afterwards, profiles untouched.
+
+### ista-prep
+
+ISTA shard 1, blob `6c9edd5e…b033`, 15537914144 bytes. Same build as
+q4km-prep, no profile step: `expert-profile-40x256.bin` is reused,
+sha256 `2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c`.
+Source hash and build result land in `output/ista-prep/`.
