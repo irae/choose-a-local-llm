@@ -16,6 +16,8 @@
 
 ## Derived values
 
+- `LARGEST=mtp5` (swift-scout-32k: MTP K5, 2,529 MiB free with everything loaded at 32,768).
+
 ## Runner record
 
 ### Session start (2026-12-13, runner)
@@ -27,6 +29,26 @@
 - Starting memory: MemAvailable 23,577,156 kB; swap 3,943 MiB used of 8 GiB (SwapFree 4,351,972 kB). Judged by growth.
 - GPU at start: RTX 5060 Ti, 2 MiB used, 15,909 MiB free, 0 % util. Port 8888 closed.
 - Deviation: none.
+
+### swift-scout-32k — closed 2026-12-13
+
+| Candidate | Start at 32,768 | Free VRAM loaded | Smoke (EvalPlus fast, xhigh) | Result |
+|---|---|--:|---|---|
+| nodraft (`--spec 2`, drafting off) | pass (after `--spec 2` fix) | 3,673 MiB | 4/4, 0 empty, 63 s | pass |
+| MTP K5 (`mtp-rt`) | pass | 2,529 MiB | 4/4, 0 empty, 46 s | pass |
+| DFlash2 K6 | pass | 3,135 MiB | 4/4, 0 empty, 41 s | pass |
+
+- Smoke method: `benchmarks/evalplus-smoke.py` (SMOKE 4/4 passed, `max_tokens` 16384, effort `xhigh`, think 8192). The smoke verdict is a comparison against the row served today; no comparison row exists for Swift yet, so this block records passed and empty counts only.
+- Engine: `--expert-cache 3391` gives 3,738 expert slots (7.27 GiB) on this pack; the same count as Run 49.
+- Route tail: `STRATA_ROUTE_TAIL_SKIP=0` in the child environment in every candidate.
+- Failed attempt kept: `nodraft-try1-no-spec/` (`EngineDied` at weight load, the native pack needs `--spec >= 2`).
+- Derived: `LARGEST` = the passing drafter candidate with the least free VRAM = **MTP K5** (2,529 MiB). DFlash2 K6 has 3,135 MiB, so it is not `LARGEST`.
+- Deviation: none beyond the `--spec 2` engine requirement above.
+
+- Driver `run51-scout` (`output/swift-scout-32k/scout-driver.sh`); configs from `make_config.py` (Run 49 profile with the Swift pack, trunk, PLE and profile; `--expert-cache 3391`, `--max-context 32768`). Wake `run51-wake-scout`.
+- Decision 1: `nodraft` needs `--spec 2`. The first start died with `EngineDied` and the engine said a native pack needs `--spec T` with T >= 2 even for plain decode (control `qwen4_family.py`). Added `--spec 2` with `drafting` off and no `--draft*` argument. The failed attempt is kept in `nodraft-try1-no-spec/`. Retry queued as `run51-scout-retry`.
+- Decision 2: `nodraft` keeps `--mtp-max-t 0` from the Run 49 profile and drops `--spec-min-p 0.5` (MTP-only); `df2k6` drops `--spec-min-p 0.5` too.
+- `mtp5` loaded at 32K: free VRAM 2529 MiB with everything loaded; `STRATA_ROUTE_TAIL_SKIP=0` in the child environment; smoke running.
 
 ### swift-prep — closed 2026-12-13
 
