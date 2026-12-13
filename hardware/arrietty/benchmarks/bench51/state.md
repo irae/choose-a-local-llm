@@ -101,6 +101,17 @@
 - MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
 - No back-off. Deviation: none.
 
+### swift-mendel-blind-xhigh — attempt a1 ended, unscored (2026-12-13)
+
+- Worker rc 0, end `complete` at 06:39:21Z (06:12:00Z start; 27.3 min of the 300-minute cap). Server stopped; GPU and port 8888 released.
+- Identity: MTP K4 at `--max-context 204800` (placement 3391), normal config, Mendel blind v1.2 (base `5bc3d921`), tarball SHA-256 `261fa279…`, `MENDEL_CONTEXT_WINDOW=200704`, pi 1.10.0 (the worker's line), thinking `xhigh`. Harness thinking limit 12,288 of 16,384 with answer room (the pinned config).
+- Branch: `swift-qwen4-35b-a3b-q4xl-strata-mtp4-xhigh-blind-v1.2-issue-13-run51-a1` at `f8810bba` in `~/code/mendel-benchmark` (bundle verified, imported back from the sandbox).
+- Evidence on the host (not archived yet: the evidence rules archive closed, scored attempts only): `output/swift-mendel-blind-xhigh/attempt-a1/runs/` (bundle, session JSONL, events JSONL, TASKS, meta, worker record, runner log, loop check, uncommitted patch).
+- Counts (`benchmark/count-tool-calls.mjs`): tool calls **186**, assistant messages 144, failed tool results 8 (of 186), **peak context 131,795** (window 200,704), compactions **0**, splits 0. Model nudges 1, tooling nudges 0, repetition loop ok (worst ratio 0.48 on tool call), wall-clock and turn timeouts none, respawns 0.
+- TASKS: 26 checked, 0 unchecked at the end.
+- Warning from the worker (recorded): the server exposes no `/props`, so the 200,704 window is unverified from the server; the window is the configured value.
+- Scoring: by the coordinator. The next Mendel block (guided) runs only if the blind score is below 87.
+
 ### swift-mendel-blind-xhigh — running, attempt a1 (2026-12-13)
 
 - Driver `run51-mendel-blind3` (`output/swift-mendel-blind-xhigh/mendel-blind-driver.sh`), wake `run51-wake-mendel-blind3`. Worker: run49 `run-worker.sh` with the branch suffix changed to `-run51-a1` only; tarball `mendel-blind-v1.2-5bc3d921.tar.zst` (SHA-256 check OK).
