@@ -6,6 +6,27 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench51, 2026-12-13 ([results](bench51/results.md), [state](bench51/state.md))
+
+- First run of the new-model order. UkisAI Swift Qwen4-35B-A3B `Q4_K_XL` on
+  Strata 0.1.77, int8 KV, expert cache 3391 (the Unsloth `UD-Q4_K_XL` value),
+  `xhigh`.
+- All three scout candidates (no drafter, MTP K5, DFlash2 K6) pass the
+  EvalPlus smoke at 32,768. Strata refuses width 1 for both drafter
+  families and needs `--spec 2` even with no drafter.
+- Common window 188,416. The drafter climb at 4K, 32K and 131K picks MTP K4
+  (106, 110 and 104 tok/s against 72, 75 and 65 with no drafter). MTP K5 is
+  slower at all three depths. DFlash2 peaks at K4 (88, 89 and 99 tok/s).
+- Limit 204,800 with 309 MiB free; 212,992 fails on memory. The curve stays
+  between 92 and 105 tok/s from 4K to 200K, and the agent window is 200,704.
+- Deterministic EvalPlus `xhigh`: 0.945/0.896, 0 empty, 2 forced. Mendel
+  blind v1.2 `xhigh`: 89 in 27 minutes, 8/8 libraries, peak context
+  131,795, no compactions. Guided is skipped (blind at least 87).
+- Recall at 65,536 passed 1 of 3 under the strict verdict: the model wrapped
+  the code in prose or a fence. Every deeper depth passes.
+- Coordinator overrules: placement set to prior art (3391), and the climb's
+  deep depth corrected to 131,072, which carried MTP past K4 to K5.
+
 ## bench50 round 2, 2026-12-12 ([results](bench50/results.md), [state](bench50/state.md))
 
 - With `STRATA_DETERMINISTIC=1` (plus `STRATA_ADAPT_FETCH=0`) and a fresh
