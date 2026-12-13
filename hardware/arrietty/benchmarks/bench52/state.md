@@ -317,9 +317,59 @@ Server ready 07:59:10, first request 07:59:26, `thinking: 52 of budget
 
 | metric | value |
 |---|--:|
-| problems | - |
-| base/plus | - |
-| forced | - |
-| empty | - |
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.884 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 4/164 |
+| active wall | 2102.2 s (35 min 2 s) |
+
+**forced:** `HumanEval/32`, `36`, `116`, `132`, each 8209 reasoning
+tokens, finish `stop`. Baseline was 0.957/0.909 on the old
+non-deterministic reading.
 
 Files: `output/ista-int8-high/`.
+Deviation: none.
+
+### ista-evict
+
+Server stop again returned while the unit was still running, so it was
+stopped a second time at 08:36:27 (GPU 2 MiB, port 8888 free;
+`block.sh` carries the 30 s SIGKILL fallback). Deleted
+`trunks/qwen4-35b-a3b-gsq-rco-iq3xxs-trunk40.gguf` and
+`packs/qwen4-35b-a3b-gsq-rco-iq3xxs/`. No trunk and no pack is left on
+the host; the five profiles stay. Root disk 62 GB free.
+
+### retry-sweep
+
+Nothing to retry. No block was skipped, no measurement came back
+incomplete, and no item needed the coordinator or the owner. The two
+non-measurement restarts (the `q4km-f16-high` chain fix and the
+`ista-f16-xhigh` chunk test) were closed inside their own blocks.
+
+## Close
+
+- All Run 52 units stopped; GPU 2 MiB used, port 8888 free; no Strata
+  engine process runs.
+- Heartbeat and event-wake scheduled tasks disabled; `$RUN_DIR/wake-url`
+  deleted.
+- Evidence: `$RUN_DIR/output/` 12 MB after dropping the raw
+  `pressure.jsonl` and `pss-detail.jsonl` guard streams
+  ([Evidence retention](../../../../docs/agents/evidence-retention.md)).
+- Not published. `data/`, `site/`, `~/.pi/agent` untouched; no
+  `tools/gen-pi-models.mjs` run; nothing scored by the runner.
+
+### Run 52, six rows, one reading each
+
+| block | row | effort | base/plus | old reading | forced | empty | wall |
+|---|---|---|---|--:|---|--:|--:|--:|
+| q4km-f16-high | `qwen4-ud-q4km-strata-f16` | high | 0.970/0.915 | 0.945/0.896 | 1 | 0 | 2258 s |
+| iq3s-int8-high | `qwen4-ud-iq3s-strata-int8` | high | 0.957/0.909 | 0.976/0.927 | 0 | 0 | 2042 s |
+| ista-f16-xhigh | `qwen4-ista-iq3xxs-strata-f16` | xhigh | 0.951/0.884 | 0.976/0.915 | 4 | 0 | 2178 s |
+| ista-f16-high | `qwen4-ista-iq3xxs-strata-f16-high` | high | 0.951/0.896 | 0.951/0.896 | 6 | 0 | 2090 s |
+| ista-int8-xhigh | `qwen4-ista-iq3xxs-strata-int8-xhigh` | xhigh | 0.970/0.915 | 0.963/0.902 | 1 | 0 | 2142 s |
+| ista-int8-high | `qwen4-ista-iq3xxs-strata-int8-high` | high | 0.951/0.884 | 0.957/0.909 | 4 | 0 | 2102 s |
+
+Every row: Strata 0.1.77, `STRATA_DETERMINISTIC=1`,
+`STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`, no drafter, one
+full suite per row on a fresh server, `deterministic: true`.
