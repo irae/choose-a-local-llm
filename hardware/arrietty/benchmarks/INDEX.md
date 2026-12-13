@@ -6,6 +6,22 @@ run's runbook (`AGENT.md`), log (`state.md`), and results (`results.md`,
 `results/`). Run numbers are shared with the Mac
 (`hardware/kamaji/benchmarks/INDEX.md`).
 
+## bench52, 2026-12-13 ([results](bench52/results.md), [state](bench52/state.md))
+
+- Deterministic fast-mode EvalPlus (`STRATA_DETERMINISTIC=1`,
+  `STRATA_ADAPT_FETCH=0`, fresh server per block, no drafter) for the six
+  remaining non-deterministic Qwen4 Strata rows. Each reading replaces the
+  row's earlier ones.
+- UD-Q4_K_M f16 `high` 0.970/0.915 (was 0.945/0.896); UD-IQ3_S int8 `high`
+  0.957/0.909 (was 0.976/0.927); ISTA f16 `xhigh` 0.951/0.884 (was
+  0.976/0.915) and `high` 0.951/0.896 (unchanged); ISTA int8 `xhigh`
+  0.970/0.915 (was 0.963/0.902) and `high` 0.951/0.884 (was 0.957/0.909).
+- Deterministic mode needs a larger prompt buffer: ISTA at 385K and 704K
+  allocations fell back to 512-token prefill chunks. The UD-IQ3_S row ran on
+  v0.2.29 with all experts in RAM; its v0.2.28 flags no longer exist.
+- Runner DeepSeek V4.1 Flash; one coordinator correction (a wake unit that
+  missed a block end, 11 minutes idle).
+
 ## bench51, 2026-12-13 ([results](bench51/results.md), [state](bench51/state.md))
 
 - First run of the new-model order. UkisAI Swift Qwen4-35B-A3B `Q4_K_XL` on
