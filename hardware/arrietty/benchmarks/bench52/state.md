@@ -258,3 +258,45 @@ measured with 2048-token chunks.
 9 finish lines, 412 KB) had the same 512-chunk fallback and was stopped
 for the restart. Its samples are discarded; a deterministic block never
 resumes from partial samples.
+
+### ista-f16-high
+
+Same config as `ista-f16-xhigh` on a fresh server (stopped, GPU and port
+confirmed free), effort `high`. Server ready 06:46:35, first request
+06:46:41, closed 07:21:56. Same 512-token prefill fallback (1404 MiB
+free at the chunk decision).
+
+| metric | value |
+|---|--:|
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.896 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 6/164 |
+| active wall | 2090.5 s (34 min 50 s) |
+
+**forced:** `HumanEval/39`, `81`, `116`, `132`, `145`, `163`, each 8209
+reasoning tokens, finish `stop`. The new reading equals the old
+non-deterministic one, 0.951/0.896.
+
+Files: `output/ista-f16-high/`.
+Deviation: none.
+
+### ista-int8-xhigh — running
+
+ISTA IQ3_XXS GSQ-RCO trunk + pack, one slot, int8 KV, ctx 704512,
+expert-cache 2725, `--spec 2`, no drafter. Deterministic env as above;
+fast mode, effort `xhigh`, budget 8192, cap 16384. Server ready
+07:22:30, first request 07:22:36. Prefill chunks 512 again (1312 MiB
+free at the decision, 1129 MiB free after the warmup); the old reading
+of this row was measured on the same kind of start (Run 50 also fell
+back on this config), so this is not a difference against it.
+
+| metric | value |
+|---|--:|
+| problems | - |
+| base/plus | - |
+| forced | - |
+| empty | - |
+
+Files: `output/ista-int8-xhigh/`.
