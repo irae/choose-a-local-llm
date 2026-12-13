@@ -59,7 +59,7 @@ The two pinned-RAM arms are separate datasets, with different weights, KV precis
 
 With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/3 at each rung from 262,144 to 704,512 allocated tokens. The last speed probe used 702,418 input tokens, about 686 Ki tokens at the 688 Ki allocation. Cold prefill reached 1,824.1 tok/s and decode reached 60.8 tok/s, with 357 MiB of VRAM free. The next allocation was not tried because it would cross the 300 MiB floor. The loader requested the same cache setting as f16 (`--expert-cache 2725`), but the engine did not confirm the cache size or RAM residency.
 
-[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) runs from 4K to the limit. Seven points from 4K to 192K ran later at the 262,144 allocation and decoded 84.8 to 99.6 tok/s. At `xhigh`, HumanEval+ scored **93.3%** and blind agent coding **94%**. At `high`, HumanEval+ scored **93.3%**, with one output-cap hit and an unknown forced-answer count. Blind agent coding at `high` scored **51%**.
+[The int8 curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth) runs from 4K to the limit. Seven points from 4K to 192K ran later at the 262,144 allocation and decoded 84.8 to 99.6 tok/s. At `xhigh`, HumanEval+ scored **94.2%** in a [deterministic run](/method/quality#deterministic-runs), and blind agent coding **94%**. At `high`, HumanEval+ scored **91.8%** in a deterministic run, with `4` forced answers. Blind agent coding at `high` scored **51%**.
 
 ### ISTA f16 results
 
@@ -68,9 +68,9 @@ With Strata v0.2.29 and engine 0.1.77, the int8 KV sweep passed strict recall 3/
 | ISTA `IQ3_XXS-GSQ-RCO` `FP16`: inputs, pack, and `260K` cache curve | `xhigh` | Complete | `8` matched `p2048` points; `3.430 GiB` actual selected (`94.6%` / `96.5%` of `1,913.4` / `94.8` safe peaks) |
 | ISTA `IQ3_XXS-GSQ-RCO` `FP16`: depth sweep | `xhigh` speed, `off` recall | Complete | `16/16` exact recall through `382,959` recall tokens (`382,965` speed tokens, `1,696.7 / 85.8 tok/s` at `385,024` alloc, `407 MiB` free). Next `393,216` allocation not run (`269 MiB` projected). Pi window `380,928` ([curve](/models/qwen4-35b-a3b#decode-speed-vs-context-depth), [file](/files/qwen4-ista-iq3xxs-strata)). |
 | ISTA `IQ3_XXS-GSQ-RCO` `FP16`: coding smokes (EvalPlus 4, `xtend`) | `xhigh` | Passed | EvalPlus smoke `4/4` base and plus, no empty answers. `xtend`: 7 distinct calls, one clean commit, 11 s. Not scores; not repeated at `high`. |
-| ISTA `IQ3_XXS-GSQ-RCO` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | **94.5%**: `0.976` base (`160/164`), `0.915` plus (`150/164`), `0` empty, `3` forced (`1` output-cap `length`), `2,174.4 s` active (`37m 51s` wall). Clears the 80% base gate for agent coding. |
+| ISTA `IQ3_XXS-GSQ-RCO` `FP16`: full EvalPlus (HumanEval+, 164) | `xhigh` | Complete | **91.8%** in a deterministic run: `0.951` base (`156/164`), `0.884` plus (`145/164`), `0` empty, `4` forced, `2,178.0 s` active. Clears the 80% base gate for agent coding. |
 | ISTA `IQ3_XXS-GSQ-RCO` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `xhigh` | Scored | Blind **92%** (`8/8`, `0` code bugs, `0` compactions, `33.5m`). Guided **87%** in a sandboxed rerun. The first guided run scored 96% and was flagged as a cheat. |
-| ISTA `IQ3_XXS-GSQ-RCO` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **92.4%** (`0.951` base, `0.896` plus), `0` empty, `3` forced. |
+| ISTA `IQ3_XXS-GSQ-RCO` `FP16`: full EvalPlus (HumanEval+, 164) | `high` | Complete | **92.4%** in a deterministic run (`0.951` base, `0.896` plus), `0` empty, `6` forced. |
 | ISTA `IQ3_XXS-GSQ-RCO` `FP16`: agent coding blind (`v1.2`) and guided (`v3.1`) | `high` | Scored | Blind **75%** in a sandboxed rerun (`8/8`, `0` compactions, `34.1m`). The first blind run scored 90.5% and was flagged as a cheat. Guided **86%** (`8/8`, `0` compactions, `53.2m`). |
 
 <details>
