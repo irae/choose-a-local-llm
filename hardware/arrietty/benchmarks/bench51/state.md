@@ -101,6 +101,41 @@
 - MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
 - No back-off. Deviation: none.
 
+### swift-curve — closed 2026-12-13 (winner MTP K4 at --max-context 204800, PLACEMENT 3391, one server)
+
+- Driver `run51-curve` (`output/swift-curve/curve_driver.py`), rows in `curve.jsonl`, summary `summary.json`. Speed cells: `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`. Recall once per depth (target = depth, alloc 204,800), except 200,704 (passed in swift-ceiling).
+
+| Depth | tg tok/s | pp tok/s | Lowest free VRAM (MiB) | Acceptance | Recall |
+|--:|--:|--:|--:|--:|---|
+| 4,096 | 105.26 | 2,109.4 | 309 | 0.76 | pass |
+| 24,576 | 99.74 | 2,510.6 | 309 | 0.68 | pass |
+| 32,768 | 91.93 | 2,433.0 | 309 | 0.63 | pass |
+| 65,536 | 98.20 | 2,390.3 | 309 | 0.71 | **1 of 3 (fail)** |
+| 98,304 | 102.44 | 2,348.6 | 309 | 0.60 | pass |
+| 131,072 | 99.70 | 2,322.5 | 309 | — | pass |
+| 196,608 | 98.14 | 2,238.4 | 309 | — | pass |
+| 200,704 | 94.06 | 2,324.7 | 309 | 0.62 | pass (ceiling rung) |
+
+- Finding (recall at 65,536, strict verdict): the model returned the code inside prose (two trials) and inside a fenced block (third). 1 of 3 passes, so the recall fails at that depth. The curve rules do not stop on recall; the finding is recorded for the coordinator. The pass at 131K to 200K is clean.
+- Speed gate: every point is at or above 8 tok/s. **PI_WINDOW = LIMIT − 4,096 = 200,704** (rounded down to 4,096: 200,704).
+- Memory: lowest sampled free VRAM 309 MiB at every point (floor 300). MemAvailable about 7 GB during the curve (the 3391 cache and 204,800 context).
+- Mendel task gate (46K): PI_WINDOW 200,704 passes, so the Mendel blocks run after the EvalPlus gate.
+
+### swift-ceiling — closed 2026-12-13 (winner MTP K4, PLACEMENT 3391)
+
+- L0 = WINDOW + floor((FW − 450) / SLOPE) = 188,416 + floor((565 − 450) / 0.012756) = 197,430, rounded down to 8,192 = **196,608**.
+- Rungs (`output/swift-ceiling/rungs.tsv`, one folder each):
+
+| Rung | Verdict | Recall | Min free (sampled) | Swap | Expert reads | Prefill chunk |
+|--:|---|---|--:|---|--:|--:|
+| 196,608 | pass | 1 of 3 strict, then `--trials 3` passed 2 of 3 | 411 MiB | unchanged | warmup only | 2,048 |
+| 204,800 | pass | first request, pass | 309 MiB | 2,848,776 → 2,858,076 kB | warmup only | 2,048 |
+| 212,992 | fail-mem | pass | 203 MiB | 2,858,084 → 2,858,116 kB | warmup only | 2,048 |
+
+- **LIMIT = 204,800**, bracketed by the failing rung 212,992 (one step up). The pass at 204,800 has 309 MiB minimum free, only 9 MiB above the floor.
+- The paused rung (`r204800-paused-unevaluated/`) was stopped before any verdict. It is evidence only; the verdict is from the resumed rung.
+- Deviation: none beyond the overrule 3 pause and resume.
+
 ### Coordinator overrules (2026-12-13)
 
 **Coordinator overrule 1: placement recheck (noise on single 24K cells).** The first pick (4096, study rule) rested on single 24K cells. 3391's 24K decode (65.72) looked low against its 4K decode (70.88). One recheck pair was run at `--expert-cache` 3391 and 4096, no drafter, `--max-context 32768`, same `llama-benchy` command, depths 24576 and 4096.
