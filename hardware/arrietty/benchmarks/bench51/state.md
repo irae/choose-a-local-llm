@@ -101,6 +101,26 @@
 - MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
 - No back-off. Deviation: none.
 
+### swift-mendel-blind-xhigh — running, attempt a1 (2026-12-13)
+
+- Driver `run51-mendel-blind3` (`output/swift-mendel-blind-xhigh/mendel-blind-driver.sh`), wake `run51-wake-mendel-blind3`. Worker: run49 `run-worker.sh` with the branch suffix changed to `-run51-a1` only; tarball `mendel-blind-v1.2-5bc3d921.tar.zst` (SHA-256 check OK).
+- Server: winner MTP K4 at 204,800, placement 3391, normal config (no deterministic settings), `0.0.0.0:8888`, `STRATA_API_KEY` from a fresh 32-byte key in `api-key` (mode 600; not in git or receipts). Check: local no-key `/v1/models` 401; sandbox with key 200, sandbox without key 401. Warmup done; 359 MiB free VRAM loaded.
+- Pinned pi config: `gen-pi-models.mjs --run-dir ... --setup rtx-5060ti-16gb`, entry `reasoning: true`, window 200,704. Run from the worktree (the tool reads `data/setups` from the working directory).
+- SSH host key for `[sheeta]:2204` refreshed: the sandbox container was recreated on 12 Dec 07:33, the key changed. The new key (`SHA256:xlF5…`) matches the container's own key file and the key the sandbox presents. Old ed25519 line replaced; backup `known_hosts.run51-bak`. Strict SSH checked.
+- Wall cap 300 minutes; the server stops when the worker ends.
+
+### Incident: `gen-pi-models.mjs --help` wrote the owner's `~/.pi/agent` at 03:04; reverted by the coordinator
+
+- Coordinator revert: `~/.pi/agent/models.json` and `settings.json` are back to their correct state (only the `xai` provider; no `compaction.modelOverrides`). Neither file is touched again by this run. `models.json.pre-ondemand-*` is not restored: it is an old state with local models in it.
+- Rule for this run: `tools/gen-pi-models.mjs` runs only with `--run-dir`, never without it.
+- Evidence: the incident folder `output/incident-pi-agent-models-json/` (the file as it was after my call, and the 11 Dec backup).
+- The Mendel blind attempt uses its own run-local config and is unaffected.
+
+### Incident (owner config), 2026-12-13 03:04
+
+- My call `node tools/gen-pi-models.mjs --help` ran WITHOUT `--run-dir`. It rewrote the owner's `~/.pi/agent/models.json` (now 1,848 bytes; providers `xai`, `llama`, `strata`). The runbook forbids this. Previous contents are not in any backup from today. Nearest backup: `models.json.pre-ondemand-20261211-112629` (7,127 bytes, same providers). Current and backup copies are in `output/incident-pi-agent-models-json/`.
+- Nothing restored. Owner decision needed: restore the 11 Dec backup, or regenerate the strata rows in user mode. No further calls touch `~/.pi/agent`. Every later Pi config call passes `--run-dir`.
+
 ### swift-toolcall-smoke — closed 2026-12-13 (winner MTP K4, LIMIT 204,800, normal config)
 
 - Smoke: `benchmarks/mendel-smoke.sh` (`xtend` task, xhigh, `SMOKE_MENDEL_CONTEXT_WINDOW=200704`), driver `run51-toolcall2`, output `output/swift-toolcall-smoke/smoke-pi110/`.
