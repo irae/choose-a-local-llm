@@ -592,5 +592,23 @@
       "arrietty"
     ],
     "statusNote": "This pack has NVFP4 routed experts, int8 dense weights, an IQ4_NL n-gram table and both drafters. The download is `34,384,266,513` bytes (SHA-256 `09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0`). Basalt's RAM expert tier takes most of the 32 GB host RAM, so its blind agent coding runs put the coding agent and the task's tests on a second machine. The decode figures are short probes under Basalt's default thinking cap. The [Basalt scout](/benchmarks/decode-speed#basalt) has the recall limit and the output-parity check."
+  },
+  {
+    "id": "swift-qwen4-ukisai-q4kxl-strata",
+    "model": "swift-qwen4-35b-a3b",
+    "title": "Swift-Qwen4-35B-A3B Q4_K_XL (ukisai, Strata)",
+    "spec": {
+      "base": "Swift-Qwen4-35B-A3B",
+      "quant": "Q4_K_XL",
+      "publisher": "ukisai",
+      "server": "strata"
+    },
+    "repo": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+    "file": "Q4_K_XL/Swift-Qwen4-35B-A3B-Q4_K_XL-00001-of-00002.gguf",
+    "revision": "660ec6cb76afef682697c24d03c331ee2d9c0d05",
+    "setups": [
+      "arrietty"
+    ],
+    "statusNote": "Strata serves this file from a trunk and pack built from shard 1. Shard 2, the n-gram embedding table, is the same file as in the Unsloth Qwen4 upload. The MTP drafter is the Dec 7 Qwen4 MTP head, which Swift ships unchanged."
   }
 ]

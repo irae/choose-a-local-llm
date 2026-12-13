@@ -1104,6 +1104,39 @@
         "contextWindow": 245760
       },
       "added": "2026-12-11"
+    },
+    {
+      "config": "Swift-Qwen4-35B-A3B, GGUF, Q4_K_XL, Strata, int8 KV, MTP K4, 3391 requested cache slots, xhigh",
+      "maxCtx": "201k",
+      "gatedBy": "mem",
+      "tokShallow": "105.26",
+      "tokDeep": "94.06",
+      "memory": "15.6 GB",
+      "evalplus": "0.945/0.896/100%",
+      "evalplusWall": 26.5,
+      "mendel": "pending",
+      "id": "swift-q4xl-strata-int8-mtp4",
+      "best": true,
+      "spec": {
+        "base": "Swift-Qwen4-35B-A3B",
+        "quant": "Q4_K_XL",
+        "server": "strata",
+        "publisher": "ukisai",
+        "repo": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+        "drafter": "mtp/4",
+        "kv": "int8",
+        "effort": "xhigh",
+        "offload": "3391 requested cache slots"
+      },
+      "hidden": false,
+      "added": "2026-12-13",
+      "command": "strata serve --config swift-qwen4-q4xl-int8-mtp4.json --port 8888 --parallel 1\n# engine args (trunk + pack built per Strata v0.2.29 docs/QWEN4_35B.md from the Swift Q4_K_XL GGUF):\n#   --kv int8 --max-context 204800 --expert-cache 3391 --prefill 2048\n#   --mtp <Dec 7 Qwen4 MTP runtime> --spec 4 --spec-min-p 0.5 --mtp-max-t 0\n#   --suffix-draft 0 --lookup-max-t 0 --lookup-chain 0 --ple-io direct --resident-experts\n#   --no-prefill-borrow --prompt-cache 1 --conversation-cache-mib 0 --vram-reserve-mib 512\n#   STRATA_ROUTE_TAIL_SKIP=0",
+      "note": "Strata v0.2.29, 204,800-token allocation limit with 309 MiB of VRAM free. MTP K4 beat K5 at all three drafter-climb depths.",
+      "pi": {
+        "provider": "strata",
+        "id": "swift-qwen4-35b-a3b-q4xl-strata-mtp4",
+        "contextWindow": 200704
+      }
     }
   ],
   "models": {
@@ -1152,6 +1185,12 @@
         "qwen4-ud-q4xl-strata-int8-mtp5",
         "qwen4-ud-iq3s-q8-moecache8g"
       ]
+    },
+    "swift-qwen4-35b-a3b": {
+      "rowMatch": "Swift-Qwen4-35B-A3B,",
+      "wave": "new",
+      "compareWith": "qwen4-35b-a3b",
+      "lastTested": "2026-12-13T06:39Z"
     }
   },
   "evalplusRuns": [
@@ -1900,6 +1939,21 @@
       "wall": 10.3,
       "row": "qwen4-basalt-nvfp4-df2-s6-high",
       "retry": "Run 50"
+    },
+    {
+      "slug": "swift-qwen4-35b-a3b",
+      "model": "Swift-Qwen4-35B-A3B (GGUF Q4_K_XL, ukisai, Strata, int8 KV, MTP K4, 204,800 allocated)",
+      "mode": "effort xhigh",
+      "think": 8192,
+      "budget": 16384,
+      "base": "0.945",
+      "plus": "0.896",
+      "empty": "0/164",
+      "emptyCause": "none",
+      "forced": "2/164",
+      "wall": 26.5,
+      "row": "swift-q4xl-strata-int8-mtp4",
+      "deterministic": true
     }
   ],
   "mendelWalls": {
@@ -2619,6 +2673,28 @@
       },
       "run": "bench39+bench44",
       "method": "probe"
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "arm": "Q4_K_XL (Strata), int8 KV, MTP K4, 3391 requested cache slots, xhigh",
+      "server": "strata",
+      "publisher": "ukisai",
+      "c": 204800,
+      "cAt": 200704,
+      "served": true,
+      "best": true,
+      "points": {
+        "4096": 105.26,
+        "24576": 99.74,
+        "32768": 91.93,
+        "65536": 98.2,
+        "98304": 102.44,
+        "131072": 99.7,
+        "196608": 98.14,
+        "200704": 94.06
+      },
+      "run": "bench51",
+      "method": "benchy"
     }
   ]
 }

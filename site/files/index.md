@@ -5,7 +5,13 @@ generated: true
 
 # Model files
 
-This page lists every tested model weight file, 35 files across 10 models. It is generated from structured benchmark data.
+This page lists every tested model weight file, 36 files across 11 models. It is generated from structured benchmark data.
+
+## [Swift-Qwen4-35B-A3B](/models/swift-qwen4-35b-a3b)
+
+| File | Quant | Publisher | Server | Tested On |
+|---|---|---|---|---|
+| [Q4_K_XL/Swift-Qwen4-35B-A3B-Q4_K_XL-00001-of-00002.gguf](/files/swift-qwen4-ukisai-q4kxl-strata) | `Q4_K_XL` | ukisai | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 
 ## [Qwen4-35B-A3B](/models/qwen4-35b-a3b)
 
