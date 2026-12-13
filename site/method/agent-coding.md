@@ -18,6 +18,7 @@ A configuration that passes the smoke runs the full agent coding challenge. The 
 - **Two prompt modes, never mixed in one ranking.**
   - **Blind** gives a normal issue description, as a developer would write it. It tests model autonomy.
   - **Guided** adds step-by-step instructions. It tests whether a model follows detailed instructions, and it separates planning failures from tool failures.
+- **Blind runs first.** A configuration gets a guided run only when its blind score is below `87%`.
 - **Prompt revisions.** Leaderboards rank the current prompt revision and the one before it. A score from the previous, minor revision carries a `†`. The [agent coding benchmark](/benchmarks/mendel#versions-and-reruns) explains why I do not rerun those.
 - **Default thinking level.** Each model's main evaluation uses its published default reasoning effort, not a lower setting.
 - **Separate agent machine.** From now on, the coding agent and the task's tests run on a second machine. The model server can then use the whole workstation.
