@@ -12,3 +12,61 @@
   v0.2.28 with flags v0.2.29 no longer has; see `iq3s-prep`.
 
 ## Runner record
+
+## Runner preflight (arrietty, 2026-12-13 04:23 -03)
+
+No machine file, so `tools/preflight.sh` sysctl and macOS service
+checks are **not applicable**; no sysctl was touched. Recorded from the
+machine:
+
+| check | value |
+|---|---|
+| GPU | RTX 5060 Ti 16311 MiB, 2 MiB used, 0% util, no compute process |
+| port 8888 | free |
+| MemAvailable | 23 GiB, 7 GiB used, 19 GiB free |
+| swap | zram 7.8 GiB device, 5482 MiB used at start (judged by growth) |
+| `preflight.sh --disk-only` | ok on run scratch and `~/.local/share/strata`; root 78 GB free (67%) |
+| Strata trunks / packs | both empty (Run 51 left none) |
+| engine | 0.1.77, control + engine present, Python 3.12.15 |
+| source shards | blob names read from the HF cache snapshots: `e726deb2…7d76`, `63ad2e3c…1f74`, `419b9385…c4b4`, `6c9edd5e…b033`; each is checked with `sha256sum` in its prep job |
+
+Heartbeat armed (20 min, own thread). Event wake webhook armed, URL in
+`$RUN_DIR/wake-url` (mode 600, not in git), one test POST accepted.
+
+**Runner kit.** `$RUN_DIR/tools/` holds `prep.sh`, `serve-r52.sh`
+(guard v6 first, then control `serve` on 127.0.0.1:8888, no API key,
+deterministic env exported), `block.sh` (one EvalPlus block chain) and
+`wake.sh`. Per-block configs sit in `$RUN_DIR/tools/cfg/<cfg>/config.json`.
+
+| cfg | model_name (alias) | KV | max-context | expert-cache |
+|---|---|---|--:|--:|
+| q4km-f16 | qwen4-35b-a3b-ud-q4km-fp16 | fp16 | 147456 | 3200 |
+| iq3s-int8 | qwen4-35b-a3b-ud-iq3s-strata-int8 | int8 | 262144 | 3072 |
+| ista-f16 | qwen4-35b-a3b-gsq-iq3xxs-strata-f16 | fp16 | 385024 | 2725 |
+| ista-int8 | qwen4-35b-a3b-gsq-iq3xxs-strata-int8 | int8 | 704512 | 2725 |
+
+Every config's `env` carries `STRATA_DETERMINISTIC=1`,
+`STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`; `serve-r52.sh`
+exports the same three, and `block.sh` checks them in
+`/proc/<pid>/environ` of every engine process (`child-env.txt`), plus
+the engine's `deterministic mode ON` line. No drafter anywhere:
+`"drafting": "off"`, no `qwen4_mtp*` key, `--spec 2 --suffix-draft 0
+--lookup-max-t 0`.
+
+### q4km-prep
+
+UD-Q4_K_M shard 1, blob `e726deb2…7d76`, 23664328800 bytes, `sha256sum` matched
+in 16 s. Trunks and packs were empty before the build. Unit
+`run52-prep-q4km` ran 04:27:23 → 04:31:13 (3 min 50 s), no stall, no
+retry.
+
+| artifact | value |
+|---|---|
+| trunk | `Qwen4-35B-A3B-UD-Q4_K_M-trunk40.gguf`, 23070448768 bytes, sha256 `5b554d635155df5b9af66edd557017b68d413b4b0ec003e0459b83d6e01eb9b4` |
+| pack | `qwen4-ud-q4-k-m`, 819749349 bytes in 10 files (dense.bin 809652736) |
+| profile | `qwen4-ud-q4-k-m-40x256.bin`, 81944 bytes, sha256 `2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c` |
+| PLE | Unsloth shard 2 `419b9385…c4b4`, unchanged, read in place |
+
+Files: `output/q4km-prep/` (`prep.log`, `unit.log`, `sha256-source.txt`,
+`shared-sha256.txt`, `prep-summary.txt`).
+Deviation: none.
