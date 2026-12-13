@@ -1106,7 +1106,7 @@
       "added": "2026-12-11"
     },
     {
-      "config": "Swift-Qwen4-35B-A3B, GGUF, Q4_K_XL, Strata, int8 KV, MTP K4, 3391 requested cache slots, xhigh",
+      "config": "Qwen4-35B-A3B, GGUF, Swift-Q4_K_XL, Strata, int8 KV, MTP K4, 3391 requested cache slots, xhigh",
       "maxCtx": "201k",
       "gatedBy": "mem",
       "tokShallow": "105.26",
@@ -1118,8 +1118,8 @@
       "id": "swift-q4xl-strata-int8-mtp4",
       "best": true,
       "spec": {
-        "base": "Swift-Qwen4-35B-A3B",
-        "quant": "Q4_K_XL",
+        "base": "Qwen4-35B-A3B",
+        "quant": "Swift-Q4_K_XL",
         "server": "strata",
         "publisher": "ukisai",
         "repo": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
@@ -1178,19 +1178,13 @@
     "qwen4-35b-a3b": {
       "rowMatch": "Qwen4-35B-A3B,",
       "wave": "new",
-      "lastTested": "2026-12-12T22:38Z",
+      "lastTested": "2026-12-13T06:39Z",
       "repeats": [
         "qwen4-basalt-nvfp4-df2-s6",
         "qwen4-ista-iq3xxs-strata-int8-df2-s4",
         "qwen4-ud-q4xl-strata-int8-mtp5",
         "qwen4-ud-iq3s-q8-moecache8g"
       ]
-    },
-    "swift-qwen4-35b-a3b": {
-      "rowMatch": "Swift-Qwen4-35B-A3B,",
-      "wave": "new",
-      "compareWith": "qwen4-35b-a3b",
-      "lastTested": "2026-12-13T06:39Z"
     }
   },
   "evalplusRuns": [
@@ -1948,8 +1942,8 @@
       "retry": "Run 50"
     },
     {
-      "slug": "swift-qwen4-35b-a3b",
-      "model": "Swift-Qwen4-35B-A3B (GGUF Q4_K_XL, ukisai, Strata, int8 KV, MTP K4, 204,800 allocated)",
+      "slug": "qwen4-35b-a3b",
+      "model": "Qwen4-35B-A3B (GGUF Swift-Q4_K_XL, ukisai, Strata, int8 KV, MTP K4, 204,800 allocated)",
       "mode": "effort xhigh",
       "think": 8192,
       "budget": 16384,
@@ -2682,8 +2676,8 @@
       "method": "probe"
     },
     {
-      "model": "swift-qwen4-35b-a3b",
-      "arm": "Q4_K_XL (Strata), int8 KV, MTP K4, 3391 requested cache slots, xhigh",
+      "model": "qwen4-35b-a3b",
+      "arm": "Swift-Q4_K_XL (ukisai, Strata), int8 KV, MTP K4, 3391 requested cache slots, xhigh",
       "server": "strata",
       "publisher": "ukisai",
       "c": 204800,

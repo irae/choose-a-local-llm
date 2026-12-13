@@ -13,7 +13,7 @@ The ledger counts local HumanEval+ and agent coding runs from structured data. T
 | **Verified JSON local subtotal (non-overlapping)** | **145.9h** | **228.5h** | **374.5h** |
 | Cloud agent coding baselines (25 runs) | — | — | 17.5h |
 
-Local agent coding telemetry across 102 JSON runs: **1181.3M** total tokens (**8.24M** output), **20,826** tool calls, **1264** commits. Dataset catalog: **11** models, **36** model files, **51** active configs, **61** decode curves.
+Local agent coding telemetry across 102 JSON runs: **1181.3M** total tokens (**8.24M** output), **20,826** tool calls, **1264** commits. Dataset catalog: **10** models, **36** model files, **51** active configs, **61** decode curves.
 <!-- gen:compute-ledger:end -->
 
 ## Accounting rules

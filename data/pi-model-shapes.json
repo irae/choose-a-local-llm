@@ -108,22 +108,6 @@
       "chat_template_kwargs": { "preserve_thinking": true }
     }
   },
-  "Swift-Qwen4-35B-A3B": {
-    "reasoning": true,
-    "input": ["text"],
-    "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
-    "thinkingLevelMap": {
-      "off": "none", "minimal": "off", "low": "low", "medium": "low",
-      "high": "high", "xhigh": "xhigh", "max": "xhigh"
-    },
-    "samplingParams": {
-      "temperature": 1,
-      "top_p": 0.95,
-      "top_k": 20,
-      "min_p": 0,
-      "chat_template_kwargs": { "preserve_thinking": true }
-    }
-  },
   "S5-nano": {
     "reasoning": true,
     "input": ["text"],

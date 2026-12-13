@@ -595,11 +595,11 @@
   },
   {
     "id": "swift-qwen4-ukisai-q4kxl-strata",
-    "model": "swift-qwen4-35b-a3b",
-    "title": "Swift-Qwen4-35B-A3B Q4_K_XL (ukisai, Strata)",
+    "model": "qwen4-35b-a3b",
+    "title": "Qwen4-35B-A3B Swift-Q4_K_XL (ukisai, Strata)",
     "spec": {
-      "base": "Swift-Qwen4-35B-A3B",
-      "quant": "Q4_K_XL",
+      "base": "Qwen4-35B-A3B",
+      "quant": "Swift-Q4_K_XL",
       "publisher": "ukisai",
       "server": "strata"
     },
@@ -609,6 +609,6 @@
     "setups": [
       "arrietty"
     ],
-    "statusNote": "Strata serves this file from a trunk and pack built from shard 1. Shard 2, the n-gram embedding table, is the same file as in the Unsloth Qwen4 upload. The MTP drafter is the Dec 7 Qwen4 MTP head, which Swift ships unchanged."
+    "statusNote": "Swift is a fine-tune of Qwen4-35B-A3B by UkisAI. Strata serves this file from a trunk and pack built from shard 1. Shard 2, the n-gram embedding table, is the same file as in the Unsloth Qwen4 upload. The MTP drafter is the Dec 7 Qwen4 MTP head, which Swift ships unchanged."
   }
 ]

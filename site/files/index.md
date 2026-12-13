@@ -5,13 +5,7 @@ generated: true
 
 # Model files
 
-This page lists every tested model weight file, 36 files across 11 models. It is generated from structured benchmark data.
-
-## [Swift-Qwen4-35B-A3B](/models/swift-qwen4-35b-a3b)
-
-| File | Quant | Publisher | Server | Tested On |
-|---|---|---|---|---|
-| [Q4_K_XL/Swift-Qwen4-35B-A3B-Q4_K_XL-00001-of-00002.gguf](/files/swift-qwen4-ukisai-q4kxl-strata) | `Q4_K_XL` | ukisai | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+This page lists every tested model weight file, 36 files across 10 models. It is generated from structured benchmark data.
 
 ## [Qwen4-35B-A3B](/models/qwen4-35b-a3b)
 
@@ -23,6 +17,7 @@ This page lists every tested model weight file, 36 files across 11 models. It is
 | [UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf](/files/qwen4-unsloth-ud-q4kxl-strata) | `UD-Q4_K_XL` | unsloth | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf](/files/qwen4-ista-iq3xxs-strata) | `IQ3_XXS-GSQ-RCO` | ISTA-DASLab | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 | [Qwen4-35B-A3B-NVFP4.basalt](/files/qwen4-basalt-nvfp4) | `NVFP4` | jesdga | `basalt` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
+| [Q4_K_XL/Swift-Qwen4-35B-A3B-Q4_K_XL-00001-of-00002.gguf](/files/swift-qwen4-ukisai-q4kxl-strata) | `Swift-Q4_K_XL` | ukisai | `strata` | [RTX 5060 Ti 16 GB](/setups/rtx-5060ti-16gb/) |
 
 ## [Inkling-2-Mini](/models/inkling-2-mini)
 
