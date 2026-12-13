@@ -135,3 +135,26 @@ Server stopped at 05:24 (GPU 2 MiB, port 8888 free). Deleted
 `packs/qwen4-ud-q4-k-m/`; profile kept. After eviction
 `~/.local/share/strata/trunks/` and `packs/` held no entries; root disk
 78 GB free. Nothing under `/mnt/models` was touched.
+
+### iq3s-prep
+
+UD-IQ3_S shard 1, blob `63ad2e3c…1f74`, 18288935008 bytes, `sha256sum`
+matched in 12 s. Trunks and packs were empty (q4km-evict had just run).
+Unit `run52-prep-iq3s` 05:24:13 → 05:26:59 (2 min 46 s), no stall.
+
+| artifact | value |
+|---|---|
+| trunk | `Qwen4-35B-A3B-UD-IQ3_S-trunk40.gguf`, 17802148992 bytes, sha256 `f476f19190db648d0a7544e0071b049c9467e766b2f4ba5f5a7b460f53166e35` |
+| pack | `qwen4-ud-iq3-s`, 819748376 bytes in 10 files |
+| profile | `qwen4-ud-iq3-s-40x256.bin`, 81944 bytes, sha256 `2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c` |
+
+Files: `output/iq3s-prep/`.
+Deviation: the dated coordinator deviation in the runbook applies to
+the measurement block, not to this build.
+
+**Wake fix, second form.** The wake still did not fire for
+`iq3s-prep`: `systemd-run --collect` removes a transient unit when it
+exits, so `is-active` answered 4 ("no such unit"), which the first fix
+read as "not created yet". `wake.sh` now remembers every unit it has
+seen active and treats a later non-active answer as ended, and it also
+fires on `close.txt` / `block-failed` in the block directory.
