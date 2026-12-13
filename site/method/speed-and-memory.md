@@ -39,7 +39,7 @@ When a weight file does not fit in GPU memory:
 Some sparse architectures split weights across three tiers. The tiers are a GPU expert cache, an expert pool in host RAM, and storage for large auxiliary embedding tables.
 
 - **Measure cold prefill, decode and exact recall together.** Expert transfers from host to GPU can slow prompt ingestion even when decode stays above `8 tok/s`. Run separate cold speed probes and exact-recall probes at each depth, with zero prompt reuse.
-- **Measure a short cache curve, then pick a default.** When the expert cache and the context share VRAM, a larger cache buys speed and costs window. I pick the default from earlier runs of the same model family and fix it before the window and drafter tests. Reject any cell where the runtime reduces the effective prefill chunk size without notice or falls back to another weight tier.
+- **Fix the cache size before the window and drafter tests.** When the expert cache and the context share VRAM, a larger cache buys speed and costs window. I set the size from my own choice or from earlier runs of the same model family and quant. Only when neither exists does a short cache curve pick it. Reject any cell where the runtime reduces the effective prefill chunk size without notice or falls back to another weight tier.
 - **Keep fixed tiers apart from the variable under test.** Log host `MemAvailable`, process swap, global swap counters and memory pressure (PSI) next to VRAM. Keep the storage tier the same unless an explicit A/B test isolates it. Report when host residency and GPU cache size change together.
 
 ## Speculative decoding drafters

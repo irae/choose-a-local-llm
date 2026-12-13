@@ -114,52 +114,50 @@ runs once, and its reading replaces every earlier one of that row.
 An exempt engine (Basalt, for now) gets three full EvalPlus runs per
 config and effort, each on a fresh server; the site keeps the lowest.
 
-## The order of a new-model run (owner, 2026-12-13)
+## The order of a new-model run
 
 Plan a new model's blocks in this order. Each step writes its values
-into `state.md`, and later steps serve them from there. Step 1 runs on every candidate;
-steps 2 to 10 run on each combination the scout keeps, best first.
+into `state.md`, and later steps read them from there. Step 1 runs on
+every candidate. Steps 2 to 10 run on each combination the scout
+keeps, best first.
 
 1. **32K scout.** Each candidate loads at 32,768 and passes the
    EvalPlus smoke ("Scout first" above). A drafter in a scout
    combination only proves that it loads and passes; step 4 picks the
    drafter and its width. Done when each candidate has a pass or a
    recorded failure.
-2. **Placement default.** Only for engines that neither preallocate
-   context nor fix their experts: Basalt, Strata, and llama.cpp with
-   `--moe-cache-mib` or `--cpu-moe`. These trade VRAM between the
-   expert cache and the context window, so placement changes both
-   speed and window. The runner measures a short placement curve on
-   the chosen engine. Then it picks the default from prior art in the
-   repo: earlier runs,
-   [the placement study](../../site/studies/qwen4-experts-placement.md)
-   and site rows of the same model family. It writes the pick and its
-   reason in `state.md`. This is the one pick a runner makes, by owner
-   decision. Owner, verbatim: "My preference is to find the curve, and
-   the agent picks based on what it can scout from the codebase. But
-   the decision can be fine-tuned later. Models are getting so much
-   better that this decision hardly impacts the result of the
-   quality." The owner may change the pick later. That change needs a
-   new agent coding run only if the earlier run had compactions, or if
-   speed changed a lot (for example, more experts held in RAM). Done
-   when the placement is in `state.md`. Placement changes the window
-   math, so it is fixed before step 3.
-3. **Common window, so every drafter fits.** Size it by math: start
-   from the largest drafter the run will test (its weights and KV) and
-   keep the free-memory floor. The floor is at least 300 MiB of free
-   VRAM on a discrete GPU, and on unified memory the wired limit with
-   no swap growth. Then back off by about half the floor as extra
-   margin. Check it with one long request: load the model with the
-   largest drafter and send one exact-recall prompt near the top of the
-   window. A load, an answer and a correct recall fix the window. On
+2. **Expert placement (optional).** Only for engines that share VRAM
+   between the expert cache and the context: Basalt, Strata, and
+   llama.cpp with `--moe-cache-mib` or `--cpu-moe`. The coordinator
+   sets the placement while planning, from the first source that has
+   one:
+   1. The owner's choice.
+   2. The maintainer's value or prior art for the same model family
+      and quant: the serving row, earlier runs,
+      [the placement study](../../site/studies/qwen4-experts-placement.md).
+
+   The runbook writes it as a fixed value with its source. Only when
+   no source has a value does the block have the runner measure a
+   short placement curve and pick from it, with its reason in
+   `state.md`. Done when the placement is in `state.md`, before step
+   3: it changes the window math. A later placement change needs a new agent coding
+   run only if the earlier run had compactions or its speed changed a
+   lot.
+3. **Common window, so every drafter fits.** Size it by math for the
+   largest drafter under test (its weights and KV), keeping the
+   free-memory floor: at least 300 MiB of free VRAM on a discrete GPU;
+   on unified memory, the wired limit with no swap growth. Back off
+   about half the floor more as margin. Check it with one exact-recall
+   request near the top of the window, served with the largest
+   drafter. A load, an answer and a correct recall fix the window. On
    OOM, a crash or a failed recall, back off one step (the block names
-   the step size) and try again. This step has no ladder and no
-   per-rung checks. The request is the configuration's workload-sized
-   verification ([common rules](./common-rules.md), rule 2). Done when
-   the window is in `state.md`.
-4. **Drafter climb.** Every drafter candidate serves the common window
-   and the placement of step 2. The drafter candidates are no drafter
-   and every drafter family the engine offers (MTP K, DFlash2 width,
+   the step size) and retry. No ladder, no per-rung checks. This
+   request is the configuration's workload-sized verification
+   ([common rules](./common-rules.md), rule 2). Done when the window
+   is in `state.md`.
+4. **Drafter climb.** Every candidate serves the common window and the
+   placement of step 2, if any. The candidates are no drafter and
+   every drafter family the engine offers (MTP K, DFlash2 width,
    others).
    - **Widths.** For each family, start at K=1, then K=2, and add 1
      while each step is faster than the one before. Stop at the first
@@ -169,8 +167,8 @@ steps 2 to 10 run on each combination the scout keeps, best first.
      as its effective width; it repeats a lower width, so that
      family's climb stops there.
    - **Depths.** One `llama-benchy` cell per candidate at 4K, at 32K
-     and at the deepest rung inside the window. Three depths, because
-     Qwen4 curves dip in the middle and one deep cell can mislead.
+     and at the deepest rung inside the window. Speed curves can dip
+     in the middle, so one deep cell can mislead.
    - **Winner.** The fastest candidate at most of the three depths,
      provided it does not lose badly at the deep one. Repeat cells only
      for the top two, and only when they are within noise. On a tie,
@@ -185,16 +183,14 @@ steps 2 to 10 run on each combination the scout keeps, best first.
    published limit is the last rung that loads, keeps the memory floor
    and passes recall. Done when the limit is in `state.md`; the serving
    `-c` and the harness window follow from it.
-6. **Full `llama-benchy` curve**, on the winning config. 4K, 24K, 32K, 64K, 96K, 128K, then
-   onward to the limit. Recall is not run twice: a depth that passed
-   recall in step 5 gets no recall here; the curve sends recall only at
+6. **Full `llama-benchy` curve**, on the winning config. 4K, 24K,
+   32K, 64K, 96K, 128K, then onward to the limit. Recall runs only at
    depths step 5 did not cover.
 7. **Full EvalPlus.** Deterministic where the engine allows it
    ([common rules](./common-rules.md), rule 14).
 8. **Tool-calling smoke.** The Stage 1 gate of
    [Agent Coding](../../site/method/agent-coding.md).
-9. **Agent coding, blind first** (owner, 2026-12-13). A blind score of
-   at least 87 skips the guided run. Run guided only when blind scores
+9. **Agent coding, blind first.** Run guided only when blind scores
    below 87.
 10. **Record** on every surface
     ([common rules](./common-rules.md), rule 7).
@@ -238,8 +234,9 @@ about 30 times (Basalt 21, llama.cpp 11) at a flat speed.
 ## A runner measures, a coordinator decides
 
 **No block asks a runner for a pick, a verdict, or a recommendation.**
-The one exception is the placement default of a new-model run (owner,
-2026-12-13; step 2 of "The order of a new-model run"). A block
+The one exception is a new-model run's expert placement when planning
+found no owner or maintainer value ("The order of a new-model run",
+step 2). A block
 produces a table and the conditions it was measured under. The
 choice between configurations is a separate task, taken by the
 coordinator, against the goals of the project. A runbook that writes
@@ -343,6 +340,11 @@ fixed or derived. If a derived one has no source in the run and no
 committed measurement, the block that measures it comes first.
 
 ## How to write `bench<N>/AGENT.md`
+
+**Re-read the owner's messages first.** When planning spans a long
+session or a compaction, re-read every owner message in the planning
+conversation before you write the runbook. Take each owner choice from
+those messages, not from a summary or a handoff note.
 
 1. Create the next `hardware/<hardware-id>/benchmarks/bench<N>/` folder
    with the standard kit shape (`AGENT.md`, `state.md`, `results.md`,
