@@ -70,3 +70,26 @@ retry.
 Files: `output/q4km-prep/` (`prep.log`, `unit.log`, `sha256-source.txt`,
 `shared-sha256.txt`, `prep-summary.txt`).
 Deviation: none.
+
+### q4km-f16-high — running
+
+`unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M` rev `85a5118`, trunk40 + pack `qwen4-ud-q4-k-m`, one slot, fp16 KV, ctx 147456, expert-cache 3200, `--resident-experts`, `--spec 2`, no drafter. Deterministic: `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`. Fast mode, effort `high`, budget 8192, cap 16384. Server ready 04:33:53.
+
+| field | value |
+|---|---|
+| base/plus | - |
+| forced | - |
+| empty | - |
+| wall | - |
+
+**Operational note (chain fix, no measurement change).** The first
+attempt (04:31:37 → 04:33, server stopped, no EvalPlus request, no
+samples written) failed on my own chain, not on the server: the
+`thinking: N of budget 8192 (max 16384)` line belongs to the first
+EvalPlus request, while a 64-token warmup logs `budget 32 (max 64)`.
+`block.sh` now checks the warmup for the `thinking level: <effort>`
+line and the first EvalPlus request for the 8192/16384 line. Block
+restarted from the start on a fresh server, as a deterministic block
+requires.
+
+Files: `output/q4km-f16-high/`.
