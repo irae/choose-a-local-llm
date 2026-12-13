@@ -229,10 +229,17 @@ ready 06:09:05, first request 06:09:11.
 
 | metric | value |
 |---|--:|
-| problems | - |
-| base/plus | - |
-| forced | - |
-| empty | - |
+| HumanEval base | 0.951 |
+| HumanEval plus | 0.884 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 4/164 |
+| active wall | 2178.0 s (36 min 18 s) |
+
+**forced:** `HumanEval/32`, `36`, `116`, `145`, each 8209 reasoning
+tokens, finish `stop`. Baseline was 0.976/0.915 on the old
+non-deterministic reading. Expert reads: warmup population only; no
+`file tier I/O` line after it recorded a non-zero expert read.
 
 **Observation: prefill chunks 512, not 2048.** Both starts reported
 `a 2048-token chunk's prompt buffers need 1295 MiB on CUDA0, 1404 MiB
