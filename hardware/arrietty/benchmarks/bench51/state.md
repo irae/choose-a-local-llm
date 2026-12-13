@@ -17,6 +17,7 @@
 ## Derived values
 
 - `LARGEST=mtp5` (swift-scout-32k: MTP K5, 2,529 MiB free with everything loaded at 32,768).
+- `PLACEMENT=4096` (swift-placement: the rule's pick, 24K prefill 2,600.9 and decode 76.04 tok/s, 2,079 MiB minimum free).
 
 ## Runner record
 
@@ -29,6 +30,26 @@
 - Starting memory: MemAvailable 23,577,156 kB; swap 3,943 MiB used of 8 GiB (SwapFree 4,351,972 kB). Judged by growth.
 - GPU at start: RTX 5060 Ti, 2 MiB used, 15,909 MiB free, 0 % util. Port 8888 closed.
 - Deviation: none.
+
+### swift-placement — closed 2026-12-13
+
+| expert-cache | engine slots | free VRAM loaded | min sampled free | 4K pp / tg (tok/s) | 24K pp / tg (tok/s) |
+|--:|--:|--:|--:|--:|--:|
+| 2048 | 2,258 | 6,615 MiB | 6,565 MiB | 2,145.5 / 42.07 | 2,151.7 / 53.8 |
+| 2725 | 3,003 | 5,133 MiB | 5,083 MiB | 2,331.6 / 55.01 | 2,295.1 / 64.31 |
+| 3391 | 3,738 | 3,673 MiB | 3,623 MiB | 2,039.7 / 70.88 | 2,394.7 / 65.72 |
+| **4096** | 4,514 | 2,129 MiB | 2,079 MiB | 2,241.8 / 71.01 | **2,600.9 / 76.04** |
+
+- Pick rule (study, Method item 3): smallest value with 24K prefill and 24K decode both at least 90% of the best measured, and at least 300 MiB free. Best 24K prefill 2,600.9, so 90% = 2,340.8. Best 24K decode 76.04, so 90% = 68.4. Only 4096 clears both. 3391 clears prefill (2,394.7) but its decode is 65.72 (86.4% of the best).
+- **`PLACEMENT=4096`.** Prior art (3391 on Unsloth `UD-Q4_K_XL`, Runs 39, 44, 45) is not followed: the rule decides the pick. The decode numbers are one run per depth. The owner may change this pick later.
+- Cells: `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`, depths 4096 and 24576; all eight cells rc=0. Reused prompt tokens: 0 in every cell.
+- Observation for the coordinator (not a failure): on each candidate the first request after load (the 29-token warmup) read the experts from storage, 4.7 to 9.4 GB of expert data, to fill the host RAM cache. Every benchmark request after that read 0.0 MB of expert data (engine line `file tier I/O this request`). Read as start-up population, so the cells count as zero expert file reads. Recorded, not a failure.
+- Deviation: none beyond the observation above.
+
+- Driver `run51-placement` (`output/swift-placement/placement-driver.sh`), wake `run51-wake-placement`. Values 2048, 2725, 3391, 4096; no drafter; `--max-context 32768`; cells at depth 4096 and 24576.
+- Corpus server 8089 (`run51-corpus`) from run42 `int8-depth-sweep-v1`; `corpus-ext-v1.txt` checked: SHA-256 begins `4a3c5da5`.
+- **llama-benchy first-cell check (rule 13), ec2048 depth 4096:** `llama-benchy 0.4.0`, command as the runbook. Engine log: the 6,144-token prompt had 0 reused tokens, read in full. Decode 42.1 tok/s from the engine (`decode_tok_s`), 42.07 tok/s from llama-benchy. Agree. No expert file reads (`file_mb` 0). Tool accepted; not a gate.
+- Engine slot counts: ec2048 gives 2,258 expert slots (4.39 GiB); the mapping differs from the Run 49 `3391 -> 3738` count, so the log count is what this block records.
 
 ### swift-scout-32k — closed 2026-12-13
 

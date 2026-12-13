@@ -24,3 +24,18 @@ version.
 
 - `LARGEST` = MTP K5 (least free VRAM among the passing drafter candidates).
 - Deviation: `nodraft` needs `--spec 2` (engine rule for native packs).
+
+## swift-placement
+
+- Identity: Strata 0.1.77, Swift pack, int8 KV, no drafter (`--spec 2`), `--max-context 32768`, `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`, corpus `corpus-ext-v1.txt` (SHA-256 `4a3c5da5…`).
+- Results (tok/s; from the benchy JSON):
+
+| expert-cache | slots | 4K pp | 4K tg | 24K pp | 24K tg | min free |
+|--:|--:|--:|--:|--:|--:|--:|
+| 2048 | 2,258 | 2,145.5 | 42.07 | 2,151.7 | 53.8 | 6,565 MiB |
+| 2725 | 3,003 | 2,331.6 | 55.01 | 2,295.1 | 64.31 | 5,083 MiB |
+| 3391 | 3,738 | 2,039.7 | 70.88 | 2,394.7 | 65.72 | 3,623 MiB |
+| 4096 | 4,514 | 2,241.8 | 71.01 | 2,600.9 | 76.04 | 2,079 MiB |
+
+- `PLACEMENT=4096` (rule pick, see `state.md`).
+- Deviation: none; start-up expert population on the warmup request is recorded in `state.md`.
