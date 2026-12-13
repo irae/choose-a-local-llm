@@ -18,6 +18,7 @@
 
 - `LARGEST=mtp5` (swift-scout-32k: MTP K5, 2,529 MiB free with everything loaded at 32,768).
 - `PLACEMENT=4096` (swift-placement: the rule's pick, 24K prefill 2,600.9 and decode 76.04 tok/s, 2,079 MiB minimum free).
+- `F32=985`, `F64=567`, `SLOPE=0.012756` (MiB per token), `WINDOW=73728` (swift-common-window: check passed at 73,728).
 
 ## Runner record
 
@@ -29,6 +30,15 @@
 - Preflight `fix pi-version`: `1.8.0 -> 1.10.0` via `npm install -g`. Not run: `/usr/bin/pi` is a root-owned pacman package and the npm prefix is `/usr`, so the command needs root and would bypass pacman. Owner or coordinator action. No block before Mendel uses pi; Mendel blocks wait for it. Non-blocking; the GPU queue goes on.
 - Starting memory: MemAvailable 23,577,156 kB; swap 3,943 MiB used of 8 GiB (SwapFree 4,351,972 kB). Judged by growth.
 - GPU at start: RTX 5060 Ti, 2 MiB used, 15,909 MiB free, 0 % util. Port 8888 closed.
+- Deviation: none.
+
+### swift-common-window — closed 2026-12-13
+
+- LARGEST = MTP K5 (`mtp-rt`), PLACEMENT = 4096, `--kv int8`, no `--spec` change beyond the MTP config. Driver `run51-window`, wake `run51-wake-window`; cells in `output/swift-common-window/`.
+- Math (`math.txt`): F32 = 985 MiB free loaded at `--max-context 32768`; F64 = 567 MiB at 65536. SLOPE = (985 − 567) / 32768 = **0.012756 MiB per token**. WINDOW = 65536 + floor((567 − 450) / 0.012756) = 74,707, rounded down to a multiple of 8,192 = **WINDOW = 73,728**.
+- Check at 73,728: recall request (target 69,632, prompt 69,614 tokens), **pass on the first request**, verdict `pass`. Minimum free VRAM during the request 415 MiB (sampled every 2 s, floor 300 met). Swap free 2,726,040 → 2,725,864 kB (no growth). Expert reads during the recall request: 0.0 MB. The one non-zero expert-read line is the warmup request after the load (start-up population, as in placement).
+- Host RAM: MemAvailable 9.3 GB before the check, 9.1 GB after (23.6 GB at session start). The server's pinned experts (about 12.7 GiB) account for the drop. Recorded for the coordinator.
+- No back-off needed.
 - Deviation: none.
 
 ### swift-placement — closed 2026-12-13
