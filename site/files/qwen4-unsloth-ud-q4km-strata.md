@@ -20,7 +20,7 @@ generated: true
 
 | Model / Config | Ctx | tok/s | Memory<br>(at max ctx) | HumanEval+ | Coding | Wall |
 |---|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" top /> | **142k** | <TokCell shallow="64.0" deep="75.0" cap="mem" top-shallow top-deep /> | **14.8 GB** | <ScoreCell value="0.945/0.896" sub="100% completion" top /> | <ScoreCell value="85.05" pill="mendel-guided" top /> | <span title="HumanEval+ 0h40 · Agent coding 1h05"><b>1h45</b></span> |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" top /> | **142k** | <TokCell shallow="64.0" deep="75.0" cap="mem" top-shallow top-deep /> | **14.8 GB** | <ScoreCell value="0.970/0.915" sub="100% completion" top /> | <ScoreCell value="85.05" pill="mendel-guided" top /> | <span title="HumanEval+ 0h38 · Agent coding 1h05"><b>1h42</b></span> |
 
 ## Serve presets
 
@@ -40,7 +40,7 @@ strata serve --config qwen4-q4km-fp16.json --port 8888 --parallel 1
 
 | config | think | budget | Scores | empties | forced | tok/s | wall |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" /> | 8192 | 16384 | <ScoreCell value="0.945/0.896" sub="100% completion" top /> | none | 1/164 | <TokCell shallow="64.0" deep="75.0" /> | 0h40 |
+| <ModelSpec base="Qwen4-35B-A3B" quant="UD-Q4_K_M" server="strata" publisher="unsloth" repo="unsloth/Qwen4-35B-A3B-GGUF" offload="full pinned RAM, 6.86 GiB cache" kv="f16" effort="high" hardware="rtx-5060ti-16gb" page="/files/qwen4-unsloth-ud-q4km-strata" /> | 8192 | 16384 | <ScoreCell value="0.970/0.915" sub="100% completion" top /> | none | 1/164 | <TokCell shallow="64.0" deep="75.0" /> | 0h38 |
 
 ## Agent coding runs
 
