@@ -4,10 +4,10 @@ Fine-tune of [Qwen4-35B-A3B](/models/qwen4-35b-a3b) by UkisAI. It keeps the base
 
 ## Findings
 
-- **Swift scores close to base Qwen4 on the RTX 5060 Ti 16 GB.** [Swift `Q4_K_XL`](/files/swift-qwen4-ukisai-q4kxl-strata) on Strata (MTP K4, `int8` KV, `xhigh`) scores **89%** on agent coding (blind) and **92.1%** on HumanEval+, in 0h54. Base Qwen4 Unsloth `UD-Q4_K_XL` on Strata (MTP K5, `int8` KV, `xhigh`) scores 92.5% and 92.1%, in 1h16. Both configs give the same deterministic HumanEval+ reading, 0.945/0.896.
-- **Speed and context.** Swift decodes **105.26 tok/s** shallow and **94.06 tok/s** at `200,704` tokens, measured with [llama-benchy](https://github.com/eugr/llama-benchy). The allocation limit is 204,800 tokens, with 309 MiB of VRAM free, and the Pi window is 200,704 tokens. MTP K4 was faster than K5 at 4K, 32K and 128K. The base Qwen4 curves come from hand-built probes, so I do not compare the two curves directly.
+- **Swift scores close to base Qwen4 on the RTX 5060 Ti 16 GB.** [Swift `Q4_K_XL`](/files/swift-qwen4-ukisai-q4kxl-strata) on Strata (MTP K4, `int8` KV, `xhigh`) scores **89%** on agent coding (blind) and **92.1%** on HumanEval+, in 0h54. Base Qwen4 Unsloth `UD-Q4_K_XL` on Strata (MTP K5, `int8` KV, `xhigh`) scores 92.5% and 92.1% in 1h16. Both configs give the same deterministic HumanEval+ reading, 0.945/0.896.
+- **Speed and context.** Swift decodes **105.26 tok/s** shallow and **94.06 tok/s** at `200,704` tokens, measured with [llama-benchy](https://github.com/eugr/llama-benchy). The allocation limit is 204,800 tokens, with at least 309 MiB of VRAM free, and the Pi window is 200,704 tokens. In the drafter climb, MTP K4 was faster than K5 at 4K, 32K and 128K. The base Qwen4 curves come from hand-built probes, so I do not compare the two curves directly.
 - **One attempt so far.** The agent coding score rests on one blind attempt. Attempts of one base Qwen4 config differ by up to 12.5 points ([repeat runs](/models/qwen4-35b-a3b#repeat-runs)), so the gap to Unsloth is within that spread. I skipped the guided test because the blind score was 87% or more.
-- **Recall at 64K.** The strict recall check at 65,536 tokens passed 1 of 3 trials, because the model wrapped the code in prose or a code fence. Every other depth passed.
+- **Recall at 64K.** The strict recall check at 65,536 tokens passed 1 of 3 trials, because the model wrapped the code in prose or a code fence. Every other curve depth passed.
 
 ## Configurations
 
