@@ -58,6 +58,15 @@ version.
 
 - Winner: MTP K4. Summary: `output/swift-drafter-climb/summary2.json`.
 
+## swift-mendel-blind-xhigh (attempt a1)
+
+- Mendel blind v1.2, base `5bc3d921`, tarball SHA-256 `261fa279…`, pi 1.10.0, xhigh, MTP K4 at 204,800 (placement 3391), Strata 0.1.77, int8 KV.
+- Score: **89/100**, 8 of 8 libraries (coordinator's scorer: Claude Opus 5.5 High). The receipt is `attempt-a1/score-receipt.md`, archived at `evidence/run51/swift-blind-xhigh-a1/`.
+- Run: `complete`, 27.3 min, 186 tool calls (8 failed), 144 assistant messages, peak context 131,795 of 200,704, 0 compactions, 1 model nudge (not charged by the scorer: a Strata parser fault).
+- Branch `…-run51-a1` at `f8810bba` in the Mendel repo.
+- Guided block: skipped (blind at least 87).
+- Deviation: the server exposes no `/props`; the window is the configured value.
+
 ## swift-placement
 
 - Identity: Strata 0.1.77, Swift pack, int8 KV, no drafter (`--spec 2`), `--max-context 32768`, `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`, corpus `corpus-ext-v1.txt` (SHA-256 `4a3c5da5…`).

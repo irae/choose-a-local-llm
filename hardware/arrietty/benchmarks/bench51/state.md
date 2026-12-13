@@ -101,6 +101,19 @@
 - MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
 - No back-off. Deviation: none.
 
+### Close (2026-12-13)
+
+- **swift-mendel-blind-xhigh a1: scored 89/100** (coordinator; scorer Claude Opus 5.5 High, 8/8 libraries). Receipt: `attempt-a1/score-receipt.md`; the scorer's own record matches this attempt (branch tip `f8810bba`, 186 tool calls, 8 failed, peak 131,795, 0 compactions).
+- **swift-mendel-guided-xhigh: skipped: blind at least 87** (coordinator).
+- **retry-sweep:** nothing pending. No row waited on a human, and no block needed a retry.
+- **Evidence archived** (`tools/archive-evidence.sh`, closed and scored attempts only): `~/.local/share/choose-a-local-llm/evidence/run51/swift-blind-xhigh-a1/` (316 KB: receipt, scorer evidence and logs, session as gzip, meta, TASKS, uncommitted patch, runner and worker records, bundle, engine log tail). EvalPlus evidence: `evidence/run51/swift-evalplus-xhigh/` (220 KB).
+- **Scratch removed:** the attempt's runs folder (events, session HTML, pi configs), the scoring clone (600 MB), the server folders, and the run's API key and wake URL. The Mendel branch `…-run51-a1` at `f8810bba` stays in `~/code/mendel-benchmark`.
+- **Sandbox:** reset after verification; home clean (`.bash_logout .bashrc .profile`). The host key for `[sheeta]:2204` is refreshed from the container.
+- **Stopped:** every `run51-*` unit (corpus server included), the GPU and port 8888 are free.
+- **Scheduled tasks disabled:** the heartbeat and the webhook. The wake units have ended.
+- **Kept:** the Swift trunk (`trunks/Swift-Qwen4-35B-A3B-Q4_K_XL-trunk40.gguf`) and pack (`packs/swift-qwen4-q4-k-xl`), for the coordinator to delete.
+- **Derived final values:** PLACEMENT 3391 (overrule 2); WINDOW 188,416 at 3391; WINNER MTP K4 (`swift-qwen4-35b-a3b-q4xl-strata-mtp4`, drafter 1,082 MiB); LIMIT 204,800; PI_WINDOW 200,704; EvalPlus base 0.945, plus 0.896 (deterministic); toolcall smoke pass; Mendel blind a1 89/100.
+
 ### swift-mendel-blind-xhigh — attempt a1 ended, unscored (2026-12-13)
 
 - Worker rc 0, end `complete` at 06:39:21Z (06:12:00Z start; 27.3 min of the 300-minute cap). Server stopped; GPU and port 8888 released.
