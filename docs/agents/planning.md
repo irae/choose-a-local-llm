@@ -91,6 +91,14 @@ combinations. Never spend a night on one combination before its
 competitors have a reading. Run 35 lost a night on llama.cpp at
 7 tok/s while oMLX, untested, read 41.
 
+**The scout starts at 32K** (owner, 2026-12-13). Serve each candidate
+first at a 32,768-token allocation and run the EvalPlus smoke there
+(`benchmarks/evalplus-smoke.py`, fast mode: 8,192-token thinking
+budget, 16,384-token output cap). A model that cannot load or pass at
+32,768 is not adopted on any machine: record it and stop that
+candidate. Depth qualification, the ceiling and the `llama-benchy`
+curve come only after the 32K smoke.
+
 **Coding smokes are for models this project has not tested** (owner,
 2026-12-09). Do not repeat the EvalPlus subset or `xtend` for a tested
 model, including Qwen4 on any run. This does not waive server warmup,
