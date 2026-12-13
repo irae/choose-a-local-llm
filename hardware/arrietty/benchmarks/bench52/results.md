@@ -6,3 +6,4 @@ per block.
 
 | Block | Row | Effort | Base/plus | Forced | Empty | Wall | Evidence |
 |---|---|---|---|--:|--:|--:|---|
+| q4km-f16-high | `qwen4-ud-q4km-strata-f16` | high | 0.970/0.915 | 1 | 0 | 2258 s | `output/q4km-f16-high/` |

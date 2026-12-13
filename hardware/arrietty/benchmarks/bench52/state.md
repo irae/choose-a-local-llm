@@ -71,25 +71,67 @@ Files: `output/q4km-prep/` (`prep.log`, `unit.log`, `sha256-source.txt`,
 `shared-sha256.txt`, `prep-summary.txt`).
 Deviation: none.
 
-### q4km-f16-high — running
+### q4km-f16-high
 
-`unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M` rev `85a5118`, trunk40 + pack `qwen4-ud-q4-k-m`, one slot, fp16 KV, ctx 147456, expert-cache 3200, `--resident-experts`, `--spec 2`, no drafter. Deterministic: `STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0`, `STRATA_ROUTE_TAIL_SKIP=0`. Fast mode, effort `high`, budget 8192, cap 16384. Server ready 04:33:53.
+`unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M` rev `85a5118`, trunk40 + pack
+`qwen4-ud-q4-k-m`, one slot, fp16 KV, ctx 147456, expert-cache 3200,
+`--resident-experts`, `--spec 2`, no drafter. Deterministic:
+`STRATA_DETERMINISTIC=1`, `STRATA_ADAPT_FETCH=0`,
+`STRATA_ROUTE_TAIL_SKIP=0`. Fast mode, effort `high`, thinking budget
+8192, cap 16384. Strata 0.1.77. Server ready 04:33:53, first request
+04:34:20, closed 05:12:01.
 
-| field | value |
-|---|---|
-| base/plus | - |
-| forced | - |
-| empty | - |
-| wall | - |
+| metric | value |
+|---|--:|
+| HumanEval base | 0.970 |
+| HumanEval plus | 0.915 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 1/164 |
+| active wall | 2257.8 s (37 min 38 s) |
+
+**forced:** `HumanEval/32`, 8209 reasoning tokens, finish `stop`
+(the budget message fired, the answer still came). Baseline was
+0.945/0.896 on the old non-deterministic reading.
+
+**Checks.** `thinking level: high` and `thinking: 29 of budget 8192
+(max 16384)` on the first EvalPlus request; 2 engine processes with
+`STRATA_ADAPT_FETCH=0 STRATA_DETERMINISTIC=1 STRATA_ROUTE_TAIL_SKIP=0`
+in `child-env.txt`; engine log `deterministic mode ON`; VRAM free
+1517 MiB after the warmup; no `prompt buffers need` fallback line, so
+prefill chunks stayed at 2048. Expert reads: 7366.8 MB on the discarded
+warmup request (host RAM population), **0.0 MB on all 166 later
+requests** (`file tier I/O this request`), so zero expert file reads
+after the warmup.
 
 **Operational note (chain fix, no measurement change).** The first
 attempt (04:31:37 → 04:33, server stopped, no EvalPlus request, no
 samples written) failed on my own chain, not on the server: the
 `thinking: N of budget 8192 (max 16384)` line belongs to the first
 EvalPlus request, while a 64-token warmup logs `budget 32 (max 64)`.
-`block.sh` now checks the warmup for the `thinking level: <effort>`
-line and the first EvalPlus request for the 8192/16384 line. Block
-restarted from the start on a fresh server, as a deterministic block
-requires.
+`block.sh` now checks the warmup for the `thinking level: <effort>` line
+and the first EvalPlus request for the 8192/16384 line. Block restarted
+from the start on a fresh server.
 
-Files: `output/q4km-f16-high/`.
+**Incident: 11 idle minutes at close.** `q4km-f16-high` closed 05:12:01
+with rc 0 and the server stayed loaded until 05:24. The event wake did
+not fire: `wake.sh` read `systemctl --user show -p LoadState` while its
+unit had no bus environment, so every check failed and was read as "unit
+not created yet". Fixed in the same turn: `wake.sh` now uses
+`is-active -q` and treats exit 4 (no such unit) as "not created yet",
+and `launch.sh` passes `XDG_RUNTIME_DIR` and
+`DBUS_SESSION_BUS_ADDRESS` to the wake unit.
+
+Files: `output/q4km-f16-high/` (`codegen.log`, `evaluate.log`,
+`finish.jsonl`, `humaneval/`, `unit.log`, `server.log`, `engine.log`,
+`warmup-result.json`, `child-env.txt`, `forced-empty.txt`,
+`run-mem.log`, `watch.log`, `block.log`, `close.txt`).
+Deviation: none in the measurement.
+
+### q4km-evict
+
+Server stopped at 05:24 (GPU 2 MiB, port 8888 free). Deleted
+`trunks/Qwen4-35B-A3B-UD-Q4_K_M-trunk40.gguf` and
+`packs/qwen4-ud-q4-k-m/`; profile kept. After eviction
+`~/.local/share/strata/trunks/` and `packs/` held no entries; root disk
+78 GB free. Nothing under `/mnt/models` was touched.
