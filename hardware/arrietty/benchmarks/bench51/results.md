@@ -39,3 +39,9 @@ version.
 
 - `PLACEMENT=4096` (rule pick, see `state.md`).
 - Deviation: none; start-up expert population on the warmup request is recorded in `state.md`.
+
+## swift-common-window
+
+- Identity: MTP K5 (`mtp-rt`), `--expert-cache 4096` (`PLACEMENT`), int8 KV, Strata 0.1.77, `recall.py` (SHA-256 `38ad177f…`, bundled Strata Python).
+- Math: F32 985 MiB at 32,768; F64 567 MiB at 65,536; SLOPE 0.012756 MiB/token; WINDOW 73,728.
+- Check at 73,728: recall pass on 1 of 1 request (target 69,632; prompt 69,614 tokens); minimum sampled free 415 MiB; swap no growth.
