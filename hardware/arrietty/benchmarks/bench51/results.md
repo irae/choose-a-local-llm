@@ -42,6 +42,22 @@ version.
 - Winner: MTP K4 (`swift-qwen4-35b-a3b-q4xl-strata-mtp4`).
 - Deviation: none.
 
+### Overrule 3 (DEEP 131,072, MTP continues past K4)
+
+| Candidate | 4096 | 32768 | 131072 | Decision |
+|---|--:|--:|--:|---|
+| no drafter | 71.66 | 74.80 | 65.41 | reference |
+| MTP K2 | 84.44 | 85.26 | 72.25 | faster |
+| MTP K3 | 98.01 | 105.68 | 86.63 | faster |
+| MTP K4 | 106.11 | 109.75 | 104.24 | faster |
+| MTP K5 | 87.96 | 97.81 | 93.37 | slower, stop |
+| DFlash2 K2 | 81.50 | 92.57 | 73.70 | faster |
+| DFlash2 K3 | 82.01 | 85.00 | 89.27 | faster |
+| DFlash2 K4 | 87.77 | 89.44 | 99.43 | faster |
+| DFlash2 K5 | 94.62 | 82.93 | 95.29 | mixed, stop |
+
+- Winner: MTP K4. Summary: `output/swift-drafter-climb/summary2.json`.
+
 ## swift-placement
 
 - Identity: Strata 0.1.77, Swift pack, int8 KV, no drafter (`--spec 2`), `--max-context 32768`, `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`, corpus `corpus-ext-v1.txt` (SHA-256 `4a3c5da5…`).

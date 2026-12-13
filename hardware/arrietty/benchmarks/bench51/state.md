@@ -42,6 +42,35 @@
 - No back-off needed.
 - Deviation: none.
 
+### Coordinator overrule 3: DEEP=131072 and MTP climb continues past K4 (2026-12-13)
+
+- **DEEP.** The runbook's list is 65,536, 98,304, 131,072, then 64K steps; DEEP is the largest of them at most WINDOW − 4,096 = 184,320. That is **131,072**. The runner's first reading (65,536) was wrong. The climb's decisions are re-made at depths 4,096, 32,768 and 131,072.
+- **MTP K4 stop.** The repeat was not needed. K4 is faster than K3 at 4K (106.11 vs 98.01) and at 32K (109.75 vs 105.68); the deep cell decides the rule, not the stop. The MTP climb continues to K5, then K6 while it wins 2 of 3.
+- **Reading of 'faster'.** Overrule 3 reads faster as a higher decode at a depth, with no 5% band. The 5% band applies to 'slower' only (below 0.95 at 2 of 3). Anything else is 'other' (repeat once, then mixed stops the family). The earlier runs used a 5% band for 'faster'; this record states the change.
+- **Reuse.** Every 4K and 32K cell already measured is reused (rule 12). Only the 131K cell is added for the no-drafter reference, MTP K2, K3, K4 and DFlash2 K2, K3, at WINDOW 188,416 and PLACEMENT 3391. MTP K5 gets its three cells, K6 too if it wins.
+- **Ceiling paused.** `swift-ceiling` rung 196,608 **passed** (recall 1 of 3 on the strict first request, then `--trials 3` passed 2 of 3 with 411 MiB minimum free; swap unchanged; expert reads only in the warmup). The driver had started rung 204,800; that rung was stopped unevaluated and is kept as `r204800/` with no verdict. `paused.txt` marks the pause. The search resumes from its last passing rung if the winner stays MTP K4, or restarts for a new winner from its own L0.
+- Driver: `output/swift-drafter-climb/climb2_driver.py` (run `run51-climb4`), summary `summary2.json`, cells in `climb.jsonl`.
+
+**Result of overrule 3** (WINDOW 188,416, PLACEMENT 3391, depths 4K / 32K / 131K; tg tok/s; 4K and 32K are means of the existing reps, 131K is one new cell):
+
+| Candidate | 4K | 32K | 131K | Decision |
+|---|--:|--:|--:|---|
+| no drafter (ref) | 71.66 | 74.80 | 65.41 | reference |
+| MTP K2 | 84.44 | 85.26 | 72.25 | faster |
+| MTP K3 | 98.01 | 105.68 | 86.63 | faster |
+| MTP K4 | 106.11 | 109.75 | 104.24 | faster (climb continues) |
+| MTP K5 | 87.96 | 97.81 | 93.37 | slower; family stops at K4 |
+| DFlash2 K2 | 81.50 | 92.57 | 73.70 | faster |
+| DFlash2 K3 | 82.01 | 85.00 | 89.27 | faster (climb continues) |
+| DFlash2 K4 | 87.77 | 89.44 | 99.43 | faster (climb continues) |
+| DFlash2 K5 | 94.62 | 82.93 | 95.29 | mixed after repeat (K5 r2 131K 95.83); family stops at K4 |
+
+- Family bests: MTP K4 (fastest at 4K and 32K); DFlash2 K4 (fastest at 32K and 131K, and 131K within 10% of MTP K4).
+- Winner: **MTP K4** (ranked first, fastest at 3 of 3 depths; DFlash2 K4 is 4.6% behind at 131K and 21% behind at 4K, not within 5% at 2 of 3, so no tie rerun). The 10% deep veto at 131K does not drop DFlash2 K4 (95.4% of the top).
+- The winner did not change, so `swift-ceiling` resumes from its paused position.
+- Derived unchanged: `WINNER=mtp-k4`, `ALIAS=swift-qwen4-35b-a3b-q4xl-strata-mtp4`, drafter 1,082 MiB.
+- Notes: the MTP K5 stop was a 131K cell and a 4K/32K cell both below K4. Single 131K cells carry about 10 to 15% noise (K2 and K3 each differ by about 10% from earlier attempts). The owner may re-check K5 later; this block records the rule as applied.
+
 ### swift-drafter-climb — closed 2026-12-13 (at PLACEMENT 3391, WINDOW 188,416)
 
 - Driver `run51-climb3` (`output/swift-drafter-climb/climb_driver.py`), summary `summary.json`, cells `climb.jsonl`. Reference: no drafter at WINDOW (`--spec 2`). Depths 4096, 32768, 65536 (DEEP).
