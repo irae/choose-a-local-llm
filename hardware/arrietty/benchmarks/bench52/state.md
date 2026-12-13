@@ -207,7 +207,47 @@ both folders empty afterwards, profiles untouched.
 
 ### ista-prep
 
-ISTA shard 1, blob `6c9edd5e…b033`, 15537914144 bytes. Same build as
-q4km-prep, no profile step: `expert-profile-40x256.bin` is reused,
-sha256 `2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c`.
-Source hash and build result land in `output/ista-prep/`.
+ISTA shard 1, blob `6c9edd5e…b033`, 15537914144 bytes, `sha256sum`
+matched. No profile step: `expert-profile-40x256.bin` reused, sha256
+`2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c`.
+Unit `run52-prep-ista` 06:04:19 → 06:06:58 (2 min 39 s), no stall.
+
+| artifact | value |
+|---|---|
+| trunk | `qwen4-35b-a3b-gsq-rco-iq3xxs-trunk40.gguf`, 15051128128 bytes, sha256 `9d64929a3823271cf857eeae5e2e237c706dbbdb3fa5d976af8540be27d0a23b` |
+| pack | `qwen4-35b-a3b-gsq-rco-iq3xxs`, 1878785988 bytes in 10 files |
+| profile | `expert-profile-40x256.bin`, 81944 bytes (reused), sha256 `2d2b771d…30c` |
+
+Files: `output/ista-prep/`.
+
+### ista-f16-xhigh — running
+
+ISTA IQ3_XXS GSQ-RCO trunk + pack, one slot, fp16 KV, ctx 385024,
+expert-cache 2725, `--spec 2`, no drafter. Deterministic env as above;
+fast mode, effort `xhigh`, budget 8192, cap 16384. Strata 0.1.77. Server
+ready 06:09:05, first request 06:09:11.
+
+| metric | value |
+|---|--:|
+| problems | - |
+| base/plus | - |
+| forced | - |
+| empty | - |
+
+**Observation: prefill chunks 512, not 2048.** Both starts reported
+`a 2048-token chunk's prompt buffers need 1295 MiB on CUDA0, 1404 MiB
+free: 512-token chunks` (start 1) and `…, 1444 MiB free: 512-token
+chunks` (start 2), each with a clean GPU (2 MiB used, port free). The
+runbook's 1536 trigger names a GPU that the previous server left dirty;
+this is not that: the fp16 KV at ctx 385024 plus determinism leaves
+about 1.4 GiB free at the chunk decision, and the engine keeps ~350 MiB
+of headroom. One restart was made to test it; the fallback repeated, so
+the block continued on 512-token chunks. Prefill batching changes prefill
+speed, not the decode path; the reading stays one deterministic run of
+this config, and the coordinator is told because the old reading was
+measured with 2048-token chunks.
+
+**Superseded attempt.** `output/ista-f16-xhigh-attempt1/` (10 problems,
+9 finish lines, 412 KB) had the same 512-chunk fallback and was stopped
+for the restart. Its samples are discarded; a deterministic block never
+resumes from partial samples.
