@@ -101,6 +101,33 @@
 - MemAvailable 7.8 GB before the check, 7.5 GB after (the 3391 cache and the longer context). Recorded for the coordinator.
 - No back-off. Deviation: none.
 
+### swift-toolcall-smoke — closed 2026-12-13 (winner MTP K4, LIMIT 204,800, normal config)
+
+- Smoke: `benchmarks/mendel-smoke.sh` (`xtend` task, xhigh, `SMOKE_MENDEL_CONTEXT_WINDOW=200704`), driver `run51-toolcall2`, output `output/swift-toolcall-smoke/smoke-pi110/`.
+- Verdict **pass** on pi 1.10.0: 11 calls, 11 distinct, longest run 1, loop ok, 0 compactions, 0 splits, peak context 6,786, 1 commit, clean tree, end `stop`, 22 s.
+- pi: the system `pi` is 1.8.0 (pacman, root-owned, not upgraded). The smoke was run on pi 1.10.0, the newest release, installed user-level at `~/.local/share/pi-1.10.0` (not `/usr`, not `~/.pi/agent`). An earlier run on 1.8.0 also passed (`smoke-pi1.8.0-superseded/`) and is kept as evidence; the 1.10.0 run is the record.
+- Deviation: the preflight `pi-version` line is still `fix` for the system binary. The user-level install is the newest release; the owner may upgrade `/usr/bin/pi` later.
+
+### swift-evalplus-xhigh — closed 2026-12-13 (winner MTP K4, LIMIT 204,800, PLACEMENT 3391, deterministic)
+
+- Method: `benchmarks/run-humaneval.sh swift-evalplus-xhigh` (EvalPlus, 164 HumanEval+ problems), `EVALPLUS_MAX_NEW_TOKENS=16384`, `EVALPLUS_EXTRA_BODY={"reasoning_effort":"xhigh","reasoning_budget_tokens":8192}`. Driver `run51-evalplus` (`output/swift-evalplus-xhigh/evalplus-driver.sh`); watcher `run-watch.sh` beside it, no death signature.
+- Server: Strata 0.1.77, `--max-context 204800`, `--expert-cache 3391`, int8 KV, MTP K4. `serve.sh` exports `STRATA_DETERMINISTIC=1 STRATA_ADAPT_FETCH=0` (EvalPlus only) and `STRATA_ROUTE_TAIL_SKIP=0`; the engine child environment shows all three (`server/child-env.txt`).
+- Effort and cap verified on the server log: 637 `thinking: N of budget 8192 (max 16384)` lines.
+
+| Metric | Value |
+|---|--:|
+| HumanEval base pass@1 | **0.945** |
+| HumanEval+ pass@1 | **0.896** |
+| Completion (finish reason `stop`) | 164 / 164 |
+| Empty completions | 0 / 164 |
+| Forced (reasoning at or past the 8,192 budget) | 2 / 164 (counted from the finish log: reasoning tokens 8,192 and 8,209; the thinking-budget tool counts forced answers by a budget message, which this server does not write, so its count is 0) |
+| Active wall time | 26.5 min (sum of request wall times 1,590 s) |
+| Engine | build 0.1.77 (`strata --version` reports `0.2.29`, build 0.1.77) |
+| Deterministic | true (both variables in the engine child environment) |
+
+- Gate: base 0.945 is at least 0.800, so the Mendel blocks run.
+- Deviation: none. The server was stopped after the run (the driver did not stop it; the coordinator sees it recorded here).
+
 ### swift-curve — closed 2026-12-13 (winner MTP K4 at --max-context 204800, PLACEMENT 3391, one server)
 
 - Driver `run51-curve` (`output/swift-curve/curve_driver.py`), rows in `curve.jsonl`, summary `summary.json`. Speed cells: `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`. Recall once per depth (target = depth, alloc 204,800), except 200,704 (passed in swift-ceiling).
