@@ -25,6 +25,23 @@ version.
 - `LARGEST` = MTP K5 (least free VRAM among the passing drafter candidates).
 - Deviation: `nodraft` needs `--spec 2` (engine rule for native packs).
 
+## swift-drafter-climb (PLACEMENT 3391, WINDOW 188416)
+
+- Identity: Strata 0.1.77, Swift pack, int8 KV, `--expert-cache 3391`, `--max-context 188416`, `llama-benchy 0.4.0` (`--pp 2048 --tg 128 --runs 1 --no-cache`), depths 4096, 32768, 65536.
+- Results (tg tok/s, decode):
+
+| Candidate | 4096 | 32768 | 65536 | Decision |
+|---|--:|--:|--:|---|
+| no drafter | 71.66 | 74.80 | 73.50 | reference |
+| MTP K2 | 84.44 | 85.26 | 83.92 | faster |
+| MTP K3 | 98.01 | 105.68 | 100.97 | faster |
+| MTP K4 (mean of 2) | 106.11 | 109.75 | 92.95 | mixed, stop |
+| DFlash2 K2 | 81.50 | 92.57 | 84.18 | faster |
+| DFlash2 K3 | 82.01 | 85.00 | 78.19 | slower, stop |
+
+- Winner: MTP K4 (`swift-qwen4-35b-a3b-q4xl-strata-mtp4`).
+- Deviation: none.
+
 ## swift-placement
 
 - Identity: Strata 0.1.77, Swift pack, int8 KV, no drafter (`--spec 2`), `--max-context 32768`, `llama-benchy 0.4.0`, `--pp 2048 --tg 128 --runs 1 --no-cache`, corpus `corpus-ext-v1.txt` (SHA-256 `4a3c5da5…`).

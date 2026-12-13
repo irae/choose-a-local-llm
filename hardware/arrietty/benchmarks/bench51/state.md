@@ -42,6 +42,28 @@
 - No back-off needed.
 - Deviation: none.
 
+### swift-drafter-climb — closed 2026-12-13 (at PLACEMENT 3391, WINDOW 188,416)
+
+- Driver `run51-climb3` (`output/swift-drafter-climb/climb_driver.py`), summary `summary.json`, cells `climb.jsonl`. Reference: no drafter at WINDOW (`--spec 2`). Depths 4096, 32768, 65536 (DEEP).
+- K=1 refused by the engine for both families (native pack needs `--spec >= 2`); both start at K=2 (rule 1 of the runbook, and overrule 2).
+
+| Candidate | 4K tg | 32K tg | 64K tg | Acceptance (4K / 64K) | Decision |
+|---|--:|--:|--:|--:|---|
+| no drafter (ref) | 71.66 | 74.80 | 73.50 | — | reference |
+| MTP K2 | 84.44 | 85.26 | 83.92 | 0.79 / — | faster |
+| MTP K3 | 98.01 | 105.68 | 100.97 | — | faster |
+| MTP K4 (mean of 2 reps) | 106.11 | 109.75 | 92.95 | 0.76 / 0.64–0.67 | mixed after repeat; family stops |
+| DFlash2 K2 | 81.50 | 92.57 | 84.18 | — | faster |
+| DFlash2 K3 | 82.01 | 85.00 | 78.19 | — | slower; family stops |
+
+- MTP K4 reps: r1 99.79 / 111.44 / 100.56; r2 112.42 / 108.07 / 85.34 (64K read 15% apart). The K=4 cells are noisy at 64K; the means decide.
+- Family bests: MTP K4 (fastest at 4K and 32K); DFlash2 K2 (fastest at 32K and 64K).
+- Winner: MTP K4 (ranked first, fastest at 3 of 3 depths, DEEP within 10% of the top). No tie rerun: MTP K4 and DFlash2 K2 differ by more than 5% at 2 of 3 depths.
+- Stops: MTP → mixed at K4 (K5 not measured by the rule). DFlash2 → slower at K3.
+- Memory: lowest sampled free VRAM 515 MiB for MTP K4 (loaded free 565 MiB), 1,365 MiB for DFlash2 K3 (floor 300 met everywhere).
+- Derived: `WINNER=mtp-k4` (MTP K4), `ALIAS=swift-qwen4-35b-a3b-q4xl-strata-mtp4`, drafter 1,082 MiB.
+- Deviation: none. The no-drafter reference and the MTP and DFlash2 K=2 results are from this run at the new window; the attempts at PLACEMENT 4096 (WINDOW 73,728) are superseded and kept as evidence.
+
 ### swift-common-window at PLACEMENT 3391 — closed 2026-12-13
 
 - Driver `run51-window3391` (`output/swift-common-window-3391/`). LARGEST = MTP K5, `--expert-cache 3391`.
