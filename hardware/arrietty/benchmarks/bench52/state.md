@@ -158,3 +158,28 @@ exits, so `is-active` answered 4 ("no such unit"), which the first fix
 read as "not created yet". `wake.sh` now remembers every unit it has
 seen active and treats a later non-active answer as ended, and it also
 fires on `close.txt` / `block-failed` in the block directory.
+
+### iq3s-int8-high — running
+
+`unsloth/Qwen4-35B-A3B-GGUF:UD-IQ3_S` rev `85a5118`, trunk40 + pack
+`qwen4-ud-iq3-s`, one slot, int8 KV, ctx 262144, expert-cache 3072,
+`--resident-experts`, `--spec 2`, no drafter. Deterministic env as
+above; fast mode, effort `high`, budget 8192, cap 16384. Strata 0.1.77.
+Server ready 05:27:58, first request 05:28:04, VRAM free 4537 MiB,
+child env ok, `thinking level: high`.
+
+| metric | value |
+|---|--:|
+| problems | 94/164 |
+| base/plus | - |
+| forced | - |
+| empty | - |
+
+**Deviation (dated coordinator note in the runbook).** This row was
+measured on Strata v0.2.28 with `--mmap-experts --resident-budget-gib
+6`. The installed v0.2.29 has neither flag, so this block serves
+`--resident-experts` (all experts pinned in host RAM), as every
+v0.2.29 Unsloth config does. A drafter-free temperature-0 run depends
+on the weights and settings, not on where the experts sit.
+
+Files: `output/iq3s-int8-high/`.
