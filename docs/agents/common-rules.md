@@ -117,15 +117,17 @@ measures each metric is rule 13.
    that becomes KV cache**, measured at about 2 GB on one dense 27B
    model, which at f16 is roughly 32K more tokens of window. That is
    the trade to price: shallow speed against depth.
-   Decide it from a [depth sweep](../../site/method/speed-and-memory.md) and a sweep, per build.
+   Decide it with the drafter climb, per build
+   ([planning](./planning.md), "The order of a new-model run", step 4).
    The head ships inside the build, so its acceptance rate belongs to
    that build and never carries over from another build of the same
-   model. **The sweep runs in both directions and includes one
+   model. **The climb includes no drafter and every width from 1
+   upward, at one common window sized for the largest drafter, with one
    no-drafter reference per engine, configuration and depth** (rule
-   12). A larger `n-max` can only buy speed; a smaller one, and
-   dropping the drafter, buys memory and therefore window. Sweeping
-   upward alone answers half the question, which this project did once
-   and had to redo.
+   12). A larger width can only buy speed. A smaller one, and dropping
+   the drafter, frees memory, and the ceiling climb on the winner turns
+   that memory into window. A tie goes to the smaller drafter, or to
+   no drafter.
    **A creep's window is only valid for the drafter setting it ran
    with.** Record that setting beside the depth, and serve the same
    setting in every block that uses the window.
@@ -140,8 +142,11 @@ measures each metric is rule 13.
    not affect the measurement. A drafter sweep has one no-drafter cell
    per engine, configuration and depth; every width and every repeat
    compares with that cell. When the start log shows that the engine
-   capped a width, record the cap and do not run that width or a wider
-   one. Never change the configuration partway through a curve
+   clamped a width, record the effective width; the clamped width
+   repeats a lower one, so do not run it or a wider one. An
+   exact-recall request that passed at a depth in the ceiling climb is
+   not sent again in the curve. Never change the configuration partway
+   through a curve
    ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
 13. **Each metric has one method tool. Scope never changes the tool.**
    Owner rule, 2026-12-10, verbatim: "When maintainer (me) says to

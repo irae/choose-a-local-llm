@@ -20,7 +20,7 @@ Site, method, and process docs:
   legacy v1 reference.
 - [site/method/index.md](../../site/method/index.md). Public, hardware-
   and model-agnostic scientific methodology:
-  - [site/method/speed-and-memory.md](../../site/method/speed-and-memory.md) — depth sweeps, memory ceilings, KV cache selection, partial offload, and MTP drafters.
+  - [site/method/speed-and-memory.md](../../site/method/speed-and-memory.md) — depth sweeps, memory ceilings, KV cache selection, partial offload, tiered placement, and drafters.
   - [site/method/quality.md](../../site/method/quality.md) — fast-mode EvalPlus (`think=8192`, `max_tokens=16384`), empties vs. forced answers, and sharing rules.
   - [site/method/agent-coding.md](../../site/method/agent-coding.md) — tool-calling smoke gate, Mendel task modes, harness window/compaction curve, loop detection, and rubric.
 - [docs/repo/hardware-setup.md](../repo/hardware-setup.md) and

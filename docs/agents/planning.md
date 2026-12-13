@@ -97,7 +97,7 @@ first at a 32,768-token allocation and run the EvalPlus smoke there
 budget, 16,384-token output cap). A model that cannot load or pass at
 32,768 is not adopted on any machine: record it and stop that
 candidate. Depth qualification, the ceiling and the `llama-benchy`
-curve come only after the 32K smoke.
+curve come only after the 32K smoke, in the order below.
 
 **Coding smokes are for models this project has not tested** (owner,
 2026-12-09). Do not repeat the EvalPlus subset or `xtend` for a tested
@@ -113,6 +113,91 @@ waive it either. The full EvalPlus block of a deterministic config
 runs once, and its reading replaces every earlier one of that row.
 An exempt engine (Basalt, for now) gets three full EvalPlus runs per
 config and effort, each on a fresh server; the site keeps the lowest.
+
+## The order of a new-model run (owner, 2026-12-13)
+
+Plan a new model's blocks in this order. Each step writes its values
+into `state.md`, and later steps serve them from there. Step 1 runs on every candidate;
+steps 2 to 10 run on each combination the scout keeps, best first.
+
+1. **32K scout.** Each candidate loads at 32,768 and passes the
+   EvalPlus smoke ("Scout first" above). A drafter in a scout
+   combination only proves that it loads and passes; step 4 picks the
+   drafter and its width. Done when each candidate has a pass or a
+   recorded failure.
+2. **Placement default.** Only for engines that neither preallocate
+   context nor fix their experts: Basalt, Strata, and llama.cpp with
+   `--moe-cache-mib` or `--cpu-moe`. These trade VRAM between the
+   expert cache and the context window, so placement changes both
+   speed and window. The runner measures a short placement curve on
+   the chosen engine. Then it picks the default from prior art in the
+   repo: earlier runs,
+   [the placement study](../../site/studies/qwen4-experts-placement.md)
+   and site rows of the same model family. It writes the pick and its
+   reason in `state.md`. This is the one pick a runner makes, by owner
+   decision. Owner, verbatim: "My preference is to find the curve, and
+   the agent picks based on what it can scout from the codebase. But
+   the decision can be fine-tuned later. Models are getting so much
+   better that this decision hardly impacts the result of the
+   quality." The owner may change the pick later. That change needs a
+   new agent coding run only if the earlier run had compactions, or if
+   speed changed a lot (for example, more experts held in RAM). Done
+   when the placement is in `state.md`. Placement changes the window
+   math, so it is fixed before step 3.
+3. **Common window, so every drafter fits.** Size it by math: start
+   from the largest drafter the run will test (its weights and KV) and
+   keep the free-memory floor. The floor is at least 300 MiB of free
+   VRAM on a discrete GPU, and on unified memory the wired limit with
+   no swap growth. Then back off by about half the floor as extra
+   margin. Check it with one long request: load the model with the
+   largest drafter and send one exact-recall prompt near the top of the
+   window. A load, an answer and a correct recall fix the window. On
+   OOM, a crash or a failed recall, back off one step (the block names
+   the step size) and try again. This step has no ladder and no
+   per-rung checks. The request is the configuration's workload-sized
+   verification ([common rules](./common-rules.md), rule 2). Done when
+   the window is in `state.md`.
+4. **Drafter climb.** Every drafter candidate serves the common window
+   and the placement of step 2. The drafter candidates are no drafter
+   and every drafter family the engine offers (MTP K, DFlash2 width,
+   others).
+   - **Widths.** For each family, start at K=1, then K=2, and add 1
+     while each step is faster than the one before. Stop at the first
+     step that is slower by more than the noise margin. A step that is
+     slower but within noise is repeated once before the stop. No
+     fixed width list. A width the engine silently clamps is recorded
+     as its effective width; it repeats a lower width, so that
+     family's climb stops there.
+   - **Depths.** One `llama-benchy` cell per candidate at 4K, at 32K
+     and at the deepest rung inside the window. Three depths, because
+     Qwen4 curves dip in the middle and one deep cell can mislead.
+   - **Winner.** The fastest candidate at most of the three depths,
+     provided it does not lose badly at the deep one. Repeat cells only
+     for the top two, and only when they are within noise. On a tie,
+     pick the smaller drafter, or no drafter.
+
+   The block writes the noise margin and "loses badly" as numbers
+   ("How to write `bench<N>/AGENT.md`", step 8). Done when the winner
+   is in `state.md`.
+5. **Real ceiling, on the winning config only.** Climb from the common
+   window: the winner may need less memory than the largest drafter,
+   which frees context. Send one exact-recall request at each rung. The
+   published limit is the last rung that loads, keeps the memory floor
+   and passes recall. Done when the limit is in `state.md`; the serving
+   `-c` and the harness window follow from it.
+6. **Full `llama-benchy` curve**, on the winning config. 4K, 24K, 32K, 64K, 96K, 128K, then
+   onward to the limit. Recall is not run twice: a depth that passed
+   recall in step 5 gets no recall here; the curve sends recall only at
+   depths step 5 did not cover.
+7. **Full EvalPlus.** Deterministic where the engine allows it
+   ([common rules](./common-rules.md), rule 14).
+8. **Tool-calling smoke.** The Stage 1 gate of
+   [Agent Coding](../../site/method/agent-coding.md).
+9. **Agent coding, blind first** (owner, 2026-12-13). A blind score of
+   at least 87 skips the guided run. Run guided only when blind scores
+   below 87.
+10. **Record** on every surface
+    ([common rules](./common-rules.md), rule 7).
 
 ## Never plan repeated work (owner rule, 2026-12-09)
 
@@ -132,20 +217,20 @@ about 30 times (Basalt 21, llama.cpp 11) at a flat speed.
   each width or each repeat with its own off control.
 - **Repeat only the top two candidates**, and only when they are
   within noise of each other. A clear leader gets no repeat.
-- **Do not plan widths the engine caps.** A capped width duplicates a
-  lower one
-  ([Speed & Memory](../../site/method/speed-and-memory.md#speculative-decoding-mtp-drafters)).
 - **Stop each sweep once the decision is clear.** Plan the smallest
   set of cells that answers the decision, and write the stop as an
   executable condition ("How to write `bench<N>/AGENT.md`", step 8).
   The owner: "This is not a bingo card we want to mark all cells as
   done."
-- **A quick depth check uses only the best config per engine.** It
-  creeps in depth, with one speed probe and one recall per rung. A
-  rung gets three recalls only after its first recall fails.
-  Scope sets the flags, never the tool (owner rule, 2026-12-10): the
+- **A depth check uses only the best config per engine.** For a new
+  model that is the drafter winner (step 5 of the order above). It
+  climbs in depth with one exact-recall request per rung. A rung gets
+  three recalls only after its first recall fails.
+  Scope sets the flags, never the tool (owner rule, 2026-12-10): a
   speed probe is one `llama-benchy` call per rung, `--runs 1` and one
   `--depth` ([common rules](./common-rules.md), rule 13).
+- **Recall runs once per depth.** The curve sends no recall at a depth
+  that passed recall in the ceiling climb.
 - **New depth points extend an existing curve with the same
   config**, so the site graphs stay complete
   ([Speed & Memory](../../site/method/speed-and-memory.md#depth-sweeps-on-real-text)).
@@ -153,7 +238,9 @@ about 30 times (Basalt 21, llama.cpp 11) at a flat speed.
 ## A runner measures, a coordinator decides
 
 **No block asks a runner for a pick, a verdict, or a recommendation.**
-A block produces a table and the conditions it was measured under. The
+The one exception is the placement default of a new-model run (owner,
+2026-12-13; step 2 of "The order of a new-model run"). A block
+produces a table and the conditions it was measured under. The
 choice between configurations is a separate task, taken by the
 coordinator, against the goals of the project. A runbook that writes
 "pick the best" has moved a decision to the one agent that cannot see

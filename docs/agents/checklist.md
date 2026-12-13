@@ -55,7 +55,7 @@ the block names at the point it is needed.
 3. **Act only on the lines that say `fix` or `ask`**, in the order
    below. A `warn` line is never acted on: it goes to `state.md` and
    to the coordinator, and the run goes on. Every "why" is in
-   [Speed & Memory](../../site/method/speed-and-memory.md#memory-ceilings-unified-memory-vs-discrete-vram)
+   [Speed & Memory](../../site/method/speed-and-memory.md#memory-ceilings-unified-memory-and-discrete-vram)
    and [Hardware Setup](../repo/hardware-setup.md). A
    step whose line already said `ok` is done; do not repeat it.
    **Before creating output directories or downloading, read
