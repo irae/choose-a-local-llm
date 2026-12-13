@@ -28,7 +28,24 @@
 - GPU at start: RTX 5060 Ti, 2 MiB used, 15,909 MiB free, 0 % util. Port 8888 closed.
 - Deviation: none.
 
-### swift-prep (running)
+### swift-prep — closed 2026-12-13
+
+- Identity: Swift-Qwen4-35B-A3B `Q4_K_XL` (`ukisai/Swift-Qwen4-35B-A3B-GGUF` rev `660ec6cb…`), split by `qwen4_split_gguf.py` and packed by `iq_pack.py --compat-bf16` from Control 0.1.77. Profile by `write_uniform_profile`. Job `run51-prep`, exit 0. Output: `$RUN_DIR/output/swift-prep/`.
+- Values:
+
+| Item | Value |
+|---|---|
+| Trunk | `~/.local/share/strata/trunks/Swift-Qwen4-35B-A3B-Q4_K_XL-trunk40.gguf`, 24,125,225,984 bytes, SHA-256 `c94074c4b09912922a6efeeffd3f17af52443f8bfaa6ba57cb73e703ba1ed1e6` |
+| Pack | `~/.local/share/strata/packs/swift-qwen4-q4-k-xl`, 782 MB |
+| Profile | `~/.local/share/strata/profiles/swift-qwen4-q4-k-xl-40x256.bin`, 81,944 bytes, SHA-256 `2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c` |
+| Source shards | both match the table |
+| MTP runtime `ud-q4-k-xl-dec7/mtp-rt` | 5 of 5 files OK |
+| Trunk eviction | old trunks and packs deleted; models dir kept |
+
+- Pack log: 1021 tensors in the trunk, 252 served natively; 382 tensors converted (80 exact, 302 rounded, max error 0.00781); compat-bf16 302 tensors, 0.65 GiB.
+- Strata disk after prep: 76% used.
+- Tools: `qwen4_split_gguf.py`, `iq_pack.py`, `write_uniform_profile` from Control 0.1.77; sha256sum (coreutils).
+- Deviation: none for this block. `pi 1.8.0` upgrade is pending (see Session start).
 
 - Eviction (owner, 2026-12-13): deleted both old trunks and both old packs. Before and after listings: `output/swift-prep/eviction-before.txt`, `eviction-after.txt`. Strata disk 83% then 67%.
 - Source SHA-256: both shards match the table (`output/swift-prep/sha256-sources.txt`).
