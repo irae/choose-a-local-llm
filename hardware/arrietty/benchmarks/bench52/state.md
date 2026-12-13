@@ -294,9 +294,32 @@ back on this config), so this is not a difference against it.
 
 | metric | value |
 |---|--:|
+| HumanEval base | 0.970 |
+| HumanEval plus | 0.915 |
+| completion rate | 164/164 = 100% |
+| empty | 0/164 |
+| forced | 1/164 |
+| active wall | 2141.9 s (35 min 42 s) |
+
+**forced:** `HumanEval/116`, 8209 reasoning tokens, finish `stop`.
+Baseline was 0.963/0.902 on the old non-deterministic reading. The
+engine log has no non-zero line for expert reads.
+
+Files: `output/ista-int8-xhigh/`.
+Deviation: none.
+
+### ista-int8-high — running
+
+Same config as `ista-int8-xhigh` on a fresh server, effort `high`.
+Server ready 07:59:10, first request 07:59:26, `thinking: 52 of budget
+8192 (max 16384)`, child env ok, VRAM free 1129 MiB, prefill chunks 512
+(1288 MiB free at the decision).
+
+| metric | value |
+|---|--:|
 | problems | - |
 | base/plus | - |
 | forced | - |
 | empty | - |
 
-Files: `output/ista-int8-xhigh/`.
+Files: `output/ista-int8-high/`.
